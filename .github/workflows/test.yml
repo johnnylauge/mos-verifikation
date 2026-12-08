@@ -6,10 +6,11 @@ jobs:
     steps:
       - run: |
           set +e
-          L() { echo "== $1"; curl -sL "$1" | grep -oE 'href="[^"]+"' | sed 's/href=//' | tr '\n' ' ' | head -c 1500; echo; }
-          L https://opendata.dwd.de/weather/
-          L https://opendata.dwd.de/weather/nwp/
-          L https://opendata.dwd.de/weather/nwp/icon-d2/
-          L https://opendata.dwd.de/weather/nwp/icon-d2/grib/
-          L https://opendata.dwd.de/weather/nwp/icon-eu/
-          L https://opendata.dwd.de/weather/nwp/icon-eu/grib/
+          L() { echo "== $1"; curl -sL "$1" | grep -oE 'href="[^"]+"' | sed 's/href=//' | tr '\n' ' ' | head -c 1200; echo; }
+          B=https://opendata.dwd.de/weather/nwp/v1
+          L $B/
+          for a in $(curl -sL $B/ | grep -oE 'href="[^"./][^"]*/"' | sed 's/href="//;s/"//'); do L $B/$a; for b in $(curl -sL $B/$a | grep -oE 'href="[^"./][^"]*/"' | sed 's/href="//;s/"//' | head -4); do L $B/$a$b; done; done
+          curl -sL $B/README* | head -50
+          D=https://opendata.dwd.de/climate_environment/CDC/derived_germany/climate/hourly/duett
+          L $D/
+          L $D/sunshine_duration/recent/
