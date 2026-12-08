@@ -4,16 +4,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - run: |
           set +e
-          B=https://opendata.dwd.de/weather/nwp
-          curl -sL $B/icon-d2/grib/06/ | head -c 1500; echo
-          for m in icon-d2 icon-eu; do for v in t_2m tmax_2m tmin_2m tot_prec vmax_10m dursun hsurf; do
-            echo "== $m $v"; curl -sL $B/$m/grib/06/$v/ | grep -oE '[a-z0-9_-]+\.grib2\.bz2' | sort -u | sed -n '1p;2p;$p'
-            echo "N=$(curl -sL $B/$m/grib/06/$v/ | grep -oE '[a-z0-9_-]+\.grib2\.bz2' | sort -u | wc -l)"
-          done; done
-          pip -q install eccodes numpy; python -c "import eccodes; print('eccodes', eccodes.codes_get_api_version())"
+          L() { echo "== $1"; curl -sL "$1" | grep -oE 'href="[^"]+"' | sed 's/href=//' | tr '\n' ' ' | head -c 1500; echo; }
+          L https://opendata.dwd.de/weather/
+          L https://opendata.dwd.de/weather/nwp/
+          L https://opendata.dwd.de/weather/nwp/icon-d2/
+          L https://opendata.dwd.de/weather/nwp/icon-d2/grib/
+          L https://opendata.dwd.de/weather/nwp/icon-eu/
+          L https://opendata.dwd.de/weather/nwp/icon-eu/grib/
