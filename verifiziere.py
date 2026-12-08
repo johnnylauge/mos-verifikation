@@ -1,0 +1,297 @@
+"""
+Gleicht gesammelte MOSMIX-Läufe mit DWD-Messungen (Climate Data Center,
+Tageswerte KL, "recent") ab und erzeugt
+  - daten/verifikation.csv   (alle Paare Vorhersage/Messung)
+  - karte.html               (interaktive Deutschlandkarte)
+
+Die Messdaten haben beim DWD ein Archiv (ca. 500 Tage rückwirkend), deshalb
+kann dieses Skript jederzeit neu laufen. Nur MOSMIX muss täglich gesammelt werden.
+
+Nur Python-Standardbibliothek. Aufruf:  python verifiziere.py
+"""
+import csv
+import gzip
+import io
+import json
+import math
+import sys
+import time
+import zipfile
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+BASIS = Path(__file__).resolve().parent
+DATEN = BASIS / "daten"
+MOS_DIR = DATEN / "mosmix"
+OBS_DIR = DATEN / "beobachtung"
+KL_URL = "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/recent/"
+
+# Zuordnung CDC-Station <-> MOSMIX-Station über Koordinaten
+MAX_ABSTAND_KM = 3.0
+MAX_HOEHENDIFF_M = 100.0
+
+# Vorlaufzeit: Lauf vom Tag D-1 verifiziert Tag D (Folgetag)
+VORLAUF_TAGE = 1
+
+# Größen: Schlüssel -> (Titel, Einheit, Klassenbreite für die Kartenfarben, Spalte in KL-Daten)
+GROESSEN = {
+    "tmax": ("Höchsttemperatur", "°C", 1.0, "TXK"),
+    "tmin": ("Tiefsttemperatur", "°C", 1.0, "TNK"),
+    "tmit": ("Tagesmitteltemperatur", "°C", 1.0, "TMK"),
+    "rr":   ("Niederschlag (06–06 UTC)", "mm", 2.0, "RSK"),
+    "fx":   ("Max. Windböe", "m/s", 2.0, "FX"),
+    "ff":   ("Mittlere Windgeschwindigkeit", "m/s", 1.0, "FM"),
+    "sd":   ("Sonnenscheindauer", "h", 1.0, "SDK"),
+}
+
+
+def hole(url, versuche=3):
+    for i in range(versuche):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "mos-verifikation/1.0"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
+        except Exception as e:  # noqa
+            if getattr(e, "code", None) == 404:
+                return None
+            if i == versuche - 1:
+                raise
+            time.sleep(5)
+
+
+# ---------------------------------------------------------------- Stationen
+def lade_mosmix_stationen():
+    with open(DATEN / "mosmix_stationen.csv", encoding="utf-8") as f:
+        return {r["station"]: r for r in csv.DictReader(f, delimiter=";")}
+
+
+def lade_cdc_stationen():
+    roh = hole(KL_URL + "KL_Tageswerte_Beschreibung_Stationen.txt")
+    try:
+        text = roh.decode("utf-8")
+    except UnicodeDecodeError:
+        text = roh.decode("latin-1")
+    grenze = (date.today() - timedelta(days=10)).strftime("%Y%m%d")
+    st = {}
+    for zeile in text.splitlines()[2:]:
+        p = zeile.split()
+        if len(p) < 9 or not p[0].isdigit():
+            continue
+        if p[2] < grenze:
+            continue  # Station liefert nicht mehr
+        st[p[0].zfill(5)] = {
+            "id": p[0].zfill(5), "hoehe": float(p[3]), "lat": float(p[4]), "lon": float(p[5]),
+            "name": " ".join(p[6:-2]), "land": p[-2],
+        }
+    return st
+
+
+def abstand_km(a_lat, a_lon, b_lat, b_lon):
+    r = 6371.0
+    p1, p2 = math.radians(a_lat), math.radians(b_lat)
+    dp, dl = p2 - p1, math.radians(b_lon - a_lon)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(h))
+
+
+def ordne_zu(cdc, mos):
+    paare = {}
+    for c in cdc.values():
+        best = None
+        for m in mos.values():
+            mlat, mlon = float(m["lat"]), float(m["lon"])
+            if abs(mlat - c["lat"]) > 0.05 or abs(mlon - c["lon"]) > 0.08:
+                continue
+            d = abstand_km(c["lat"], c["lon"], mlat, mlon)
+            dh = abs(float(m["hoehe"]) - c["hoehe"])
+            if d <= MAX_ABSTAND_KM and dh <= MAX_HOEHENDIFF_M and (best is None or d < best[0]):
+                best = (d, m["station"])
+        if best:
+            ms = best[1]
+            if ms not in paare or best[0] < paare[ms][0]:
+                paare[ms] = (best[0], c["id"])
+    return {cid: ms for ms, (_, cid) in paare.items()}  # cdc_id -> mosmix_id
+
+
+# ---------------------------------------------------------------- Messungen
+def lade_beobachtung(cid):
+    OBS_DIR.mkdir(parents=True, exist_ok=True)
+    pfad = OBS_DIR / f"KL_{cid}.zip"
+    if not pfad.exists() or time.time() - pfad.stat().st_mtime > 6 * 3600:
+        roh = hole(KL_URL + f"tageswerte_KL_{cid}_akt.zip")
+        if roh is None:
+            return cid, {}
+        pfad.write_bytes(roh)
+    zf = zipfile.ZipFile(pfad)
+    name = [n for n in zf.namelist() if n.startswith("produkt_klima_tag")][0]
+    text = zf.read(name).decode("latin-1")
+    werte = {}
+    kopf = None
+    for zeile in text.splitlines():
+        teile = [t.strip() for t in zeile.split(";")]
+        if kopf is None:
+            kopf = teile
+            continue
+        if len(teile) < len(kopf):
+            continue
+        r = dict(zip(kopf, teile))
+        tag = r["MESS_DATUM"]
+        werte[tag] = {}
+        for g, (_, _, _, spalte) in GROESSEN.items():
+            v = r.get(spalte, "-999")
+            try:
+                v = float(v)
+            except ValueError:
+                continue
+            if v > -998:
+                werte[tag][g] = v
+    return cid, werte
+
+
+# ---------------------------------------------------------------- Vorhersage
+def lade_lauf(pfad):
+    daten = {}
+    with gzip.open(pfad, "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            daten.setdefault(r["station"], {})[r["zeit"]] = r
+    return daten
+
+
+def zahl(r, e):
+    if r is None:
+        return None
+    v = r.get(e, "")
+    return float(v) if v not in ("", None) else None
+
+
+def vorhersage_tag(reihe, tag):
+    """Leitet die Tageswerte für Tag `tag` (date) aus den MOSMIX-Stundenwerten ab."""
+    def t(d, h):
+        return (datetime(d.year, d.month, d.day) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M")
+
+    def serie(e, start_h, ende_h):  # Stunden relativ zu 00 UTC des Tages, inkl. Ende
+        out = []
+        for h in range(start_h, ende_h + 1):
+            v = zahl(reihe.get(t(tag, h)), e)
+            if v is None:
+                return None
+            out.append(v)
+        return out
+
+    erg = {}
+    # Höchsttemperatur: TX um 18 UTC = Maximum 06–18 UTC
+    v = zahl(reihe.get(t(tag, 18)), "TX")
+    if v is None:
+        s = serie("TTT", 6, 18)
+        v = max(s) if s else None
+    if v is not None:
+        erg["tmax"] = v - 273.15
+    # Tiefsttemperatur: TN um 06 UTC = Minimum 18 UTC Vortag – 06 UTC
+    v = zahl(reihe.get(t(tag, 6)), "TN")
+    if v is None:
+        s = serie("TTT", -6, 6)
+        v = min(s) if s else None
+    if v is not None:
+        erg["tmin"] = v - 273.15
+    # Tagesmittel aus 24 Stundenwerten 01–24 UTC
+    s = serie("TTT", 1, 24)
+    if s:
+        erg["tmit"] = sum(s) / len(s) - 273.15
+    # Niederschlag 06 UTC Tag bis 06 UTC Folgetag (wie RSK)
+    v = zahl(reihe.get(t(tag, 30)), "RRdc")
+    if v is None:
+        s = serie("RR1c", 7, 30)
+        v = sum(s) if s else None
+    if v is not None:
+        erg["rr"] = v
+    s = serie("FX1", 1, 24)
+    if s:
+        erg["fx"] = max(s)
+    s = serie("FF", 1, 24)
+    if s:
+        erg["ff"] = sum(s) / len(s)
+    s = serie("SunD1", 1, 24)
+    if s:
+        erg["sd"] = sum(s) / 3600.0
+    return erg
+
+
+# ---------------------------------------------------------------- Hauptteil
+def main():
+    laeufe = sorted(MOS_DIR.glob("MOSMIX_L_*.csv.gz"))
+    if not laeufe:
+        print("Noch keine MOSMIX-Läufe gesammelt. Zuerst sammle_mosmix.py ausführen.")
+        return 1
+    mos = lade_mosmix_stationen()
+    print("Lade CDC-Stationsliste ...")
+    cdc = lade_cdc_stationen()
+    zuordnung = ordne_zu(cdc, mos)
+    print(f"{len(zuordnung)} Stationen mit MOSMIX- und Messdaten zugeordnet.")
+
+    print("Lade Messungen ...")
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        beob = dict(ex.map(lade_beobachtung, zuordnung.keys()))
+
+    zeilen = []
+    for pfad in laeufe:
+        lauf = pfad.name[9:19]
+        tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=VORLAUF_TAGE)).date()
+        tag_s = tag.strftime("%Y%m%d")
+        fc = lade_lauf(pfad)
+        n = 0
+        for cid, mid in zuordnung.items():
+            obs = beob.get(cid, {}).get(tag_s)
+            if not obs or mid not in fc:
+                continue
+            vh = vorhersage_tag(fc[mid], tag)
+            for g in GROESSEN:
+                if g in vh and g in obs:
+                    zeilen.append((tag.isoformat(), lauf, cid, mid, g, round(vh[g], 2), obs[g]))
+                    n += 1
+        print(f"Lauf {lauf} -> {tag}: {n} Paare")
+
+    with open(DATEN / "verifikation.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["datum", "lauf", "station_cdc", "station_mosmix", "groesse",
+                    "vorhersage", "messung", "differenz"])
+        for z in zeilen:
+            w.writerow(list(z) + [round(z[5] - z[6], 2)])
+
+    baue_karte(zeilen, cdc, zuordnung)
+    print(f"Fertig: {len(zeilen)} Paare. Karte: {BASIS / 'karte.html'}")
+    return 0
+
+
+def baue_karte(zeilen, cdc, zuordnung):
+    if not zeilen:
+        print("Noch keine Paare, Karte wird nicht neu geschrieben.")
+        return
+    benutzt = sorted({z[2] for z in zeilen})
+    idx = {cid: i for i, cid in enumerate(benutzt)}
+    stationen = [[cid, cdc[cid]["name"], cdc[cid]["land"], round(cdc[cid]["lat"], 4),
+                  round(cdc[cid]["lon"], 4), cdc[cid]["hoehe"], zuordnung[cid]] for cid in benutzt]
+    werte = {}
+    for tag, lauf, cid, mid, g, vh, ob in zeilen:
+        werte.setdefault(g, {}).setdefault(tag, []).append([idx[cid], vh, ob])
+    tage = sorted({z[0] for z in zeilen})
+    laeufe = {z[0]: z[1] for z in zeilen}
+    daten = {
+        "erstellt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "stationen": stationen,
+        "groessen": {g: {"titel": v[0], "einheit": v[1], "klasse": v[2]} for g, v in GROESSEN.items()},
+        "tage": tage, "laeufe": laeufe, "werte": werte,
+    }
+    vorlage = (BASIS / "karte_vorlage.html").read_text(encoding="utf-8")
+    bl = (BASIS / "bl_paths.json").read_text(encoding="utf-8")
+    html = vorlage.replace("/*DATEN*/null", json.dumps(daten, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*BL*/null", bl)
+    (BASIS / "karte.html").write_text(html, encoding="utf-8")
+    # Kopie für die Webseite (GitHub Pages, Ordner docs/)
+    (BASIS / "docs").mkdir(exist_ok=True)
+    (BASIS / "docs" / "index.html").write_text(html, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

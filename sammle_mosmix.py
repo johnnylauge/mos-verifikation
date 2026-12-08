@@ -1,0 +1,185 @@
+"""
+Sammelt MOSMIX_L-Läufe des DWD (opendata.dwd.de) für Stationen in Deutschland.
+
+MOSMIX hat kein Archiv: Der DWD hält nur die letzten Läufe vor. Dieses Skript
+muss deshalb täglich laufen. Es lädt jeden Lauf mit einer der in LAUF_STUNDEN
+genannten Startzeiten, der noch nicht gespeichert ist, und legt pro Lauf eine
+kompakte Datei unter daten/mosmix/ ab.
+
+Nur Python-Standardbibliothek, keine weiteren Pakete nötig.
+Aufruf:  python sammle_mosmix.py
+"""
+import gzip
+import csv
+import io
+import math
+import re
+import sys
+import time
+import zipfile
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+BASIS = Path(__file__).resolve().parent
+ZIEL = BASIS / "daten" / "mosmix"
+URL = "https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_L/all_stations/kml/"
+
+# Annahme: Für die Folgetagsvorhersage zählt der 09-UTC-Lauf des Vortags.
+# Weitere Läufe (03, 15, 21) können hier ergänzt werden.
+LAUF_STUNDEN = {"09"}
+
+# Nur diese Elemente werden gespeichert (alle weiteren MOSMIX-Größen verworfen)
+ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1"]
+
+# Vorhersagezeitraum, der gespeichert wird (Stunden nach Laufbeginn)
+MAX_STUNDEN = 48
+
+# grober Rahmen um Deutschland (lon_min, lon_max, lat_min, lat_max)
+BOX = (5.5, 15.5, 47.0, 55.2)
+
+NS_KML = "{http://www.opengis.net/kml/2.2}"
+NS_DWD = "{https://opendata.dwd.de/weather/lib/pointforecast_dwd_extension_V1_0.xsd}"
+
+
+def hole(url, versuche=3):
+    for i in range(versuche):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "mos-verifikation/1.0"})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return r.read()
+        except Exception as e:  # noqa
+            if i == versuche - 1:
+                raise
+            print(f"  Fehler ({e}), neuer Versuch ...")
+            time.sleep(10)
+
+
+def verfuegbare_laeufe():
+    html = hole(URL).decode("utf-8", "replace")
+    namen = sorted(set(re.findall(r"MOSMIX_L_(\d{10})\.kmz", html)))
+    return namen
+
+
+KL_STATIONEN = ("https://opendata.dwd.de/climate_environment/CDC/observations_germany/"
+                "climate/daily/kl/recent/KL_Tageswerte_Beschreibung_Stationen.txt")
+
+
+def messstationen():
+    """Koordinaten der aktiven DWD-Klimastationen (nur MOSMIX-Punkte in deren Nähe werden gespeichert)."""
+    try:
+        roh = hole(KL_STATIONEN)
+    except Exception as e:  # noqa
+        print("  Stationsliste nicht ladbar, speichere alle Punkte:", e)
+        return None
+    try:
+        text = roh.decode("utf-8")
+    except UnicodeDecodeError:
+        text = roh.decode("latin-1")
+    grenze = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y%m%d")
+    out = []
+    for zeile in text.splitlines()[2:]:
+        p = zeile.split()
+        if len(p) >= 9 and p[0].isdigit() and p[2] >= grenze:
+            out.append((float(p[4]), float(p[5])))
+    return out
+
+
+def nahe(lat, lon, stationen, km=3.5):
+    if stationen is None:
+        return True
+    k = math.cos(math.radians(lat))
+    for slat, slon in stationen:
+        dy = (slat - lat) * 111.2
+        dx = (slon - lon) * 111.2 * k
+        if dx * dx + dy * dy <= km * km:
+            return True
+    return False
+
+
+def lese_kmz(daten, mess=None):
+    zf = zipfile.ZipFile(io.BytesIO(daten))
+    kml_name = [n for n in zf.namelist() if n.lower().endswith(".kml")][0]
+    zeiten, ausgabe, issue = None, None, None
+    stationen = []
+    zeilen = []
+    with zf.open(kml_name) as f:
+        for ev, el in ET.iterparse(f, events=("end",)):
+            tag = el.tag
+            if tag == NS_DWD + "IssueTime":
+                issue = el.text.strip()
+            elif tag == NS_DWD + "ForecastTimeSteps":
+                zeiten = [t.text.strip() for t in el.findall(NS_DWD + "TimeStep")]
+                el.clear()
+            elif tag == NS_KML + "Placemark":
+                sid = el.findtext(NS_KML + "name").strip()
+                name = (el.findtext(NS_KML + "description") or "").strip()
+                koord = el.find(NS_KML + "Point/" + NS_KML + "coordinates").text.strip()
+                lon, lat, hoehe = (float(x) for x in koord.split(","))
+                if BOX[0] <= lon <= BOX[1] and BOX[2] <= lat <= BOX[3] and nahe(lat, lon, mess):
+                    werte = {}
+                    for fc in el.iter(NS_DWD + "Forecast"):
+                        e = fc.get(NS_DWD + "elementName")
+                        if e in ELEMENTE:
+                            werte[e] = fc.findtext(NS_DWD + "value").split()
+                    stationen.append((sid, name, lat, lon, hoehe))
+                    zeilen.append((sid, werte))
+                el.clear()
+    return issue, zeiten, stationen, zeilen
+
+
+def speichere(lauf, issue, zeiten, stationen, zeilen):
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    t0 = datetime.strptime(lauf, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+    grenze = t0 + timedelta(hours=MAX_STUNDEN)
+    idx = [i for i, t in enumerate(zeiten)
+           if datetime.fromisoformat(t.replace("Z", "+00:00")) <= grenze]
+    pfad = ZIEL / f"MOSMIX_L_{lauf}.csv.gz"
+    with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["station", "zeit"] + ELEMENTE)
+        for sid, werte in zeilen:
+            for i in idx:
+                reihe = []
+                for e in ELEMENTE:
+                    v = werte.get(e)
+                    reihe.append("" if v is None or v[i] == "-" else v[i])
+                w.writerow([sid, zeiten[i][:16]] + reihe)
+    # Stationsliste (wird bei jedem Lauf aktualisiert)
+    with open(BASIS / "daten" / "mosmix_stationen.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["station", "name", "lat", "lon", "hoehe"])
+        w.writerows(stationen)
+    return pfad, len(stationen), len(idx)
+
+
+def main():
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    laeufe = verfuegbare_laeufe()
+    if not laeufe:
+        print("Keine Läufe im Verzeichnis gefunden:", URL)
+        return 1
+    gesucht = [l for l in laeufe if l[-2:] in LAUF_STUNDEN]
+    if not gesucht:
+        print("Kein passender Lauf (", sorted(LAUF_STUNDEN), ") gerade verfügbar. Vorhanden:", laeufe)
+    neu = 0
+    mess = None
+    for lauf in gesucht:
+        if (ZIEL / f"MOSMIX_L_{lauf}.csv.gz").exists():
+            print(f"{lauf}: schon gespeichert")
+            continue
+        print(f"{lauf}: lade ...")
+        if mess is None:
+            mess = messstationen() or []
+        roh = hole(URL + f"MOSMIX_L_{lauf}.kmz")
+        issue, zeiten, stationen, zeilen = lese_kmz(roh, mess or None)
+        pfad, n_st, n_t = speichere(lauf, issue, zeiten, stationen, zeilen)
+        print(f"{lauf}: {n_st} Stationen, {n_t} Termine -> {pfad.name}")
+        neu += 1
+    print(f"Fertig, {neu} neue Läufe gespeichert.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
