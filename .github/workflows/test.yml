@@ -1,4 +1,4 @@
-name: Test Sammlung (ohne Speichern)
+name: Test (ohne Speichern)
 on: workflow_dispatch
 jobs:
   test:
@@ -9,6 +9,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          MOS_ZIEL=/tmp/t/mosmix MOS_LAUF_STUNDEN=03 python sammle_mosmix.py
-          ls -la /tmp/t/mosmix /tmp/t
-          for f in /tmp/t/mosmix/*.gz; do zcat $f | cut -d';' -f1 | sort -u | wc -l; zcat $f | wc -l; done
+          B=https://opendata.dwd.de/weather/nwp
+          for m in icon-d2/grib/06 icon-eu/grib/06; do
+            echo "== $m"; curl -s $B/$m/ | grep -o 'href="[^"]*/"' | tr '\n' ' '; echo
+          done
+          for v in t_2m tmax_2m tmin_2m tot_prec vmax_10m u_10m v_10m dursun hsurf; do
+            echo "== d2 $v"; curl -s $B/icon-d2/grib/06/$v/ | grep -o 'href="[^"]*"' | grep -v '/"' | sed -n '1p;2p;$p'
+            echo "== eu $v"; curl -s $B/icon-eu/grib/06/$v/ | grep -o 'href="[^"]*"' | grep -v '/"' | sed -n '1p;2p;$p'
+          done
+          echo "== d2 count t_2m regular"; curl -s $B/icon-d2/grib/06/t_2m/ | grep -c regular
+          curl -sI $B/icon-d2/grib/06/t_2m/ | head -1
+          pip -q install eccodes numpy && python -c "import eccodes; print('eccodes', eccodes.codes_get_api_version())"
