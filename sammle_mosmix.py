@@ -14,6 +14,7 @@ import csv
 import io
 import math
 import re
+import os
 import sys
 import time
 import zipfile
@@ -23,12 +24,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASIS = Path(__file__).resolve().parent
-ZIEL = BASIS / "daten" / "mosmix"
+ZIEL = Path(os.environ.get("MOS_ZIEL", BASIS / "daten" / "mosmix"))
 URL = "https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_L/all_stations/kml/"
 
 # Annahme: Für die Folgetagsvorhersage zählt der 09-UTC-Lauf des Vortags.
 # Weitere Läufe (03, 15, 21) können hier ergänzt werden.
-LAUF_STUNDEN = {"09"}
+LAUF_STUNDEN = set(os.environ.get("MOS_LAUF_STUNDEN", "09").split(","))
 
 # Nur diese Elemente werden gespeichert (alle weiteren MOSMIX-Größen verworfen)
 ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1"]
@@ -147,7 +148,7 @@ def speichere(lauf, issue, zeiten, stationen, zeilen):
                     reihe.append("" if v is None or v[i] == "-" else v[i])
                 w.writerow([sid, zeiten[i][:16]] + reihe)
     # Stationsliste (wird bei jedem Lauf aktualisiert)
-    with open(BASIS / "daten" / "mosmix_stationen.csv", "w", newline="", encoding="utf-8") as f:
+    with open(ZIEL.parent / "mosmix_stationen.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["station", "name", "lat", "lon", "hoehe"])
         w.writerows(stationen)

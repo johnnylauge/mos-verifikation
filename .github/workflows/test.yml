@@ -1,0 +1,14 @@
+name: Test Sammlung (ohne Speichern)
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          MOS_ZIEL=/tmp/t/mosmix MOS_LAUF_STUNDEN=03 python sammle_mosmix.py
+          ls -la /tmp/t/mosmix /tmp/t
+          for f in /tmp/t/mosmix/*.gz; do zcat $f | cut -d';' -f1 | sort -u | wc -l; zcat $f | wc -l; done
