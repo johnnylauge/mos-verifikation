@@ -36,7 +36,8 @@ jobs:
         run: |
           git config user.name "mosmix-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add daten/mosmix daten/icon-d2 daten/icon-eu daten/mosmix_stationen.csv daten/verifikation.csv karte.html docs 2>/dev/null || true
+          git add -A daten docs
+          if [ -f karte.html ]; then git add karte.html; fi
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Daten $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
