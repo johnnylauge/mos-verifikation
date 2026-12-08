@@ -9,14 +9,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
+          set +e
           B=https://opendata.dwd.de/weather/nwp
-          for m in icon-d2/grib/06 icon-eu/grib/06; do
-            echo "== $m"; curl -s $B/$m/ | grep -o 'href="[^"]*/"' | tr '\n' ' '; echo
-          done
-          for v in t_2m tmax_2m tmin_2m tot_prec vmax_10m u_10m v_10m dursun hsurf; do
-            echo "== d2 $v"; curl -s $B/icon-d2/grib/06/$v/ | grep -o 'href="[^"]*"' | grep -v '/"' | sed -n '1p;2p;$p'
-            echo "== eu $v"; curl -s $B/icon-eu/grib/06/$v/ | grep -o 'href="[^"]*"' | grep -v '/"' | sed -n '1p;2p;$p'
-          done
-          echo "== d2 count t_2m regular"; curl -s $B/icon-d2/grib/06/t_2m/ | grep -c regular
-          curl -sI $B/icon-d2/grib/06/t_2m/ | head -1
-          pip -q install eccodes numpy && python -c "import eccodes; print('eccodes', eccodes.codes_get_api_version())"
+          curl -sL $B/icon-d2/grib/06/ | head -c 1500; echo
+          for m in icon-d2 icon-eu; do for v in t_2m tmax_2m tmin_2m tot_prec vmax_10m dursun hsurf; do
+            echo "== $m $v"; curl -sL $B/$m/grib/06/$v/ | grep -oE '[a-z0-9_-]+\.grib2\.bz2' | sort -u | sed -n '1p;2p;$p'
+            echo "N=$(curl -sL $B/$m/grib/06/$v/ | grep -oE '[a-z0-9_-]+\.grib2\.bz2' | sort -u | wc -l)"
+          done; done
+          pip -q install eccodes numpy; python -c "import eccodes; print('eccodes', eccodes.codes_get_api_version())"
