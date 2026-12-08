@@ -43,7 +43,7 @@ GROESSEN = {
     "rr":   ("Niederschlag (06–06 UTC)", "mm", 2.0, "RSK"),
     "fx":   ("Max. Windböe", "m/s", 2.0, "FX"),
     "ff":   ("Mittlere Windgeschwindigkeit", "m/s", 1.0, "FM"),
-    "sd":   ("Sonnenscheindauer", "h", 1.0, "SDK"),
+    "sd":   ("Sonnenscheindauer (DUETT)", "h", 1.0, "SDK"),
 }
 
 
@@ -218,7 +218,113 @@ def vorhersage_tag(reihe, tag):
     return erg
 
 
+# ---------------------------------------------------------------- ICON
+def icon_tag(reihe, tag, hdiff):
+    """Tageswerte aus ICON-Stundenwerten (gleiche Zeitfenster wie bei MOSMIX).
+    hdiff = Modellhöhe minus Stationshöhe (m) für die Temperatur-Höhenkorrektur."""
+    def t(h):
+        return (datetime(tag.year, tag.month, tag.day) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M")
+
+    def serie(e, a, b):
+        out = []
+        for h in range(a, b + 1):
+            v = zahl(reihe.get(t(h)), e)
+            if v is None:
+                return None
+            out.append(v)
+        return out
+
+    korr = 0.0065 * hdiff  # Standard-Temperaturgradient 0,65 K / 100 m
+    erg = {}
+    s = serie("TMAX_2M", 7, 18)
+    if s:
+        erg["tmax"] = max(s) - 273.15 + korr
+    s = serie("TMIN_2M", -5, 6)
+    if s:
+        erg["tmin"] = min(s) - 273.15 + korr
+    s = serie("T_2M", 1, 24)
+    if s:
+        erg["tmit"] = sum(s) / len(s) - 273.15 + korr
+    a, b = zahl(reihe.get(t(6)), "TOT_PREC"), zahl(reihe.get(t(30)), "TOT_PREC")
+    if a is not None and b is not None:
+        erg["rr"] = max(0.0, b - a)
+    s = serie("VMAX_10M", 1, 24)
+    if s:
+        erg["fx"] = max(s)
+    return erg
+
+
+def lade_icon_hoehen(modell):
+    pfad = DATEN / modell / "punkte.csv"
+    if not pfad.exists():
+        return {}
+    with open(pfad, encoding="utf-8") as f:
+        return {r["station"]: float(r["hoehe_modell"]) - float(r["hoehe_station"])
+                for r in csv.DictReader(f, delimiter=";")}
+
+
+# ---------------------------------------------------------------- DUETT (Sonnenschein)
+DUETT_URL = ("https://opendata.dwd.de/climate_environment/CDC/derived_germany/climate/"
+             "hourly/duett/sunshine_duration/recent/")
+
+
+def duett_zuordnung(cdc_ids, cdc):
+    roh = hole(DUETT_URL + "sd_duett_Beschreibung_Stationen.txt")
+    if roh is None:
+        return {}
+    try:
+        text = roh.decode("utf-8")
+    except UnicodeDecodeError:
+        text = roh.decode("latin-1")
+    duett = []
+    for zeile in text.splitlines()[2:]:
+        p = zeile.split()
+        if len(p) >= 7 and p[0].isdigit():
+            duett.append((p[0], float(p[4]), float(p[5])))
+    out = {}
+    for cid in cdc_ids:
+        c = cdc[cid]
+        best = min(duett, key=lambda d: abstand_km(c["lat"], c["lon"], d[1], d[2]), default=None)
+        if best and abstand_km(c["lat"], c["lon"], best[1], best[2]) <= 1.0:
+            out[cid] = best[0]
+    return out
+
+
+def lade_duett(paar):
+    cid, did = paar
+    OBS_DIR.mkdir(parents=True, exist_ok=True)
+    pfad = OBS_DIR / f"DUETT_{did}.zip"
+    if not pfad.exists() or time.time() - pfad.stat().st_mtime > 6 * 3600:
+        roh = hole(DUETT_URL + f"stundenwerte_duett_SD_{did}_akt.zip")
+        if roh is None:
+            return cid, {}
+        pfad.write_bytes(roh)
+    zf = zipfile.ZipFile(pfad)
+    name = [n for n in zf.namelist() if n.startswith("produkt")][0]
+    stunden = {}
+    for zeile in zf.read(name).decode("latin-1").splitlines()[1:]:
+        t = [x.strip() for x in zeile.split(";")]
+        if len(t) >= 4:
+            try:
+                v = float(t[3])
+            except ValueError:
+                continue
+            if v > -998:
+                stunden[t[1]] = v
+    # Tagessumme: Stunden 01–24 UTC (wie MOSMIX SunD1), in Stunden
+    tage = {}
+    for k in {k[:8] for k in stunden}:
+        d = datetime.strptime(k, "%Y%m%d")
+        werte = [stunden.get((d + timedelta(hours=h)).strftime("%Y%m%d%H")) for h in range(1, 25)]
+        if all(w is not None for w in werte):
+            tage[k] = sum(werte) / 60.0
+    return cid, tage
+
+
 # ---------------------------------------------------------------- Hauptteil
+MODELLE = ["MOSMIX", "ICON-D2", "ICON-EU"]
+
+
 def main():
     laeufe = sorted(MOS_DIR.glob("MOSMIX_L_*.csv.gz"))
     if not laeufe:
@@ -233,31 +339,57 @@ def main():
     print("Lade Messungen ...")
     with ThreadPoolExecutor(max_workers=8) as ex:
         beob = dict(ex.map(lade_beobachtung, zuordnung.keys()))
+    # Sonnenscheindauer aus DUETT (Satellit + Boden) statt Stationsmessung SDK
+    try:
+        dz = duett_zuordnung(zuordnung.keys(), cdc)
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            sonne = dict(ex.map(lade_duett, dz.items()))
+        print(f"DUETT-Sonnenschein für {len(dz)} Stationen.")
+        for cid, b in beob.items():
+            for tag_s in b:
+                b[tag_s].pop("sd", None)
+            for tag_s, v in sonne.get(cid, {}).items():
+                b.setdefault(tag_s, {})["sd"] = v
+    except Exception as e:  # noqa
+        print("DUETT nicht verfügbar, nutze SDK:", e)
 
     zeilen = []
+
+    def paare(modell, lauf, tag, cid, sid, vh):
+        obs = beob.get(cid, {}).get(tag.strftime("%Y%m%d"))
+        if not obs:
+            return 0
+        n = 0
+        for g in GROESSEN:
+            if g in vh and g in obs:
+                zeilen.append((modell, tag.isoformat(), lauf, cid, sid, g, round(vh[g], 2), obs[g]))
+                n += 1
+        return n
+
     for pfad in laeufe:
         lauf = pfad.name[9:19]
         tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=VORLAUF_TAGE)).date()
-        tag_s = tag.strftime("%Y%m%d")
         fc = lade_lauf(pfad)
-        n = 0
-        for cid, mid in zuordnung.items():
-            obs = beob.get(cid, {}).get(tag_s)
-            if not obs or mid not in fc:
-                continue
-            vh = vorhersage_tag(fc[mid], tag)
-            for g in GROESSEN:
-                if g in vh and g in obs:
-                    zeilen.append((tag.isoformat(), lauf, cid, mid, g, round(vh[g], 2), obs[g]))
-                    n += 1
-        print(f"Lauf {lauf} -> {tag}: {n} Paare")
+        n = sum(paare("MOSMIX", lauf, tag, cid, mid, vorhersage_tag(fc[mid], tag))
+                for cid, mid in zuordnung.items() if mid in fc)
+        print(f"MOSMIX {lauf} -> {tag}: {n} Paare")
+
+    for modell in ("icon-d2", "icon-eu"):
+        hoehen = lade_icon_hoehen(modell)
+        for pfad in sorted((DATEN / modell).glob("*.csv.gz")):
+            lauf = pfad.name[-17:-7]
+            tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=VORLAUF_TAGE)).date()
+            fc = lade_lauf(pfad)
+            n = sum(paare(modell.upper(), lauf, tag, cid, cid, icon_tag(fc[cid], tag, hoehen.get(cid, 0.0)))
+                    for cid in zuordnung if cid in fc)
+            print(f"{modell.upper()} {lauf} -> {tag}: {n} Paare")
 
     with open(DATEN / "verifikation.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["datum", "lauf", "station_cdc", "station_mosmix", "groesse",
+        w.writerow(["modell", "datum", "lauf", "station_cdc", "station_modell", "groesse",
                     "vorhersage", "messung", "differenz"])
         for z in zeilen:
-            w.writerow(list(z) + [round(z[5] - z[6], 2)])
+            w.writerow(list(z) + [round(z[6] - z[7], 2)])
 
     baue_karte(zeilen, cdc, zuordnung)
     print(f"Fertig: {len(zeilen)} Paare. Karte: {BASIS / 'karte.html'}")
@@ -268,19 +400,21 @@ def baue_karte(zeilen, cdc, zuordnung):
     if not zeilen:
         print("Noch keine Paare, Karte wird nicht neu geschrieben.")
         return
-    benutzt = sorted({z[2] for z in zeilen})
+    benutzt = sorted({z[3] for z in zeilen})
     idx = {cid: i for i, cid in enumerate(benutzt)}
     stationen = [[cid, cdc[cid]["name"], cdc[cid]["land"], round(cdc[cid]["lat"], 4),
-                  round(cdc[cid]["lon"], 4), cdc[cid]["hoehe"], zuordnung[cid]] for cid in benutzt]
+                  round(cdc[cid]["lon"], 4), cdc[cid]["hoehe"], zuordnung.get(cid, "")] for cid in benutzt]
     werte = {}
-    for tag, lauf, cid, mid, g, vh, ob in zeilen:
-        werte.setdefault(g, {}).setdefault(tag, []).append([idx[cid], vh, ob])
-    tage = sorted({z[0] for z in zeilen})
-    laeufe = {z[0]: z[1] for z in zeilen}
+    laeufe = {}
+    for modell, tag, lauf, cid, sid, g, vh, ob in zeilen:
+        werte.setdefault(modell, {}).setdefault(g, {}).setdefault(tag, []).append([idx[cid], vh, ob])
+        laeufe.setdefault(modell, {})[tag] = lauf
+    tage = sorted({z[1] for z in zeilen})
     daten = {
         "erstellt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "stationen": stationen,
         "groessen": {g: {"titel": v[0], "einheit": v[1], "klasse": v[2]} for g, v in GROESSEN.items()},
+        "modelle": [m for m in MODELLE if m in werte],
         "tage": tage, "laeufe": laeufe, "werte": werte,
     }
     vorlage = (BASIS / "karte_vorlage.html").read_text(encoding="utf-8")
