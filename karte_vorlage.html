@@ -263,7 +263,7 @@ function zeichneVerlauf(){
   const blTxt=vBL.size?[...vBL].join(', '):'alle Bundesländer';
   document.getElementById('vsub').textContent=`${selM.value} · ${m.titel} · Messung minus Vorhersage in ${m.einheit} · ${blTxt}`+(aktiv!=null?` · hervorgehoben: ${ST[aktiv][1]}`:'');
   document.getElementById('vlegst').style.display=aktiv!=null?'':'none';
-  const tagDaten=tage.map(t=>((W()[g]||{})[t]||[]).filter(([i])=>!vBL.size||vBL.has(blk(i))||i===aktiv).map(([i,vh,ob])=>({i,d:ob-vh})));
+  const tagDaten=tage.map(t=>((W()[g]||{})[t]||[]).filter(([i])=>!vBL.size||vBL.has(blk(i))||i===aktiv).map(([i,vh,ob])=>({i,d:ob-vh,ex:!!vBL.size&&!vBL.has(blk(i))})));
   // Achsen
   const dpr=window.devicePixelRatio||1, W_=cv.clientWidth, H=cv.clientHeight;
   cv.width=W_*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W_,H);
@@ -279,14 +279,14 @@ function zeichneVerlauf(){
   tage.forEach((t,k)=>{ if((tage.length-1-k)%jede===0){c.fillStyle=css('--fg2');c.fillText(t.slice(8,10)+'.'+t.slice(5,7)+'.',X(k),H-B+8)} });
   // Punkte je Station
   const bw=pw/tage.length, jit=Math.min(bw*0.35,10);
-  tagDaten.forEach((ps,k)=>ps.forEach(p=>{
+  tagDaten.forEach((ps,k)=>ps.filter(p=>!p.ex).forEach(p=>{
     const h=((p.i*2654435761)>>>0)%1000/1000-0.5;
     c.globalAlpha=.45; c.fillStyle=css(DIV[klasseDiv(Math.max(-ymax,Math.min(ymax,p.d)),s)]);
     c.beginPath(); c.arc(X(k)+h*2*jit, Y(Math.max(-ymax,Math.min(ymax,p.d))), 2.6, 0, 7); c.fill();
   }));
   c.globalAlpha=1;
   // Tagesmittel
-  const mittel=tagDaten.map(ps=>ps.length?{n:ps.length,b:ps.reduce((a,p)=>a+p.d,0)/ps.length,mae:ps.reduce((a,p)=>a+Math.abs(p.d),0)/ps.length}:null);
+  const mittel=tagDaten.map(ps=>ps.filter(p=>!p.ex)).map(ps=>ps.length?{n:ps.length,b:ps.reduce((a,p)=>a+p.d,0)/ps.length,mae:ps.reduce((a,p)=>a+Math.abs(p.d),0)/ps.length}:null);
   c.strokeStyle=css('--fg'); c.lineWidth=2; c.beginPath(); let an=false;
   mittel.forEach((mm,k)=>{ if(!mm){an=false;return} const x=X(k),y=Y(mm.b); an?c.lineTo(x,y):c.moveTo(x,y); an=true; }); c.stroke();
   mittel.forEach((mm,k)=>{ if(!mm) return; c.fillStyle=css('--fg'); c.beginPath(); c.arc(X(k),Y(mm.b),3.5,0,7); c.fill(); });
