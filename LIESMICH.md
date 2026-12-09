@@ -10,7 +10,7 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
   bzw. `daten/icon-eu/` (benötigt numpy und eccodes). Temperatur wird mit 0,65 K/100 m höhenkorrigiert.
 - Sonnenscheindauer wird gegen DUETT (DWD, Satellit + Boden, Pseudo-Stationswerte) geprüft.
 - `verifiziere.py` holt die DWD-Tageswerte (KL, recent, ca. 500 Tage Archiv), ordnet Stationen über
-  Koordinaten zu (max. 3 km, 100 m Höhenunterschied), bildet Vorhersage minus Messung und schreibt
+  Koordinaten zu (max. 3 km, 100 m Höhenunterschied), bildet Messung minus Vorhersage (negativ = kälter/weniger als vorhergesagt) und schreibt
   `daten/verifikation.csv`, `karte.html` und `docs/index.html` (Webseite).
 - `.github/workflows/sammeln.yml`: täglich 10:47, 13:17 und 19:17 UTC, auch manuell startbar.
 - `taeglich.bat`: dasselbe lokal unter Windows.

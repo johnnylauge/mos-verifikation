@@ -387,9 +387,9 @@ def main():
     with open(DATEN / "verifikation.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["modell", "datum", "lauf", "station_cdc", "station_modell", "groesse",
-                    "vorhersage", "messung", "differenz"])
+                    "vorhersage", "messung", "differenz_messung_minus_vorhersage"])
         for z in zeilen:
-            w.writerow(list(z) + [round(z[6] - z[7], 2)])
+            w.writerow(list(z) + [round(z[7] - z[6], 2)])  # Messung minus Vorhersage
 
     baue_karte(zeilen, cdc, zuordnung)
     print(f"Fertig: {len(zeilen)} Paare. Karte: {BASIS / 'karte.html'}")
