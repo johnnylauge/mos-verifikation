@@ -425,6 +425,8 @@ def baue_karte(zeilen, cdc, zuordnung):
     # Kopie für die Webseite (GitHub Pages, Ordner docs/)
     (BASIS / "docs").mkdir(exist_ok=True)
     (BASIS / "docs" / "index.html").write_text(html, encoding="utf-8")
+    # und im Hauptordner, falls Pages auf "/ (root)" steht
+    (BASIS / "index.html").write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

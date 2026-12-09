@@ -37,7 +37,7 @@ jobs:
           git config user.name "mosmix-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A daten docs
-          if [ -f karte.html ]; then git add karte.html; fi
+          for f in karte.html index.html; do if [ -f $f ]; then git add $f; fi; done
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Daten $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
