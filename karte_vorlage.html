@@ -49,6 +49,21 @@ tbody tr:hover{background:var(--card)}
 .tabwrap{max-height:430px;overflow:auto}
 .note{color:var(--fg2);font-size:12px;margin-top:14px}
 .leer{padding:40px;color:var(--fg2)}
+#verlauf{padding:8px 20px 28px;border-top:1px solid var(--line)}
+#verlauf h2{font-size:16px;margin:14px 0 4px}
+.vsub{color:var(--fg2);font-size:13px;margin-bottom:10px}
+.vfilter{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:5px 11px;border:0;background:var(--bg);color:var(--fg);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.an{background:var(--fg);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer}
+.chips button.an{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#vwrap{position:relative}
+#vcanvas{width:100%;height:320px;display:block}
+.vleg{display:flex;gap:18px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
+.vleg i{display:inline-block;vertical-align:middle;margin-right:5px}
 </style>
 </head>
 <body>
@@ -80,6 +95,16 @@ tbody tr:hover{background:var(--card)}
     <div class="note" id="note"></div>
   </div>
 </main>
+<section id="verlauf">
+  <h2>Zeitlicher Verlauf</h2>
+  <div class="vsub" id="vsub"></div>
+  <div class="vfilter">
+    <div class="seg" id="vzeit"></div>
+    <div class="chips" id="vbl"></div>
+  </div>
+  <div id="vwrap"><canvas id="vcanvas"></canvas></div>
+  <div class="vleg"><span><i style="width:8px;height:8px;border-radius:50%;background:var(--d1);opacity:.6"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--d5);opacity:.6"></i>einzelne Stationen</span><span><i style="width:18px;height:2px;background:var(--fg)"></i>Tagesmittel (Bias)</span><span id="vlegst" style="display:none"><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)"></i>ausgewählte Station</span></div>
+</section>
 <div id="tip"></div>
 <script>
 const D = /*DATEN*/null;
@@ -155,6 +180,7 @@ function zeichne(){
   if(a==='tag') rows.forEach(r=>{n++;sb+=r.d;sa+=Math.abs(r.d);sq+=r.d*r.d});
   else for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[])){const d=ob-vh;n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
   vergleich(g,a,u);
+  if(typeof zeichneVerlauf==="function"&&vGeo!==undefined) zeichneVerlauf();
   const tiles=[['Paare',n?n.toLocaleString('de-DE'):'–'],['Bias',n?fmt(sb/n,2)+' '+u:'–'],['MAE',n?fmtU(sa/n,2)+' '+u:'–'],['RMSE',n?fmtU(Math.sqrt(sq/n),2)+' '+u:'–']];
   document.getElementById('tiles').innerHTML=tiles.map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   // Legende
@@ -215,6 +241,74 @@ document.getElementById('nach').onclick=()=>schritt(1);
 [selG,selA,selT].forEach(s=>s.onchange=zeichne);
 selM.onchange=()=>{fuelleG();zeichne()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',zeichne);
+// ---------------------------------------------------------------- Verlauf
+let vTage=28; const vBL=new Set();
+const BLL=Object.values(BLK);
+(function(){
+  const z=document.getElementById('vzeit');
+  [7,14,28,60,90].forEach(t=>{const b=document.createElement('button');b.textContent=t+' Tage';b.onclick=()=>{vTage=t;zeichneVerlauf()};b.dataset.t=t;z.appendChild(b)});
+  const c=document.getElementById('vbl');
+  const alle=document.createElement('button');alle.textContent='Alle';alle.dataset.k='';alle.onclick=()=>{vBL.clear();zeichneVerlauf()};c.appendChild(alle);
+  const vorhanden=new Set(ST.map((_,i)=>blk(i)));
+  BLL.filter(k=>vorhanden.has(k)).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.dataset.k=k;b.onclick=()=>{vBL.has(k)?vBL.delete(k):vBL.add(k);zeichneVerlauf()};c.appendChild(b)});
+})();
+const cv=document.getElementById('vcanvas');
+let vGeo=null;
+function zeichneVerlauf(){
+  document.querySelectorAll('#vzeit button').forEach(b=>b.classList.toggle('an',+b.dataset.t===vTage));
+  document.querySelectorAll('#vbl button').forEach(b=>b.classList.toggle('an',b.dataset.k===''?vBL.size===0:vBL.has(b.dataset.k)));
+  const g=selG.value, m=D.groessen[g], s=m.klasse;
+  const letzter=D.tage.length?new Date(D.tage[D.tage.length-1]+'T12:00Z'):new Date();
+  const tage=[]; for(let k=vTage-1;k>=0;k--){const d=new Date(letzter);d.setUTCDate(d.getUTCDate()-k);tage.push(d.toISOString().slice(0,10))}
+  const blTxt=vBL.size?[...vBL].join(', '):'alle Bundesländer';
+  document.getElementById('vsub').textContent=`${selM.value} · ${m.titel} · Messung minus Vorhersage in ${m.einheit} · ${blTxt}`+(aktiv!=null?` · hervorgehoben: ${ST[aktiv][1]}`:'');
+  document.getElementById('vlegst').style.display=aktiv!=null?'':'none';
+  const tagDaten=tage.map(t=>((W()[g]||{})[t]||[]).filter(([i])=>!vBL.size||vBL.has(blk(i))||i===aktiv).map(([i,vh,ob])=>({i,d:ob-vh})));
+  // Achsen
+  const dpr=window.devicePixelRatio||1, W_=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W_*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W_,H);
+  const L=48,R=12,T=10,B=28, pw=W_-L-R, ph=H-T-B;
+  let ymax=s*3; tagDaten.flat().forEach(p=>{ymax=Math.max(ymax,Math.abs(p.d))}); ymax=Math.min(ymax,s*8);
+  const schritt=[0.5,1,2,2.5,5,10,20].find(x=>ymax/x<=5)||ymax/4; ymax=Math.ceil(ymax/schritt)*schritt;
+  const X=k=>L+(tage.length===1?pw/2:(k+0.5)*pw/tage.length), Y=v=>T+ph/2-v/ymax*ph/2;
+  c.font='11px system-ui,sans-serif'; c.fillStyle=css('--fg2'); c.strokeStyle=css('--line'); c.lineWidth=1; c.textAlign='right'; c.textBaseline='middle';
+  for(let v=-ymax;v<=ymax+1e-9;v+=schritt){const y=Math.round(Y(v))+.5;c.globalAlpha=v===0?1:.6;c.beginPath();c.moveTo(L,y);c.lineTo(W_-R,y);c.stroke();c.globalAlpha=1;c.fillText((v>0?'+':v<0?'−':'')+Math.abs(+v.toFixed(2)),L-6,y)}
+  c.strokeStyle=css('--fg2'); c.lineWidth=1.2; c.beginPath(); c.moveTo(L,Math.round(Y(0))+.5); c.lineTo(W_-R,Math.round(Y(0))+.5); c.stroke();
+  c.textAlign='center'; c.textBaseline='top';
+  const jede=Math.ceil(tage.length/10);
+  tage.forEach((t,k)=>{ if((tage.length-1-k)%jede===0){c.fillStyle=css('--fg2');c.fillText(t.slice(8,10)+'.'+t.slice(5,7)+'.',X(k),H-B+8)} });
+  // Punkte je Station
+  const bw=pw/tage.length, jit=Math.min(bw*0.35,10);
+  tagDaten.forEach((ps,k)=>ps.forEach(p=>{
+    const h=((p.i*2654435761)>>>0)%1000/1000-0.5;
+    c.globalAlpha=.45; c.fillStyle=css(DIV[klasseDiv(Math.max(-ymax,Math.min(ymax,p.d)),s)]);
+    c.beginPath(); c.arc(X(k)+h*2*jit, Y(Math.max(-ymax,Math.min(ymax,p.d))), 2.6, 0, 7); c.fill();
+  }));
+  c.globalAlpha=1;
+  // Tagesmittel
+  const mittel=tagDaten.map(ps=>ps.length?{n:ps.length,b:ps.reduce((a,p)=>a+p.d,0)/ps.length,mae:ps.reduce((a,p)=>a+Math.abs(p.d),0)/ps.length}:null);
+  c.strokeStyle=css('--fg'); c.lineWidth=2; c.beginPath(); let an=false;
+  mittel.forEach((mm,k)=>{ if(!mm){an=false;return} const x=X(k),y=Y(mm.b); an?c.lineTo(x,y):c.moveTo(x,y); an=true; }); c.stroke();
+  mittel.forEach((mm,k)=>{ if(!mm) return; c.fillStyle=css('--fg'); c.beginPath(); c.arc(X(k),Y(mm.b),3.5,0,7); c.fill(); });
+  // ausgewählte Station
+  if(aktiv!=null){ c.strokeStyle=css('--fg'); c.lineWidth=2;
+    tagDaten.forEach((ps,k)=>ps.filter(p=>p.i===aktiv).forEach(p=>{c.beginPath();c.arc(X(k),Y(Math.max(-ymax,Math.min(ymax,p.d))),5.5,0,7);c.stroke()})); }
+  if(!tagDaten.some(ps=>ps.length)){c.fillStyle=css('--fg2');c.textAlign='center';c.textBaseline='middle';c.font='13px system-ui,sans-serif';c.fillText('Für diesen Zeitraum noch keine Daten.',L+pw/2,T+ph/2-20)}
+  vGeo={tage,mittel,tagDaten,X,L,R,W_,pw,u:m.einheit};
+}
+cv.addEventListener('mousemove',e=>{
+  if(!vGeo) return; const r=cv.getBoundingClientRect(), x=e.clientX-r.left;
+  const k=Math.max(0,Math.min(vGeo.tage.length-1,Math.floor((x-vGeo.L)/vGeo.pw*vGeo.tage.length)));
+  const mm=vGeo.mittel[k], t=vGeo.tage[k], tip=document.getElementById('tip');
+  let st=''; if(aktiv!=null){const p=vGeo.tagDaten[k].find(p=>p.i===aktiv); if(p) st=`<div class="r"><span>${ST[aktiv][1]}</span><span>${fmt(p.d)} ${vGeo.u}</span></div>`}
+  tip.innerHTML=`<b>${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</b>`+
+    (mm?`<div class="r"><span>Stationen</span><span>${mm.n}</span></div><div class="r"><span>Bias</span><span>${fmt(mm.b,2)} ${vGeo.u}</span></div><div class="r"><span>MAE</span><span>${fmtU(mm.mae,2)} ${vGeo.u}</span></div>`:'<div class="r"><span>keine Daten</span><span></span></div>')+st;
+  tip.style.display='block'; const w=tip.offsetWidth; let tx=e.clientX+14; if(tx+w>innerWidth-8) tx=e.clientX-w-14;
+  tip.style.left=tx+'px'; tip.style.top=(e.clientY+14)+'px';
+});
+cv.addEventListener('mouseleave',()=>{document.getElementById('tip').style.display='none'});
+addEventListener('resize',()=>zeichneVerlauf());
+
 zeichne();
 </script>
 </body>
