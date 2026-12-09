@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -33,7 +35,7 @@ jobs:
         id: pruefen
         run: |
           neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu | wc -l)
-          letzte=$(git log -1 --format=%ct -- daten/verifikation.csv || echo 0)
+          letzte=$(git log -1 --format=%ct -- daten/verifikation.csv 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
           if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
