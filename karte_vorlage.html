@@ -8,9 +8,13 @@
 :root{--bg:#ffffff;--fg:#191919;--fg2:#666;--line:#d6d6d6;--land:#f3f3f1;--landline:#c4c4c4;--card:#fafafa;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#b4b4b4;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
 --s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96}
-@media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#242424;--landline:#4a4a4a;--card:#202020;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#242424;--landline:#4a4a4a;--card:#202020;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#8a8a8a;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
 --s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75)}}
+:root[data-theme=dark]{--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#242424;--landline:#4a4a4a;--card:#202020;
+--d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#8a8a8a;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
+--s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75)}
+.themebtn{margin-left:auto;align-self:flex-end}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 header{padding:16px 20px 4px}
@@ -68,7 +72,7 @@ tbody tr:hover{background:var(--card)}
 </head>
 <body>
 <header>
-  <h1>Verifikation MOSMIX, ICON-D2, ICON-EU: Messung minus Vorhersage</h1>
+  <div style="display:flex;gap:12px;align-items:flex-start"><h1 style="flex:1">Verifikation MOSMIX, ICON-D2, ICON-EU: Messung minus Vorhersage</h1><button class="nav themebtn" id="thema" title="Hell/Dunkel umschalten"></button></div>
   <div class="sub" id="untertitel"></div>
 </header>
 <div class="filter">
@@ -308,6 +312,16 @@ cv.addEventListener('mousemove',e=>{
 });
 cv.addEventListener('mouseleave',()=>{document.getElementById('tip').style.display='none'});
 addEventListener('resize',()=>zeichneVerlauf());
+
+// ---------------------------------------------------------------- Hell/Dunkel
+(function(){
+  const btn=document.getElementById('thema'), modi=['auto','light','dark'], txt={auto:'◐ Automatisch',light:'☀ Hell',dark:'☾ Dunkel'};
+  let m=localStorage.getItem('thema')||'auto';
+  function setze(){ if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
+    btn.textContent=txt[m]; localStorage.setItem('thema',m); }
+  setze();
+  btn.onclick=()=>{ m=modi[(modi.indexOf(m)+1)%3]; setze(); zeichne(); };
+})();
 
 zeichne();
 </script>
