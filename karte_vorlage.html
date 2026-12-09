@@ -82,6 +82,7 @@ tbody tr:hover{background:var(--card)}
   <label id="lblT">Tag<select id="selT"></select></label>
   <button class="nav" id="vor" title="Vorheriger Tag">◀</button>
   <button class="nav" id="nach" title="Nächster Tag">▶</button>
+  <label style="flex-basis:100%">Bundesland (eins oder mehrere, wirkt auf Karte, Tabellen und Verlauf)<div class="chips" id="vbl"></div></label>
 </div>
 <main>
   <div><svg id="karte" viewBox="0 0 627 820" role="img" aria-label="Deutschlandkarte mit Stationen"></svg></div>
@@ -100,7 +101,6 @@ tbody tr:hover{background:var(--card)}
   <div class="vsub" id="vsub"></div>
   <div class="vfilter">
     <div class="seg" id="vzeit"></div>
-    <div class="chips" id="vbl"></div>
   </div>
   <div id="vwrap"><canvas id="vcanvas"></canvas></div>
   <div class="vleg"><span><i style="width:8px;height:8px;border-radius:50%;background:var(--d1);opacity:.6"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--d5);opacity:.6"></i>einzelne Stationen</span><span><i style="width:18px;height:2px;background:var(--fg)"></i>Tagesmittel (Bias)</span><span id="vlegst" style="display:none"><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)"></i>ausgewählte Station</span></div>
@@ -146,10 +146,10 @@ function datensatz(){
   const g=selG.value, a=selA.value, m=D.groessen[g];
   const rows=[];
   if(a==='tag'){
-    ((W()[g]||{})[selT.value]||[]).forEach(([i,vh,ob])=>rows.push({i,vh,ob,d:ob-vh,n:1}));
+    ((W()[g]||{})[selT.value]||[]).filter(([i])=>blOk(i)).forEach(([i,vh,ob])=>rows.push({i,vh,ob,d:ob-vh,n:1}));
   } else {
     const acc={};
-    for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[])){
+    for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[]).filter(([i])=>blOk(i))){
       const o=acc[i]||(acc[i]={i,s:0,sa:0,n:0,svh:0,sob:0}); o.s+=ob-vh;o.sa+=Math.abs(ob-vh);o.n++;o.svh+=vh;o.sob+=ob; }
     Object.values(acc).forEach(o=>rows.push({i:o.i,vh:o.svh/o.n,ob:o.sob/o.n,d:o.s/o.n,mae:o.sa/o.n,n:o.n}));
   }
@@ -178,7 +178,7 @@ function zeichne(){
   // Kennzahlen (über alle Paare)
   let n=0,sb=0,sa=0,sq=0;
   if(a==='tag') rows.forEach(r=>{n++;sb+=r.d;sa+=Math.abs(r.d);sq+=r.d*r.d});
-  else for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[])){const d=ob-vh;n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
+  else for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[]).filter(([i])=>blOk(i))){const d=ob-vh;n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
   vergleich(g,a,u);
   if(typeof zeichneVerlauf==="function"&&vGeo!==undefined) zeichneVerlauf();
   const tiles=[['Paare',n?n.toLocaleString('de-DE'):'–'],['Bias',n?fmt(sb/n,2)+' '+u:'–'],['MAE',n?fmtU(sa/n,2)+' '+u:'–'],['RMSE',n?fmtU(Math.sqrt(sq/n),2)+' '+u:'–']];
@@ -213,7 +213,7 @@ function zeichne(){
 function vergleich(g,a,u){
   const tage=a==='tag'?[selT.value]:D.tage;
   const per={}; // modell -> key -> d
-  for(const m of D.modelle){ per[m]={}; for(const t of tage) for(const [i,vh,ob] of (((D.werte[m]||{})[g]||{})[t]||[])) per[m][t+'|'+i]=ob-vh; }
+  for(const m of D.modelle){ per[m]={}; for(const t of tage) for(const [i,vh,ob] of (((D.werte[m]||{})[g]||{})[t]||[])) if(blOk(i)) per[m][t+'|'+i]=ob-vh; }
   const mit=D.modelle.filter(m=>Object.keys(per[m]).length);
   let keys=mit.length?Object.keys(per[mit[0]]):[];
   for(const m of mit.slice(1)) keys=keys.filter(k=>k in per[m]);
@@ -242,15 +242,15 @@ document.getElementById('nach').onclick=()=>schritt(1);
 selM.onchange=()=>{fuelleG();zeichne()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',zeichne);
 // ---------------------------------------------------------------- Verlauf
-let vTage=28; const vBL=new Set();
+let vTage=28; const vBL=new Set(); function blOk(i){return !vBL.size||vBL.has(blk(i))}
 const BLL=Object.values(BLK);
 (function(){
   const z=document.getElementById('vzeit');
   [7,14,28,60,90].forEach(t=>{const b=document.createElement('button');b.textContent=t+' Tage';b.onclick=()=>{vTage=t;zeichneVerlauf()};b.dataset.t=t;z.appendChild(b)});
   const c=document.getElementById('vbl');
-  const alle=document.createElement('button');alle.textContent='Alle';alle.dataset.k='';alle.onclick=()=>{vBL.clear();zeichneVerlauf()};c.appendChild(alle);
+  const alle=document.createElement('button');alle.textContent='Alle';alle.dataset.k='';alle.onclick=()=>{vBL.clear();zeichne()};c.appendChild(alle);
   const vorhanden=new Set(ST.map((_,i)=>blk(i)));
-  BLL.filter(k=>vorhanden.has(k)).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.dataset.k=k;b.onclick=()=>{vBL.has(k)?vBL.delete(k):vBL.add(k);zeichneVerlauf()};c.appendChild(b)});
+  BLL.filter(k=>vorhanden.has(k)).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.dataset.k=k;b.onclick=()=>{vBL.has(k)?vBL.delete(k):vBL.add(k);zeichne()};c.appendChild(b)});
 })();
 const cv=document.getElementById('vcanvas');
 let vGeo=null;
