@@ -92,6 +92,8 @@ const SEQ = ['--s0','--s1','--s2','--s3','--s4','--s5'];
 const fmt=(v,d=1)=>v==null||isNaN(v)?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
 const fmtU=(v,d=1)=>v==null||isNaN(v)?'–':(v<0?'−':'')+Math.abs(v).toFixed(d);
 const ST = D.stationen; // [id,name,land,lat,lon,hoehe,mosmix]
+const BLK={'Baden-Württemberg':'BW','Bayern':'BY','Berlin':'BE','Brandenburg':'BB','Bremen':'HB','Hamburg':'HH','Hessen':'HE','Mecklenburg-Vorpommern':'MV','Niedersachsen':'NI','Nordrhein-Westfalen':'NW','Rheinland-Pfalz':'RP','Saarland':'SL','Sachsen':'SN','Sachsen-Anhalt':'ST','Schleswig-Holstein':'SH','Thüringen':'TH'};
+const blk=i=>BLK[ST[i][2]]||ST[i][2]||'–';
 const svg = document.getElementById('karte');
 const NS='http://www.w3.org/2000/svg';
 const selM=document.getElementById('selM'), selG=document.getElementById('selG'), selA=document.getElementById('selA'), selT=document.getElementById('selT');
@@ -167,14 +169,14 @@ function zeichne(){
   }
   // Tabelle
   document.getElementById('tabtitel').textContent = a==='tag'?'Stationen (Klick auf Spaltenkopf sortiert)':'Stationen über alle Tage';
-  const cols=[['name','Station'],['vh','Vorh.'],['ob','Mess.'],['d',a==='tag'?'Diff.':'Bias']].concat(a==='tag'?[]:[['mae','MAE'],['n','Tage']]);
+  const cols=[['name','Station'],['land','BL'],['hoehe','Höhe (m)'],['vh','Vorh.'],['ob','Mess.'],['d',a==='tag'?'Diff.':'Bias']].concat(a==='tag'?[]:[['mae','MAE'],['n','Tage']]);
   const thead=document.querySelector('#tab thead');
   thead.innerHTML='<tr>'+cols.map(([k,t])=>`<th data-k="${k}">${t}${sortKey===k?(sortDir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
   thead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else {sortKey=k;sortDir=-1} zeichne();});
-  const val=(r,k)=>k==='name'?ST[r.i][1]:k==='abs'?Math.abs(a==='mae'?r.mae:r.d):r[k];
+  const val=(r,k)=>k==='name'?ST[r.i][1]:k==='land'?blk(r.i):k==='hoehe'?ST[r.i][5]:k==='abs'?Math.abs(a==='mae'?r.mae:r.d):r[k];
   const tab=[...rows].sort((x,y)=>{const A=val(x,sortKey),B=val(y,sortKey);return (A<B?-1:A>B?1:0)*sortDir});
-  document.querySelector('#tab tbody').innerHTML=tab.map(r=>`<tr data-i="${r.i}"><td><span class="sw" style="background:${farbe(r,a,s)}"></span>${ST[r.i][1]}</td><td>${fmtU(r.vh)}</td><td>${fmtU(r.ob)}</td><td>${fmt(r.d)}</td>${a==='tag'?'':`<td>${fmtU(r.mae)}</td><td>${r.n}</td>`}</tr>`).join('')
-    || `<tr><td colspan="6" class="leer">Keine Daten für diese Auswahl.</td></tr>`;
+  document.querySelector('#tab tbody').innerHTML=tab.map(r=>`<tr data-i="${r.i}"><td><span class="sw" style="background:${farbe(r,a,s)}"></span>${ST[r.i][1]}</td><td>${blk(r.i)}</td><td>${Math.round(ST[r.i][5])}</td><td>${fmtU(r.vh)}</td><td>${fmtU(r.ob)}</td><td>${fmt(r.d)}</td>${a==='tag'?'':`<td>${fmtU(r.mae)}</td><td>${r.n}</td>`}</tr>`).join('')
+    || `<tr><td colspan="8" class="leer">Keine Daten für diese Auswahl.</td></tr>`;
   document.querySelectorAll('#tab tbody tr[data-i]').forEach(tr=>tr.onclick=()=>{aktiv=+tr.dataset.i===aktiv?null:+tr.dataset.i;zeichne()});
   const lauf=(D.laeufe[selM.value]||{})[selT.value];
   document.getElementById('note').innerHTML = (a==='tag'&&lauf?`Vorhersage aus dem ${selM.value}-Lauf ${lauf.slice(6,8)}.${lauf.slice(4,6)}.${lauf.slice(0,4)} ${lauf.slice(8)} UTC. `:'')+
@@ -196,7 +198,7 @@ function vergleich(g,a,u){
 }
 function tip(e,r,st,a,u){
   const t=document.getElementById('tip');
-  t.innerHTML=`<b>${st[1]}</b><div class="r"><span>${st[2]}, ${st[5]} m</span><span></span></div>
+  t.innerHTML=`<b>${st[1]}</b><div class="r"><span>${st[2]||''}, ${Math.round(st[5])} m</span><span></span></div>
    <div class="r"><span>${a==='tag'?'Vorhersage':'Ø Vorhersage'}</span><span>${fmtU(r.vh)} ${u}</span></div>
    <div class="r"><span>${a==='tag'?'Messung':'Ø Messung'}</span><span>${fmtU(r.ob)} ${u}</span></div>
    <div class="r"><span>${a==='tag'?'Differenz':'Bias'}</span><span><b style="display:inline">${fmt(r.d)} ${u}</b></span></div>
