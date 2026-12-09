@@ -2,10 +2,9 @@ name: MOSMIX sammeln und verifizieren
 
 on:
   schedule:
-    # Der 09-UTC-Lauf liegt meist ab ca. 10:30 UTC bereit. Mehrere Versuche als Absicherung.
-    - cron: "47 10 * * *"
-    - cron: "17 13 * * *"
-    - cron: "17 19 * * *"
+    # GitHub startet geplante Läufe oft mit Stunden Verspätung, deshalb stündlich.
+    # Schon gespeicherte Läufe werden übersprungen, das dauert dann nur Sekunden.
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +17,7 @@ concurrency:
 jobs:
   sammeln:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,7 +29,18 @@ jobs:
         run: |
           pip -q install numpy eccodes
           python sammle_icon.py
+      - name: Verifikation nötig?
+        id: pruefen
+        run: |
+          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu | wc -l)
+          letzte=$(git log -1 --format=%ct -- daten/verifikation.csv || echo 0)
+          alter=$(( $(date +%s) - ${letzte:-0} ))
+          echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
+          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "los=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Verifikation und Karte
+        if: steps.pruefen.outputs.los == '1'
         run: python verifiziere.py || echo "Verifikation fehlgeschlagen, Sammlung wird trotzdem gespeichert"
       - name: Speichern
         run: |
@@ -40,4 +50,8 @@ jobs:
           for f in karte.html index.html; do if [ -f $f ]; then git add $f; fi; done
           if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
           git commit -m "Daten $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 10
+          done
+          exit 1

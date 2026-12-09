@@ -344,7 +344,8 @@ def main():
         dz = duett_zuordnung(zuordnung.keys(), cdc)
         with ThreadPoolExecutor(max_workers=8) as ex:
             sonne = dict(ex.map(lade_duett, dz.items()))
-        print(f"DUETT-Sonnenschein für {len(dz)} Stationen.")
+        letzte = max((max(v) for v in sonne.values() if v), default="-")
+        print(f"DUETT-Sonnenschein für {len(dz)} Stationen, letzter vollständiger Tag: {letzte}")
         for cid, b in beob.items():
             for tag_s in b:
                 b[tag_s].pop("sd", None)
