@@ -5,6 +5,9 @@ on:
     # GitHub startet geplante Läufe oft mit Stunden Verspätung, deshalb stündlich.
     # Schon gespeicherte Läufe werden übersprungen, das dauert dann nur Sekunden.
     - cron: "23 * * * *"
+  push:
+    branches: [main]
+    paths: [hinweise.txt]   # neue Hinweise für Lauge-MOS sofort einrechnen
   workflow_dispatch:
     inputs:
       backfill_tage:
@@ -37,7 +40,7 @@ jobs:
         run: python sammle_mosmix.py
       - name: ICON-D2 und ICON-EU sammeln
         run: |
-          pip -q install numpy eccodes
+          pip -q install numpy eccodes scikit-learn
           python sammle_icon.py
       - name: ECMWF, AIFS, GFS, UKMO (Open-Meteo)
         run: python sammle_openmeteo.py || echo "Open-Meteo fehlgeschlagen"
@@ -52,10 +55,10 @@ jobs:
           letzte=$(git log -1 --format=%ct -- daten/stand_verifikation.txt 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
-          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ]; then
             echo "los=1" >> "$GITHUB_OUTPUT"
           fi
-      - name: Verifikation und Karte
+      - name: Verifikation, Lauge-MOS und Karte
         if: steps.pruefen.outputs.los == '1'
         run: |
           python verifiziere.py || echo "Verifikation fehlgeschlagen, Sammlung wird trotzdem gespeichert"

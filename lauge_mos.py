@@ -1,0 +1,576 @@
+"""
+Lauge-MOS: eigenes Multi-Modell-MOS, das aus den gesammelten Vorhersagen und
+den Messungen täglich dazulernt.
+
+Eingänge je Station und Tag (alle für den Folgetag gerechnet, wie auf der Seite):
+  MOSMIX, ICON-D2, ICON-EU, ECMWF-IFS, ECMWF-AIFS, GFS, UKMO
+  + Großwetterlage und Satellit (daten/wetterlage/wetterlage.json, sammle_wetterlage.py)
+
+Stufe 1, Korrektur und Gewichtung: Für jedes Modell, jede Größe und jede Station
+wird der Fehler der letzten Wochen verfolgt (exponentiell gewichtet, Halbwert
+etwa 2 Wochen; Stationswerte zum bundesweiten Wert hin geschrumpft). Jede
+Vorhersage wird um ihren Bias korrigiert, dann werden die Modelle mit 1/MSE
+gewichtet gemittelt. Neue Modelle (z. B. MOSMIX ab Dezember) bekommen Gewicht,
+sobald sie ein paar Tage Erfahrung haben.
+
+Stufe 2, Lernstufe: Gradient Boosting lernt den verbleibenden Fehler aus der
+Lage: Abweichung der einzelnen Modelle vom Mittel, Modellstreuung, die
+Vorhersagen der anderen Größen (Sonne, Wind, Niederschlag, Spanne Tmax/Tmin),
+Stationshöhe und -lage, Großwetterlage (Jenkinson-Collison, DWD-Kürzel, T850,
+Inversion, Bewölkung, Hochnebel) und EUMETSAT-Klarheitsindex.
+
+Streng ohne Blick in die Zukunft: Für Tag D wird nur mit Messungen bis D-2
+gelernt (die Messung von D-1 liegt am Vortag noch nicht vor), die Wetterlage
+stammt von D-2. Rückwirkend gerechnete Tage werden genauso behandelt und als
+"nachgerechnet" markiert, Prognosen vor Tagesbeginn als "live". Ein einmal
+gespeicherter Tag wird nach seinem Beginn nicht mehr verändert.
+
+Hinweise (hinweise.txt): Eigene Vorgaben wie "Inversion, ICON-D2 stärker"
+verschieben die Gewichte. Lauge-MOS rechnet dann zusätzlich ohne Hinweis
+und speichert beides, damit man sieht, ob der Hinweis geholfen hat.
+
+Ergebnis: daten/lauge/JJJJ-MM.csv.gz und daten/lauge/info.json
+Benötigt numpy und scikit-learn. Aufruf über verifiziere.py.
+"""
+import csv
+import gzip
+import json
+import math
+import os
+import re
+import time
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+
+BASIS = Path(__file__).resolve().parent
+DATEN = BASIS / "daten"
+ZIEL = DATEN / "lauge"
+HINWEISE = BASIS / "hinweise.txt"
+
+NAME = "Lauge-MOS"
+GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
+EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS",
+             "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
+
+START = date(2026, 10, 1)       # erste Lauge-Prognose (davor nur Lernzeit)
+LAMBDA = 0.95                    # Gedächtnis je Tag (Halbwert ~13,5 Tage)
+SCHRUMPF = 8.0                   # Station -> bundesweit (effektive Tage)
+MIN_TAGE = float(os.environ.get("LAUGE_MIN_TAGE", "1"))                  # Erfahrung, ab der ein Modell mitzählt
+NEU_LERNEN = 3                   # nachgerechnete Tage: Lernstufe alle 3 Tage neu
+MIN_LERNTAGE = 14                # Tage mit Stufe-1-Werten, ab denen Stufe 2 lernt
+HINWEIS_FAKTOR = {"stärker": 3.0, "schwächer": 1 / 3, "nur": None, "ohne": 0.0}
+
+ALIAS = {
+    "tmax": ["tmax"], "höchsttemperatur": ["tmax"], "maximum": ["tmax"],
+    "tmin": ["tmin"], "tiefsttemperatur": ["tmin"], "minimum": ["tmin"],
+    "tmit": ["tmit"], "mittel": ["tmit"],
+    "temperatur": ["tmax", "tmin", "tmit"], "temperaturen": ["tmax", "tmin", "tmit"],
+    "rr": ["rr"], "niederschlag": ["rr"], "regen": ["rr"],
+    "fx": ["fx"], "böe": ["fx"], "böen": ["fx"], "boe": ["fx"],
+    "ff": ["ff"], "wind": ["ff", "fx"],
+    "sd": ["sd"], "sonne": ["sd"], "sonnenschein": ["sd"], "bewölkung": ["sd"],
+    "alle": list(GROESSEN), "alles": list(GROESSEN),
+}
+
+
+# ---------------------------------------------------------------- Eingänge
+def _tag(s):
+    return datetime.strptime(s, "%Y-%m-%d").date()
+
+
+def lade_vorhersagen(v, zuordnung):
+    """{(cid, datum_iso): {modell: {groesse: wert}}} aus allen gesammelten Läufen."""
+    fc = {}
+
+    def setze(cid, tag, modell, werte):
+        if werte:
+            fc.setdefault((cid, tag), {})[modell] = werte
+
+    for pfad in sorted((DATEN / "mosmix").glob("MOSMIX_L_*.csv.gz")):
+        lauf = pfad.name[9:19]
+        tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=1)).date()
+        roh = v.lade_lauf(pfad)
+        for cid, mid in zuordnung.items():
+            if mid in roh:
+                setze(cid, tag.isoformat(), "MOSMIX", v.vorhersage_tag(roh[mid], tag))
+    for modell in ("icon-d2", "icon-eu"):
+        hoehen = v.lade_icon_hoehen(modell)
+        for pfad in sorted((DATEN / modell).glob("*.csv.gz")):
+            lauf = pfad.name[-17:-7]
+            tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=1)).date()
+            roh = v.lade_lauf(pfad)
+            for cid in zuordnung:
+                if cid in roh:
+                    setze(cid, tag.isoformat(), modell.upper(), v.icon_tag(roh[cid], tag, hoehen.get(cid, 0.0)))
+
+    def lies_om(pfad, name, nur_fehlende):
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                if r["station"] not in zuordnung:
+                    continue
+                k = (r["station"], r["datum"])
+                if nur_fehlende and name in fc.get(k, {}):
+                    continue
+                setze(r["station"], r["datum"], name,
+                      {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
+
+    for kurz, name in OPENMETEO.items():
+        for pfad in sorted((DATEN / "openmeteo" / kurz).glob("*.csv.gz")):
+            lies_om(pfad, name, False)
+    # Aktuelle Läufe für die kommenden Tage (nur wo noch kein 24-h-Wert vorliegt)
+    for pfad in sorted((ZIEL / "eingang").glob("*.csv.gz")):
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                k = (r["station"], r["datum"])
+                if r["station"] in zuordnung and r["modell"] not in fc.get(k, {}):
+                    setze(r["station"], r["datum"], r["modell"],
+                          {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
+    return fc
+
+
+def hole_openmeteo_aktuell(cdc, ids, heute):
+    """Aktueller Lauf von IFS/AIFS/GFS/UKMO für morgen (einmal am Tag, ~1000 Einheiten)."""
+    import sammle_openmeteo as om
+    pfad = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
+    if pfad.exists() or datetime.now(timezone.utc).hour < 8:
+        return
+    morgen = heute + timedelta(days=1)
+    vars_ = om.VARS
+    zeilen = []
+    for b in range(0, len(ids), 50):
+        block = ids[b:b + 50]
+        url = ("https://api.open-meteo.com/v1/forecast"
+               f"?latitude={','.join(str(cdc[i]['lat']) for i in block)}"
+               f"&longitude={','.join(str(cdc[i]['lon']) for i in block)}"
+               f"&elevation={','.join(str(cdc[i]['hoehe']) for i in block)}"
+               f"&hourly={','.join(vars_)}&models={','.join(OPENMETEO)}"
+               f"&start_date={heute.isoformat()}&end_date={(morgen + timedelta(days=1)).isoformat()}"
+               f"&timezone=UTC&wind_speed_unit=ms")
+        antwort = om.hole_json(url)
+        antwort = antwort if isinstance(antwort, list) else [antwort]
+        for sid, x in zip(block, antwort):
+            h = x.get("hourly", {})
+            for kurz, name in OPENMETEO.items():
+                reihen = {var: h.get(f"{var}_{kurz}") for var in vars_}
+                w = om.tageswerte(h.get("time", []), reihen, morgen)
+                if w:
+                    zeilen.append({"station": sid, "datum": morgen.isoformat(), "modell": name,
+                                   **{g: f"{w[g]:.2f}" for g in w}})
+        time.sleep(6)
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["station", "datum", "modell"] + GROESSEN, delimiter=";")
+        w.writeheader()
+        w.writerows(zeilen)
+    print(f"{NAME}: aktuelle Open-Meteo-Läufe für {morgen}: {len(zeilen)} Werte")
+
+
+# ---------------------------------------------------------------- Wetterlage
+JC_TYPEN = ["A", "C", "N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+WL_NAMEN = ["jc_typ", "jc_antizykl", "jc_zykl", "jc_F", "jc_Z", "jc_dir_s", "jc_dir_c", "dwd_NO", "dwd_SO",
+            "dwd_SW", "dwd_NW", "wind700", "zykl925", "zykl500", "rf700", "t850", "t850_aenderung",
+            "t850_spanne", "wolken_nacht", "wolken_tag", "wolken_tief_tag", "klar_nacht_anteil",
+            "hochnebel_anteil", "inversion_06", "cape_max", "boe_max_modell", "druck_spanne_de",
+            "druck_mittel_de", "rr_modell", "sat_klarheit", "sat_klarheit_nord", "sat_klarheit_sued"]
+
+
+def wetterlage_vektor(w):
+    if not w:
+        return [math.nan] * len(WL_NAMEN)
+    jc, dwd = w.get("jc") or {}, w.get("dwd") or {}
+    typ = jc.get("typ", "")
+    rest = typ[1:] if typ[:1] in ("A", "C") and len(typ) > 1 else typ
+    grad = jc.get("herkunft_grad")
+    an = dwd.get("anstroemung", "")
+
+    def f(x):
+        return math.nan if x is None else float(x)
+
+    return ([JC_TYPEN.index(rest) if rest in JC_TYPEN else math.nan,
+             1.0 if typ.startswith("A") else 0.0, 1.0 if typ.startswith("C") else 0.0,
+             f(jc.get("F")), f(jc.get("Z")),
+             math.sin(math.radians(grad)) if grad is not None else math.nan,
+             math.cos(math.radians(grad)) if grad is not None else math.nan]
+            + [1.0 if an == x else 0.0 for x in ("NO", "SO", "SW", "NW")]
+            + [f(dwd.get(k)) for k in ("wind700", "zykl925", "zykl500", "rf700")]
+            + [f(w.get(k)) for k in WL_NAMEN[15:]])
+
+
+WL_AUSWAHL = [k for k in os.environ.get("LAUGE_WL", "").split(",") if k]
+OHNE_STUFE2 = set(os.environ.get("LAUGE_OHNE_STUFE2", "rr").split(","))
+
+
+# ---------------------------------------------------------------- Hinweise
+def lies_hinweise():
+    """Zeilen wie: 2026-12-12 bis 2026-12-14: tmax tmin ICON-D2 stärker  (# = Kommentar)
+    Liefert [(von, bis, groessen, modell, wirkung, text)]."""
+    out = []
+    if not HINWEISE.exists():
+        return out
+    modelle = {m.lower(): m for m in EIN}
+    for zeile in HINWEISE.read_text(encoding="utf-8").splitlines():
+        zeile = zeile.split("#")[0].strip()
+        m = re.match(r"(\d{4}-\d{2}-\d{2})(?:\s*(?:bis|-|–)\s*(\d{4}-\d{2}-\d{2}))?\s*:\s*(.+)", zeile)
+        if not m:
+            continue
+        von = _tag(m.group(1))
+        bis = _tag(m.group(2)) if m.group(2) else von
+        for teil in m.group(3).split(";"):
+            woerter = re.findall(r"[\wäöüÄÖÜß\-]+", teil.lower())
+            gs = sorted({g for wort in woerter for g in ALIAS.get(wort, [])})
+            ms = [modelle[w] for w in woerter if w in modelle]
+            wirk = [w for w in woerter if w in HINWEIS_FAKTOR]
+            if ms and wirk:
+                for mod in ms:
+                    out.append((von, bis, gs or list(GROESSEN), mod, wirk[-1], teil.strip()))
+    return out
+
+
+# ---------------------------------------------------------------- Stufe 1
+class Gedaechtnis:
+    """Exponentiell gewichtete Fehlerstatistik je Modell, Größe, Station."""
+
+    def __init__(self, n_st):
+        shape = (len(GROESSEN), len(EIN), n_st)
+        self.W, self.S1, self.S2 = np.zeros(shape), np.zeros(shape), np.zeros(shape)
+
+    def altern(self):
+        for a in (self.W, self.S1, self.S2):
+            a *= LAMBDA
+
+    def lernen(self, F, O):
+        """F: (G, M, N) Vorhersagen, O: (G, N) Messungen eines Tages."""
+        e = O[:, None, :] - F
+        ok = np.isfinite(e)
+        e0 = np.where(ok, e, 0.0)
+        self.W += ok
+        self.S1 += e0
+        self.S2 += e0 * e0
+
+    def korrektur(self):
+        """bias (G,M,N), mse (G,M,N), bundesweite Erfahrung (G,M)."""
+        Wn = self.W.sum(2)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            bn = self.S1.sum(2) / Wn
+            mn = self.S2.sum(2) / Wn - bn ** 2
+            mn_roh = self.S2.sum(2) / Wn
+            bias = (self.S1 + SCHRUMPF * bn[..., None]) / (self.W + SCHRUMPF)
+            var_st = np.where(self.W > 0, self.S2 - self.S1 ** 2 / np.maximum(self.W, 1e-9), 0.0)
+            mse = (var_st + SCHRUMPF * mn[..., None]) / (self.W + SCHRUMPF)
+            mse_roh = (self.S2 + SCHRUMPF * mn_roh[..., None]) / (self.W + SCHRUMPF)
+        # Niederschlag: keine additive Korrektur (sonst Regen aus dem Nichts), MSE roh
+        i = GROESSEN.index("rr")
+        bias[i] = 0.0
+        mse[i] = mse_roh[i]
+        return bias, np.maximum(mse, 0.05), Wn
+
+
+def stufe1(F, bias, mse, Wn, faktor=None):
+    """Kombination eines Tages. F (G,M,N). faktor (G,M) Hinweis-Gewichte oder None."""
+    C = F + bias
+    w = 1.0 / mse
+    w = np.where((Wn >= MIN_TAGE)[..., None] & np.isfinite(C), w, 0.0)
+    if faktor is not None:
+        # Ein per Hinweis bevorzugtes Modell ohne Erfahrung bekommt das mittlere Gewicht der anderen
+        mittel = np.where(w > 0, w, 0.0).sum(1) / np.maximum((w > 0).sum(1), 1)
+        mittel = np.where(mittel > 0, mittel, 1.0)
+        neu_dabei = (faktor[..., None] > 1) & (w == 0) & np.isfinite(F)
+        w = np.where(neu_dabei, mittel[:, None, :], w)
+        C = np.where(neu_dabei & ~np.isfinite(C), F, C)
+        w = w * faktor[..., None]
+    sw = w.sum(1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        S = np.where(sw > 0, (w * np.nan_to_num(C)).sum(1) / sw, np.nan)
+        streu = np.sqrt(np.where(sw > 0, (w * np.nan_to_num(C - S[:, None, :]) ** 2).sum(1) / sw, np.nan))
+    return C, S, streu
+
+
+# ---------------------------------------------------------------- Stufe 2
+def merkmale(S, streu, C, F, stat):
+    """Merkmalsmatrix je Größe: (G, N, K)."""
+    G, M, N = C.shape
+    out = []
+    spanne = S[GROESSEN.index("tmax")] - S[GROESSEN.index("tmin")]
+    for gi in range(G):
+        cols = [S[gi], streu[gi], np.isfinite(F[gi]).sum(0).astype(float)]
+        cols += [C[gi, m] - S[gi] for m in range(M)]
+        cols += [S[k] for k in range(G) if k != gi] + [spanne]
+        cols += [stat[:, k] for k in range(stat.shape[1])]
+        out.append(np.stack(cols, 1))
+    return np.stack(out)
+
+
+def lerne_stufe2(X, y):
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    ok = np.isfinite(y) & np.isfinite(X[:, 0])
+    if ok.sum() < 2000:
+        return None
+    mod = HistGradientBoostingRegressor(max_iter=120, learning_rate=0.05, max_leaf_nodes=15,
+                                        min_samples_leaf=400, l2_regularization=1.0, random_state=0)
+    mod.fit(X[ok], y[ok])
+    return mod
+
+
+def begrenzen(gi, x):
+    if GROESSEN[gi] in ("rr", "fx", "ff", "sd"):
+        x = np.maximum(x, 0.0)
+    if GROESSEN[gi] == "rr":
+        x = np.where(x < 0.05, 0.0, x)
+    return x
+
+
+# ---------------------------------------------------------------- Ablage
+FELDER = (["station", "datum", "art", "erstellt"] + GROESSEN + [f"ohne_hinweis_{g}" for g in GROESSEN]
+          + [f"ohne_wl_{g}" for g in GROESSEN] + [f"mit_wl_{g}" for g in GROESSEN])
+
+
+def lade_ablage():
+    ab = {}
+    for pfad in sorted(ZIEL.glob("20*.csv.gz")):
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                ab[(r["station"], r["datum"])] = r
+    return ab
+
+
+def speichere_ablage(ab):
+    monate = {}
+    for k, r in ab.items():
+        monate.setdefault(k[1][:7], []).append(r)
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    for monat, zeilen in monate.items():
+        pfad = ZIEL / f"{monat}.csv.gz"
+        neu = io_text(zeilen)
+        if pfad.exists():
+            with gzip.open(pfad, "rt", encoding="utf-8") as f:
+                if f.read() == neu:
+                    continue
+        with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
+            f.write(neu)
+
+
+def io_text(zeilen):
+    import io
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=FELDER, delimiter=";", lineterminator="\n")
+    w.writeheader()
+    for r in sorted(zeilen, key=lambda r: (r["datum"], r["station"])):
+        w.writerow({k: r.get(k, "") for k in FELDER})
+    return buf.getvalue()
+
+
+# ---------------------------------------------------------------- Hauptteil
+def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=False, ohne_wetterlage=False,
+            speichern=True):
+    """Rechnet alle fehlenden Lauge-MOS-Tage bis morgen. Liefert {(cid, datum): {g: wert}}."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    heute = jetzt.date()
+    ids = sorted(zuordnung)
+    if speichern:
+        try:
+            hole_openmeteo_aktuell(cdc, ids, heute)
+        except Exception as e:  # noqa
+            print(f"{NAME}: aktuelle Open-Meteo-Läufe nicht verfügbar:", e)
+    fc = lade_vorhersagen(v, zuordnung)
+    idx = {c: i for i, c in enumerate(ids)}
+    N, G, M = len(ids), len(GROESSEN), len(EIN)
+    tage_alle = sorted({_tag(k[1]) for k in fc})
+    if not tage_alle:
+        return {}
+    erster, letzter = tage_alle[0], min(tage_alle[-1], heute + timedelta(days=1))
+    tage = [erster + timedelta(days=i) for i in range((letzter - erster).days + 1)]
+    T = len(tage)
+    ti = {t: i for i, t in enumerate(tage)}
+    F = np.full((T, G, M, N), np.nan)
+    O = np.full((T, G, N), np.nan)
+    for (cid, ds), ms in fc.items():
+        t = _tag(ds)
+        if t not in ti:
+            continue
+        for m, werte in ms.items():
+            for g, x in werte.items():
+                if g in GROESSEN:
+                    F[ti[t], GROESSEN.index(g), EIN.index(m), idx[cid]] = x
+    for cid, b in beob.items():
+        if cid not in idx:
+            continue
+        for ds, werte in b.items():
+            t = date(int(ds[:4]), int(ds[4:6]), int(ds[6:8]))
+            if t in ti:
+                for g, x in werte.items():
+                    if g in GROESSEN:
+                        O[ti[t], GROESSEN.index(g), idx[cid]] = x
+    stat = np.array([[cdc[c]["hoehe"], cdc[c]["lat"], cdc[c]["lon"]] for c in ids])
+    wl_alle = {}
+    pfad_wl = DATEN / "wetterlage" / "wetterlage.json"
+    if pfad_wl.exists():
+        wl_alle = json.loads(pfad_wl.read_text(encoding="utf-8"))
+    hinweise = lies_hinweise()
+
+    ablage = lade_ablage() if not neu_rechnen else {}
+    ged = Gedaechtnis(N)
+    S_all = np.full((T, G, N), np.nan)
+    X_all = [None] * T          # Merkmale ohne Wetterlage
+    WL_all = [None] * T         # Wetterlage-Vektor des Tages (von D-2)
+    # Prognosen beider Varianten (ohne/mit Wetterlage) für die automatische Auswahl
+    PV = {"ohne": np.full((T, G, N), np.nan), "mit": np.full((T, G, N), np.nan)}
+    for (c, ds), r in ablage.items():
+        t = _tag(ds)
+        if t in ti and c in idx:
+            for var, praefix in (("ohne", "ohne_wl_"), ("mit", "mit_wl_")):
+                for gi, g in enumerate(GROESSEN):
+                    if r.get(praefix + g):
+                        PV[var][ti[t], gi, idx[c]] = float(r[praefix + g])
+    ergebnis = {}
+    cache = {}
+    info = {"wetterlage_genutzt": {}}
+    neu = 0
+    for t_i, tag in enumerate(tage):
+        ged.altern()
+        if t_i >= 2:
+            ged.lernen(F[t_i - 2], O[t_i - 2])  # nur Messungen bis D-2
+        bias, mse, Wn = ged.korrektur()
+        C, S, streu = stufe1(F[t_i], bias, mse, Wn)
+        S_all[t_i] = S
+        wl = wetterlage_vektor(wl_alle.get((tag - timedelta(days=2)).isoformat()))
+        if WL_AUSWAHL:
+            wl = [wl[WL_NAMEN.index(k)] for k in WL_AUSWAHL]
+        WL_all[t_i] = np.array(wl, dtype=float)
+        X_all[t_i] = merkmale(S, streu, C, F[t_i], stat)
+
+        if tag < START:
+            continue
+        ds = tag.isoformat()
+        art = "live" if jetzt < datetime(tag.year, tag.month, tag.day, tzinfo=timezone.utc) else "nachgerechnet"
+        fertig = all((c, ds) in ablage for c in ids if np.isfinite(S[:, idx[c]]).any())
+        if art != "live" and fertig:
+            for c in ids:
+                r = ablage.get((c, ds))
+                if r:
+                    ergebnis[(c, ds)] = {g: float(r[g]) for g in GROESSEN if r.get(g)}
+            continue
+
+        # Hinweise für diesen Tag
+        faktor = np.ones((G, M))
+        hw_text = []
+        for von, bis, gs, mod, wirk, text in hinweise:
+            if von <= tag <= bis:
+                for g in gs:
+                    gi = GROESSEN.index(g)
+                    if wirk == "nur":
+                        faktor[gi] = np.minimum(faktor[gi], 1e-6)
+                        faktor[gi, EIN.index(mod)] = 1e6
+                    else:
+                        faktor[gi, EIN.index(mod)] *= HINWEIS_FAKTOR[wirk]
+                hw_text.append(text)
+        mit_hinweis = bool(hw_text)
+        if mit_hinweis:
+            Ch, Sh, streuh = stufe1(F[t_i], bias, mse, Wn, faktor)
+            Xh = merkmale(Sh, streuh, Ch, F[t_i], stat)
+
+        def mit_wl(X, k):
+            return np.concatenate([X, np.broadcast_to(WL_all[k], (X.shape[0], len(WL_all[k])))], 1)
+
+        # Lernstufe: nur Tage bis D-2 mit Messung
+        lern = [k for k in range(t_i - 1) if np.isfinite(S_all[k]).any()]
+        endg = np.array(S)
+        ohne_h = np.array(S)
+        for gi in range(G):
+            lernt = (not nur_stufe1 and GROESSEN[gi] not in OHNE_STUFE2 and len(lern) >= MIN_LERNTAGE)
+            if not lernt:
+                endg[gi] = begrenzen(gi, (Sh if mit_hinweis else S)[gi])
+                ohne_h[gi] = begrenzen(gi, S[gi])
+                continue
+            # Nachgerechnete Tage: Lernstufe nur alle NEU_LERNEN Tage neu (spart Zeit, bleibt ohne
+            # Blick in die Zukunft, weil ein älteres Modell nur noch ältere Messungen kennt)
+            alt = cache.get(gi)
+            if art == "live" or alt is None or t_i - alt[0] >= NEU_LERNEN:
+                y = np.concatenate([O[k, gi] - S_all[k, gi] for k in lern])
+                Xo = np.concatenate([X_all[k][gi] for k in lern])
+                mods = {"ohne": lerne_stufe2(Xo, y)}
+                if not ohne_wetterlage and len(WL_all[t_i]):
+                    Xm = np.concatenate([mit_wl(X_all[k][gi], k) for k in lern])
+                    mods["mit"] = lerne_stufe2(Xm, y)
+                cache[gi] = alt = (t_i, mods)
+            varianten = {"ohne": (alt[1]["ohne"], lambda X: X)}
+            if "mit" in alt[1]:
+                varianten["mit"] = (alt[1]["mit"], lambda X: mit_wl(X, t_i))
+            pv = {}
+            for var, (mod, fx) in varianten.items():
+                if mod is None:
+                    continue
+                for name, SS, XX in (("", S, X_all[t_i]), ("h", Sh if mit_hinweis else None, Xh if mit_hinweis else None)):
+                    if SS is None:
+                        continue
+                    p = np.array(SS[gi])
+                    ok = np.isfinite(p)
+                    if ok.any():
+                        p[ok] = SS[gi, ok] + mod.predict(fx(XX[gi])[ok])
+                    pv[var + name] = begrenzen(gi, p)
+                PV[var][t_i, gi] = pv[var]
+            # Auswahl: Variante mit kleinerem MAE in den letzten 30 Tagen (Messungen bis D-2)
+            wahl = "ohne"
+            if "mit" in pv:
+                fenster = slice(max(0, t_i - 31), t_i - 1)
+                e = {var: np.abs(O[fenster, gi] - PV[var][fenster, gi]) for var in ("ohne", "mit")}
+                ok = np.isfinite(e["ohne"]) & np.isfinite(e["mit"])
+                tage_ok = ok.any(1).sum()
+                if tage_ok >= 10 and e["mit"][ok].mean() < e["ohne"][ok].mean():
+                    wahl = "mit"
+                info["wetterlage_genutzt"][GROESSEN[gi]] = {
+                    "genutzt": wahl == "mit", "tage": int(tage_ok),
+                    "mae_mit": round(float(e["mit"][ok].mean()), 3) if ok.any() else None,
+                    "mae_ohne": round(float(e["ohne"][ok].mean()), 3) if ok.any() else None}
+            if wahl not in pv:
+                wahl = next(iter(pv), None)
+            if wahl is None:
+                endg[gi] = begrenzen(gi, (Sh if mit_hinweis else S)[gi])
+                ohne_h[gi] = begrenzen(gi, S[gi])
+                continue
+            ohne_h[gi] = pv[wahl]
+            endg[gi] = pv[wahl + "h"] if mit_hinweis else pv[wahl]
+        erstellt = jetzt.strftime("%Y-%m-%dT%H:%MZ")
+        for c in ids:
+            n = idx[c]
+            werte = {g: float(endg[gi, n]) for gi, g in enumerate(GROESSEN) if np.isfinite(endg[gi, n])}
+            if not werte:
+                continue
+            r = {"station": c, "datum": ds, "art": art, "erstellt": erstellt,
+                 **{g: f"{x:.2f}" for g, x in werte.items()}}
+            for var in ("ohne", "mit"):
+                r.update({f"{var}_wl_{g}": f"{PV[var][t_i, gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
+                          if np.isfinite(PV[var][t_i, gi, n])})
+            if mit_hinweis:
+                r.update({f"ohne_hinweis_{g}": f"{ohne_h[gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
+                          if np.isfinite(ohne_h[gi, n])})
+            ablage[(c, ds)] = r
+            ergebnis[(c, ds)] = werte
+            neu += 1
+        if mit_hinweis:
+            info.setdefault("hinweise", {})[ds] = hw_text
+            info.setdefault("hinweis_groessen", {})[ds] = sorted(
+                {g for von, bis, gs, *_ in hinweise if von <= tag <= bis for g in gs})
+        info["stand"] = ds
+        with np.errstate(invalid="ignore", divide="ignore"):
+            w = np.where((Wn >= MIN_TAGE)[..., None], 1.0 / mse, 0.0).mean(2)
+            w = w / w.sum(1, keepdims=True)
+        info["gewichte"] = {g: {m: round(float(w[gi, mi]), 3) for mi, m in enumerate(EIN) if w[gi, mi] > 0}
+                            for gi, g in enumerate(GROESSEN)}
+        info["bias"] = {g: {m: round(float(np.nanmean(bias[gi, mi])), 2) for mi, m in enumerate(EIN)
+                            if Wn[gi, mi] >= MIN_TAGE} for gi, g in enumerate(GROESSEN)}
+    if speichern:
+        speichere_ablage(ablage)
+        alt = {}
+        pfad_info = ZIEL / "info.json"
+        if pfad_info.exists():
+            alt = json.loads(pfad_info.read_text(encoding="utf-8"))
+        hw = {**alt.get("hinweise", {}), **info.get("hinweise", {})}
+        hg = {**alt.get("hinweis_groessen", {}), **info.get("hinweis_groessen", {})}
+        info = {**alt, **info, "hinweise": hw, "hinweis_groessen": hg}
+        pfad_info.write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{NAME}: {neu} Station-Tage neu gerechnet, {len(ergebnis)} insgesamt")
+    return ergebnis, ablage
