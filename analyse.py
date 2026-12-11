@@ -76,10 +76,13 @@ def lage_merkmale(L):
     m["front"] = (L.get("t850_spanne") or 0) >= 4 or m["warmluft"] or m["kaltluft"]
     m["klar_nacht"] = (L.get("wolken_nacht") if L.get("wolken_nacht") is not None else 100) < 35 or (L.get("klar_nacht_anteil") or 0) >= 0.6
     m["trueb_nacht"] = (L.get("wolken_nacht") or 0) >= 80
-    m["hochnebel"] = (L.get("hochnebel_anteil") or 0) >= 0.4 or ((L.get("wolken_tief_tag") or 0) >= 70 and (L.get("inversion_06") or -9) > 0)
-    m["inversion"] = (L.get("inversion_06") or -9) >= 0
+    m["inversion"] = (L.get("inversion_06") if L.get("inversion_06") is not None else -9) >= 0
     m["labil"] = (L.get("cape_max") or 0) >= 300
     m["sturm"] = (L.get("boe_max_modell") or 0) >= 20 or jc.get("F", 0) >= 25
+    m["nass"] = (L.get("rr_modell") or 0) >= 2
+    # Nebel/Hochnebel nur bei stabiler Schichtung und ohne nennenswerten Niederschlag
+    m["hochnebel"] = m["inversion"] and not m["nass"] and not m["sturm"] and (
+        (L.get("hochnebel_anteil") or 0) >= 0.4 or (L.get("wolken_tief_tag") or 0) >= 70)
     m["windschwach"] = jc.get("F", 99) < 8
     kt = L.get("sat_klarheit")
     m["sat"] = kt
@@ -97,8 +100,8 @@ def lage_absatz(L, m):
         return ""
     s = f"<p><b>Großwetterlage:</b> {m['name'][0].upper() + m['name'][1:]}"
     zus = []
-    if m.get("kuerzel"):
-        zus.append(f"objektiver Wetterlagentyp nach DWD-Schema etwa {m['kuerzel']}")
+    if m.get("nass") and not m.get("labil"):
+        zus.append("mit verbreitetem Niederschlag")
     if m.get("front"):
         if m.get("warmluft"):
             zus.append("mit Zufuhr deutlich milderer Luft")
@@ -169,6 +172,10 @@ def gruende_lage(g, stat, modelle, best, schlecht, m, sonne):
             out.append("Laut Satellit war es sonniger als die Modelle erwartet hatten, Nebel oder Wolken lösten sich schneller auf")
         elif alle_bias > 0.5 and m.get("warmluft"):
             out.append("Die Warmluft setzte sich schneller und kräftiger durch als vorhergesagt")
+        elif alle_bias > 0.5 and (m.get("sturm") or m.get("stroemung", 0) >= 15) and not m.get("sat_sonnig"):
+            out.append("Trotz dichter Wolken wurde es milder als vorhergesagt. Bei kräftiger Strömung wird die bodennahe Luft gut durchmischt, so dass die milde Meeresluft bis zum Boden durchgreift. Die Modelle haben die Abkühlung durch Niederschlag offenbar überschätzt")
+        elif alle_bias > 0.5 and (m.get("sat_trueb") or (sonne is not None and sonne < 1)):
+            out.append("Trotz trübem Wetter wurde es milder als vorhergesagt, vermutlich kühlte der Niederschlag die Luft weniger ab oder die mildere Luft kam früher")
         elif alle_bias > 0.5:
             out.append("Vermutlich mehr Sonne oder ein schnelleres Auflösen von Nebel als vorhergesagt")
         if best == "MOSMIX" and m.get("hochnebel"):
@@ -181,7 +188,9 @@ def gruende_lage(g, stat, modelle, best, schlecht, m, sonne):
         elif m.get("front"):
             out.append("Der Niederschlag kam mit einer Front. Schon eine Verschiebung des Frontdurchgangs um wenige Stunden ändert die Tagessumme deutlich")
         if m.get("richtung") in ("W", "NW", "SW") and (m.get("tief") or m.get("feucht")) and not m.get("labil"):
-            out.append("Bei westlicher bis nordwestlicher Anströmung regnet es sich an den Westseiten der Mittelgebirge und am Alpenrand aus (Staueffekt). Feiner auflösende Modelle bilden das meist besser ab")
+            out.append("Bei westlicher bis nordwestlicher Anströmung regnet es sich an den Westseiten der Mittelgebirge und am Alpenrand aus (Staueffekt)"
+                       + (f". {best} bildet diese Geländeeffekte " + ("über die Stationsstatistik" if best == "MOSMIX" else "mit seiner feinen Auflösung") + " gut ab"
+                          if best in ("MOSMIX", "ICON-D2", "ICON-EU") else ""))
         if gemeinsam and alle_bias < 0:
             out.append("Der Niederschlag fiel insgesamt schwächer aus oder zog an vielen Stationen vorbei")
         elif gemeinsam and alle_bias > 0:
@@ -320,7 +329,8 @@ def analysiere(werte, stationen, tage, lage=None):
                 if abs(dh) >= 1.0:
                     gruende.append(f"Auffälliger Höhenunterschied: An Bergstationen (≥ 800 m) lag die Messung im Mittel {z(dh)} K "
                                    f"anders als im Flachland. " + (
-                                       "Das passt zur Inversion: oben milde Luft, in den Niederungen Kaltluft oder Nebel, und diese Schichtung haben die Modelle zu schwach abgebildet"
+                                       ("Das passt zur Inversion: oben milde Luft, in den Niederungen Kaltluft oder Nebel, und diese Schichtung haben die Modelle zu schwach abgebildet"
+                                        if m.get("inversion") or not m else "Auf den Bergen war die Luft milder als vorhergesagt, die Modelle hatten die Temperatur in der Höhe zu niedrig")
                                        if dh > 0 else "Die Kaltluft in der Höhe war kräftiger als vorhergesagt"))
             gruende += gruende_modelle(g, stat, rang, m)
             # Region des schwächsten Modells

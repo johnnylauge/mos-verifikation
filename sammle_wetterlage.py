@@ -165,9 +165,9 @@ def dwd_kuerzel(wind, z925, z500, rf700):
     betrag = math.hypot(um, vm)
     skalar = mittel([s for s, _ in wind])
     herkunft = math.degrees(math.atan2(-um, -vm)) % 360
-    quadrant = ["NO", "SO", "SW", "NW"][int(herkunft // 90)]
+    quadrant = ["NO", "SO", "SW", "NW"][min(int(herkunft // 90), 3)]
     # gleiche Quadranten zählen (DWD: mind. 2/3 der Punkte)
-    q_punkt = [["NO", "SO", "SW", "NW"][int((math.degrees(math.atan2(-a, -b)) % 360) // 90)] for a, b in zip(u, v)]
+    q_punkt = [["NO", "SO", "SW", "NW"][min(int((math.degrees(math.atan2(-a, -b)) % 360) // 90), 3)] for a, b in zip(u, v)]
     if betrag < 4 or q_punkt.count(quadrant) < 6 or betrag < 0.5 * skalar:
         quadrant = "XX"
     c925 = "Z" if laplace(z925) > 0 else "A"
@@ -196,8 +196,8 @@ def tag_auswerten(tag, jc, de, sat):
         z925 = [pt["geopotential_height_925hPa"][zeiten(tag, 12, 12)[0]] for pt in de]
         z500 = [pt["geopotential_height_500hPa"][zeiten(tag, 12, 12)[0]] for pt in de]
         erg["dwd"] = dwd_kuerzel(wind, z925, z500, mittel(feld("relative_humidity_700hPa", 12, 12)))
-    except (KeyError, ValueError, TypeError):
-        pass
+    except Exception as e:  # noqa
+        print(f"  {tag}: DWD-Schema nicht bestimmbar ({e})")
 
     # --- Luftmasse und Wechsel
     t850 = mittel(feld("temperature_850hPa"))
