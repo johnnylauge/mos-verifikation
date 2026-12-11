@@ -43,10 +43,12 @@ jobs:
         run: python sammle_openmeteo.py || echo "Open-Meteo fehlgeschlagen"
         env:
           BACKFILL_TAGE: ${{ inputs.backfill_tage }}
+      - name: Großwetterlage (Hintergrund für die Tagesanalyse)
+        run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
       - name: Verifikation nötig?
         id: pruefen
         run: |
-          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo | wc -l)
+          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo daten/wetterlage | wc -l)
           letzte=$(git log -1 --format=%ct -- daten/stand_verifikation.txt 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
