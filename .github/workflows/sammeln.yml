@@ -6,6 +6,10 @@ on:
     # Schon gespeicherte Läufe werden übersprungen, das dauert dann nur Sekunden.
     - cron: "23 * * * *"
   workflow_dispatch:
+    inputs:
+      backfill_tage:
+        description: "Open-Meteo: so viele Tage rückwirkend laden (0 = nur die letzten Tage)"
+        default: "0"
 
 permissions:
   contents: write
@@ -17,7 +21,7 @@ concurrency:
 jobs:
   sammeln:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,10 +35,14 @@ jobs:
         run: |
           pip -q install numpy eccodes
           python sammle_icon.py
+      - name: ECMWF, AIFS, GFS, UKMO (Open-Meteo)
+        run: python sammle_openmeteo.py || echo "Open-Meteo fehlgeschlagen"
+        env:
+          BACKFILL_TAGE: ${{ inputs.backfill_tage }}
       - name: Verifikation nötig?
         id: pruefen
         run: |
-          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu | wc -l)
+          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo | wc -l)
           letzte=$(git log -1 --format=%ct -- daten/verifikation.csv 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"

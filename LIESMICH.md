@@ -9,6 +9,9 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
   vorgehalten) und speichert Stundenwerte am nächsten Gitterpunkt jeder DWD-Klimastation in `daten/icon-d2/`
   bzw. `daten/icon-eu/` (benötigt numpy und eccodes). Temperatur wird mit 0,65 K/100 m höhenkorrigiert.
 - Sonnenscheindauer wird gegen DUETT (DWD, Satellit + Boden, Pseudo-Stationswerte) geprüft.
+- `sammle_openmeteo.py` lädt ECMWF IFS, ECMWF AIFS (KI), GFS und UKMO über die Open-Meteo Previous Runs API
+  (Wert 24 h vor Gültigkeit, nicht-kommerziell frei) als Tageswerte nach `daten/openmeteo/`. Rückwirkend: Action
+  manuell mit `backfill_tage` starten.
 - `verifiziere.py` holt die DWD-Tageswerte (KL, recent, ca. 500 Tage Archiv), ordnet Stationen über
   Koordinaten zu (max. 3 km, 100 m Höhenunterschied), bildet Messung minus Vorhersage (negativ = kälter/weniger als vorhergesagt) und schreibt
   `daten/verifikation.csv`, `karte.html` und `docs/index.html` (Webseite).

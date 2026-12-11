@@ -322,7 +322,8 @@ def lade_duett(paar):
 
 
 # ---------------------------------------------------------------- Hauptteil
-MODELLE = ["MOSMIX", "ICON-D2", "ICON-EU"]
+MODELLE = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
 
 
 def main():
@@ -384,6 +385,20 @@ def main():
             n = sum(paare(modell.upper(), lauf, tag, cid, cid, icon_tag(fc[cid], tag, hoehen.get(cid, 0.0)))
                     for cid in zuordnung if cid in fc)
             print(f"{modell.upper()} {lauf} -> {tag}: {n} Paare")
+
+    # Globalmodelle über Open-Meteo (Wert 24 h vor Gültigkeit), bereits als Tageswerte gespeichert
+    for kurz, name in OPENMETEO.items():
+        n = 0
+        for pfad in sorted((DATEN / "openmeteo" / kurz).glob("*.csv.gz")):
+            with gzip.open(pfad, "rt", encoding="utf-8") as f:
+                for r in csv.DictReader(f, delimiter=";"):
+                    if r["station"] not in zuordnung:
+                        continue
+                    vh = {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")}
+                    tag = datetime.strptime(r["datum"], "%Y-%m-%d").date()
+                    n += paare(name, "Open-Meteo", tag, r["station"], r["station"], vh)
+        if n:
+            print(f"{name}: {n} Paare")
 
     with open(DATEN / "verifikation.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")
