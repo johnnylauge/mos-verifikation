@@ -434,6 +434,12 @@ def baue_karte(zeilen, cdc, zuordnung):
         "modelle": [m for m in MODELLE if m in werte],
         "tage": tage, "laeufe": laeufe, "werte": werte,
     }
+    try:
+        import analyse
+        daten["analyse"] = analyse.analysiere(werte, stationen, tage)
+    except Exception as e:  # noqa
+        print("Analyse fehlgeschlagen:", e)
+        daten["analyse"] = {}
     vorlage = (BASIS / "karte_vorlage.html").read_text(encoding="utf-8")
     bl = (BASIS / "bl_paths.json").read_text(encoding="utf-8")
     kompakt = dict(separators=(",", ":"), ensure_ascii=False)
@@ -443,7 +449,9 @@ def baue_karte(zeilen, cdc, zuordnung):
     # 2) Webseite (_site/): Seite lädt die Daten getrennt nach, je Modell eine Datei
     site = BASIS / "_site"
     (site / "d").mkdir(parents=True, exist_ok=True)
-    meta = {k: v for k, v in daten.items() if k != "werte"}
+    meta = {k: v for k, v in daten.items() if k not in ("werte", "analyse")}
+    (site / "d").mkdir(parents=True, exist_ok=True)
+    (site / "d" / "analyse.json").write_text(json.dumps(daten["analyse"], **kompakt), encoding="utf-8")
     obs, fc = {}, {}
     for modell, gs in werte.items():
         for g, tage_ in gs.items():

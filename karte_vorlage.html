@@ -66,6 +66,12 @@ tbody tr:hover{background:var(--card)}
 .chips button.an{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #vwrap{position:relative}
 #vcanvas{width:100%;height:320px;display:block}
+#analyse{padding:8px 20px 40px;border-top:1px solid var(--line)}
+#analyse #anaBtn{margin-top:14px}
+#anaText{max-width:900px;margin-top:12px;line-height:1.55}
+#anaText h3{font-size:15px;margin:0 0 8px}
+#anaText p{margin:0 0 10px}
+#anaText .note{color:var(--fg2);font-size:12px}
 .vleg{display:flex;gap:18px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .vleg i{display:inline-block;vertical-align:middle;margin-right:5px}
 </style>
@@ -109,6 +115,10 @@ tbody tr:hover{background:var(--card)}
   <div id="vwrap"><canvas id="vcanvas"></canvas></div>
   <div class="vleg"><span><i style="width:8px;height:8px;border-radius:50%;background:var(--d1);opacity:.6"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--d5);opacity:.6"></i>einzelne Stationen</span><span><i style="width:18px;height:2px;background:var(--fg)"></i>Tagesmittel (Bias)</span><span id="vlegst" style="display:none"><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)"></i>ausgewählte Station</span></div>
 </section>
+<section id="analyse">
+  <button class="nav" id="anaBtn">Analyse für den gewählten Tag anzeigen</button>
+  <div id="anaText" style="display:none"></div>
+</section>
 <div id="tip"></div>
 <script>
 let D = /*DATEN*/null;
@@ -117,7 +127,8 @@ async function ladeDaten(){
   if(D) return;
   const hinweis=document.getElementById('untertitel'); hinweis.textContent='Lade Daten …';
   const j=async u=>{const r=await fetch(u,{cache:'no-cache'}); if(!r.ok) throw new Error(u+': '+r.status); return r.json()};
-  const [meta,obs]=await Promise.all([j('d/meta.json'),j('d/obs.json')]);
+  const [meta,obs,ana]=await Promise.all([j('d/meta.json'),j('d/obs.json'),j('d/analyse.json').catch(()=>({}))]);
+  meta.analyse=ana;
   const fcs=await Promise.all(meta.modelle.map(m=>j('d/'+m+'.json')));
   meta.werte={};
   meta.modelle.forEach((m,k)=>{ const fc=fcs[k], w=meta.werte[m]={};
@@ -199,6 +210,7 @@ function zeichne(){
   else for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[]).filter(([i])=>blOk(i))){const d=ob-vh;n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
   vergleich(g,a,u);
   if(typeof zeichneVerlauf==="function"&&vGeo!==undefined) zeichneVerlauf();
+  if(typeof zeigeAnalyse==="function"&&typeof anaOffen!=="undefined") zeigeAnalyse();
   const tiles=[['Paare',n?n.toLocaleString('de-DE'):'–'],['Bias',n?fmt(sb/n,2)+' '+u:'–'],['MAE',n?fmtU(sa/n,2)+' '+u:'–'],['RMSE',n?fmtU(Math.sqrt(sq/n),2)+' '+u:'–']];
   document.getElementById('tiles').innerHTML=tiles.map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   // Legende
@@ -336,6 +348,20 @@ addEventListener('resize',()=>zeichneVerlauf());
   setze();
   btn.onclick=()=>{ m=modi[(modi.indexOf(m)+1)%3]; setze(); zeichne(); };
 })();
+
+// ---------------------------------------------------------------- Analyse
+let anaOffen=false;
+function zeigeAnalyse(){
+  const t=selT.value, box=document.getElementById('anaText'), btn=document.getElementById('anaBtn');
+  btn.textContent=anaOffen?'Analyse ausblenden':'Analyse für den gewählten Tag anzeigen';
+  box.style.display=anaOffen?'':'none';
+  if(!anaOffen) return;
+  const datum=new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const txt=(D.analyse||{})[t];
+  box.innerHTML=`<h3>Analyse ${datum}</h3>`+(txt||'<p>Für diesen Tag gibt es noch keine Analyse.</p>')+
+    (vBL.size?'<p class="note">Die Analyse gilt für ganz Deutschland, die Bundesland-Auswahl wirkt hier nicht.</p>':'');
+}
+document.getElementById('anaBtn').onclick=()=>{anaOffen=!anaOffen;zeigeAnalyse(); if(anaOffen) document.getElementById('anaText').scrollIntoView({behavior:'smooth',block:'nearest'})};
 
 zeichne();
 }
