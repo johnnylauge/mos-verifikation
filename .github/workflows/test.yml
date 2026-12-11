@@ -6,15 +6,14 @@ jobs:
     steps:
       - run: |
           set +e
-          U="https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.05,52.38&longitude=8.6,13.06&hourly=temperature_2m_previous_day1,precipitation_previous_day1,wind_gusts_10m_previous_day1,sunshine_duration_previous_day1&models=ecmwf_ifs025,gfs_global,ukmo_global_deterministic_10km,icon_d2&past_days=2&forecast_days=1&timezone=UTC"
-          curl -s "$U" | python3 -c "
+          for m in ecmwf_ifs ecmwf_ifs025 ecmwf_aifs025_single ecmwf_aifs025 gfs_graphcast025 gfs_global ukmo_global_deterministic_10km meteofrance_arpege_europe knmi_harmonie_arome_europe; do
+            U="https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.05&longitude=8.6&hourly=temperature_2m_previous_day1,precipitation_previous_day1,wind_gusts_10m_previous_day1,sunshine_duration_previous_day1&models=$m&start_date=2026-09-14&end_date=2026-09-15&timezone=UTC"
+            echo "== $m"; curl -s "$U" | python3 -c "
           import json,sys
-          d=json.load(sys.stdin)
-          d=d if isinstance(d,list) else [d]
-          for x in d:
-              h=x.get('hourly',{}); print(x.get('latitude'),x.get('longitude'),x.get('elevation'), x.get('reason'))
-              for k,v in h.items():
-                  if k!='time': print(' ',k, v[24:30], 'None:',sum(1 for a in v if a is None),'/',len(v))
+          x=json.load(sys.stdin)
+          if 'hourly' not in x: print(x); sys.exit()
+          for k,v in x['hourly'].items():
+              if k!='time': print(' ',k.split('_previous')[0], v[10:14], 'None:',sum(1 for a in v if a is None),'/',len(v))
           "
-          curl -s "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.05&longitude=8.6&hourly=temperature_2m_previous_day1&models=ecmwf_ifs025&start_date=2026-09-01&end_date=2026-09-02" | head -c 400; echo
-          curl -sI "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.05&longitude=8.6&hourly=temperature_2m_previous_day1" | grep -i ratelimit
+          done
+          curl -s -D - -o /dev/null "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.05&longitude=8.6&hourly=temperature_2m_previous_day1" | head -20
