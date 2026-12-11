@@ -394,7 +394,8 @@ def main():
                 for r in csv.DictReader(f, delimiter=";"):
                     if r["station"] not in zuordnung:
                         continue
-                    vh = {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")}
+                    # Sonne bei Open-Meteo nur aus Strahlung abgeleitet, kein Modellausgabewert -> weglassen
+                    vh = {g: float(r[g]) for g in GROESSEN if g != "sd" and r.get(g) not in (None, "")}
                     tag = datetime.strptime(r["datum"], "%Y-%m-%d").date()
                     n += paare(name, "Open-Meteo", tag, r["station"], r["station"], vh)
         if n:
@@ -435,15 +436,32 @@ def baue_karte(zeilen, cdc, zuordnung):
     }
     vorlage = (BASIS / "karte_vorlage.html").read_text(encoding="utf-8")
     bl = (BASIS / "bl_paths.json").read_text(encoding="utf-8")
-    html = vorlage.replace("/*DATEN*/null", json.dumps(daten, ensure_ascii=False, separators=(",", ":")))
-    html = html.replace("/*BL*/null", bl)
+    kompakt = dict(separators=(",", ":"), ensure_ascii=False)
+    # 1) karte.html für den lokalen Gebrauch: alle Daten eingebettet
+    html = vorlage.replace("/*DATEN*/null", json.dumps(daten, **kompakt)).replace("/*BL*/null", bl)
     (BASIS / "karte.html").write_text(html, encoding="utf-8")
-    # Kopie für die Webseite (GitHub Pages, Ordner docs/)
-    (BASIS / "docs").mkdir(exist_ok=True)
-    (BASIS / "docs" / "index.html").write_text(html, encoding="utf-8")
-    # und im Hauptordner, falls Pages auf "/ (root)" steht
-    (BASIS / "index.html").write_text(html, encoding="utf-8")
-
+    # 2) Webseite (_site/): Seite lädt die Daten getrennt nach, je Modell eine Datei
+    site = BASIS / "_site"
+    (site / "d").mkdir(parents=True, exist_ok=True)
+    meta = {k: v for k, v in daten.items() if k != "werte"}
+    obs, fc = {}, {}
+    for modell, gs in werte.items():
+        for g, tage_ in gs.items():
+            for tag, liste in tage_.items():
+                o = obs.setdefault(g, {}).setdefault(tag, {})
+                f = fc.setdefault(modell, {}).setdefault(g, {}).setdefault(tag, [])
+                for i, vh, ob in liste:
+                    o[i] = ob
+                    f += [i, round(vh, 1)]
+    obs_flach = {g: {t: [x for i, ob in sorted(o.items()) for x in (i, ob)] for t, o in ts.items()} for g, ts in obs.items()}
+    (site / "d" / "meta.json").write_text(json.dumps(meta, **kompakt), encoding="utf-8")
+    (site / "d" / "obs.json").write_text(json.dumps(obs_flach, **kompakt), encoding="utf-8")
+    for modell, inhalt in fc.items():
+        (site / "d" / f"{modell}.json").write_text(json.dumps(inhalt, **kompakt), encoding="utf-8")
+    (site / "index.html").write_text(vorlage.replace("/*BL*/null", bl), encoding="utf-8")
+    (site / ".nojekyll").write_text("")
+    groesse = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
+    print(f"Webseite in _site/ ({groesse / 1e6:.1f} MB)")
 
 if __name__ == "__main__":
     sys.exit(main())
