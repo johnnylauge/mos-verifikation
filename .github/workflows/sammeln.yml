@@ -45,7 +45,7 @@ jobs:
       - name: ECMWF, AIFS, GFS, UKMO (Open-Meteo)
         run: python sammle_openmeteo.py || echo "Open-Meteo fehlgeschlagen"
         env:
-          BACKFILL_TAGE: ${{ inputs.backfill_tage }}
+          BACKFILL_TAGE: ${{ inputs.backfill_tage || '0' }}
       - name: Großwetterlage (Hintergrund für die Tagesanalyse)
         run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
       - name: Verifikation nötig?
