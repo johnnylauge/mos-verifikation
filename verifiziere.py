@@ -322,7 +322,7 @@ def lade_duett(paar):
 
 
 # ---------------------------------------------------------------- Hauptteil
-MODELLE = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+MODELLE = ["Lauge-MOS", "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
 
 
@@ -401,6 +401,20 @@ def main():
         if n:
             print(f"{name}: {n} Paare")
 
+    # Lauge-MOS: eigenes Multi-Modell-MOS, lernt täglich aus allen Modellen und den Messungen
+    lauge_info = {}
+    try:
+        import lauge_mos
+        lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc)
+        n = sum(paare(lauge_mos.NAME, "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
+                for (cid, ds), vh in lauge.items())
+        print(f"{lauge_mos.NAME}: {n} Paare")
+        lauge_info = lauge_bilanz(ablage, beob)
+    except Exception as e:  # noqa
+        import traceback
+        traceback.print_exc()
+        print("Lauge-MOS fehlgeschlagen:", e)
+
     with open(DATEN / "verifikation.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["modell", "datum", "lauf", "station_cdc", "station_modell", "groesse",
@@ -408,12 +422,42 @@ def main():
         for z in zeilen:
             w.writerow(list(z) + [round(z[7] - z[6], 2)])  # Messung minus Vorhersage
 
-    baue_karte(zeilen, cdc, zuordnung)
+    baue_karte(zeilen, cdc, zuordnung, lauge_info)
     print(f"Fertig: {len(zeilen)} Paare. Karte: {BASIS / 'karte.html'}")
     return 0
 
 
-def baue_karte(zeilen, cdc, zuordnung):
+def lauge_bilanz(ablage, beob):
+    """Gewichte, Bias und Wirkung der eigenen Hinweise für die Webseite."""
+    import lauge_mos
+    pfad = DATEN / "lauge" / "info.json"
+    info = json.loads(pfad.read_text(encoding="utf-8")) if pfad.exists() else {}
+    hinweise = {}
+    for (cid, ds), r in ablage.items():
+        if not any(r.get(f"ohne_hinweis_{g}") for g in lauge_mos.GROESSEN):
+            continue
+        obs = beob.get(cid, {}).get(ds.replace("-", ""), {})
+        for g in lauge_mos.GROESSEN:
+            if r.get(g) and r.get(f"ohne_hinweis_{g}") and g in obs:
+                h = hinweise.setdefault(ds, {}).setdefault(g, [0, 0.0, 0.0])
+                h[0] += 1
+                h[1] += abs(obs[g] - float(r[g]))
+                h[2] += abs(obs[g] - float(r[f"ohne_hinweis_{g}"]))
+    bilanz = []
+    for ds in sorted(set(hinweise) | set(info.get("hinweise", {}))):
+        eintrag = {"tag": ds, "text": info.get("hinweise", {}).get(ds, [])}
+        betroffen = info.get("hinweis_groessen", {}).get(ds) or lauge_mos.GROESSEN
+        for g, (n, mit, ohne) in hinweise.get(ds, {}).items():
+            if g not in betroffen:
+                continue
+            eintrag[g] = {"n": n, "mae_mit": round(mit / n, 2), "mae_ohne": round(ohne / n, 2)}
+        bilanz.append(eintrag)
+    return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"),
+            "wetterlage": info.get("wetterlage_genutzt", {}),
+            "hinweise": bilanz}
+
+
+def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     if not zeilen:
         print("Noch keine Paare, Karte wird nicht neu geschrieben.")
         return
@@ -433,10 +477,12 @@ def baue_karte(zeilen, cdc, zuordnung):
         "groessen": {g: {"titel": v[0], "einheit": v[1], "klasse": v[2]} for g, v in GROESSEN.items()},
         "modelle": [m for m in MODELLE if m in werte],
         "tage": tage, "laeufe": laeufe, "werte": werte,
+        "lauge": lauge_info or {},
     }
     try:
         import analyse
-        daten["analyse"] = analyse.analysiere(werte, stationen, tage)
+        # Lauge-MOS (noch) nicht in den Analysetext, dessen Regeln kennen es nicht
+        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m != "Lauge-MOS"}, stationen, tage)
     except Exception as e:  # noqa
         print("Analyse fehlgeschlagen:", e)
         daten["analyse"] = {}

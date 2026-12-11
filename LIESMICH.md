@@ -1,4 +1,4 @@
-# Verifikation: DWD MOSMIX, ICON-D2 und ICON-EU gegen Messungen
+# Verifikation: DWD MOSMIX, ICON-D2, ICON-EU, Globalmodelle und Lauge-MOS gegen Messungen
 
 Webseite: https://johnnylauge.github.io/mos-verifikation/
 
@@ -15,11 +15,19 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
 - `verifiziere.py` holt die DWD-Tageswerte (KL, recent, ca. 500 Tage Archiv), ordnet Stationen über
   Koordinaten zu (max. 3 km, 100 m Höhenunterschied), bildet Messung minus Vorhersage (negativ = kälter/weniger als vorhergesagt) und schreibt
   `daten/verifikation.csv`, `karte.html` und `docs/index.html` (Webseite).
+- `lauge_mos.py` (Lauge-MOS, eigenes Multi-Modell-MOS, wird von `verifiziere.py` aufgerufen): korrigiert jedes Modell
+  um seinen Bias der letzten Wochen (je Station, zum bundesweiten Wert geschrumpft), gewichtet mit 1/MSE und
+  korrigiert danach mit Gradient Boosting je nach Lage. Die Großwetterlage (`daten/wetterlage/`) wird nur genutzt,
+  wenn sie in den letzten 30 Tagen geholfen hat. Gelernt wird nur aus Messungen bis D-2, kein Blick in die Zukunft.
+  Ergebnis `daten/lauge/`. Für morgen werden einmal täglich die aktuellen Läufe von IFS/AIFS/GFS/UKMO
+  über Open-Meteo geholt (ca. 1000 Einheiten). Benötigt numpy und scikit-learn.
+- `hinweise.txt`: eigene Vorgaben für Lauge-MOS (z. B. `2026-12-12: tmin ICON-D2 stärker`). Lauge-MOS rechnet
+  mit und ohne Hinweis, die Webseite zeigt, ob der Hinweis geholfen hat. Ein Commit auf diese Datei startet die Action.
 - `.github/workflows/sammeln.yml`: täglich 10:47, 13:17 und 19:17 UTC, auch manuell startbar.
 - `taeglich.bat`: dasselbe lokal unter Windows.
 
 Ein Lauf vom Tag D-1 wird mit den Messungen von Tag D verglichen. Messungen für Tag D sind meist am
-Morgen von D+1 da. Nur Python-Standardbibliothek nötig.
+Morgen von D+1 da. Sammeln und Verifikation brauchen nur die Python-Standardbibliothek, ICON zusätzlich numpy/eccodes, Lauge-MOS numpy/scikit-learn.
 
 Definitionen: Tmax = MOSMIX TX (06–18 UTC) gegen TXK; Tmin = TN (18–06 UTC) gegen TNK;
 Tagesmittel = Mittel TTT gegen TMK; Niederschlag = RRdc 06–06 UTC gegen RSK;
