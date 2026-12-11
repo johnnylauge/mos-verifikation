@@ -1,0 +1,32 @@
+name: Test Wetterlage (temporär)
+on:
+  push:
+    branches: [claude/project-thread-n5xaht]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python sammle_wetterlage.py --immer
+      - run: python verifiziere.py > verif.log 2>&1 || true; tail -5 verif.log
+      - name: Analyse ausgeben
+        run: |
+          python - <<'PY'
+          import json
+          a = json.load(open("_site/d/analyse.json", encoding="utf-8"))
+          for t in sorted(a)[-4:]:
+              print("=====", t); print(a[t]); print()
+          w = json.load(open("daten/wetterlage/wetterlage.json", encoding="utf-8"))
+          for t in sorted(w)[-6:]:
+              print(t, json.dumps(w[t], ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ergebnis
+          path: |
+            daten/wetterlage/wetterlage.json
+            _site/d/analyse.json
