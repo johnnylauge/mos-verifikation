@@ -134,18 +134,25 @@ tbody tr:hover{background:var(--card)}
 <script>
 let D = /*DATEN*/null;
 const BL = /*BL*/null;
+let nachLaden=null, offen=0;
 async function ladeDaten(){
   if(D) return;
   const hinweis=document.getElementById('untertitel'); hinweis.textContent='Lade Daten …';
   const j=async u=>{const r=await fetch(u,{cache:'no-cache'}); if(!r.ok) throw new Error(u+': '+r.status); return r.json()};
-  const [meta,obs,ana]=await Promise.all([j('d/meta.json'),j('d/obs.json'),j('d/analyse.json').catch(()=>({}))]);
-  meta.analyse=ana;
-  const fcs=await Promise.all(meta.modelle.map(m=>j('d/'+m+'.json')));
-  meta.werte={};
-  meta.modelle.forEach((m,k)=>{ const fc=fcs[k], w=meta.werte[m]={};
-    for(const g in fc){ w[g]={}; for(const t in fc[g]){ const f=fc[g][t], o=obs[g]&&obs[g][t]||[], om=new Map(); for(let x=0;x<o.length;x+=2) om.set(o[x],o[x+1]);
-      const out=w[g][t]=[]; for(let x=0;x<f.length;x+=2){const ob=om.get(f[x]); if(ob!==undefined) out.push([f[x],f[x+1],ob]);} } } });
+  const [meta,obs]=await Promise.all([j('d/meta.json'),j('d/obs.json')]);
+  // Messungen einmal als Map je Größe und Tag
+  const om={}; for(const g in obs){ om[g]={}; for(const t in obs[g]){ const o=obs[g][t], m=om[g][t]=new Map(); for(let x=0;x<o.length;x+=2) m.set(o[x],o[x+1]); } }
+  meta.werte={}; meta.analyse={};
+  const einbauen=(m,fc)=>{ const w=meta.werte[m]={};
+    for(const g in fc){ w[g]={}; for(const t in fc[g]){ const f=fc[g][t], mo=om[g]&&om[g][t];
+      const out=w[g][t]=[]; if(!mo) continue; for(let x=0;x<f.length;x+=2){const ob=mo.get(f[x]); if(ob!==undefined) out.push([f[x],f[x+1],ob]);} } } };
+  // Erst das erste Modell, damit die Seite sofort steht; den Rest im Hintergrund
+  einbauen(meta.modelle[0], await j('d/'+meta.modelle[0]+'.json'));
   D=meta;
+  offen=meta.modelle.length-1;
+  meta.modelle.slice(1).forEach(m=>j('d/'+m+'.json').then(fc=>{einbauen(m,fc); offen--; if(nachLaden) nachLaden();})
+    .catch(()=>{offen--; if(nachLaden) nachLaden();}));
+  j('d/analyse.json').then(a=>{meta.analyse=a;}).catch(()=>{});
 }
 ladeDaten().then(start).catch(e=>{document.getElementById('untertitel').textContent='Daten konnten nicht geladen werden: '+e.message});
 function start(){
@@ -175,8 +182,11 @@ function fuelleG(){const alt=selG.value; selG.innerHTML=''; for(const [g,m] of O
 fuelleG();
 const W=()=>D.werte[selM.value]||{};
 [...D.tage].reverse().forEach(t=>selT.add(new Option(new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),t)));
-document.getElementById('untertitel').textContent =
-  `Vorhersagen vom Vortag (Lauge-MOS: eigenes MOS aus allen Modellen, MOSMIX_L 09 UTC, ICON 06 UTC, ECMWF/AIFS/GFS/UKMO 24 h vorher über Open-Meteo) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
+const untertitel=()=>document.getElementById('untertitel').textContent =
+  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen vom Vortag (Lauge-MOS: eigenes MOS aus allen Modellen, MOSMIX_L 09 UTC, ICON 06 UTC, ECMWF/AIFS/GFS/UKMO 24 h vorher über Open-Meteo) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
+untertitel();
+let nlTimer=null;
+nachLaden=()=>{untertitel(); clearTimeout(nlTimer); nlTimer=setTimeout(()=>{fuelleG(); zeichne();},150);};
 
 function klasseDiv(d,s){ // 7 Klassen symmetrisch um 0
   const k=[-2.5,-1.5,-0.5,0.5,1.5,2.5].map(x=>x*s); let i=0; while(i<6&&d>=k[i]) i++; return i; }
