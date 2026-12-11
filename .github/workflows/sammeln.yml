@@ -24,8 +24,8 @@ jobs:
   sammeln:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment:
-      name: github-pages
+    outputs:
+      seite: ${{ steps.hochladen.outcome }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,14 +61,11 @@ jobs:
           python verifiziere.py || echo "Verifikation fehlgeschlagen, Sammlung wird trotzdem gespeichert"
           date -u +%Y-%m-%dT%H:%MZ > daten/stand_verifikation.txt
       - name: Webseite hochladen
+        id: hochladen
         if: steps.pruefen.outputs.los == '1' && hashFiles('_site/index.html') != ''
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - name: Webseite veröffentlichen
-        if: steps.pruefen.outputs.los == '1' && hashFiles('_site/index.html') != ''
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
       - name: Speichern
         run: |
           git config user.name "mosmix-bot"
@@ -81,3 +78,15 @@ jobs:
             sleep 10
           done
           exit 1
+
+  veroeffentlichen:
+    needs: sammeln
+    if: needs.sammeln.outputs.seite == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Webseite veröffentlichen
+        id: deploy
+        uses: actions/deploy-pages@v4
