@@ -673,7 +673,8 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag):
 
 
 def prognose_tabelle(cdc, jetzt=None):
-    """Lauge-MOS für die nächsten 3 Tage an ausgewählten Orten (Tag k aus dem Vorlauf k)."""
+    """Lauge-MOS für heute und die nächsten 3 Tage an ausgewählten Orten (Tag k aus dem Vorlauf k,
+    heute aus der gestern ausgegebenen Prognose)."""
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ablagen = {L: lade_ablage(ordner(L)) for L in (1, 2, 3)}
@@ -682,8 +683,9 @@ def prognose_tabelle(cdc, jetzt=None):
         if sid not in cdc:
             continue
         tage = []
-        for L in (1, 2, 3):
-            tag = heute + timedelta(days=L)
+        # Heute: die gestern ausgegebene Prognose (Vorlauf 1), dann Tag 1 bis 3
+        for k, L in ((0, 1), (1, 1), (2, 2), (3, 3)):
+            tag = heute + timedelta(days=k)
             r = ablagen[L].get((sid, tag.isoformat()))
             if not r:
                 tage.append({"datum": tag.isoformat()})
@@ -693,7 +695,7 @@ def prognose_tabelle(cdc, jetzt=None):
                 return float(r[k]) if r.get(k) else None
 
             sym, text = wetter_symbol(z("tmax"), z("tmin"), z("rr"), z("pop"), z("sd"), cdc[sid]["lat"], tag)
-            tage.append({"datum": tag.isoformat(), "tmax": z("tmax"), "tmin": z("tmin"), "rr": z("rr"),
+            tage.append({"datum": tag.isoformat(), "heute": k == 0, "tmax": z("tmax"), "tmin": z("tmin"), "rr": z("rr"),
                          "pop": z("pop"), "sd": z("sd"), "fx": z("fx"), "symbol": sym, "text": text,
                          "erstellt": r.get("erstellt")})
         orte.append({"id": sid, "name": name, "tage": tage})

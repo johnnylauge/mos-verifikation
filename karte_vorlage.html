@@ -139,7 +139,7 @@ tbody tr:hover{background:var(--card)}
   <div id="anaText" style="display:none"></div>
 </section>
 <section id="prognose">
-  <h2>Lauge-MOS: Vorhersage für die nächsten 3 Tage</h2>
+  <h2>Lauge-MOS: Vorhersage für heute und die nächsten 3 Tage</h2>
   <div class="vsub" id="progSub"></div>
   <div class="tabwrap"><table id="progTab"></table></div>
 </section>
@@ -421,11 +421,11 @@ addEventListener('resize',()=>zeichneVerlauf());
 (function(){
   const P=(D.lauge||{}).prognose, tab=document.getElementById('progTab');
   if(!P||!P.orte||!P.orte.length){ document.getElementById('prognose').style.display='none'; return; }
-  const tage=P.orte[0].tage.map(t=>t.datum);
+  const tage=P.orte[0].tage.map(t=>t.datum), heuteTag=(P.orte[0].tage.find(t=>t.heute)||{}).datum;
   const f1=v=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',');
   const rrf=v=>v==null?'–':v<0.1?'0':v<1?v.toFixed(1).replace('.',','):Math.round(v);
-  document.getElementById('progSub').textContent=`Tag 1 aus dem Lauge-MOS mit 24 h Vorlauf, Tag 2 mit 48 h, Tag 3 mit 72 h. Tmax 06–18 UTC, Tmin 18–06 UTC (Nacht vor dem Tag), Niederschlag 06–06 UTC, Wahrscheinlichkeit für mindestens 0,1 mm. Stand ${P.stand}.`;
-  tab.innerHTML='<thead><tr><th>Ort</th>'+tage.map(t=>`<th>${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</th>`).join('')+'</tr></thead><tbody>'+
+  document.getElementById('progSub').textContent=`Heute: die gestern ausgegebene Prognose (Tmin der vergangenen Nacht, Niederschlag bis morgen 06 UTC). Morgen aus dem Lauge-MOS mit 24 h Vorlauf, übermorgen mit 48 h, danach 72 h. Tmax 06–18 UTC, Tmin 18–06 UTC (Nacht vor dem Tag), Niederschlag 06–06 UTC, Wahrscheinlichkeit für mindestens 0,1 mm. Stand ${P.stand}.`;
+  tab.innerHTML='<thead><tr><th>Ort</th>'+tage.map(t=>`<th>${t===heuteTag?'Heute, ':''}${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</th>`).join('')+'</tr></thead><tbody>'+
     P.orte.map(o=>`<tr><td><b>${o.name}</b></td>`+o.tage.map(t=>t.tmax==null?'<td class="kl">noch keine Daten</td>':
       `<td><div class="sym" title="${t.text}">${t.symbol}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
 })();
