@@ -1,42 +1,5 @@
 {
- "wetterlage_genutzt": {
-  "tmax": {
-   "genutzt": false,
-   "tage": 30,
-   "mae_mit": 0.837,
-   "mae_ohne": 0.808
-  },
-  "tmin": {
-   "genutzt": false,
-   "tage": 30,
-   "mae_mit": 1.327,
-   "mae_ohne": 1.279
-  },
-  "tmit": {
-   "genutzt": false,
-   "tage": 30,
-   "mae_mit": 0.641,
-   "mae_ohne": 0.603
-  },
-  "fx": {
-   "genutzt": false,
-   "tage": 30,
-   "mae_mit": 1.356,
-   "mae_ohne": 1.343
-  },
-  "ff": {
-   "genutzt": false,
-   "tage": 30,
-   "mae_mit": 0.583,
-   "mae_ohne": 0.576
-  },
-  "sd": {
-   "genutzt": false,
-   "tage": 29,
-   "mae_mit": 0.977,
-   "mae_ohne": 0.934
-  }
- },
+ "wetterlage_genutzt": {},
  "stand": "2026-12-12",
  "gewichte": {
   "tmax": {
