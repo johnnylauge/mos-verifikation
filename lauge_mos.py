@@ -235,6 +235,7 @@ def lies_hinweise():
     if not HINWEISE.exists():
         return out
     modelle = {m.lower(): m for m in EIN}
+    modelle["dwd-mosmix"] = "MOSMIX"
     for zeile in HINWEISE.read_text(encoding="utf-8").splitlines():
         zeile = zeile.split("#")[0].strip()
         m = re.match(r"(\d{4}-\d{2}-\d{2})(?:\s*(?:bis|-|–)\s*(\d{4}-\d{2}-\d{2}))?\s*:\s*(.+)", zeile)
