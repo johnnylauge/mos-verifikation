@@ -10,7 +10,8 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
   bzw. `daten/icon-eu/` (benötigt numpy und eccodes). Temperatur wird mit 0,65 K/100 m höhenkorrigiert.
 - Sonnenscheindauer wird gegen DUETT (DWD, Satellit + Boden, Pseudo-Stationswerte) geprüft.
 - `sammle_openmeteo.py` lädt ECMWF IFS, ECMWF AIFS (KI), GFS und UKMO über die Open-Meteo Previous Runs API
-  (Wert 24 h vor Gültigkeit, nicht-kommerziell frei) als Tageswerte nach `daten/openmeteo/`. Rückwirkend: Action
+  (Wert 24, 48 und 72 h vor Gültigkeit, nicht-kommerziell frei) als Tageswerte nach `daten/openmeteo/`, `openmeteo_t2/`, `openmeteo_t3/`.
+  Vorlauf 2 und 3 werden in Etappen von 26 Tagen pro Tag bis 90 Tage zurück nachgeholt (Tageslimit). Rückwirkend: Action
   manuell mit `backfill_tage` starten.
 - `verifiziere.py` holt die DWD-Tageswerte (KL, recent, ca. 500 Tage Archiv), ordnet Stationen über
   Koordinaten zu (max. 3 km, 100 m Höhenunterschied), bildet Messung minus Vorhersage (negativ = kälter/weniger als vorhergesagt) und schreibt
@@ -19,8 +20,10 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
   um seinen Bias der letzten Wochen (je Station, zum bundesweiten Wert geschrumpft), gewichtet mit 1/MSE und
   korrigiert danach mit Gradient Boosting je nach Lage. Die Großwetterlage (`daten/wetterlage/`) wird nur genutzt,
   wenn sie in den letzten 30 Tagen geholfen hat. Gelernt wird nur aus Messungen bis D-2, kein Blick in die Zukunft.
-  Ergebnis `daten/lauge/`. Für morgen werden einmal täglich die aktuellen Läufe von IFS/AIFS/GFS/UKMO
-  über Open-Meteo geholt (ca. 1000 Einheiten). Benötigt numpy und scikit-learn.
+  Vorlauf 1, 2 und 3 Tage getrennt (`daten/lauge/`, `tag2/`, `tag3/`), dazu Niederschlagswahrscheinlichkeit und
+  eine Vorhersagetabelle (Berlin-Dahlem, Freiburg, Frankfurt, Köln/Bonn, Kiel) mit Wettersymbol unten auf der Seite.
+  Für die nächsten 3 Tage werden einmal täglich die aktuellen Läufe von IFS/AIFS/GFS/UKMO über Open-Meteo geholt
+  (ca. 1000 Einheiten). Benötigt numpy und scikit-learn.
 - `hinweise.txt`: eigene Vorgaben für Lauge-MOS (z. B. `2026-12-12: tmin ICON-D2 stärker`). Lauge-MOS rechnet
   mit und ohne Hinweis, die Webseite zeigt, ob der Hinweis geholfen hat. Ein Commit auf diese Datei startet die Action.
 - `.github/workflows/sammeln.yml`: täglich 10:47, 13:17 und 19:17 UTC, auch manuell startbar.

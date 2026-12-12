@@ -35,7 +35,7 @@ LAUF_STUNDEN = set(os.environ.get("MOS_LAUF_STUNDEN", "09").split(","))
 ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1"]
 
 # Vorhersagezeitraum, der gespeichert wird (Stunden nach Laufbeginn)
-MAX_STUNDEN = 48
+MAX_STUNDEN = 96  # bis 06 UTC am vierten Tag (Lauge-MOS bis 72 h)
 
 # grober Rahmen um Deutschland (lon_min, lon_max, lat_min, lat_max)
 BOX = (5.5, 15.5, 47.0, 55.2)

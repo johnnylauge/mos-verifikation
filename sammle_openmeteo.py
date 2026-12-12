@@ -2,8 +2,8 @@
 Holt Vorhersagen von ECMWF IFS, ECMWF AIFS (KI), GFS und UKMO über die
 Open-Meteo "Previous Runs API" (frei für nicht-kommerzielle Nutzung).
 
-Verwendet wird jeweils der Wert, der 24 h vor dem Gültigkeitszeitpunkt
-vorhergesagt wurde ("previous_day1"). Open-Meteo archiviert diese Werte,
+Verwendet wird jeweils der Wert, der 24 h ("previous_day1"), 48 h und 72 h vor dem
+Gültigkeitszeitpunkt vorhergesagt wurde (Vorlauf 1, 2, 3 Tage). Open-Meteo archiviert diese Werte,
 deshalb kann auch rückwirkend geladen werden (BACKFILL_TAGE).
 
 Gespeichert werden Tageswerte je Station in daten/openmeteo/<modell>/<JJJJ-MM>.csv.gz
@@ -98,8 +98,13 @@ def tageswerte(zeiten, reihen, tag):
     return erg
 
 
-def lade_monat(modell, monat):
-    pfad = ZIEL / modell / f"{monat}.csv.gz"
+def ziel(vorlauf):
+    """Vorlauf 1 Tag: daten/openmeteo, 2 und 3 Tage: daten/openmeteo_t2, _t3."""
+    return ZIEL if vorlauf == 1 else ZIEL.parent / f"openmeteo_t{vorlauf}"
+
+
+def lade_monat(modell, monat, vorlauf=1):
+    pfad = ziel(vorlauf) / modell / f"{monat}.csv.gz"
     daten = {}
     if pfad.exists():
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
@@ -108,30 +113,81 @@ def lade_monat(modell, monat):
     return daten
 
 
-def speichere(modell, neu):
+def speichere(modell, neu, vorlauf=1):
     monate = {}
     for (sid, datum), werte in neu.items():
         monate.setdefault(datum[:7], {})[(sid, datum)] = werte
     for monat, zeilen in monate.items():
-        alt = lade_monat(modell, monat)
+        alt = lade_monat(modell, monat, vorlauf)
         for k, w in zeilen.items():
             alt[k] = {"station": k[0], "datum": k[1], **{g: ("" if w.get(g) is None else f"{w[g]:.2f}") for g in GROESSEN}}
-        (ZIEL / modell).mkdir(parents=True, exist_ok=True)
-        with gzip.open(ZIEL / modell / f"{monat}.csv.gz", "wt", newline="", encoding="utf-8") as f:
+        (ziel(vorlauf) / modell).mkdir(parents=True, exist_ok=True)
+        with gzip.open(ziel(vorlauf) / modell / f"{monat}.csv.gz", "wt", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=["station", "datum"] + GROESSEN, delimiter=";")
             w.writeheader()
             for k in sorted(alt):
                 w.writerow(alt[k])
 
 
+RUECKWAERTS_TAGE = 90     # so weit reichen die Previous Runs zurück
+ETAPPE = 26               # Tage je Nachlade-Etappe für Vorlauf 2/3 (~4200 Einheiten)
+
+
+def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
+    """Tageswerte aller Modelle für die Tage erster..letzter_tag; {vorlauf: {modell: {(sid, datum): werte}}}."""
+    neu = {L: {m: {} for m in MODELLE} for L in vorlaeufe}
+    hourly = ",".join(f"{x}_previous_day{L}" for L in vorlaeufe for x in VARS)
+    n_vars = len(VARS) * len(MODELLE) * len(vorlaeufe)
+    tage = (letzter_tag - erster).days + 3
+    for b in range(0, len(ids), BLOCK):
+        block = ids[b:b + BLOCK]
+        url = (f"{API}?latitude={','.join(str(cdc[i]['lat']) for i in block)}"
+               f"&longitude={','.join(str(cdc[i]['lon']) for i in block)}"
+               f"&elevation={','.join(str(cdc[i]['hoehe']) for i in block)}"
+               f"&hourly={hourly}&models={','.join(MODELLE)}"
+               f"&start_date={(erster - timedelta(days=1)).isoformat()}"
+               f"&end_date={min(heute, letzter_tag + timedelta(days=1)).isoformat()}"
+               f"&timezone=UTC&wind_speed_unit=ms")
+        antwort = hole_json(url)
+        antwort = antwort if isinstance(antwort, list) else [antwort]
+        for sid, x in zip(block, antwort):
+            h = x.get("hourly", {})
+            zeiten = h.get("time", [])
+            for L in vorlaeufe:
+                for m in MODELLE:
+                    reihen = {var: h.get(f"{var}_previous_day{L}_{m}") or h.get(f"{var}_previous_day{L}") for var in VARS}
+                    d = erster
+                    while d <= letzter_tag:
+                        w = tageswerte(zeiten, reihen, d)
+                        if w:
+                            neu[L][m][(sid, d.isoformat())] = w
+                        d += timedelta(days=1)
+        print(f"  Stationen {b + 1}–{b + len(block)} geladen")
+        # Grenze 600 Anfragen-Einheiten pro Minute einhalten
+        gewicht = len(block) * ((n_vars + 9) // 10) * max(1, -(-tage // 14))
+        time.sleep(max(1.0, gewicht / 600 * 60 * 1.1))
+    return neu
+
+
+def sichern(neu):
+    for L, ms in neu.items():
+        for m, werte in ms.items():
+            speichere(m, werte, L)
+            print(f"{MODELLE[m]} (Vorlauf {L} Tag{'e' if L > 1 else ''}): {len(werte)} Station-Tage gespeichert")
+
+
 def main():
     heute = datetime.now(timezone.utc).date()
     stand = ZIEL / "stand.txt"
-    if not BACKFILL and stand.exists() and stand.read_text().strip() == heute.isoformat():
-        print("Open-Meteo heute schon geladen.")
-        return 0
     if datetime.now(timezone.utc).hour < 8 and not BACKFILL:
         print("Vor 08 UTC: Niederschlag 06–06 UTC des Vortags noch nicht vollständig, später.")
+        return 0
+    marke = ziel(2) / "rueckwaerts.txt"       # früheste Tag mit Vorlauf 2/3
+    marke_tag = ziel(2) / "rueckwaerts_stand.txt"  # an welchem Tag zuletzt nachgeholt
+    normal = BACKFILL or not (stand.exists() and stand.read_text().strip() == heute.isoformat())
+    etappe = not (marke_tag.exists() and marke_tag.read_text().strip() == heute.isoformat())
+    if not normal and not etappe:
+        print("Open-Meteo heute schon geladen.")
         return 0
 
     mos = v.lade_mosmix_stationen()
@@ -140,41 +196,24 @@ def main():
     tage_zurueck = max(BACKFILL, 4)
     erster = heute - timedelta(days=tage_zurueck)
     letzter_tag = heute - timedelta(days=1)  # letzter vollständiger Tag
-    print(f"{len(ids)} Stationen, Tage {erster} bis {letzter_tag}, Modelle {', '.join(MODELLE.values())}")
+    if normal:
+        print(f"{len(ids)} Stationen, Tage {erster} bis {letzter_tag}, Vorlauf 1–3 Tage, Modelle {', '.join(MODELLE.values())}")
+        sichern(lade(cdc, ids, erster, letzter_tag, [1, 2, 3], heute))
+        ZIEL.mkdir(parents=True, exist_ok=True)
+        stand.write_text(heute.isoformat())
 
-    neu = {m: {} for m in MODELLE}
-    hourly = ",".join(f"{x}_previous_day1" for x in VARS)
-    for b in range(0, len(ids), BLOCK):
-        block = ids[b:b + BLOCK]
-        url = (f"{API}?latitude={','.join(str(cdc[i]['lat']) for i in block)}"
-               f"&longitude={','.join(str(cdc[i]['lon']) for i in block)}"
-               f"&elevation={','.join(str(cdc[i]['hoehe']) for i in block)}"
-               f"&hourly={hourly}&models={','.join(MODELLE)}"
-               f"&start_date={(erster - timedelta(days=1)).isoformat()}&end_date={heute.isoformat()}"
-               f"&timezone=UTC&wind_speed_unit=ms")
-        antwort = hole_json(url)
-        antwort = antwort if isinstance(antwort, list) else [antwort]
-        for sid, x in zip(block, antwort):
-            h = x.get("hourly", {})
-            zeiten = h.get("time", [])
-            for m in MODELLE:
-                reihen = {var: h.get(f"{var}_previous_day1_{m}") or h.get(f"{var}_previous_day1") for var in VARS}
-                d = erster
-                while d <= letzter_tag:
-                    w = tageswerte(zeiten, reihen, d)
-                    if w:
-                        neu[m][(sid, d.isoformat())] = w
-                    d += timedelta(days=1)
-        print(f"  Stationen {b + 1}–{b + len(block)} geladen")
-        # Grenze 600 Anfragen-Einheiten pro Minute einhalten
-        gewicht = len(block) * ((len(VARS) * len(MODELLE) + 9) // 10) * max(1, -(-(tage_zurueck + 2) // 14))
-        time.sleep(max(1.0, gewicht / 600 * 60 * 1.1))
-
-    for m, werte in neu.items():
-        speichere(m, werte)
-        print(f"{MODELLE[m]}: {len(werte)} Station-Tage gespeichert")
-    ZIEL.mkdir(parents=True, exist_ok=True)
-    stand.write_text(heute.isoformat())
+    # Vorlauf 2 und 3 Tage rückwirkend nachholen, eine Etappe pro Tag (Tageslimit von Open-Meteo)
+    frueheste = date.fromisoformat(marke.read_text().strip()) if marke.exists() else letzter_tag + timedelta(days=1)
+    grenze = heute - timedelta(days=RUECKWAERTS_TAGE)
+    if etappe and frueheste > grenze:
+        von = max(grenze, frueheste - timedelta(days=ETAPPE))
+        bis = frueheste - timedelta(days=1)
+        print(f"Vorlauf 2/3 nachholen: {von} bis {bis}")
+        sichern(lade(cdc, ids, von, bis, [2, 3], heute))
+        frueheste = von
+        ziel(2).mkdir(parents=True, exist_ok=True)
+        marke.write_text(frueheste.isoformat())
+        marke_tag.write_text(heute.isoformat())
     return 0
 
 

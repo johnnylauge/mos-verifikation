@@ -32,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # neuesten Stand holen: ein wartender Lauf soll die Daten des vorigen Laufs sehen
+          ref: main
           fetch-depth: 50
       - uses: actions/setup-python@v5
         with:
@@ -45,13 +47,13 @@ jobs:
       - name: ECMWF, AIFS, GFS, UKMO (Open-Meteo)
         run: python sammle_openmeteo.py || echo "Open-Meteo fehlgeschlagen"
         env:
-          BACKFILL_TAGE: ${{ inputs.backfill_tage }}
+          BACKFILL_TAGE: ${{ inputs.backfill_tage || '0' }}
       - name: Großwetterlage (Hintergrund für die Tagesanalyse)
         run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
       - name: Verifikation nötig?
         id: pruefen
         run: |
-          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo daten/wetterlage | wc -l)
+          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo daten/openmeteo_t2 daten/openmeteo_t3 daten/wetterlage | wc -l)
           letzte=$(git log -1 --format=%ct -- daten/stand_verifikation.txt 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
