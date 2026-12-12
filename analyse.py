@@ -9,6 +9,7 @@ Keine KI, nur feste meteorologische Regeln. Die "Warum"-Sätze sind begründete
 Hinweise, keine Gewissheit.
 """
 import json
+import re
 from pathlib import Path
 from statistics import mean
 
@@ -351,5 +352,6 @@ def analysiere(werte, stationen, tage, lage=None):
         teile.append('<p class="note">Automatisch erzeugt nach festen meteorologischen Regeln. Grundlage sind die '
                      'Verifikationsdaten und im Hintergrund frei verfügbare Analysen (Bodendruck- und Höhenfelder, '
                      'Bewölkung, EUMETSAT-Satellitenstrahlung über Open-Meteo). Die Begründungen sind Hinweise, keine Gewissheit.</p>')
-        texte[tag] = "".join(teile)
+        # Anzeigename: intern heißt das Modell MOSMIX, auf der Seite DWD-MOSMIX
+        texte[tag] = re.sub(r"(?<!DWD-)MOSMIX", "DWD-MOSMIX", "".join(teile))
     return texte
