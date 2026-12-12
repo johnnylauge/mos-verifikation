@@ -44,6 +44,23 @@ SCHRITTE = {
 }
 
 
+def eu_schritte(a, b):
+    """ICON-EU: bis +78 h stündlich, danach dreistündlich."""
+    return [s for s in range(a, b + 1) if s <= 78 or s % 3 == 0]
+
+
+# ICON-EU zusätzlich Tag 2 und Tag 3 (für Lauge-MOS bis 72 h). ICON-D2 reicht nur 48 h.
+SCHRITTE_EU = {p: sorted({s + 24 * k for s in schritte for k in range(3)}) for p, schritte in SCHRITTE.items()}
+SCHRITTE_EU = {p: [s for s in v if s in set(eu_schritte(0, 96))] for p, v in SCHRITTE_EU.items()}
+SCHRITTE_EU["TMAX_2M"] = sorted(set(SCHRITTE_EU["TMAX_2M"]) | {81, 84})
+SCHRITTE_EU["T_2M"] = sorted(set(SCHRITTE_EU["T_2M"]) | {81, 84, 87, 90})
+SCHRITTE_EU["VMAX_10M"] = sorted(set(SCHRITTE_EU["VMAX_10M"]) | {81, 84, 87, 90})
+
+
+def schritte(modell):
+    return SCHRITTE_EU if modell == "icon-eu" else SCHRITTE
+
+
 def hole(url, versuche=3):
     for i in range(versuche):
         try:
@@ -127,7 +144,7 @@ def sammle(modell, lauf, st):
     punkte = naechste_zellen(clat, clon, st)
     zellen = np.array([p[1] for p in punkte])
 
-    auftraege = [(p, s) for p, schritte in SCHRITTE.items() for s in schritte]
+    auftraege = [(p, s) for p, ss in schritte(modell).items() for s in ss]
 
     def lade(auftrag):
         p, s = auftrag
@@ -154,7 +171,7 @@ def sammle(modell, lauf, st):
         return
 
     (DATEN / modell).mkdir(parents=True, exist_ok=True)
-    params = list(SCHRITTE)
+    params = list(schritte(modell))
     alle_schritte = sorted({s for _, s in werte})
     with gzip.open(ziel, "wt", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")

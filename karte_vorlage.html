@@ -68,6 +68,13 @@ tbody tr:hover{background:var(--card)}
 #vcanvas{width:100%;height:320px;display:block}
 #analyse{padding:8px 20px 40px;border-top:1px solid var(--line)}
 #lauge{padding:8px 20px 16px;border-top:1px solid var(--line)}
+#prognose{padding:8px 20px 40px;border-top:1px solid var(--line)}
+#progTab td,#progTab th{text-align:center;vertical-align:top}
+#progTab td:first-child,#progTab th:first-child{text-align:left}
+#progTab .sym{font-size:26px;line-height:1.1}
+#progTab .tx{color:var(--d5);font-weight:600}
+#progTab .tn{color:var(--d1);font-weight:600}
+#progTab .kl{color:var(--fg2);font-size:12px}
 #lauge a{color:inherit}
 #analyse #anaBtn{margin-top:14px}
 #anaText{max-width:900px;margin-top:12px;line-height:1.55}
@@ -84,6 +91,7 @@ tbody tr:hover{background:var(--card)}
   <div class="sub" id="untertitel"></div>
 </header>
 <div class="filter">
+  <label>Vorlauf<select id="selV" style="min-width:110px"></select></label>
   <label>Modell<select id="selM"></select></label>
   <label>Größe<select id="selG"></select></label>
   <label>Ansicht<select id="selA">
@@ -130,11 +138,16 @@ tbody tr:hover{background:var(--card)}
   <button class="nav" id="anaBtn">Analyse für den gewählten Tag anzeigen</button>
   <div id="anaText" style="display:none"></div>
 </section>
+<section id="prognose">
+  <h2>Lauge-MOS: Vorhersage für die nächsten 3 Tage</h2>
+  <div class="vsub" id="progSub"></div>
+  <div class="tabwrap"><table id="progTab"></table></div>
+</section>
 <div id="tip"></div>
 <script>
 let D = /*DATEN*/null;
 const BL = /*BL*/null;
-let nachLaden=null, offen=0;
+let nachLaden=null, offen=0, ladeModelle=()=>{};
 async function ladeDaten(){
   if(D) return;
   const hinweis=document.getElementById('untertitel'); hinweis.textContent='Lade Daten …';
@@ -149,9 +162,12 @@ async function ladeDaten(){
   // Erst das erste Modell, damit die Seite sofort steht; den Rest im Hintergrund
   einbauen(meta.modelle[0], await j('d/'+meta.modelle[0]+'.json'));
   D=meta;
-  offen=meta.modelle.length-1;
-  meta.modelle.slice(1).forEach(m=>j('d/'+m+'.json').then(fc=>{einbauen(m,fc); offen--; if(nachLaden) nachLaden();})
-    .catch(()=>{offen--; if(nachLaden) nachLaden();}));
+  // Modelle mit 2 und 3 Tagen Vorlauf erst laden, wenn dieser Vorlauf gewählt wird
+  const geladen=new Set([meta.modelle[0]]);
+  ladeModelle=liste=>liste.filter(m=>!geladen.has(m)).forEach(m=>{ geladen.add(m); offen++;
+    j('d/'+encodeURIComponent(m)+'.json').then(fc=>{einbauen(m,fc); offen--; if(nachLaden) nachLaden();})
+      .catch(()=>{offen--; if(nachLaden) nachLaden();}); });
+  ladeModelle(meta.modelle.filter(m=>!/ \(Tag \d\)$/.test(m)));
   j('d/analyse.json').then(a=>{meta.analyse=a;}).catch(()=>{});
 }
 ladeDaten().then(start).catch(e=>{document.getElementById('untertitel').textContent='Daten konnten nicht geladen werden: '+e.message});
@@ -177,13 +193,20 @@ BL.forEach(b=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',b.
 svg.appendChild(gBL);
 const gPt=document.createElementNS(NS,'g'); svg.appendChild(gPt);
 
-D.modelle.forEach(m=>selM.add(new Option(m,m)));
-function fuelleG(){const alt=selG.value; selG.innerHTML=''; for(const [g,m] of Object.entries(D.groessen)){ if((D.werte[selM.value]||{})[g]) selG.add(new Option(m.titel+' ('+m.einheit+')',g)); } if([...selG.options].some(o=>o.value===alt)) selG.value=alt;}
+const vorlauf=m=>{const x=/ \(Tag (\d)\)$/.exec(m); return x?+x[1]:1;};
+const basis=m=>m.replace(/ \(Tag \d\)$/,'');
+const selV=document.getElementById('selV');
+[...new Set(D.modelle.map(vorlauf))].sort().forEach(v=>selV.add(new Option(v===1?'1 Tag (24 h)':v+' Tage ('+24*v+' h)',v)));
+const modelleV=()=>D.modelle.filter(m=>vorlauf(m)===+selV.value);
+function fuelleM(){ const alt=basis(selM.value||''); selM.innerHTML=''; modelleV().forEach(m=>selM.add(new Option(basis(m),m)));
+  const gleich=modelleV().find(m=>basis(m)===alt); if(gleich) selM.value=gleich; }
+fuelleM();
+function fuelleG(){const alt=selG.value; const gs=Object.entries(D.groessen).filter(([g])=>(D.werte[selM.value]||{})[g]); if(!gs.length) return; selG.innerHTML=''; for(const [g,m] of gs){ selG.add(new Option(m.titel+' ('+m.einheit+')',g)); } if([...selG.options].some(o=>o.value===alt)) selG.value=alt;}
 fuelleG();
 const W=()=>D.werte[selM.value]||{};
 [...D.tage].reverse().forEach(t=>selT.add(new Option(new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),t)));
 const untertitel=()=>document.getElementById('untertitel').textContent =
-  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen vom Vortag (Lauge-MOS: eigenes MOS aus allen Modellen, MOSMIX_L 09 UTC, ICON 06 UTC, ECMWF/AIFS/GFS/UKMO 24 h vorher über Open-Meteo) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
+  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen mit 1, 2 oder 3 Tagen Vorlauf (Lauge-MOS: eigenes MOS aus allen Modellen, MOSMIX_L 09 UTC, ICON 06 UTC, ICON-D2 nur 1 Tag, ECMWF/AIFS/GFS/UKMO über Open-Meteo Previous Runs) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
 untertitel();
 let nlTimer=null;
 nachLaden=()=>{untertitel(); clearTimeout(nlTimer); nlTimer=setTimeout(()=>{fuelleG(); zeichne();},150);};
@@ -257,21 +280,21 @@ function zeichne(){
     || `<tr><td colspan="8" class="leer">Keine Daten für diese Auswahl.</td></tr>`;
   document.querySelectorAll('#tab tbody tr[data-i]').forEach(tr=>tr.onclick=()=>{aktiv=+tr.dataset.i===aktiv?null:+tr.dataset.i;zeichne()});
   const lauf=(D.laeufe[selM.value]||{})[selT.value];
-  document.getElementById('note').innerHTML = (a==='tag'&&lauf?(lauf==='Open-Meteo'?`${selM.value}: jeweils der Wert, der 24 h vor dem Termin vorhergesagt wurde (Open-Meteo, Previous Runs API). `:`Vorhersage aus dem ${selM.value}-Lauf ${lauf.slice(6,8)}.${lauf.slice(4,6)}.${lauf.slice(0,4)} ${lauf.slice(8)} UTC. `):'')+
+  document.getElementById('note').innerHTML = (a==='tag'&&lauf?(lauf==='Open-Meteo'?`${basis(selM.value)}: jeweils der Wert, der ${24*vorlauf(selM.value)} h vor dem Termin vorhergesagt wurde (Open-Meteo, Previous Runs API). `:lauf==='täglich'?`Lauge-MOS, ausgegeben ${vorlauf(selM.value)} Tag(e) vor dem Zieltag. `:`Vorhersage aus dem ${basis(selM.value)}-Lauf ${lauf.slice(6,8)}.${lauf.slice(4,6)}.${lauf.slice(0,4)} ${lauf.slice(8)} UTC. `):'')+
    'Alle Modelle mit gleichen Zeitfenstern: Tmax 06–18 UTC gegen TXK, Tmin 18–06 UTC gegen TNK, Niederschlag 06–06 UTC gegen RSK, Böe Max. 01–24 UTC gegen FX, Sonne gegen DUETT. ICON: nächster Gitterpunkt, Temperatur höhenkorrigiert (0,65 K/100 m). ECMWF/AIFS/GFS/UKMO (Open-Meteo): Tmax/Tmin aus Stundenwerten (Extreme dadurch leicht abgeschwächt), keine Sonnenscheindauer, bei ECMWF keine Böen. Differenz = Messung minus Vorhersage: negativ/blau = Messung unter der Vorhersage (kälter, trockener, weniger Wind), positiv/rot = Messung darüber.';
 }
 
 function vergleich(g,a,u){
   const tage=a==='tag'?[selT.value]:D.tage;
   const per={}; // modell -> key -> d
-  for(const m of D.modelle){ per[m]={}; for(const t of tage) for(const [i,vh,ob] of (((D.werte[m]||{})[g]||{})[t]||[])) if(blOk(i)) per[m][t+'|'+i]=ob-vh; }
-  const mit=D.modelle.filter(m=>Object.keys(per[m]).length);
+  for(const m of modelleV()){ per[m]={}; for(const t of tage) for(const [i,vh,ob] of (((D.werte[m]||{})[g]||{})[t]||[])) if(blOk(i)) per[m][t+'|'+i]=ob-vh; }
+  const mit=modelleV().filter(m=>Object.keys(per[m]).length);
   let keys=mit.length?Object.keys(per[mit[0]]):[];
   for(const m of mit.slice(1)) keys=keys.filter(k=>k in per[m]);
   const rows=mit.map(m=>{let n=0,sb=0,sa=0,sq=0; for(const k of keys){const d=per[m][k];n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
     return {m,n,b:n?sb/n:NaN,mae:n?sa/n:NaN,r:n?Math.sqrt(sq/n):NaN}});
   const best=Math.min(...rows.map(r=>r.mae));
-  document.querySelector('#vgl tbody').innerHTML=rows.map(r=>`<tr${r.m===selM.value?' style="font-weight:600"':''}><td>${r.m}</td><td>${r.n}</td><td>${fmt(r.b,2)}</td><td>${fmtU(r.mae,2)}${r.n&&r.mae===best&&rows.length>1?' ★':''}</td><td>${fmtU(r.r,2)}</td></tr>`).join('')
+  document.querySelector('#vgl tbody').innerHTML=rows.map(r=>`<tr${r.m===selM.value?' style="font-weight:600"':''}><td>${basis(r.m)}</td><td>${r.n}</td><td>${fmt(r.b,2)}</td><td>${fmtU(r.mae,2)}${r.n&&r.mae===best&&rows.length>1?' ★':''}</td><td>${fmtU(r.r,2)}</td></tr>`).join('')
     || '<tr><td colspan="5">Keine gemeinsamen Daten.</td></tr>';
 }
 function tip(e,r,st,a,u){
@@ -291,6 +314,7 @@ document.getElementById('vor').onclick=()=>schritt(-1);
 document.getElementById('nach').onclick=()=>schritt(1);
 [selG,selA,selT].forEach(s=>s.onchange=zeichne);
 selM.onchange=()=>{fuelleG();zeichne()};
+selV.onchange=()=>{ladeModelle(modelleV()); untertitel(); fuelleM();fuelleG();zeichne()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',zeichne);
 // ---------------------------------------------------------------- Verlauf
 let vTage=28; const vBL=new Set(); function blOk(i){return !vBL.size||vBL.has(blk(i))}
@@ -390,6 +414,19 @@ addEventListener('resize',()=>zeichneVerlauf());
       if(!gg.length) return [`<tr><td>${h.tag}</td><td style="text-align:left">${text}</td><td>–</td><td>–</td><td>–</td><td>Messung steht noch aus</td></tr>`];
       return gg.map(g=>{const x=h[g], d=x.mae_ohne-x.mae_mit; return `<tr><td>${h.tag}</td><td style="text-align:left">${text}</td><td>${(D.groessen[g]||{}).titel||g}</td><td>${x.mae_mit.toFixed(2)}</td><td>${x.mae_ohne.toFixed(2)}</td><td>${d>0.005?'besser um '+d.toFixed(2):d<-0.005?'schlechter um '+(-d).toFixed(2):'kein Unterschied'}</td></tr>`});}).join('')+'</tbody>'
     :'<tbody><tr><td>Noch keine Hinweise.</td></tr></tbody>';
+})();
+
+// ---------------------------------------------------------------- Vorhersagetabelle
+(function(){
+  const P=(D.lauge||{}).prognose, tab=document.getElementById('progTab');
+  if(!P||!P.orte||!P.orte.length){ document.getElementById('prognose').style.display='none'; return; }
+  const tage=P.orte[0].tage.map(t=>t.datum);
+  const f1=v=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',');
+  const rrf=v=>v==null?'–':v<0.1?'0':v<1?v.toFixed(1).replace('.',','):Math.round(v);
+  document.getElementById('progSub').textContent=`Tag 1 aus dem Lauge-MOS mit 24 h Vorlauf, Tag 2 mit 48 h, Tag 3 mit 72 h. Tmax 06–18 UTC, Tmin 18–06 UTC (Nacht vor dem Tag), Niederschlag 06–06 UTC, Wahrscheinlichkeit für mindestens 0,1 mm. Stand ${P.stand}.`;
+  tab.innerHTML='<thead><tr><th>Ort</th>'+tage.map(t=>`<th>${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</th>`).join('')+'</tr></thead><tbody>'+
+    P.orte.map(o=>`<tr><td><b>${o.name}</b></td>`+o.tage.map(t=>t.tmax==null?'<td class="kl">noch keine Daten</td>':
+      `<td><div class="sym" title="${t.text}">${t.symbol}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
 })();
 
 // ---------------------------------------------------------------- Analyse

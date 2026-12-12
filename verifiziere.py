@@ -226,13 +226,16 @@ def icon_tag(reihe, tag, hdiff):
         return (datetime(tag.year, tag.month, tag.day) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M")
 
     def serie(e, a, b):
+        # ICON-EU ab +78 h nur dreistündlich: Lücken sind erlaubt, solange alle 3-h-Termine da sind
         out = []
         for h in range(a, b + 1):
             v = zahl(reihe.get(t(h)), e)
             if v is None:
-                return None
+                if h % 3 == 0:
+                    return None
+                continue
             out.append(v)
-        return out
+        return out or None
 
     korr = 0.0065 * hdiff  # Standard-Temperaturgradient 0,65 K / 100 m
     erg = {}
@@ -322,7 +325,16 @@ def lade_duett(paar):
 
 
 # ---------------------------------------------------------------- Hauptteil
-MODELLE = ["Lauge-MOS", "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+MODELLE_BASIS = ["Lauge-MOS", "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+VORLAEUFE = [1, 2, 3]  # Tage zwischen Lauf und Zieltag
+
+
+def mname(modell, vorlauf):
+    """Name eines Modells je Vorlauf: Vorlauf 1 ohne Zusatz, sonst z. B. "GFS (Tag 2)"."""
+    return modell if vorlauf == 1 else f"{modell} (Tag {vorlauf})"
+
+
+MODELLE = [mname(m, L) for L in VORLAEUFE for m in MODELLE_BASIS]
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
 
 
@@ -370,46 +382,55 @@ def main():
 
     for pfad in laeufe:
         lauf = pfad.name[9:19]
-        tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=VORLAUF_TAGE)).date()
         fc = lade_lauf(pfad)
-        n = sum(paare("MOSMIX", lauf, tag, cid, mid, vorhersage_tag(fc[mid], tag))
-                for cid, mid in zuordnung.items() if mid in fc)
-        print(f"MOSMIX {lauf} -> {tag}: {n} Paare")
+        for L in VORLAEUFE:
+            tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=L)).date()
+            n = sum(paare(mname("MOSMIX", L), lauf, tag, cid, mid, vorhersage_tag(fc[mid], tag))
+                    for cid, mid in zuordnung.items() if mid in fc)
+            if n:
+                print(f"MOSMIX {lauf} -> {tag} (Vorlauf {L}): {n} Paare")
 
     for modell in ("icon-d2", "icon-eu"):
         hoehen = lade_icon_hoehen(modell)
         for pfad in sorted((DATEN / modell).glob("*.csv.gz")):
             lauf = pfad.name[-17:-7]
-            tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=VORLAUF_TAGE)).date()
             fc = lade_lauf(pfad)
-            n = sum(paare(modell.upper(), lauf, tag, cid, cid, icon_tag(fc[cid], tag, hoehen.get(cid, 0.0)))
-                    for cid in zuordnung if cid in fc)
-            print(f"{modell.upper()} {lauf} -> {tag}: {n} Paare")
+            for L in (VORLAEUFE if modell == "icon-eu" else [1]):
+                tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=L)).date()
+                n = sum(paare(mname(modell.upper(), L), lauf, tag, cid, cid, icon_tag(fc[cid], tag, hoehen.get(cid, 0.0)))
+                        for cid in zuordnung if cid in fc)
+                if n:
+                    print(f"{modell.upper()} {lauf} -> {tag} (Vorlauf {L}): {n} Paare")
 
-    # Globalmodelle über Open-Meteo (Wert 24 h vor Gültigkeit), bereits als Tageswerte gespeichert
-    for kurz, name in OPENMETEO.items():
-        n = 0
-        for pfad in sorted((DATEN / "openmeteo" / kurz).glob("*.csv.gz")):
-            with gzip.open(pfad, "rt", encoding="utf-8") as f:
-                for r in csv.DictReader(f, delimiter=";"):
-                    if r["station"] not in zuordnung:
-                        continue
-                    # Sonne bei Open-Meteo nur aus Strahlung abgeleitet, kein Modellausgabewert -> weglassen
-                    vh = {g: float(r[g]) for g in GROESSEN if g != "sd" and r.get(g) not in (None, "")}
-                    tag = datetime.strptime(r["datum"], "%Y-%m-%d").date()
-                    n += paare(name, "Open-Meteo", tag, r["station"], r["station"], vh)
-        if n:
-            print(f"{name}: {n} Paare")
+    # Globalmodelle über Open-Meteo (Wert 24/48/72 h vor Gültigkeit), bereits als Tageswerte gespeichert
+    for L in VORLAEUFE:
+        ordner = DATEN / ("openmeteo" if L == 1 else f"openmeteo_t{L}")
+        for kurz, name in OPENMETEO.items():
+            n = 0
+            for pfad in sorted((ordner / kurz).glob("*.csv.gz")):
+                with gzip.open(pfad, "rt", encoding="utf-8") as f:
+                    for r in csv.DictReader(f, delimiter=";"):
+                        if r["station"] not in zuordnung:
+                            continue
+                        # Sonne bei Open-Meteo nur aus Strahlung abgeleitet, kein Modellausgabewert -> weglassen
+                        vh = {g: float(r[g]) for g in GROESSEN if g != "sd" and r.get(g) not in (None, "")}
+                        tag = datetime.strptime(r["datum"], "%Y-%m-%d").date()
+                        n += paare(mname(name, L), "Open-Meteo", tag, r["station"], r["station"], vh)
+            if n:
+                print(f"{name} (Vorlauf {L}): {n} Paare")
 
     # Lauge-MOS: eigenes Multi-Modell-MOS, lernt täglich aus allen Modellen und den Messungen
     lauge_info = {}
     try:
         import lauge_mos
-        lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc)
-        n = sum(paare(lauge_mos.NAME, "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
-                for (cid, ds), vh in lauge.items())
-        print(f"{lauge_mos.NAME}: {n} Paare")
-        lauge_info = lauge_bilanz(ablage, beob)
+        for L in VORLAEUFE:
+            lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L)
+            n = sum(paare(mname(lauge_mos.NAME, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
+                    for (cid, ds), vh in lauge.items())
+            print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare")
+            if L == 1:
+                lauge_info = lauge_bilanz(ablage, beob)
+        lauge_info["prognose"] = lauge_mos.prognose_tabelle(cdc)
     except Exception as e:  # noqa
         import traceback
         traceback.print_exc()
@@ -482,7 +503,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     try:
         import analyse
         # Lauge-MOS (noch) nicht in den Analysetext, dessen Regeln kennen es nicht
-        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m != "Lauge-MOS"}, stationen, tage)
+        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and m != "Lauge-MOS"}, stationen, tage)
     except Exception as e:  # noqa
         print("Analyse fehlgeschlagen:", e)
         daten["analyse"] = {}

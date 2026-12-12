@@ -19,9 +19,12 @@ Vorhersagen der anderen Größen (Sonne, Wind, Niederschlag, Spanne Tmax/Tmin),
 Stationshöhe und -lage, Großwetterlage (Jenkinson-Collison, DWD-Kürzel, T850,
 Inversion, Bewölkung, Hochnebel) und EUMETSAT-Klarheitsindex.
 
-Streng ohne Blick in die Zukunft: Für Tag D wird nur mit Messungen bis D-2
-gelernt (die Messung von D-1 liegt am Vortag noch nicht vor), die Wetterlage
-stammt von D-2. Rückwirkend gerechnete Tage werden genauso behandelt und als
+Vorlauf 1, 2 und 3 Tage (bis 72 h) werden getrennt gerechnet und gelernt, jeweils
+mit den Eingängen desselben Vorlaufs (ICON-D2 nur 1 Tag).
+
+Streng ohne Blick in die Zukunft: Ausgabetag ist D-L (L = Vorlauf). Gelernt wird
+nur mit Messungen bis D-L-1 (die Messung des Ausgabetags liegt dann noch nicht
+vor), die Wetterlage stammt von D-L-1. Rückwirkend gerechnete Tage werden genauso behandelt und als
 "nachgerechnet" markiert, Prognosen vor Tagesbeginn als "live". Ein einmal
 gespeicherter Tag wird nach seinem Beginn nicht mehr verändert.
 
@@ -29,7 +32,10 @@ Hinweise (hinweise.txt): Eigene Vorgaben wie "Inversion, ICON-D2 stärker"
 verschieben die Gewichte. Lauge-MOS rechnet dann zusätzlich ohne Hinweis
 und speichert beides, damit man sieht, ob der Hinweis geholfen hat.
 
-Ergebnis: daten/lauge/JJJJ-MM.csv.gz und daten/lauge/info.json
+Zusätzlich: Niederschlagswahrscheinlichkeit (>= 0,1 mm, eigener Klassifikator) und eine
+Vorhersagetabelle mit Wettersymbol für ausgewählte Orte (prognose_tabelle).
+
+Ergebnis: daten/lauge/JJJJ-MM.csv.gz und info.json (Vorlauf 1), daten/lauge/tag2/, tag3/
 Benötigt numpy und scikit-learn. Aufruf über verifiziere.py.
 """
 import csv
@@ -82,8 +88,14 @@ def _tag(s):
     return datetime.strptime(s, "%Y-%m-%d").date()
 
 
-def lade_vorhersagen(v, zuordnung):
-    """{(cid, datum_iso): {modell: {groesse: wert}}} aus allen gesammelten Läufen."""
+def ordner(vorlauf):
+    """Ablage je Vorlauf: daten/lauge (1 Tag), daten/lauge/tag2, daten/lauge/tag3."""
+    return ZIEL if vorlauf == 1 else ZIEL / f"tag{vorlauf}"
+
+
+def lade_vorhersagen(v, zuordnung, vorlauf=1):
+    """{(cid, datum_iso): {modell: {groesse: wert}}} aus allen gesammelten Läufen,
+    jeweils mit `vorlauf` Tagen zwischen Lauf und Zieltag."""
     fc = {}
 
     def setze(cid, tag, modell, werte):
@@ -92,16 +104,16 @@ def lade_vorhersagen(v, zuordnung):
 
     for pfad in sorted((DATEN / "mosmix").glob("MOSMIX_L_*.csv.gz")):
         lauf = pfad.name[9:19]
-        tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=1)).date()
+        tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=vorlauf)).date()
         roh = v.lade_lauf(pfad)
         for cid, mid in zuordnung.items():
             if mid in roh:
                 setze(cid, tag.isoformat(), "MOSMIX", v.vorhersage_tag(roh[mid], tag))
-    for modell in ("icon-d2", "icon-eu"):
+    for modell in ("icon-d2", "icon-eu") if vorlauf == 1 else ("icon-eu",):
         hoehen = v.lade_icon_hoehen(modell)
         for pfad in sorted((DATEN / modell).glob("*.csv.gz")):
             lauf = pfad.name[-17:-7]
-            tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=1)).date()
+            tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=vorlauf)).date()
             roh = v.lade_lauf(pfad)
             for cid in zuordnung:
                 if cid in roh:
@@ -119,12 +131,16 @@ def lade_vorhersagen(v, zuordnung):
                       {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
 
     for kurz, name in OPENMETEO.items():
-        for pfad in sorted((DATEN / "openmeteo" / kurz).glob("*.csv.gz")):
+        om_ordner = DATEN / ("openmeteo" if vorlauf == 1 else f"openmeteo_t{vorlauf}")
+        for pfad in sorted((om_ordner / kurz).glob("*.csv.gz")):
             lies_om(pfad, name, False)
-    # Aktuelle Läufe für die kommenden Tage (nur wo noch kein 24-h-Wert vorliegt)
+    # Aktuelle Läufe für die kommenden Tage (nur wo noch kein Previous-Runs-Wert vorliegt)
     for pfad in sorted((ZIEL / "eingang").glob("*.csv.gz")):
+        abruf = _tag(pfad.name[:10])
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
             for r in csv.DictReader(f, delimiter=";"):
+                if (_tag(r["datum"]) - abruf).days != vorlauf:
+                    continue
                 k = (r["station"], r["datum"])
                 if r["station"] in zuordnung and r["modell"] not in fc.get(k, {}):
                     setze(r["station"], r["datum"], r["modell"],
@@ -133,12 +149,17 @@ def lade_vorhersagen(v, zuordnung):
 
 
 def hole_openmeteo_aktuell(cdc, ids, heute):
-    """Aktueller Lauf von IFS/AIFS/GFS/UKMO für morgen (einmal am Tag, ~1000 Einheiten)."""
+    """Aktueller Lauf von IFS/AIFS/GFS/UKMO für die nächsten 3 Tage (einmal am Tag, ~1000 Einheiten)."""
     import sammle_openmeteo as om
     pfad = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
-    if pfad.exists() or datetime.now(timezone.utc).hour < 8:
+    if datetime.now(timezone.utc).hour < 8:
         return
+    if pfad.exists():
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            if any(r["datum"] == (heute + timedelta(days=3)).isoformat() for r in csv.DictReader(f, delimiter=";")):
+                return
     morgen = heute + timedelta(days=1)
+    tage = [heute + timedelta(days=k) for k in (1, 2, 3)]
     vars_ = om.VARS
     zeilen = []
     for b in range(0, len(ids), 50):
@@ -148,7 +169,7 @@ def hole_openmeteo_aktuell(cdc, ids, heute):
                f"&longitude={','.join(str(cdc[i]['lon']) for i in block)}"
                f"&elevation={','.join(str(cdc[i]['hoehe']) for i in block)}"
                f"&hourly={','.join(vars_)}&models={','.join(OPENMETEO)}"
-               f"&start_date={heute.isoformat()}&end_date={(morgen + timedelta(days=1)).isoformat()}"
+               f"&start_date={heute.isoformat()}&end_date={(heute + timedelta(days=4)).isoformat()}"
                f"&timezone=UTC&wind_speed_unit=ms")
         antwort = om.hole_json(url)
         antwort = antwort if isinstance(antwort, list) else [antwort]
@@ -156,17 +177,19 @@ def hole_openmeteo_aktuell(cdc, ids, heute):
             h = x.get("hourly", {})
             for kurz, name in OPENMETEO.items():
                 reihen = {var: h.get(f"{var}_{kurz}") for var in vars_}
-                w = om.tageswerte(h.get("time", []), reihen, morgen)
-                if w:
-                    zeilen.append({"station": sid, "datum": morgen.isoformat(), "modell": name,
-                                   **{g: f"{w[g]:.2f}" for g in w}})
-        time.sleep(6)
+                for tag in tage:
+                    w = om.tageswerte(h.get("time", []), reihen, tag)
+                    if w:
+                        zeilen.append({"station": sid, "datum": tag.isoformat(), "modell": name,
+                                       **{g: f"{w[g]:.2f}" for g in w}})
+        # höchstens 600 Einheiten je Minute
+        time.sleep(len(block) * ((len(vars_) * len(OPENMETEO) + 9) // 10) / 600 * 60 * 1.1)
     pfad.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["station", "datum", "modell"] + GROESSEN, delimiter=";")
         w.writeheader()
         w.writerows(zeilen)
-    print(f"{NAME}: aktuelle Open-Meteo-Läufe für {morgen}: {len(zeilen)} Werte")
+    print(f"{NAME}: aktuelle Open-Meteo-Läufe für {tage[0]} bis {tage[-1]}: {len(zeilen)} Werte")
 
 
 # ---------------------------------------------------------------- Wetterlage
@@ -315,6 +338,17 @@ def lerne_stufe2(X, y):
     return mod
 
 
+def lerne_pop(X, y):
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    ok = np.isfinite(y) & np.isfinite(X[:, 0])
+    if ok.sum() < 2000:
+        return None
+    mod = HistGradientBoostingClassifier(max_iter=120, learning_rate=0.05, max_leaf_nodes=15,
+                                         min_samples_leaf=400, l2_regularization=1.0, random_state=0)
+    mod.fit(X[ok], (y[ok] >= 0.1).astype(int))
+    return mod
+
+
 def begrenzen(gi, x):
     if GROESSEN[gi] in ("rr", "fx", "ff", "sd"):
         x = np.maximum(x, 0.0)
@@ -324,26 +358,26 @@ def begrenzen(gi, x):
 
 
 # ---------------------------------------------------------------- Ablage
-FELDER = (["station", "datum", "art", "erstellt"] + GROESSEN + [f"ohne_hinweis_{g}" for g in GROESSEN]
+FELDER = (["station", "datum", "art", "erstellt"] + GROESSEN + ["pop"] + [f"ohne_hinweis_{g}" for g in GROESSEN]
           + [f"ohne_wl_{g}" for g in GROESSEN] + [f"mit_wl_{g}" for g in GROESSEN])
 
 
-def lade_ablage():
+def lade_ablage(ziel=ZIEL):
     ab = {}
-    for pfad in sorted(ZIEL.glob("20*.csv.gz")):
+    for pfad in sorted(ziel.glob("20*.csv.gz")):
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
             for r in csv.DictReader(f, delimiter=";"):
                 ab[(r["station"], r["datum"])] = r
     return ab
 
 
-def speichere_ablage(ab):
+def speichere_ablage(ab, ziel=ZIEL):
     monate = {}
     for k, r in ab.items():
         monate.setdefault(k[1][:7], []).append(r)
-    ZIEL.mkdir(parents=True, exist_ok=True)
+    ziel.mkdir(parents=True, exist_ok=True)
     for monat, zeilen in monate.items():
-        pfad = ZIEL / f"{monat}.csv.gz"
+        pfad = ziel / f"{monat}.csv.gz"
         neu = io_text(zeilen)
         if pfad.exists():
             with gzip.open(pfad, "rt", encoding="utf-8") as f:
@@ -365,23 +399,26 @@ def io_text(zeilen):
 
 # ---------------------------------------------------------------- Hauptteil
 def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=False, ohne_wetterlage=False,
-            speichern=True):
-    """Rechnet alle fehlenden Lauge-MOS-Tage bis morgen. Liefert {(cid, datum): {g: wert}}."""
+            speichern=True, vorlauf=1):
+    """Rechnet alle fehlenden Lauge-MOS-Tage für einen Vorlauf (1, 2 oder 3 Tage).
+    Liefert ({(cid, datum): {g: wert}}, ablage)."""
+    L = vorlauf
+    ziel = ordner(L)
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ids = sorted(zuordnung)
-    if speichern:
+    if speichern and L == 1:
         try:
             hole_openmeteo_aktuell(cdc, ids, heute)
         except Exception as e:  # noqa
             print(f"{NAME}: aktuelle Open-Meteo-Läufe nicht verfügbar:", e)
-    fc = lade_vorhersagen(v, zuordnung)
+    fc = lade_vorhersagen(v, zuordnung, L)
     idx = {c: i for i, c in enumerate(ids)}
     N, G, M = len(ids), len(GROESSEN), len(EIN)
     tage_alle = sorted({_tag(k[1]) for k in fc})
     if not tage_alle:
-        return {}
-    erster, letzter = tage_alle[0], min(tage_alle[-1], heute + timedelta(days=1))
+        return {}, {}
+    erster, letzter = tage_alle[0], min(tage_alle[-1], heute + timedelta(days=L))
     tage = [erster + timedelta(days=i) for i in range((letzter - erster).days + 1)]
     T = len(tage)
     ti = {t: i for i, t in enumerate(tage)}
@@ -411,7 +448,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         wl_alle = json.loads(pfad_wl.read_text(encoding="utf-8"))
     hinweise = lies_hinweise()
 
-    ablage = lade_ablage() if not neu_rechnen else {}
+    ablage = lade_ablage(ziel) if not neu_rechnen else {}
     ged = Gedaechtnis(N)
     S_all = np.full((T, G, N), np.nan)
     X_all = [None] * T          # Merkmale ohne Wetterlage
@@ -431,12 +468,13 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     neu = 0
     for t_i, tag in enumerate(tage):
         ged.altern()
-        if t_i >= 2:
-            ged.lernen(F[t_i - 2], O[t_i - 2])  # nur Messungen bis D-2
+        # Ausgabetag = D - L; an dem Tag liegen Messungen bis zum Vortag vor, also bis D-L-1
+        if t_i >= L + 1:
+            ged.lernen(F[t_i - L - 1], O[t_i - L - 1])
         bias, mse, Wn = ged.korrektur()
         C, S, streu = stufe1(F[t_i], bias, mse, Wn)
         S_all[t_i] = S
-        wl = wetterlage_vektor(wl_alle.get((tag - timedelta(days=2)).isoformat()))
+        wl = wetterlage_vektor(wl_alle.get((tag - timedelta(days=L + 1)).isoformat()))
         if WL_AUSWAHL:
             wl = [wl[WL_NAMEN.index(k)] for k in WL_AUSWAHL]
         WL_all[t_i] = np.array(wl, dtype=float)
@@ -445,7 +483,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         if tag < START:
             continue
         ds = tag.isoformat()
-        art = "live" if jetzt < datetime(tag.year, tag.month, tag.day, tzinfo=timezone.utc) else "nachgerechnet"
+        ausgabe = tag - timedelta(days=L)
+        art = "live" if heute <= ausgabe else "nachgerechnet"
         fertig = all((c, ds) in ablage for c in ids if np.isfinite(S[:, idx[c]]).any())
         if art != "live" and fertig:
             for c in ids:
@@ -476,7 +515,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             return np.concatenate([X, np.broadcast_to(WL_all[k], (X.shape[0], len(WL_all[k])))], 1)
 
         # Lernstufe: nur Tage bis D-2 mit Messung
-        lern = [k for k in range(t_i - 1) if np.isfinite(S_all[k]).any()]
+        lern = [k for k in range(t_i - L) if np.isfinite(S_all[k]).any()]
         endg = np.array(S)
         ohne_h = np.array(S)
         for gi in range(G):
@@ -515,7 +554,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             # Auswahl: Variante mit kleinerem MAE in den letzten 30 Tagen (Messungen bis D-2)
             wahl = "ohne"
             if "mit" in pv:
-                fenster = slice(max(0, t_i - 31), t_i - 1)
+                fenster = slice(max(0, t_i - 30 - L), t_i - L)
                 e = {var: np.abs(O[fenster, gi] - PV[var][fenster, gi]) for var in ("ohne", "mit")}
                 ok = np.isfinite(e["ohne"]) & np.isfinite(e["mit"])
                 tage_ok = ok.any(1).sum()
@@ -533,6 +572,20 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 continue
             ohne_h[gi] = pv[wahl]
             endg[gi] = pv[wahl + "h"] if mit_hinweis else pv[wahl]
+        # Niederschlagswahrscheinlichkeit (>= 0,1 mm, wie RSK) aus denselben Merkmalen gelernt
+        gi = GROESSEN.index("rr")
+        pop = np.full(N, np.nan)
+        if not nur_stufe1 and len(lern) >= MIN_LERNTAGE:
+            alt = cache.get("pop")
+            if art == "live" or alt is None or t_i - alt[0] >= NEU_LERNEN:
+                Xp = np.concatenate([X_all[k][gi] for k in lern])
+                yp = np.concatenate([O[k, gi] for k in lern])
+                cache["pop"] = alt = (t_i, lerne_pop(Xp, yp))
+            if alt[1] is not None:
+                XX, SS = (Xh, Sh) if mit_hinweis else (X_all[t_i], S)
+                ok = np.isfinite(SS[gi])
+                if ok.any():
+                    pop[ok] = alt[1].predict_proba(XX[gi][ok])[:, 1]
         erstellt = jetzt.strftime("%Y-%m-%dT%H:%MZ")
         for c in ids:
             n = idx[c]
@@ -541,6 +594,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 continue
             r = {"station": c, "datum": ds, "art": art, "erstellt": erstellt,
                  **{g: f"{x:.2f}" for g, x in werte.items()}}
+            if np.isfinite(pop[n]):
+                r["pop"] = f"{pop[n]:.3f}"
             for var in ("ohne", "mit"):
                 r.update({f"{var}_wl_{g}": f"{PV[var][t_i, gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
                           if np.isfinite(PV[var][t_i, gi, n])})
@@ -563,14 +618,82 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         info["bias"] = {g: {m: round(float(np.nanmean(bias[gi, mi])), 2) for mi, m in enumerate(EIN)
                             if Wn[gi, mi] >= MIN_TAGE} for gi, g in enumerate(GROESSEN)}
     if speichern:
-        speichere_ablage(ablage)
+        speichere_ablage(ablage, ziel)
         alt = {}
-        pfad_info = ZIEL / "info.json"
+        pfad_info = ziel / "info.json"
         if pfad_info.exists():
             alt = json.loads(pfad_info.read_text(encoding="utf-8"))
         hw = {**alt.get("hinweise", {}), **info.get("hinweise", {})}
         hg = {**alt.get("hinweis_groessen", {}), **info.get("hinweis_groessen", {})}
         info = {**alt, **info, "hinweise": hw, "hinweis_groessen": hg}
         pfad_info.write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{NAME}: {neu} Station-Tage neu gerechnet, {len(ergebnis)} insgesamt")
+    print(f"{NAME} (Vorlauf {L}): {neu} Station-Tage neu gerechnet, {len(ergebnis)} insgesamt")
     return ergebnis, ablage
+
+
+# ---------------------------------------------------------------- Vorhersagetabelle
+TABELLE = [("00403", "Berlin-Dahlem"), ("01443", "Freiburg"), ("01424", "Frankfurt/Main"),
+           ("02667", "Köln/Bonn"), ("02564", "Kiel")]
+
+
+def tageslaenge(lat, tag):
+    """Astronomisch mögliche Sonnenscheindauer in Stunden."""
+    n = tag.timetuple().tm_yday
+    dekl = math.radians(23.44) * math.sin(math.radians(360 / 365 * (n - 81)))
+    x = -math.tan(math.radians(lat)) * math.tan(dekl)
+    return 24 / math.pi * math.acos(max(-1.0, min(1.0, x)))
+
+
+def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag):
+    """Einfaches Symbol aus Sonnenanteil, Niederschlag und Temperatur."""
+    anteil = (sd or 0) / max(tageslaenge(lat, tag), 1)
+    if anteil >= 0.6:
+        himmel = ("☀️", "sonnig")
+    elif anteil >= 0.35:
+        himmel = ("🌤️", "heiter")
+    elif anteil >= 0.12:
+        himmel = ("⛅", "wolkig")
+    else:
+        himmel = ("☁️", "bedeckt")
+    rr = rr or 0
+    if pop is None:  # ältere Tage ohne gelernte Wahrscheinlichkeit
+        pop = 0.7 if rr >= 0.5 else 0.0
+    if pop < 0.3 or rr < 0.2:
+        return himmel
+    schnee = tmax is not None and tmax <= 1.5
+    misch = not schnee and tmax is not None and tmax <= 3.5 and (tmin or 0) <= 0.5
+    if schnee:
+        return ("🌨️", "Schnee" if pop >= 0.6 else "Schneeschauer")
+    if misch:
+        return ("🌨️", "Schneeregen")
+    if pop < 0.6 and anteil >= 0.12:
+        return ("🌦️", "Schauer")
+    return ("🌧️", "kräftiger Regen" if rr >= 10 else "Regen")
+
+
+def prognose_tabelle(cdc, jetzt=None):
+    """Lauge-MOS für die nächsten 3 Tage an ausgewählten Orten (Tag k aus dem Vorlauf k)."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    heute = jetzt.date()
+    ablagen = {L: lade_ablage(ordner(L)) for L in (1, 2, 3)}
+    orte = []
+    for sid, name in TABELLE:
+        if sid not in cdc:
+            continue
+        tage = []
+        for L in (1, 2, 3):
+            tag = heute + timedelta(days=L)
+            r = ablagen[L].get((sid, tag.isoformat()))
+            if not r:
+                tage.append({"datum": tag.isoformat()})
+                continue
+
+            def z(k):
+                return float(r[k]) if r.get(k) else None
+
+            sym, text = wetter_symbol(z("tmax"), z("tmin"), z("rr"), z("pop"), z("sd"), cdc[sid]["lat"], tag)
+            tage.append({"datum": tag.isoformat(), "tmax": z("tmax"), "tmin": z("tmin"), "rr": z("rr"),
+                         "pop": z("pop"), "sd": z("sd"), "fx": z("fx"), "symbol": sym, "text": text,
+                         "erstellt": r.get("erstellt")})
+        orte.append({"id": sid, "name": name, "tage": tage})
+    return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "orte": orte}
