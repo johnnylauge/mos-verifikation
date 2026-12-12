@@ -3126,9 +3126,9 @@
 "rf700": 93.0
 },
 "t850": -0.6,
-"t850_aenderung": -0.9,
+"t850_aenderung": null,
 "t850_spanne": 0.9,
-"wolken_nacht": 96.0,
+"wolken_nacht": 99.0,
 "wolken_tag": 98.0,
 "wolken_tief_tag": 87.0,
 "klar_nacht_anteil": 0.0,
@@ -3178,5 +3178,40 @@
 "sat_klarheit_nord": 0.13,
 "sat_klarheit_sued": 0.16
 },
-"_stand": "2026-12-11T11:47+00:00"
+"2026-12-11": {
+"jc": {
+"typ": "NW",
+"richtung": "NW",
+"herkunft_grad": 336,
+"F": 19.3,
+"Z": 3.9,
+"name": "Nordwestlage"
+},
+"dwd": {
+"kuerzel": "NWZZT",
+"anstroemung": "NW",
+"wind700": 17.7,
+"zykl925": 3.29,
+"zykl500": 13.44,
+"rf700": 59.0
+},
+"t850": -4.2,
+"t850_aenderung": -4.1,
+"t850_spanne": 3.3,
+"wolken_nacht": 89.0,
+"wolken_tag": 74.0,
+"wolken_tief_tag": 63.0,
+"klar_nacht_anteil": 0.0,
+"hochnebel_anteil": 0.44,
+"inversion_06": -7.2,
+"cape_max": 180.0,
+"boe_max_modell": 22.2,
+"druck_spanne_de": 14.6,
+"druck_mittel_de": 1008.8,
+"rr_modell": 3.6,
+"sat_klarheit": 0.32,
+"sat_klarheit_nord": 0.37,
+"sat_klarheit_sued": 0.34
+},
+"_stand": "2026-12-12T04:22+00:00"
 }
