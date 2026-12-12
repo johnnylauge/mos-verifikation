@@ -1,0 +1,125 @@
+{
+ "wetterlage_genutzt": {
+  "tmax": {
+   "genutzt": false,
+   "tage": 5,
+   "mae_mit": 1.428,
+   "mae_ohne": 1.412
+  },
+  "tmin": {
+   "genutzt": false,
+   "tage": 5,
+   "mae_mit": 1.284,
+   "mae_ohne": 1.128
+  },
+  "tmit": {
+   "genutzt": false,
+   "tage": 5,
+   "mae_mit": 1.003,
+   "mae_ohne": 0.989
+  },
+  "fx": {
+   "genutzt": false,
+   "tage": 5,
+   "mae_mit": 1.867,
+   "mae_ohne": 1.704
+  },
+  "ff": {
+   "genutzt": false,
+   "tage": 5,
+   "mae_mit": 0.875,
+   "mae_ohne": 0.954
+  },
+  "sd": {
+   "genutzt": false,
+   "tage": 4,
+   "mae_mit": 0.538,
+   "mae_ohne": 0.554
+  }
+ },
+ "stand": "2026-12-15",
+ "gewichte": {
+  "tmax": {
+   "ECMWF-IFS": 0.193,
+   "ECMWF-AIFS": 0.398,
+   "GFS": 0.142,
+   "UKMO": 0.267
+  },
+  "tmin": {
+   "ECMWF-IFS": 0.28,
+   "ECMWF-AIFS": 0.265,
+   "GFS": 0.222,
+   "UKMO": 0.233
+  },
+  "tmit": {
+   "ECMWF-IFS": 0.23,
+   "ECMWF-AIFS": 0.369,
+   "GFS": 0.159,
+   "UKMO": 0.242
+  },
+  "rr": {
+   "ECMWF-IFS": 0.266,
+   "ECMWF-AIFS": 0.296,
+   "GFS": 0.243,
+   "UKMO": 0.196
+  },
+  "fx": {
+   "GFS": 0.359,
+   "UKMO": 0.641
+  },
+  "ff": {
+   "ECMWF-IFS": 0.282,
+   "ECMWF-AIFS": 0.258,
+   "GFS": 0.207,
+   "UKMO": 0.253
+  },
+  "sd": {
+   "ECMWF-IFS": 0.365,
+   "ECMWF-AIFS": 0.365,
+   "GFS": 0.269
+  }
+ },
+ "bias": {
+  "tmax": {
+   "ECMWF-IFS": 0.2,
+   "ECMWF-AIFS": 1.3,
+   "GFS": -0.63,
+   "UKMO": 0.41
+  },
+  "tmin": {
+   "ECMWF-IFS": -0.41,
+   "ECMWF-AIFS": -1.0,
+   "GFS": -1.19,
+   "UKMO": -0.9
+  },
+  "tmit": {
+   "ECMWF-IFS": 0.23,
+   "ECMWF-AIFS": 0.19,
+   "GFS": -0.42,
+   "UKMO": -0.07
+  },
+  "rr": {
+   "ECMWF-IFS": 0.0,
+   "ECMWF-AIFS": 0.0,
+   "GFS": 0.0,
+   "UKMO": 0.0
+  },
+  "fx": {
+   "GFS": -0.22,
+   "UKMO": 1.17
+  },
+  "ff": {
+   "ECMWF-IFS": 0.29,
+   "ECMWF-AIFS": 0.36,
+   "GFS": 0.15,
+   "UKMO": 0.37
+  },
+  "sd": {
+   "ECMWF-IFS": -2.17,
+   "ECMWF-AIFS": -1.88,
+   "GFS": -4.29
+  }
+ },
+ "hinweise": {},
+ "hinweis_groessen": {}
+}

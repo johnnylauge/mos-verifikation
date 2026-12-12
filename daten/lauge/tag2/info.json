@@ -1,0 +1,127 @@
+{
+ "wetterlage_genutzt": {
+  "tmax": {
+   "genutzt": false,
+   "tage": 7,
+   "mae_mit": 1.457,
+   "mae_ohne": 1.362
+  },
+  "tmin": {
+   "genutzt": false,
+   "tage": 7,
+   "mae_mit": 1.262,
+   "mae_ohne": 1.19
+  },
+  "tmit": {
+   "genutzt": false,
+   "tage": 7,
+   "mae_mit": 0.853,
+   "mae_ohne": 0.833
+  },
+  "fx": {
+   "genutzt": false,
+   "tage": 7,
+   "mae_mit": 1.419,
+   "mae_ohne": 1.384
+  },
+  "ff": {
+   "genutzt": false,
+   "tage": 7,
+   "mae_mit": 0.694,
+   "mae_ohne": 0.695
+  },
+  "sd": {
+   "genutzt": false,
+   "tage": 6,
+   "mae_mit": 0.679,
+   "mae_ohne": 0.719
+  }
+ },
+ "stand": "2026-12-14",
+ "gewichte": {
+  "tmax": {
+   "ECMWF-IFS": 0.203,
+   "ECMWF-AIFS": 0.419,
+   "GFS": 0.127,
+   "UKMO": 0.251
+  },
+  "tmin": {
+   "MOSMIX": 0.256,
+   "ECMWF-IFS": 0.204,
+   "ECMWF-AIFS": 0.204,
+   "GFS": 0.164,
+   "UKMO": 0.172
+  },
+  "tmit": {
+   "ECMWF-IFS": 0.237,
+   "ECMWF-AIFS": 0.378,
+   "GFS": 0.142,
+   "UKMO": 0.243
+  },
+  "rr": {
+   "ECMWF-IFS": 0.284,
+   "ECMWF-AIFS": 0.316,
+   "GFS": 0.184,
+   "UKMO": 0.216
+  },
+  "fx": {
+   "GFS": 0.339,
+   "UKMO": 0.661
+  },
+  "ff": {
+   "ECMWF-IFS": 0.278,
+   "ECMWF-AIFS": 0.257,
+   "GFS": 0.207,
+   "UKMO": 0.259
+  },
+  "sd": {
+   "ECMWF-IFS": 0.359,
+   "ECMWF-AIFS": 0.384,
+   "GFS": 0.256
+  }
+ },
+ "bias": {
+  "tmax": {
+   "ECMWF-IFS": 0.21,
+   "ECMWF-AIFS": 1.27,
+   "GFS": -0.55,
+   "UKMO": 0.27
+  },
+  "tmin": {
+   "MOSMIX": -0.73,
+   "ECMWF-IFS": -0.48,
+   "ECMWF-AIFS": -0.89,
+   "GFS": -1.19,
+   "UKMO": -0.94
+  },
+  "tmit": {
+   "ECMWF-IFS": 0.17,
+   "ECMWF-AIFS": 0.24,
+   "GFS": -0.44,
+   "UKMO": -0.18
+  },
+  "rr": {
+   "ECMWF-IFS": 0.0,
+   "ECMWF-AIFS": 0.0,
+   "GFS": 0.0,
+   "UKMO": 0.0
+  },
+  "fx": {
+   "GFS": -0.14,
+   "UKMO": 1.14
+  },
+  "ff": {
+   "ECMWF-IFS": 0.3,
+   "ECMWF-AIFS": 0.38,
+   "GFS": 0.13,
+   "UKMO": 0.36
+  },
+  "sd": {
+   "ECMWF-IFS": -2.04,
+   "ECMWF-AIFS": -1.88,
+   "GFS": -4.11
+  }
+ },
+ "hinweise": {},
+ "hinweis_groessen": {}
+}
