@@ -441,6 +441,8 @@ const WSYM=(function(){
   const stern=(x,y,r)=>{let a1='',a2='';for(let k=0;k<3;k++){const a=(k*60+90)*Math.PI/180,l=`x1="${f(x-r*Math.cos(a))}" y1="${f(y-r*Math.sin(a))}" x2="${f(x+r*Math.cos(a))}" y2="${f(y+r*Math.sin(a))}"`;
     a1+=`<line ${l} ${K} stroke-width="${st.sw+2}" stroke-linecap="round"/>`; a2+=`<line ${l} stroke="${st.snow}" stroke-width="${st.sw*0.85}" stroke-linecap="round"/>`;} return a1+a2;};
   const blitz=(x,y)=>`<path d="M${x+7} ${y} L${x} ${y+11} L${x+5} ${y+11} L${x+2} ${y+20} L${x+12} ${y+7} L${x+7} ${y+7} L${x+10} ${y} Z" fill="${st.blitz}" ${K} stroke-width="${st.sw*0.9}" stroke-linejoin="round"/>`;
+  const nebel=(y0,n,x0=8,x1=56)=>{let o='';for(let i=0;i<n;i++){const y=y0+i*7, a=x0+(i%2?5:0), b=x1-(i%2?0:5);
+    o+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" style="stroke:var(--symK)" stroke-width="${st.sw+2.4}" stroke-linecap="round"/><line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#C3CCD6" stroke-width="${st.sw+0.2}" stroke-linecap="round"/>`;} return o;};
   const zwei=()=>wolke(17,28,1.0,true)+wolke(4,39,1.2);
   const S={
     sonnig:()=>sonne(32,32,10.5),
@@ -457,6 +459,9 @@ const WSYM=(function(){
     schneeregen_stark:()=>zwei()+striche([6,26,46],44,13,st.rainH)+stern(16,48,4.2)+stern(36,48,4.2)+stern(56,51,4.2)+stern(16,58,4.2)+stern(36,58,4.2),
     schnee_leicht:()=>zwei()+stern(22,50,4.4)+stern(40,50,4.4),
     schnee_stark:()=>zwei()+stern(10,47,4.2)+stern(24,47,4.2)+stern(38,47,4.2)+stern(52,47,4.2)+stern(17,57,4.2)+stern(31,57,4.2)+stern(45,57,4.2),
+    nebel:()=>nebel(22,4),
+    nebel_sonne:()=>sonne(32,21,9)+nebel(42,3),
+    nebel_wolke_sonne:()=>sonne(40,21,7.5,[-180,30])+wolke(6,39,1.05)+nebel(46,3),
     gewitter:()=>zwei()+striche([10,44],45,9,st.rain)+blitz(23,40),
   };
   return (name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';

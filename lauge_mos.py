@@ -645,7 +645,7 @@ def tageslaenge(lat, tag):
     return 24 / math.pi * math.acos(max(-1.0, min(1.0, x)))
 
 
-def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None):
+def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
     """Symbolname (für die SVG-Symbole der Seite) und Text aus Sonnenanteil, Niederschlag,
     Temperatur und, falls vorhanden, CAPE (Gewitter)."""
     anteil = (sd or 0) / max(tageslaenge(lat, tag), 1)
@@ -661,6 +661,13 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None):
     if pop is None:  # ältere Tage ohne gelernte Wahrscheinlichkeit
         pop = 0.7 if rr >= 0.5 else 0.0
     if pop < 0.3 or rr < 0.2:
+        # Nebel: Sichtweite am Morgen (03–10 UTC) unter 1 km und trocken
+        if sicht is not None and sicht < 1000:
+            if himmel[0] in ("sonnig", "heiter"):
+                return ("nebel_sonne", "Nebel, dann sonnig")
+            if himmel[0] == "wolkig":
+                return ("nebel_wolke_sonne", "Nebel, dann wolkig")
+            return ("nebel", "Nebel oder Hochnebel")
         return himmel
     if cape is not None and cape >= 400 and pop >= 0.4 and (tmax or 0) >= 8:
         return ("gewitter", "Gewitter")
@@ -682,27 +689,30 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None):
 
 
 def hole_cape(cdc, ids, heute):
-    """Höchste CAPE je Tag (06–18 UTC) für die wenigen Tabellenorte, Open-Meteo best match (~5 Einheiten)."""
+    """Höchste CAPE (06–18 UTC) und geringste Sichtweite am Morgen (03–10 UTC) je Tag für die wenigen
+    Tabellenorte, Open-Meteo best match (~5 Einheiten). Liefert ({(sid, tag): cape}, {(sid, tag): sicht})."""
     try:
         import sammle_openmeteo as om
         url = ("https://api.open-meteo.com/v1/forecast"
                f"?latitude={','.join(str(cdc[i]['lat']) for i in ids)}"
                f"&longitude={','.join(str(cdc[i]['lon']) for i in ids)}"
-               f"&hourly=cape&start_date={heute.isoformat()}&end_date={(heute + timedelta(days=3)).isoformat()}"
+               f"&hourly=cape,visibility&start_date={heute.isoformat()}&end_date={(heute + timedelta(days=3)).isoformat()}"
                "&timezone=UTC")
         antwort = om.hole_json(url, versuche=2)
         antwort = antwort if isinstance(antwort, list) else [antwort]
     except Exception as e:  # noqa
-        print(f"{NAME}: CAPE nicht verfügbar:", e)
-        return {}
-    out = {}
+        print(f"{NAME}: CAPE/Sicht nicht verfügbar:", e)
+        return {}, {}
+    cape, sicht = {}, {}
     for sid, x in zip(ids, antwort):
         h = x.get("hourly", {})
-        for t, c in zip(h.get("time", []), h.get("cape", [])):
-            if c is not None and 6 <= int(t[11:13]) <= 18:
-                k = (sid, t[:10])
-                out[k] = max(out.get(k, 0), c)
-    return out
+        for t, c, v in zip(h.get("time", []), h.get("cape", []), h.get("visibility", [])):
+            k, std = (sid, t[:10]), int(t[11:13])
+            if c is not None and 6 <= std <= 18:
+                cape[k] = max(cape.get(k, 0), c)
+            if v is not None and 3 <= std <= 10:
+                sicht[k] = min(sicht.get(k, 1e9), v)
+    return cape, sicht
 
 
 def prognose_tabelle(cdc, jetzt=None):
@@ -711,7 +721,7 @@ def prognose_tabelle(cdc, jetzt=None):
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ablagen = {L: lade_ablage(ordner(L)) for L in (1, 2, 3)}
-    cape = hole_cape(cdc, [sid for sid, _ in TABELLE if sid in cdc], heute)
+    cape, sicht = hole_cape(cdc, [sid for sid, _ in TABELLE if sid in cdc], heute)
     orte = []
     for sid, name in TABELLE:
         if sid not in cdc:
@@ -729,7 +739,7 @@ def prognose_tabelle(cdc, jetzt=None):
                 return float(r[k]) if r.get(k) else None
 
             sym, text = wetter_symbol(z("tmax"), z("tmin"), z("rr"), z("pop"), z("sd"), cdc[sid]["lat"], tag,
-                                      cape.get((sid, tag.isoformat())))
+                                      cape.get((sid, tag.isoformat())), sicht.get((sid, tag.isoformat())))
             tage.append({"datum": tag.isoformat(), "heute": k == 0, "tmax": z("tmax"), "tmin": z("tmin"), "rr": z("rr"),
                          "pop": z("pop"), "sd": z("sd"), "fx": z("fx"), "symbol": sym, "text": text,
                          "erstellt": r.get("erstellt")})
