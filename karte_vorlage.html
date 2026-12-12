@@ -453,6 +453,10 @@ const WSYM=(function(){
     schneeregen:()=>zwei()+striche([11,37],45,9,st.rain)+stern(24,50,4.4)+stern(50,50,4.4),
     schneeschauer:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+stern(17,51,4.4)+stern(30,55,4.4)+stern(43,51,4.4),
     schnee:()=>zwei()+stern(13,49,4.4)+stern(25,55,4.4)+stern(37,49,4.4)+stern(49,55,4.4),
+    schneeregen_leicht:()=>zwei()+striche([18],45,9,st.rain)+stern(36,50,4.4),
+    schneeregen_stark:()=>zwei()+striche([6,26,46],44,13,st.rainH)+stern(16,48,4.2)+stern(36,48,4.2)+stern(56,51,4.2)+stern(16,58,4.2)+stern(36,58,4.2),
+    schnee_leicht:()=>zwei()+stern(22,50,4.4)+stern(40,50,4.4),
+    schnee_stark:()=>zwei()+stern(10,47,4.2)+stern(24,47,4.2)+stern(38,47,4.2)+stern(52,47,4.2)+stern(17,57,4.2)+stern(31,57,4.2)+stern(45,57,4.2),
     gewitter:()=>zwei()+striche([10,44],45,9,st.rain)+blitz(23,40),
   };
   return (name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';

@@ -667,9 +667,15 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None):
     schnee = tmax is not None and tmax <= 1.5
     misch = not schnee and tmax is not None and tmax <= 3.5 and (tmin or 0) <= 0.5
     if schnee:
-        return ("schnee", "Schnee") if pop >= 0.6 else ("schneeschauer", "Schneeschauer")
+        if pop < 0.6:
+            return ("schneeschauer", "Schneeschauer")
+        if rr >= 5:
+            return ("schnee_stark", "starker Schneefall")
+        return ("schnee_leicht", "leichter Schneefall") if rr < 1 else ("schnee", "Schneefall")
     if misch:
-        return ("schneeregen", "Schneeregen")
+        if rr >= 5:
+            return ("schneeregen_stark", "starker Schneeregen")
+        return ("schneeregen_leicht", "leichter Schneeregen") if rr < 1 else ("schneeregen", "Schneeregen")
     if pop < 0.6 and anteil >= 0.12:
         return ("schauer", "Schauer")
     return ("starkregen", "kräftiger Regen") if rr >= 10 else ("regen", "Regen")
