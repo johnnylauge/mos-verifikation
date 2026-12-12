@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOS- und Modellverifikation Deutschland</title>
 <style>
-:root{--bg:#ffffff;--fg:#191919;--fg2:#666;--line:#d6d6d6;--land:#f3f3f1;--landline:#c4c4c4;--card:#fafafa;
+:root{--bg:#ffffff;--fg:#191919;--fg2:#666;--line:#d6d6d6;--land:#f3f3f1;--landline:#c4c4c4;--card:#fafafa;--symK:#2B3445;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#b4b4b4;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
 --s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#3c3c3c;--landline:#000000;--card:#202020;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#3c3c3c;--landline:#000000;--card:#202020;--symK:#C9D2DC;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#8a8a8a;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
 --s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75)}}
-:root[data-theme=dark]{--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#3c3c3c;--landline:#000000;--card:#202020;
+:root[data-theme=dark]{--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#3c3c3c;--landline:#000000;--card:#202020;--symK:#C9D2DC;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#8a8a8a;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
 --s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75)}
 .themebtn{margin-left:auto;align-self:flex-end}
@@ -72,6 +72,7 @@ tbody tr:hover{background:var(--card)}
 #progTab td,#progTab th{text-align:center;vertical-align:top}
 #progTab td:first-child,#progTab th:first-child{text-align:left}
 #progTab .sym{font-size:26px;line-height:1.1}
+#progTab .sym svg{width:52px;height:52px;display:inline-block}
 #progTab .tx{color:var(--d5);font-weight:600}
 #progTab .tn{color:var(--d1);font-weight:600}
 #progTab .kl{color:var(--fg2);font-size:12px}
@@ -417,6 +418,55 @@ addEventListener('resize',()=>zeichneVerlauf());
     :'<tbody><tr><td>Noch keine Hinweise.</td></tr></tbody>';
 })();
 
+// ---------------------------------------------------------------- Wettersymbole (Comic-Stil, Kontur über --symK)
+const WSYM=(function(){
+  const st={sun:'#FFC21A',ray:'#F5A000',cl:'#F2F6FA',cl2:'#B7C4D3',rain:'#2F80ED',rainH:'#1450B4',snow:'#4FA3E8',blitz:'#FFD400',sw:2.6};
+  const K='style="stroke:var(--symK)"';
+  const f=v=>(+v).toFixed(1);
+  const wolkePfad=(x,y,s)=>{const p=(a,b)=>`${f(x+a*s)} ${f(y+b*s)}`, r=v=>f(v*s);
+    return `M${p(5,0)} A${r(5.5)} ${r(5.5)} 0 0 1 ${p(2.5,-9.5)} A${r(6)} ${r(6)} 0 0 1 ${p(10,-15)} A${r(8)} ${r(8)} 0 0 1 ${p(24,-18)} A${r(6.5)} ${r(6.5)} 0 0 1 ${p(33,-11)} A${r(6)} ${r(6)} 0 0 1 ${p(38,0)} Z`;};
+  function sonne(cx,cy,r,nur){ let o=''; const schritt=nur?30:45;
+    for(let k=0;k<360/schritt;k++){ let w=k*schritt-90; if(w>180) w-=360; if(nur&&!(w>=nur[0]&&w<=nur[1])) continue; const a=w*Math.PI/180, r1=r+4.5, r2=r+10.5;
+      const l=`x1="${f(cx+r1*Math.cos(a))}" y1="${f(cy+r1*Math.sin(a))}" x2="${f(cx+r2*Math.cos(a))}" y2="${f(cy+r2*Math.sin(a))}"`;
+      o+=`<line ${l} ${K} stroke-width="${st.sw+2.4}" stroke-linecap="round"/><line ${l} stroke="${st.ray}" stroke-width="${st.sw}" stroke-linecap="round"/>`; }
+    o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${st.sun}" ${K} stroke-width="${st.sw}"/>`;
+    o+=`<path d="M${f(cx-r*0.55)} ${f(cy-r*0.15)} A${f(r*0.6)} ${f(r*0.6)} 0 0 1 ${f(cx-r*0.05)} ${f(cy-r*0.6)}" fill="none" stroke="#FFF3C4" stroke-width="${st.sw*0.8}" stroke-linecap="round"/>`;
+    return o; }
+  function wolke(x,y,s,dunkel){
+    return `<path d="${wolkePfad(x,y,s)}" fill="${dunkel?st.cl2:st.cl}" ${K} stroke-width="${st.sw}" stroke-linejoin="round"/>`+
+      `<path d="M${f(x+7*s)} ${f(y-9*s)} A${f(6*s)} ${f(6*s)} 0 0 1 ${f(x+12*s)} ${f(y-13.5*s)}" fill="none" stroke="#FFFFFF" stroke-width="${st.sw*0.9}" stroke-linecap="round" opacity="${dunkel?0.7:1}"/>`+
+      `<path d="M${f(x+6*s)} ${f(y-2.5*s)} L${f(x+33*s)} ${f(y-2.5*s)}" stroke="${dunkel?'#9CAABB':'#D3DCE6'}" stroke-width="${st.sw*0.9}" stroke-linecap="round"/>`; }
+  const strich=(x,y,len,c)=>{const l=`x1="${x+2.5}" y1="${y}" x2="${x}" y2="${y+len}"`; return `<line ${l} ${K} stroke-width="${st.sw+2.2}" stroke-linecap="round"/><line ${l} stroke="${c}" stroke-width="${st.sw}" stroke-linecap="round"/>`;};
+  const striche=(xs,y,len,c)=>xs.map(x=>strich(x,y,len,c)).join('');
+  const stern=(x,y,r)=>{let a1='',a2='';for(let k=0;k<3;k++){const a=(k*60+90)*Math.PI/180,l=`x1="${f(x-r*Math.cos(a))}" y1="${f(y-r*Math.sin(a))}" x2="${f(x+r*Math.cos(a))}" y2="${f(y+r*Math.sin(a))}"`;
+    a1+=`<line ${l} ${K} stroke-width="${st.sw+2}" stroke-linecap="round"/>`; a2+=`<line ${l} stroke="${st.snow}" stroke-width="${st.sw*0.85}" stroke-linecap="round"/>`;} return a1+a2;};
+  const blitz=(x,y)=>`<path d="M${x+7} ${y} L${x} ${y+11} L${x+5} ${y+11} L${x+2} ${y+20} L${x+12} ${y+7} L${x+7} ${y+7} L${x+10} ${y} Z" fill="${st.blitz}" ${K} stroke-width="${st.sw*0.9}" stroke-linejoin="round"/>`;
+  const nebel=(y0,n,x0=8,x1=56)=>{let o='';for(let i=0;i<n;i++){const y=y0+i*7, a=x0+(i%2?5:0), b=x1-(i%2?0:5);
+    o+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" style="stroke:var(--symK)" stroke-width="${st.sw+2.4}" stroke-linecap="round"/><line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#C3CCD6" stroke-width="${st.sw+0.2}" stroke-linecap="round"/>`;} return o;};
+  const zwei=()=>wolke(17,28,1.0,true)+wolke(4,39,1.2);
+  const S={
+    sonnig:()=>sonne(32,32,10.5),
+    heiter:()=>sonne(40,23,9,[-180,60])+wolke(6,47,0.95),
+    wolkig:()=>sonne(37,25,9,[-180,0])+wolke(5,50,1.25),
+    bedeckt:()=>wolke(17,37,1.05,true)+wolke(4,49,1.2),
+    schauer:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+striche([16,27,38],47,8,st.rain),
+    regen:()=>zwei()+striche([11,20,29,38,47],45,9,st.rain),
+    starkregen:()=>zwei()+striche([9,16,23,30,37,44,51],44,13,st.rainH),
+    schneeregen:()=>zwei()+striche([11,37],45,9,st.rain)+stern(24,50,4.4)+stern(50,50,4.4),
+    schneeschauer:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+stern(17,51,4.4)+stern(30,55,4.4)+stern(43,51,4.4),
+    schnee:()=>zwei()+stern(13,49,4.4)+stern(25,55,4.4)+stern(37,49,4.4)+stern(49,55,4.4),
+    schneeregen_leicht:()=>zwei()+striche([18],45,9,st.rain)+stern(36,50,4.4),
+    schneeregen_stark:()=>zwei()+striche([6,26,46],44,13,st.rainH)+stern(16,48,4.2)+stern(36,48,4.2)+stern(56,51,4.2)+stern(16,58,4.2)+stern(36,58,4.2),
+    schnee_leicht:()=>zwei()+stern(22,50,4.4)+stern(40,50,4.4),
+    schnee_stark:()=>zwei()+stern(10,47,4.2)+stern(24,47,4.2)+stern(38,47,4.2)+stern(52,47,4.2)+stern(17,57,4.2)+stern(31,57,4.2)+stern(45,57,4.2),
+    nebel:()=>nebel(22,4),
+    nebel_sonne:()=>sonne(32,21,9)+nebel(42,3),
+    nebel_wolke_sonne:()=>sonne(40,21,7.5,[-180,30])+wolke(6,39,1.05)+nebel(46,3),
+    gewitter:()=>zwei()+striche([10,44],45,9,st.rain)+blitz(23,40),
+  };
+  return (name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';
+})();
+
 // ---------------------------------------------------------------- Vorhersagetabelle
 (function(){
   const P=(D.lauge||{}).prognose, tab=document.getElementById('progTab');
@@ -427,7 +477,7 @@ addEventListener('resize',()=>zeichneVerlauf());
   document.getElementById('progSub').textContent=`Heute: die gestern ausgegebene Prognose (Tmin der vergangenen Nacht, Niederschlag bis morgen 06 UTC). Morgen aus dem Lauge-MOS mit 24 h Vorlauf, übermorgen mit 48 h, danach 72 h. Tmax 06–18 UTC, Tmin 18–06 UTC (Nacht vor dem Tag), Niederschlag 06–06 UTC, Wahrscheinlichkeit für mindestens 0,1 mm. Stand ${P.stand}.`;
   tab.innerHTML='<thead><tr><th>Ort</th>'+tage.map(t=>`<th>${t===heuteTag?'Heute, ':''}${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</th>`).join('')+'</tr></thead><tbody>'+
     P.orte.map(o=>`<tr><td><b>${o.name}</b></td>`+o.tage.map(t=>t.tmax==null?'<td class="kl">noch keine Daten</td>':
-      `<td><div class="sym" title="${t.text}">${t.symbol}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
+      `<td><div class="sym" title="${t.text}">${WSYM(t.symbol)||t.symbol}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
 })();
 
 // ---------------------------------------------------------------- Analyse
