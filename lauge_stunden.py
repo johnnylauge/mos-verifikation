@@ -444,8 +444,8 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
             modell = lerne(np.concatenate([X_all[j] for j in lern]), np.concatenate([y_all[j] for j in lern]))
             gelernt_an = k
         P = S.copy()
-        if modell is not None:
-            ok = np.isfinite(X_all[k][:, 0])
+        ok = np.isfinite(X_all[k][:, 0])
+        if modell is not None and ok.any():
             p = P.reshape(-1)
             p[ok] = p[ok] + modell.predict(X_all[k][ok])
             P = p.reshape(N, 24)
