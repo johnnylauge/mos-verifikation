@@ -533,6 +533,10 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     (site / "d" / "obs.json").write_text(json.dumps(obs_flach, **kompakt), encoding="utf-8")
     for modell, inhalt in fc.items():
         (site / "d" / f"{modell}.json").write_text(json.dumps(inhalt, **kompakt), encoding="utf-8")
+    # Wetterturnier-Tipp (turnier.py): neuester Stand
+    tipps = sorted((BASIS / "daten" / "turnier").glob("tipp_*.json"))
+    if tipps:
+        (site / "d" / "turnier.json").write_text(tipps[-1].read_text(encoding="utf-8"), encoding="utf-8")
     (site / "index.html").write_text(vorlage.replace("/*BL*/null", bl), encoding="utf-8")
     (site / ".nojekyll").write_text("")
     groesse = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
