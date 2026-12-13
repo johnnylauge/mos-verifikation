@@ -112,6 +112,9 @@ tbody tr:hover{background:var(--card)}
 .vleg{display:flex;gap:18px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .vleg i{display:inline-block;vertical-align:middle;margin-right:5px}
 #tgWrap{position:relative;margin-top:6px}
+details.mehr{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+details.mehr>summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0;color:var(--fg)}
+details.mehr>summary:hover{color:var(--fg2)}
 #tgWrap svg{display:block;width:100%;height:260px}
 #tgWrap .ax{font-size:11px;fill:var(--fg2)}
 </style>
@@ -159,11 +162,6 @@ tbody tr:hover{background:var(--card)}
   <div class="vleg"><span><i style="width:8px;height:8px;border-radius:50%;background:var(--d1);opacity:.6"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--d5);opacity:.6"></i>einzelne Stationen</span><span><i style="width:18px;height:2px;background:var(--fg)"></i>Tagesmittel (Bias)</span><span id="vlegst" style="display:none"><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)"></i>ausgewählte Station</span></div>
 </section>
 <section id="lauge">
-  <h2>Lauge-MOS: wie es gerade gewichtet</h2>
-  <div class="vsub" id="laugeSub"></div>
-  <div class="tabwrap"><table id="laugeGew"></table></div>
-  <div class="vsub" id="laugeWl" style="margin-top:8px"></div>
-  <div class="vsub" id="laugeSw" style="margin-top:8px"></div>
   <div id="tgBox" style="display:none">
   <h2>Lauge-MOS stündlich: Temperaturfehler im Tagesverlauf</h2>
   <div class="vsub" id="tgSub"></div>
@@ -171,9 +169,17 @@ tbody tr:hover{background:var(--card)}
   <div class="vleg" id="tgLeg"></div>
   <div id="tgWrap"></div>
   </div>
+  <details class="mehr">
+  <summary>Lauge-MOS im Detail: Gewichtung, Wetterregeln und deine Hinweise</summary>
+  <h2>Wie es gerade gewichtet</h2>
+  <div class="vsub" id="laugeSub"></div>
+  <div class="tabwrap"><table id="laugeGew"></table></div>
+  <div class="vsub" id="laugeWl" style="margin-top:8px"></div>
+  <div class="vsub" id="laugeSw" style="margin-top:8px"></div>
   <h2>Deine Hinweise und ihre Wirkung</h2>
   <div class="vsub">Hinweise trägst du in <a href="https://github.com/johnnylauge/mos-verifikation/edit/main/hinweise.txt" target="_blank" rel="noopener">hinweise.txt</a> ein, z. B. <code>2026-12-12 bis 2026-12-14: tmax tmin ICON-D2 stärker</code>. Lauge-MOS rechnet dann mit und ohne Hinweis. MAE mit Hinweis kleiner = Hinweis hat geholfen.</div>
   <div class="tabwrap"><table id="laugeHw"></table></div>
+  </details>
 </section>
 <section id="analyse">
   <button class="nav" id="anaBtn">Analyse für den gewählten Tag anzeigen</button>
