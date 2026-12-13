@@ -57,7 +57,11 @@ jobs:
           letzte=$(git log -1 --format=%ct -- daten/stand_verifikation.txt 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
-          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ]; then
+          # Vormittags (06-14 UTC) alle 2 h neu rechnen: der DWD liefert die Tageswerte
+          # des Vortags nach und nach, frühe Läufe haben oft erst wenige Stationen.
+          stunde=$(date -u +%H)
+          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ] \
+             || { [ "$stunde" -ge 6 ] && [ "$stunde" -lt 14 ] && [ "$alter" -gt 7200 ]; }; then
             echo "los=1" >> "$GITHUB_OUTPUT"
           fi
       - name: Verifikation, Lauge-MOS und Karte

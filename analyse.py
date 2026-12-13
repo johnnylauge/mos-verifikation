@@ -267,6 +267,9 @@ def analysiere(werte, stationen, tage, lage=None):
     if lage is None:
         lage = lade_lage()
     texte = {}
+    # typische Stationszahl je Tag (Median), um unvollständige Tage zu erkennen
+    zahlen = sorted(max((len({i for i, _, _ in werte[mo][g].get(t, [])}) for mo in werte for g in werte[mo]), default=0) for t in tage)
+    n_typisch = zahlen[len(zahlen) // 2] if zahlen else 0
     for tag in tage:
         teile = []
         obs = {}
@@ -276,6 +279,11 @@ def analysiere(werte, stationen, tage, lage=None):
                     obs.setdefault(g, {})[i] = ob
         if not obs:
             continue
+        # Unvollständiger Tag? (DWD liefert die Tageswerte des Vortags nach und nach)
+        n_tag = max(len(v) for v in obs.values())
+        if n_tag < 0.6 * n_typisch:
+            teile.append(f'<p class="note"><b>Vorläufig:</b> Für diesen Tag liegen erst Messungen von {n_tag} Stationen vor '
+                         f'(sonst etwa {n_typisch}). Der DWD liefert die Tageswerte nach und nach, die Analyse wird im Lauf des Tages vervollständigt.</p>')
         m = lage_merkmale(lage.get(tag, {}))
         absatz = lage_absatz(lage.get(tag, {}), m)
         if absatz:
