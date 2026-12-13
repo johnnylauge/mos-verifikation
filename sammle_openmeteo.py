@@ -130,7 +130,7 @@ def speichere(modell, neu, vorlauf=1):
 
 
 RUECKWAERTS_TAGE = 90     # so weit reichen die Previous Runs zurück
-ETAPPE = 26               # Tage je Nachlade-Etappe für Vorlauf 2/3 (~4200 Einheiten)
+ETAPPE = 26               # Tage je Nachlade-Etappe für Vorlauf 2/3 (~4200 Einheiten, Limit 5000/h, 10000/Tag)
 
 
 def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
@@ -205,7 +205,10 @@ def main():
     # Vorlauf 2 und 3 Tage rückwirkend nachholen, eine Etappe pro Tag (Tageslimit von Open-Meteo)
     frueheste = date.fromisoformat(marke.read_text().strip()) if marke.exists() else letzter_tag + timedelta(days=1)
     grenze = heute - timedelta(days=RUECKWAERTS_TAGE)
-    if etappe and frueheste > grenze:
+    # Open-Meteo erlaubt auch nur 5000 Einheiten je Stunde: Etappe nie im selben Lauf wie der normale Abruf
+    if normal and etappe and frueheste > grenze:
+        print("Vorlauf 2/3 nachholen: im nächsten Lauf (Stundenlimit)")
+    elif etappe and frueheste > grenze:
         von = max(grenze, frueheste - timedelta(days=ETAPPE))
         bis = frueheste - timedelta(days=1)
         print(f"Vorlauf 2/3 nachholen: {von} bis {bis}")

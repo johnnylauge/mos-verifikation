@@ -2,7 +2,7 @@
 #
 # Eine Zeile je Hinweis:   TAG [bis TAG]: GRÖSSEN MODELL WIRKUNG   (# leitet einen Kommentar ein)
 #   Größen:  tmax, tmin, tmit, temperatur (= alle drei), niederschlag, böe, wind, sonne (auch: bewölkung), alle
-#   Modelle: MOSMIX, ICON-D2, ICON-EU, ECMWF-IFS, ECMWF-AIFS, GFS, UKMO
+#   Modelle: DWD-MOSMIX (oder MOSMIX), ICON-D2, ICON-EU, ECMWF-IFS, ECMWF-AIFS, GFS, UKMO
 #   Wirkung: stärker (Gewicht x3), schwächer (Gewicht /3), nur (nur dieses Modell), ohne (Modell weglassen)
 # Mehrere Vorgaben in einer Zeile mit ; trennen. Ohne Größe gilt der Hinweis für alle Größen.
 # Der Hinweis wirkt nur auf Prognosen, die noch nicht begonnen haben (also ab morgen).
