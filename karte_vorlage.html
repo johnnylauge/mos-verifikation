@@ -162,6 +162,7 @@ tbody tr:hover{background:var(--card)}
 <div id="seiteVh" style="display:none">
 <div class="filter">
   <label>Größe<select id="vhG"></select></label>
+  <label style="flex-basis:100%">Bundesland (eins oder mehrere, wirkt auf Karte und Tabelle)<div class="chips" id="vhBL"></div></label>
   <label style="flex-basis:100%">Zeitraum (UTC)<div class="seg" id="vhS"></div></label>
 </div>
 <main>
@@ -599,7 +600,13 @@ async function vorhersageStart(){
   const name=s=>s.art==='tag'?`${wt(s.datum)} 06–18`:`Nacht zum ${wt(s.datum)}`;
   const nameLang=s=>{const d=new Date(s.datum+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
     return s.art==='tag'?`${d}, 06–18 UTC`:`Nacht zum ${d}, 18–06 UTC`;};
-  let si=0, g='tmax';
+  let si=0, g='tmax', vhSort=null, vhDir=-1;
+  const vhBL=new Set();
+  (function(){ const c=document.getElementById('vhBL');
+    const knopf=(k,t)=>{const b=document.createElement('button'); b.textContent=t; b.dataset.k=k;
+      b.onclick=()=>{ if(k==='') vhBL.clear(); else vhBL.has(k)?vhBL.delete(k):vhBL.add(k); zeichne(); }; c.appendChild(b);};
+    knopf('','Alle'); const da=new Set(ST.map(st=>BLK[st[2]]||st[2]));
+    Object.values(BLK).filter(k=>da.has(k)).forEach(k=>knopf(k,k)); })();
   const segS=document.getElementById('vhS'), selG=document.getElementById('vhG');
   segS.innerHTML=S.map((s,i)=>`<button data-i="${i}">${name(s)}</button>`).join('');
   segS.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const alt=S[si]; si=+b.dataset.i; const neu=S[si];
@@ -608,7 +615,7 @@ async function vorhersageStart(){
   function fuelle(){ const s=S[si]; selG.innerHTML=''; Object.keys(s.werte).forEach(k=>selG.add(new Option(G[k].titel+' ('+G[k].e+')',k)));
     if(!(g in s.werte)) g=Object.keys(s.werte)[0]; selG.value=g;
     segS.querySelectorAll('button').forEach(b=>b.classList.toggle('an',+b.dataset.i===si)); }
-  selG.onchange=()=>{g=selG.value; zeichne();};
+  selG.onchange=()=>{g=selG.value; vhSort=null; vhDir=-1; zeichne();};
   // Karte
   const svg=document.getElementById('vhKarte'), NS='http://www.w3.org/2000/svg';
   const gBL=document.createElementNS(NS,'g'); BL.forEach(b=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',b.d);p.setAttribute('class','bl');gBL.appendChild(p)}); svg.appendChild(gBL);
@@ -623,7 +630,8 @@ async function vorhersageStart(){
   function zeichne(){
     const s=S[si], m=G[g], w=s.werte[g], sk=skala();
     gPt.innerHTML='';
-    const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null);
+    const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null&&(!vhBL.size||vhBL.has(BLK[r.st[2]]||r.st[2])));
+    document.querySelectorAll('#vhBL button').forEach(b=>b.classList.toggle('an',b.dataset.k===''?vhBL.size===0:vhBL.has(b.dataset.k)));
     // Zahlen statt Punkte: Extremwerte zuerst, dann gleichmäßig verteilt; was sich überlappen würde, entfällt
     const txt=v=>zahl(Math.round(v)+0,0), hell=hex=>{const h=hex.replace('#',''); if(h.length<6) return true;
       const [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255).map(c=>c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4);
@@ -658,8 +666,8 @@ async function vorhersageStart(){
     const vs=reihen.map(r=>r.v), mit=vs.reduce((a,b)=>a+b,0)/Math.max(vs.length,1);
     const mx=reihen.reduce((a,b)=>b.v>a.v?b:a,reihen[0]), mn=reihen.reduce((a,b)=>b.v<a.v?b:a,reihen[0]);
     const d=m.d??1;
-    document.getElementById('vhTiles').innerHTML=[['Stationen',String(vs.length)],['Mittel',zahl(mit,d)+' '+m.e],
-      ['Höchster Wert',zahl(mx.v,d)+' '+m.e+`<div class="k">${mx.st[1]}</div>`],['Niedrigster Wert',zahl(mn.v,d)+' '+m.e+`<div class="k">${mn.st[1]}</div>`]]
+    document.getElementById('vhTiles').innerHTML=[['Stationen',String(vs.length)],['Mittel',vs.length?zahl(mit,d)+' '+m.e:'–'],
+      ['Höchster Wert',mx?zahl(mx.v,d)+' '+m.e+`<div class="k">${mx.st[1]}</div>`:'–'],['Niedrigster Wert',mn?zahl(mn.v,d)+' '+m.e+`<div class="k">${mn.st[1]}</div>`:'–']]
       .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     // Legende
     const ticks=sk.k.map(x=>zahl(x,Number.isInteger(x)?0:1));
@@ -667,10 +675,16 @@ async function vorhersageStart(){
       `<div class="ticks"><span></span>${(m.art==='temp'?ticks:ticks.slice(1)).map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'ab '+ticks[0]+' '+m.e}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
     document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. Lauge-MOS mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}.`;
     // Tabelle
-    const sortiert=reihen.slice().sort((a,b)=>b.v-a.v);
-    document.getElementById('vhTabTitel').textContent=`Stationen nach ${m.kurz} (höchste zuerst)`;
     const tab=document.getElementById('vhTab'), andere=Object.keys(s.werte).filter(k=>k!==g);
-    tab.tHead.innerHTML=`<tr><th>Station</th><th>BL</th><th>Höhe</th><th>${m.kurz}</th>${andere.map(k=>`<th>${G[k].kurz}</th>`).join('')}</tr>`;
+    const spalten=[['name','Station'],['bl','BL'],['hoehe','Höhe'],[g,m.kurz],...andere.map(k=>[k,G[k].kurz])];
+    const sk_=vhSort&&spalten.some(c=>c[0]===vhSort)?vhSort:g;
+    const wert=(r,k)=>k==='name'?r.st[1]:k==='bl'?(BLK[r.st[2]]||r.st[2]):k==='hoehe'?r.st[5]:s.werte[k][r.i];
+    const sortiert=reihen.slice().sort((a,b)=>{const x=wert(a,sk_), y=wert(b,sk_);
+      if(x==null) return 1; if(y==null) return -1; return (typeof x==='string'?x.localeCompare(y,'de'):x-y)*vhDir;});
+    document.getElementById('vhTabTitel').textContent=`Stationen${vhBL.size?' in '+[...vhBL].join(', '):''} (Klick auf Spaltenkopf sortiert)`;
+    tab.tHead.innerHTML='<tr>'+spalten.map(([k,t])=>`<th data-k="${k}">${t}${k===sk_?(vhDir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+    tab.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;
+      if(k===sk_) vhDir=-vhDir; else { vhSort=k; vhDir=(k==='name'||k==='bl')?1:-1; } zeichne();});
     tab.tBodies[0].innerHTML=sortiert.map(r=>`<tr><td><span class="sw" style="background:${sk.farbe(r.v)||'transparent'};border:${sk.farbe(r.v)?'0':'1px solid var(--fg2)'}"></span>${r.st[1]}</td><td>${BLK[r.st[2]]||r.st[2]}</td><td>${Math.round(r.st[5])} m</td><td><b>${zahl(r.v,d)}</b></td>${andere.map(k=>`<td>${zahl(s.werte[k][r.i],G[k].d??1)}</td>`).join('')}</tr>`).join('');
     document.getElementById('vhNote').textContent= s.art==='tag'?'Niederschlag 12 h: Lauge-MOS-Tagessumme (06–06 UTC), nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht aufgeteilt. Wahrscheinlichkeit, Böe, Wind und Sonne gelten für den ganzen Tag.':'Tiefstwert der Nacht 18–06 UTC. Niederschlag 12 h: Lauge-MOS-Tagessumme, nach dem DWD-MOSMIX-Verlauf aufgeteilt.';
   }
