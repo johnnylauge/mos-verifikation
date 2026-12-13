@@ -59,7 +59,7 @@ GRENZEN = {"Sd1": (0, 60), "Sd24": (0, 100), "ff12": (0, None), "fx24": (0, None
            "RR24": (0, None)}
 
 OM_MODELLE = {
-    "icon_seamless": "ICON",
+    "icon_eu": "ICON-EU",
     "icon_d2": "ICON-D2",
     "ecmwf_ifs": "ECMWF-IFS",
     "ecmwf_aifs025_single": "ECMWF-AIFS",
