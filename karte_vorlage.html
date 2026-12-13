@@ -47,6 +47,7 @@ select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6
 button.nav{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
 main{display:grid;grid-template-columns:minmax(320px,640px) minmax(280px,1fr);gap:20px;padding:16px 20px}
 @media (max-width:860px){main{grid-template-columns:1fr}}
+
 svg{width:100%;height:auto;display:block}
 .bl{fill:var(--land);stroke:var(--landline);stroke-width:1.1}
 .pt{stroke:var(--ring,#fff);stroke-width:1.5;cursor:pointer}
@@ -117,6 +118,35 @@ details.mehr>summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0
 details.mehr>summary:hover{color:var(--fg2)}
 #tgWrap svg{display:block;width:100%;height:260px}
 #tgWrap .ax{font-size:11px;fill:var(--fg2)}
+main>*{min-width:0}
+/* Handy: schmale Bildschirme */
+@media (max-width:600px){
+header{padding:12px 12px 4px}
+h1{font-size:16px}
+.themebtn{font-size:12px;padding:4px 8px}
+.filter{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;padding:10px 12px}
+.filter label{min-width:0;grid-column:span 2}
+.filter select{min-width:0!important;width:100%;font-size:16px}
+.filter .chips,.filter label:has(.chips),.filter #vhS,.filter label:has(#vhS),.filter label:has(#vhG){grid-column:1/-1}
+.filter button.nav{padding:8px 0}
+main{padding:12px;gap:14px}
+.tiles{grid-template-columns:1fr 1fr}
+.tile .v{font-size:18px}
+table{font-size:12.5px}
+th,td{padding:5px 4px}
+.tabwrap{max-height:60vh;-webkit-overflow-scrolling:touch}
+.tabwrap table{min-width:100%}
+#verlauf,#analyse,#lauge,#prognose,#turnier{padding-left:12px;padding-right:12px}
+#vcanvas{height:260px}
+.seg button{padding:7px 9px}
+.chips button{font-size:13px;padding:5px 11px}
+.zl{font-size:19px}
+.vksvg{width:100%}
+}
+/* Touch: Infokasten fest am unteren Rand statt am Finger */
+@media (hover:none){
+#tip{left:8px!important;right:8px;top:auto!important;bottom:8px;min-width:0;max-height:55vh;overflow:auto}
+}
 </style>
 </head>
 <body>
