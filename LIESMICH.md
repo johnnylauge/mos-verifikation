@@ -56,3 +56,7 @@ Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py
   - Darunter stehen die Vorhersagetabelle für 5 Orte und der Wetterturnier-Tipp.
   - Den Niederschlag (06–06 UTC) teilt `lauge_mos.prognose_karte` nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht auf.
   - Daten: `_site/d/vorhersage.json`.
+
+## Bodenwind (Ostwind-Regel)
+
+`sammle_stroemung.py` holt einmal am Tag den vorhergesagten 10-m-Wind von ECMWF IFS (Open-Meteo) auf einem groben Gitter über Deutschland, als Tagesmittel des Windvektors für Vorlauf 1 bis 3 Tage (`daten/stroemung/stroemung.json`, beim ersten Lauf 90 Tage rückwirkend). Lauge-MOS rechnet damit eine dritte Variante der Lernstufe (Windrichtung, Sektor Ost bis Südsüdost, Sektor Südwest bis West, Ostwind-Kälte) und nimmt sie nur, wenn sie in den letzten 30 Tagen besser war. Hintergrund ist Johnnys Erfahrung, dass es bei Kälte und östlichem Wind kälter bleibt als manche Modelle zeigen.

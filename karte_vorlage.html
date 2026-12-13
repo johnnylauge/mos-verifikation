@@ -157,6 +157,7 @@ tbody tr:hover{background:var(--card)}
   <div class="vsub" id="laugeSub"></div>
   <div class="tabwrap"><table id="laugeGew"></table></div>
   <div class="vsub" id="laugeWl" style="margin-top:8px"></div>
+  <div class="vsub" id="laugeSw" style="margin-top:8px"></div>
   <h2>Deine Hinweise und ihre Wirkung</h2>
   <div class="vsub">Hinweise trägst du in <a href="https://github.com/johnnylauge/mos-verifikation/edit/main/hinweise.txt" target="_blank" rel="noopener">hinweise.txt</a> ein, z. B. <code>2026-12-12 bis 2026-12-14: tmax tmin ICON-D2 stärker</code>. Lauge-MOS rechnet dann mit und ohne Hinweis. MAE mit Hinweis kleiner = Hinweis hat geholfen.</div>
   <div class="tabwrap"><table id="laugeHw"></table></div>
@@ -454,6 +455,10 @@ addEventListener('resize',()=>zeichneVerlauf());
   const wl=L.wetterlage||{};
   document.getElementById('laugeWl').innerHTML= Object.keys(wl).length? '<b>Wetterlage und Satellit in der Lernstufe:</b> Lauge-MOS rechnet jeden Tag mit und ohne Wetterlage und nimmt die Variante, die in den letzten 30 Tagen besser war. '+
     Object.entries(wl).map(([g,x])=>`${(D.groessen[g]||{}).titel||g}: ${x.genutzt?'<b>genutzt</b>':'nicht genutzt'}`+(x.mae_mit!=null?` (MAE mit ${x.mae_mit.toFixed(2)}, ohne ${x.mae_ohne.toFixed(2)})`:'')).join(' · '):'';
+  const sw=L.stroemung||{}, sc=(L.stroemung_check||{});
+  document.getElementById('laugeSw').innerHTML= Object.keys(sw).length? '<b>Bodenwind (Johnnys Ostwind-Regel):</b> Lauge-MOS kennt die vorhergesagte Windrichtung des Zieltags (ECMWF) und rechnet zusätzlich mit ihr, besonders für Kälte bei Wind aus Ost bis Südsüdost. Genutzt wird sie nur, wenn sie in den letzten 30 Tagen besser war. '+
+    Object.entries(sw).map(([g,x])=>`${(D.groessen[g]||{}).titel||g}: ${x.genutzt?'<b>genutzt</b>':'nicht genutzt'}`+(x.mae_wind!=null?` (MAE mit ${x.mae_wind.toFixed(2)}, ohne ${x.mae_ohne.toFixed(2)})`:'')).join(' · ')+
+    (sc.tmax?`<br>Bei Kälte, Messung minus bias-korrigiertes Modellmittel (Höchsttemperatur): Ost bis Südsüdost ${fmt(sc.tmax.ost_kalt?.modelle,1)} K, Südwest bis West ${fmt(sc.tmax.sw_w_kalt?.modelle,1)} K, sonst ${fmt(sc.tmax.sonst_kalt?.modelle,1)} K.`:''):'';
   const hw=L.hinweise||[];
   document.getElementById('laugeHw').innerHTML= hw.length?
     '<thead><tr><th>Tag</th><th style="text-align:left">Hinweis</th><th>Größe</th><th>MAE mit</th><th>MAE ohne</th><th>Wirkung</th></tr></thead><tbody>'+

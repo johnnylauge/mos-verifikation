@@ -480,6 +480,7 @@ def lauge_bilanz(ablage, beob):
         bilanz.append(eintrag)
     return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"),
             "wetterlage": info.get("wetterlage_genutzt", {}),
+            "stroemung": info.get("stroemung_genutzt", {}), "stroemung_check": info.get("stroemung_check", {}),
             "hinweise": bilanz}
 
 
