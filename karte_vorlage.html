@@ -21,6 +21,11 @@
 .seiten a.an{background:var(--fg);color:var(--bg)}
 #vhS{flex-wrap:wrap}
 .pt.leer{fill:var(--bg);stroke:var(--fg2);stroke-width:1.2}
+.pt.klein{stroke-width:.8}
+.zl{cursor:pointer}
+.zl rect{stroke:var(--bg);stroke-width:1}
+.zl text{font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;pointer-events:none}
+.zl:hover rect{stroke:var(--fg);stroke-width:1.5}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 header{padding:16px 20px 4px}
@@ -618,13 +623,34 @@ async function vorhersageStart(){
     const s=S[si], m=G[g], w=s.werte[g], sk=skala();
     gPt.innerHTML='';
     const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null);
-    // kleine Werte zuerst, große obenauf
-    reihen.slice().sort((a,b)=>(m.art==='temp'?Math.abs(a.v)-Math.abs(b.v):a.v-b.v)).forEach(r=>{
-      const [x,y]=px(r.st[3],r.st[4]), c=document.createElementNS(NS,'circle');
-      c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); c.setAttribute('r',5.2);
-      const f=sk.farbe(r.v); if(f){ c.setAttribute('fill',f); c.setAttribute('class','pt'); } else c.setAttribute('class','pt leer');
-      c.addEventListener('mousemove',e=>tip(e,r.i)); c.addEventListener('mouseleave',()=>{tipEl.style.display='none'});
-      gPt.appendChild(c); });
+    // Zahlen statt Punkte: Extremwerte zuerst, dann gleichmäßig verteilt; was sich überlappen würde,
+    // bleibt ein kleiner Punkt (Wert per Maus)
+    const txt=v=>zahl(Math.round(v)+0,0), hell=hex=>{const h=hex.replace('#',''); if(h.length<6) return true;
+      const [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255).map(c=>c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4);
+      return 0.2126*r+0.7152*g_+0.0722*b>0.35;};
+    const hash=id=>{let h=0; for(const ch of id) h=(h*131+ch.charCodeAt(0))%1000003; return h;};
+    const sortV=reihen.slice().sort((a,b)=>b.v-a.v), extrem=new Set([...sortV.slice(0,8),...sortV.slice(-8)].map(r=>r.i));
+    const reihenfolge=reihen.slice().sort((a,b)=>(extrem.has(b.i)-extrem.has(a.i))||(hash(a.st[0])-hash(b.st[0])));
+    const belegt=[], FS=11, HH=14;
+    const frei=(x0,y0,x1,y1)=>belegt.every(([a0,b0,a1,b1])=>x1<a0||x0>a1||y1<b0||y0>b1);
+    const punkte=[], labels=[];
+    for(const r of reihenfolge){
+      const [x,y]=px(r.st[3],r.st[4]), f=sk.farbe(r.v);
+      if(!f){ punkte.push([r,x,y,null]); continue; }   // kein Niederschlag usw.: nur Ring
+      const t=txt(r.v), w=t.length*6.3+6, box=[x-w/2-1,y-HH/2-1,x+w/2+1,y+HH/2+1];
+      if(frei(...box)){ belegt.push(box); labels.push([r,x,y,f,t,w]); } else punkte.push([r,x,y,f]);
+    }
+    const maus=(el,r)=>{el.addEventListener('mousemove',e=>tip(e,r.i)); el.addEventListener('mouseleave',()=>{tipEl.style.display='none'});};
+    for(const [r,x,y,f] of punkte){ const c=document.createElementNS(NS,'circle');
+      c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); c.setAttribute('r',f?2.6:2.4);
+      if(f){ c.setAttribute('fill',f); c.setAttribute('class','pt klein'); } else c.setAttribute('class','pt leer klein');
+      maus(c,r); gPt.appendChild(c); }
+    for(const [r,x,y,f,t,w] of labels){ const g2=document.createElementNS(NS,'g'); g2.setAttribute('class','zl');
+      const re=document.createElementNS(NS,'rect'); re.setAttribute('x',(x-w/2).toFixed(1)); re.setAttribute('y',(y-HH/2).toFixed(1));
+      re.setAttribute('width',w.toFixed(1)); re.setAttribute('height',HH); re.setAttribute('rx',3); re.setAttribute('fill',f);
+      const te=document.createElementNS(NS,'text'); te.setAttribute('x',x.toFixed(1)); te.setAttribute('y',(y+4).toFixed(1));
+      te.setAttribute('fill',hell(f)?'#191919':'#ffffff'); te.textContent=t;
+      g2.appendChild(re); g2.appendChild(te); maus(g2,r); gPt.appendChild(g2); }
     // Kacheln
     const vs=reihen.map(r=>r.v), mit=vs.reduce((a,b)=>a+b,0)/Math.max(vs.length,1);
     const mx=reihen.reduce((a,b)=>b.v>a.v?b:a,reihen[0]), mn=reihen.reduce((a,b)=>b.v<a.v?b:a,reihen[0]);
