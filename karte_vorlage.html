@@ -7,13 +7,16 @@
 <style>
 :root{--bg:#ffffff;--fg:#191919;--fg2:#666;--line:#d6d6d6;--land:#f3f3f1;--landline:#c4c4c4;--card:#fafafa;--symK:#2B3445;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#b4b4b4;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
---s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96}
+--s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;
+--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#3c3c3c;--landline:#000000;--card:#202020;--symK:#C9D2DC;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#8a8a8a;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
---s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75)}}
+--s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75);
+--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b}}
 :root[data-theme=dark]{--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--line:#3a3a3a;--land:#3c3c3c;--landline:#000000;--card:#202020;--symK:#C9D2DC;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#8a8a8a;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
---s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75)}
+--s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75);
+--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b}
 .themebtn{margin-left:auto;align-self:flex-end}
 .seiten{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
 .seiten a{padding:6px 16px;color:var(--fg);text-decoration:none;font-size:14px;border-right:1px solid var(--line)}
@@ -108,6 +111,9 @@ tbody tr:hover{background:var(--card)}
 #anaText .note{color:var(--fg2);font-size:12px}
 .vleg{display:flex;gap:18px;font-size:12px;color:var(--fg2);margin-top:6px;flex-wrap:wrap}
 .vleg i{display:inline-block;vertical-align:middle;margin-right:5px}
+#tgWrap{position:relative;margin-top:6px}
+#tgWrap svg{display:block;width:100%;height:260px}
+#tgWrap .ax{font-size:11px;fill:var(--fg2)}
 </style>
 </head>
 <body>
@@ -158,6 +164,13 @@ tbody tr:hover{background:var(--card)}
   <div class="tabwrap"><table id="laugeGew"></table></div>
   <div class="vsub" id="laugeWl" style="margin-top:8px"></div>
   <div class="vsub" id="laugeSw" style="margin-top:8px"></div>
+  <div id="tgBox" style="display:none">
+  <h2>Lauge-MOS stündlich: Temperaturfehler im Tagesverlauf</h2>
+  <div class="vsub" id="tgSub"></div>
+  <div class="vfilter"><div class="seg" id="tgArt"></div> <div class="seg" id="tgL"></div></div>
+  <div class="vleg" id="tgLeg"></div>
+  <div id="tgWrap"></div>
+  </div>
   <h2>Deine Hinweise und ihre Wirkung</h2>
   <div class="vsub">Hinweise trägst du in <a href="https://github.com/johnnylauge/mos-verifikation/edit/main/hinweise.txt" target="_blank" rel="noopener">hinweise.txt</a> ein, z. B. <code>2026-12-12 bis 2026-12-14: tmax tmin ICON-D2 stärker</code>. Lauge-MOS rechnet dann mit und ohne Hinweis. MAE mit Hinweis kleiner = Hinweis hat geholfen.</div>
   <div class="tabwrap"><table id="laugeHw"></table></div>
@@ -442,6 +455,58 @@ cv.addEventListener('mousemove',e=>{
 cv.addEventListener('mouseleave',()=>{document.getElementById('tip').style.display='none'});
 addEventListener('resize',()=>zeichneVerlauf());
 
+// ---------------------------------------------------------------- Fehler-Tagesgang (Lauge-MOS stündlich)
+(function(){
+  const P=((D.lauge||{}).stunden||{}).pruefung||{};
+  const Ls=Object.keys(P).filter(l=>Object.values(P[l]||{}).some(x=>x.mae_h));
+  if(!Ls.length) return;
+  document.getElementById('tgBox').style.display='';
+  const MODS=[['Lauge-MOS','--fg',2.6],['MOSMIX','--c1',2],['ECMWF-IFS','--c2',2],['ECMWF-AIFS','--c3',2],['GFS','--c4',2],['UKMO','--c5',2]];
+  let art='mae', L=Ls[0];
+  const knopf=(box,werte,get,set)=>{const z=document.getElementById(box); z.innerHTML='';
+    werte.forEach(([w,t])=>{const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{set(w); bau()}; b.dataset.w=w; z.appendChild(b)});};
+  knopf('tgArt',[['mae','Mittlerer Fehler'],['bias','Abweichung']],()=>art,w=>art=w);
+  knopf('tgL',Ls.map(l=>[l,l==='1'?'Morgen':l==='2'?'Übermorgen':'In 3 Tagen']),()=>L,w=>L=w);
+  const wrap=document.getElementById('tgWrap');
+  function bau(){
+    document.querySelectorAll('#tgArt button').forEach(b=>b.classList.toggle('an',b.dataset.w===art));
+    document.querySelectorAll('#tgL button').forEach(b=>b.classList.toggle('an',b.dataset.w===L));
+    const pr=P[L]||{}, key=art==='mae'?'mae_h':'bias_h';
+    const reihen=MODS.filter(([m])=>pr[m]&&pr[m][key]).map(([m,c,w])=>({m,c:css(c),w,y:pr[m][key]}));
+    const n=(pr['Lauge-MOS']||{}).n;
+    document.getElementById('tgSub').textContent=(art==='mae'
+      ?'Mittlerer absoluter Fehler der Temperatur je Stunde (UTC) in den letzten drei Wochen, gegen die stündlichen DWD-Messungen. Niedriger ist besser.'
+      :'Mittlere Abweichung je Stunde (UTC), Messung minus Vorhersage: unter null war die Vorhersage zu warm, über null zu kalt.')+
+      (n?` Grundlage: ${n.toLocaleString('de-DE')} Stationsstunden.`:'');
+    document.getElementById('tgLeg').innerHTML=reihen.map(r=>`<span><i style="width:16px;height:${r.w}px;background:${r.c}"></i>${anzeige(r.m)}</span>`).join('');
+    const W=wrap.clientWidth||700, H=260, l=40, rr=12, t=10, b=26;
+    const alle=reihen.flatMap(r=>r.y).filter(v=>v!=null);
+    let lo=Math.min(...alle), hi=Math.max(...alle);
+    if(art==='mae') lo=0; else {const a=Math.max(Math.abs(lo),Math.abs(hi),0.2); lo=-a; hi=a;}
+    const schritt=[0.1,0.2,0.25,0.5,1,2].find(s=>(hi-lo)/s<=6)||2; lo=Math.floor(lo/schritt)*schritt; hi=Math.ceil(hi/schritt)*schritt||schritt;
+    const X=h=>l+(W-l-rr)*h/23, Y=v=>t+(H-t-b)*(hi-v)/(hi-lo);
+    let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+    for(let v=lo; v<=hi+1e-9; v+=schritt){const nul=Math.abs(v)<1e-9;
+      o+=`<line x1="${l}" x2="${W-rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${nul&&art==='bias'?'var(--fg2)':'var(--line)'}" stroke-width="${nul&&art==='bias'?1:0.6}"/><text x="${l-6}" y="${Y(v)+3.5}" class="ax" text-anchor="end">${nul?'0':fmt(v,schritt<0.5?2:schritt<1?1:0).replace('+','')}</text>`;}
+    for(let h=0;h<24;h+=3) o+=`<text x="${X(h)}" y="${H-8}" class="ax" text-anchor="middle">${String(h).padStart(2,'0')} UTC</text>`;
+    for(const r of reihen.slice().reverse()){let d='',an=false;
+      r.y.forEach((v,h)=>{if(v==null){an=false;return} d+=(an?'L':'M')+X(h).toFixed(1)+' '+Y(v).toFixed(1); an=true});
+      o+=`<path d="${d}" fill="none" stroke="${r.c}" stroke-width="${r.w}" stroke-linejoin="round" stroke-linecap="round"/>`;}
+    o+=`<line id="tgX" y1="${t}" y2="${H-b}" stroke="var(--fg2)" stroke-width="1" style="display:none"/></svg>`;
+    wrap.innerHTML=o;
+    const sv=wrap.querySelector('svg'), lx=sv.querySelector('#tgX'), tip=document.getElementById('tip');
+    sv.onmousemove=e=>{const bx=sv.getBoundingClientRect(), x=(e.clientX-bx.left)*W/bx.width;
+      const h=Math.max(0,Math.min(23,Math.round((x-l)/(W-l-rr)*23)));
+      lx.setAttribute('x1',X(h)); lx.setAttribute('x2',X(h)); lx.style.display='';
+      tip.innerHTML=`<b>${String(h).padStart(2,'0')} UTC (${String((h+1)%24).padStart(2,'0')} Uhr MEZ)</b>`+
+        reihen.slice().sort((a,b)=>(art==='mae'?(a.y[h]??99)-(b.y[h]??99):0)).map(r=>`<div class="r"><span><i style="display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle;background:${r.c}"></i>${anzeige(r.m)}</span><span>${r.y[h]==null?'–':(art==='mae'?fmtU(r.y[h],2):fmt(r.y[h],2))} K</span></div>`).join('');
+      tip.style.display='block'; const w=tip.offsetWidth; let tx=e.clientX+14; if(tx+w>innerWidth-8) tx=e.clientX-w-14;
+      tip.style.left=tx+'px'; tip.style.top=(e.clientY+14)+'px';};
+    sv.onmouseleave=()=>{lx.style.display='none'; tip.style.display='none'};
+  }
+  bau(); addEventListener('resize',bau);
+  new MutationObserver(bau).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
 // ---------------------------------------------------------------- Lauge-MOS
 (function(){
   const L=D.lauge||{}, gew=L.gewichte||{}, bias=L.bias||{};
