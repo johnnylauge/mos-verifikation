@@ -778,8 +778,9 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
     ablagen = {L: lade_ablage(ordner(L)) for L in (1, 2, 3)}
     anteile = mosmix_rr_anteile(zuordnung)
     ids = sorted({sid for ab in ablagen.values() for (sid, d) in ab if sid in cdc and d >= (heute - timedelta(days=1)).isoformat()})
+    # 7. Feld: zugeordnete MOSMIX-Kennung (fünfstellig = Hauptstation mit WMO-Nummer, auf der Karte bevorzugt beschriftet)
     stationen = [[sid, cdc[sid]["name"], cdc[sid]["land"], round(cdc[sid]["lat"], 4), round(cdc[sid]["lon"], 4),
-                  cdc[sid]["hoehe"]] for sid in ids]
+                  cdc[sid]["hoehe"], zuordnung.get(sid, "")] for sid in ids]
 
     def zeile(tag):
         k = (tag - heute).days
