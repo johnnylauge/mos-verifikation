@@ -458,6 +458,14 @@ def main():
                 traceback.print_exc()
                 print("Lauge stündlich fehlgeschlagen:", e)
         lauge_info["prognose"] = lauge_mos.prognose_tabelle(cdc)
+        # Prüfzahlen des stündlichen Lauge-MOS (Fehler-Tagesgang) für die Verifikationsseite
+        try:
+            import lauge_stunden
+            pfad = lauge_stunden.AUSGABE / "info.json"
+            if pfad.exists():
+                lauge_info["stunden"] = json.loads(pfad.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa
+            print("Lauge stündlich: info.json nicht lesbar:", e)
         global VORHERSAGE
         VORHERSAGE = lauge_mos.prognose_karte(cdc, zuordnung)
         VORHERSAGE["tabelle"] = lauge_info["prognose"]

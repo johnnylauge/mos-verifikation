@@ -417,6 +417,8 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
     X_all, y_all, S_all = [None] * T, [None] * T, [None] * T
     ergebnis = None
     fehler = {m: [0.0, 0] for m in EIN + ["Stufe 1", "Lauge-MOS"]}
+    # Fehler-Tagesgang: je Modell und UTC-Stunde Summe |Fehler|, Summe (Messung minus Vorhersage), Anzahl
+    tagesgang = {m: np.zeros((3, 24)) for m in fehler}
     modell, gelernt_an = None, -99
     for k, d in enumerate(tage):
         ged.altern()
@@ -456,7 +458,13 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
                 o = ok & np.isfinite(x) & np.isfinite(P)
                 fehler[name][0] += float(np.abs(O[k] - x)[o].sum())
                 fehler[name][1] += int(o.sum())
+                dd = np.where(o, O[k] - x, 0.0)
+                tagesgang[name] += [np.abs(dd).sum(0), dd.sum(0), o.sum(0)]
     pruefung = {m: {"mae": round(a / n, 3), "n": n} for m, (a, n) in fehler.items() if n}
+    for m, x in pruefung.items():
+        a, b, n = tagesgang[m]
+        x["mae_h"] = [round(float(a[h] / n[h]), 2) if n[h] else None for h in range(24)]
+        x["bias_h"] = [round(float(b[h] / n[h]), 2) if n[h] else None for h in range(24)]
     return ergebnis, ziel, pruefung
 
 
