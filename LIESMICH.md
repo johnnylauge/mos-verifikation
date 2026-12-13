@@ -57,6 +57,12 @@ Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py
   - Den Niederschlag (06–06 UTC) teilt `lauge_mos.prognose_karte` nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht auf.
   - Daten: `_site/d/vorhersage.json`.
 
-## Bodenwind (Ostwind-Regel)
+## Johnnys Wetterregeln (Bodenwind, Front, Inversion)
 
-`sammle_stroemung.py` holt einmal am Tag den vorhergesagten 10-m-Wind von ECMWF IFS (Open-Meteo) auf einem groben Gitter über Deutschland, als Tagesmittel des Windvektors für Vorlauf 1 bis 3 Tage (`daten/stroemung/stroemung.json`, beim ersten Lauf 90 Tage rückwirkend). Lauge-MOS rechnet damit eine dritte Variante der Lernstufe (Windrichtung, Sektor Ost bis Südsüdost, Sektor Südwest bis West, Ostwind-Kälte) und nimmt sie nur, wenn sie in den letzten 30 Tagen besser war. Hintergrund ist Johnnys Erfahrung, dass es bei Kälte und östlichem Wind kälter bleibt als manche Modelle zeigen.
+`sammle_stroemung.py` holt einmal am Tag von ECMWF IFS (Open-Meteo) auf einem groben Gitter über Deutschland den 10-m-Wind und Luftdruck (Tagesmittel) sowie tiefe Wolken (06–15 UTC) für Vorlauf 1 bis 3 Tage (`daten/stroemung/stroemung.json`, beim ersten Lauf 90 Tage rückwirkend). Lauge-MOS rechnet damit eine dritte Variante der Lernstufe und nimmt sie nur, wenn sie in den letzten 30 Tagen um mindestens 1 % besser war. Die Merkmale folgen Johnnys Erfahrung:
+
+- Kälte bei Wind aus Ost bis Südsüdost: kälter als manche Modelle; milder erst mit Südwest bis West.
+- Auflebender Südwestwind, Druckfall (Frontvorderseite): oft wärmer als die Modelle.
+- Inversion mit zähem Nebel oder Hochnebel (schwacher Wind, kleine Tagesspanne, tiefe Wolken), besonders in Niederungen (Station tiefer als ihre Umgebung im Umkreis von 30 km): ICON-D2, ICON-EU und UKMO liegen bei der Temperatur meist besser.
+
+Der Lauf schreibt dazu Prüfzahlen ins Log und in `info.json` (`stroemung_check`, `inversion_check`).

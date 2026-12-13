@@ -8,12 +8,13 @@ West dreht. Lauge-MOS bekommt deshalb die vorhergesagte Strömung des Zieltags a
 
 Je Tag und Vorlauf (1, 2, 3 Tage) wird das Tagesmittel der Windvektoren (00–24 UTC)
 gespeichert: daten/stroemung/stroemung.json
-  {"JJJJ-MM-TT": {"1": [[u, v], ...], "2": ..., "3": ...}}  (Reihenfolge wie GITTER, m/s)
+  {"JJJJ-MM-TT": {"1": [[u, v, p, tiefe Wolken], ...], "2": ..., "3": ...}}  (Reihenfolge wie GITTER, m/s, hPa, %)
+Druck dient für den Druckfall an Frontvorderseiten, tiefe Wolken 06–15 UTC für Hochnebel.
 u > 0: Wind nach Osten (aus West), v > 0: Wind nach Norden (aus Süd).
 
 Vergangene Tage kommen aus der Previous-Runs-API (previous_dayN = Lauf N Tage vorher),
 die kommenden drei Tage aus dem aktuellen Lauf (Vorlauf = Zieltag minus heute).
-Kosten: rund 60 Einheiten am Tag, einmalig ~450 für 90 Tage rückwirkend.
+Kosten: rund 60 Einheiten am Tag, einmalig ~1200 für 90 Tage rückwirkend (drei Anfragen mit Pause).
 
 Nur Python-Standardbibliothek. Aufruf:  python sammle_stroemung.py
 """
@@ -31,7 +32,7 @@ DATEI = ZIEL / "stroemung.json"
 MODELL = "ecmwf_ifs"
 GITTER = [(round(47.5 + 1.0 * i, 2), round(6.0 + 1.5 * j, 2)) for i in range(8) for j in range(7)]
 RUECKWAERTS = 90
-VARS = ["wind_speed_10m", "wind_direction_10m"]
+VARS = ["wind_speed_10m", "wind_direction_10m", "pressure_msl", "cloud_cover_low"]
 
 
 def uv(ff, dd):
@@ -40,17 +41,29 @@ def uv(ff, dd):
     return -ff * math.sin(r), -ff * math.cos(r)
 
 
-def tagesmittel(zeiten, ff, dd, tag):
-    us, vs = [], []
+def tagesmittel(zeiten, h, tag, suffix=""):
+    """[u, v, Luftdruck, tiefe Wolken] für den Tag: Wind und Druck als Mittel 00–24 UTC,
+    tiefe Bewölkung (Hochnebel) als Mittel 06–15 UTC in %. Fehlendes als None."""
+    ff, dd = h.get("wind_speed_10m" + suffix) or [], h.get("wind_direction_10m" + suffix) or []
+    p, cl = h.get("pressure_msl" + suffix) or [], h.get("cloud_cover_low" + suffix) or []
+    us, vs, ps, cs = [], [], [], []
     praefix = tag.isoformat()
-    for t, f, d in zip(zeiten, ff or [], dd or []):
-        if t.startswith(praefix) and f is not None and d is not None:
-            u, v = uv(f, d)
+    for i, t in enumerate(zeiten):
+        if not t.startswith(praefix):
+            continue
+        if i < len(ff) and i < len(dd) and ff[i] is not None and dd[i] is not None:
+            u, v = uv(ff[i], dd[i])
             us.append(u)
             vs.append(v)
+        if i < len(p) and p[i] is not None:
+            ps.append(p[i])
+        if i < len(cl) and cl[i] is not None and 6 <= int(t[11:13]) <= 15:
+            cs.append(cl[i])
     if len(us) < 20:
         return None
-    return [round(sum(us) / len(us), 2), round(sum(vs) / len(vs), 2)]
+    return [round(sum(us) / len(us), 2), round(sum(vs) / len(vs), 2),
+            round(sum(ps) / len(ps), 1) if len(ps) >= 20 else None,
+            round(sum(cs) / len(cs)) if len(cs) >= 8 else None]
 
 
 def abfrage(api, hourly, start, ende):
@@ -77,25 +90,26 @@ def main():
     # Vergangene Tage (Previous Runs): beim ersten Mal 90 Tage, danach die letzten 5
     erster = heute - timedelta(days=RUECKWAERTS if not daten else 5)
     letzter = heute - timedelta(days=1)
-    hourly = ",".join(f"{x}_previous_day{L}" for L in (1, 2, 3) for x in VARS)
-    antwort = abfrage("https://previous-runs-api.open-meteo.com/v1/forecast", hourly, erster, letzter)
     n = 0
-    tag = erster
-    while tag <= letzter:
-        for L in (1, 2, 3):
-            werte = [tagesmittel(x["hourly"]["time"], x["hourly"].get(f"wind_speed_10m_previous_day{L}"),
-                                 x["hourly"].get(f"wind_direction_10m_previous_day{L}"), tag) for x in antwort]
+    # je Vorlauf eine Anfrage (56 Punkte × 4 Größen, höchstens ~400 Einheiten, Grenze 600 je Minute)
+    for i, L in enumerate((1, 2, 3)):
+        if i:
+            time.sleep(65)
+        hourly = ",".join(f"{x}_previous_day{L}" for x in VARS)
+        antwort = abfrage("https://previous-runs-api.open-meteo.com/v1/forecast", hourly, erster, letzter)
+        tag = erster
+        while tag <= letzter:
+            werte = [tagesmittel(x["hourly"]["time"], x["hourly"], tag, f"_previous_day{L}") for x in antwort]
             if all(w is not None for w in werte):
                 setze(daten, tag, L, werte)
                 n += 1
-        tag += timedelta(days=1)
+            tag += timedelta(days=1)
     time.sleep(2)
     # Kommende drei Tage aus dem aktuellen Lauf
     antwort = abfrage("https://api.open-meteo.com/v1/forecast", ",".join(VARS), heute, heute + timedelta(days=3))
     for L in (1, 2, 3):
         tag = heute + timedelta(days=L)
-        werte = [tagesmittel(x["hourly"]["time"], x["hourly"].get("wind_speed_10m"),
-                             x["hourly"].get("wind_direction_10m"), tag) for x in antwort]
+        werte = [tagesmittel(x["hourly"]["time"], x["hourly"], tag) for x in antwort]
         if all(w is not None for w in werte):
             setze(daten, tag, L, werte)
             n += 1
@@ -109,7 +123,7 @@ def main():
 
 
 def fuer_stationen(stat_latlon):
-    """Liefert eine Funktion (tag, vorlauf) -> Array (N, 2) mit u, v je Station (oder None).
+    """Liefert eine Funktion (tag, vorlauf) -> Array (N, 4) mit u, v, Druck, tiefen Wolken je Station (oder None).
     Interpolation: inverse Distanz der vier nächsten Gitterpunkte."""
     import numpy as np
     if not DATEI.exists():
@@ -128,7 +142,7 @@ def fuer_stationen(stat_latlon):
         werte = daten.get(tag.isoformat(), {}).get(str(L))
         if not werte:
             return None
-        a = np.array(werte, dtype=float)
+        a = np.array([list(w) + [None] * (4 - len(w)) for w in werte], dtype=float)
         return (a[nah] * w[..., None]).sum(1)
     return f
 

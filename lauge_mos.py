@@ -232,7 +232,10 @@ OHNE_STUFE2 = set(os.environ.get("LAUGE_OHNE_STUFE2", "rr").split(","))
 # Johnnys Erfahrung: Bei Kälte und Wind aus Ost bis Südsüdost bleibt es kälter als manche Modelle
 # zeigen, milder wird es erst mit Südwest bis West. Merkmale aus der vorhergesagten Strömung
 # (sammle_stroemung.py, ECMWF IFS, Tagesmittel des Windvektors, gleicher Vorlauf wie der Zieltag).
-STROEMUNG_NAMEN = ["u10", "v10", "ff10", "ost_sso", "sw_w", "ost_kalt"]
+# Dazu (Johnny): Bei auflebendem Südwestwind, vor allem an Frontvorderseiten, wird es oft wärmer
+# als die Modelle zeigen. Merkmale: Windzunahme und Druckfall gegenüber dem Vortag im Sektor Süd–West.
+STROEMUNG_NAMEN = ["u10", "v10", "ff10", "ost_sso", "sw_w", "ost_kalt", "ff_aenderung", "p_aenderung",
+                   "sw_auflebend", "sw_druckfall"]
 KALT = 3.0      # °C Tagesmittel (Modellmittel), unterhalb gilt es als kalt
 
 
@@ -241,18 +244,60 @@ def richtung(u, v):
     return (np.degrees(np.arctan2(-u, -v)) + 360.0) % 360.0
 
 
-def stroemung_merkmale(uv, tmit):
-    """(N, 6): u, v, Stärke, Sektor Ost–Südsüdost, Sektor Südwest–West, Ostwind-Kälte."""
+def stroemung_merkmale(uv, tmit, vortag=None):
+    """(N, 10): u, v, Stärke, Sektor Ost–Südsüdost, Sektor Südwest–West, Ostwind-Kälte,
+    Windzunahme und Druckänderung zum Vortag, auflebender Südwestwind, Südwest mit Druckfall."""
     N = len(tmit)
     if uv is None:
         return np.full((N, len(STROEMUNG_NAMEN)), np.nan)
-    u, v = uv[:, 0], uv[:, 1]
+    u, v, p = uv[:, 0], uv[:, 1], uv[:, 2]
     ff = np.hypot(u, v)
     dd = richtung(u, v)
     ost = ((dd >= 60) & (dd <= 170) & (ff >= 1.0)).astype(float)
     west = ((dd >= 200) & (dd <= 290) & (ff >= 1.0)).astype(float)
+    sued_west = ((dd >= 170) & (dd <= 260) & (ff >= 1.0)).astype(float)
     kalt = np.where(np.isfinite(tmit), np.maximum(0.0, KALT - tmit), 0.0)
-    return np.stack([u, v, ff, ost, west, ost * kalt], 1)
+    if vortag is not None:
+        dff = ff - np.hypot(vortag[:, 0], vortag[:, 1])
+        dp = p - vortag[:, 2]
+    else:
+        dff = dp = np.full(N, np.nan)
+    auflebend = np.where(np.isfinite(dff), sued_west * np.maximum(0.0, dff), np.nan)
+    druckfall = np.where(np.isfinite(dp), sued_west * np.maximum(0.0, -dp), np.nan)
+    return np.stack([u, v, ff, ost, west, ost * kalt, dff, dp, auflebend, druckfall], 1)
+
+
+# Johnny: Bei Inversion mit zähem Nebel oder Hochnebel liegen ICON-D2, ICON-EU und UKMO bei der
+# Temperatur (vor allem Tmax) meist besser, besonders in Flussniederungen.
+INVERSION_MODELLE = ["ICON-D2", "ICON-EU", "UKMO"]
+INVERSION_NAMEN = ["inversion", "niederung", "inv_niederung"] + [f"inv_{m}" for m in INVERSION_MODELLE]
+
+
+def niederung(stat, radius_km=30.0):
+    """Wie tief eine Station unter ihrer Umgebung liegt (Mittel der Stationshöhen im Umkreis minus
+    eigene Höhe, in 100 m, nicht negativ). Grobes Maß für Tal- und Flussniederungslage."""
+    h, lat, lon = stat[:, 0], stat[:, 1], stat[:, 2]
+    dx = (lon[:, None] - lon[None, :]) * 111.0 * np.cos(np.radians(lat[:, None]))
+    dy = (lat[:, None] - lat[None, :]) * 111.0
+    nah = (np.hypot(dx, dy) <= radius_km)
+    mittel = (nah * h[None, :]).sum(1) / np.maximum(nah.sum(1), 1)
+    return np.maximum(0.0, mittel - h) / 100.0
+
+
+def inversion_merkmale(gi, C, S, st, nied):
+    """(N, 6): Inversionsneigung (schwacher Wind, kleine Tagesspanne, tiefe Wolken), Niederung,
+    beides zusammen, und die Abweichung von ICON-D2, ICON-EU, UKMO vom Mittel, gewichtet damit."""
+    N = S.shape[1]
+    spanne = S[GROESSEN.index("tmax")] - S[GROESSEN.index("tmin")]
+    ff = st[:, 2]
+    wolken = st[:, 3] if st.shape[1] > 3 else np.full(N, np.nan)
+    schwach = np.clip((4.0 - ff) / 3.0, 0.0, 1.0)
+    eng = np.clip((6.0 - spanne) / 5.0, 0.0, 1.0)
+    trueb = np.where(np.isfinite(wolken), 0.4 + 0.6 * np.clip(wolken / 80.0, 0.0, 1.0), 0.7)
+    inv = np.where(np.isfinite(ff) & np.isfinite(spanne), schwach * eng * trueb, np.nan)
+    inv_n = inv * (1.0 + nied)
+    cols = [inv, nied, inv_n] + [inv_n * (C[gi, EIN.index(m)] - S[gi]) for m in INVERSION_MODELLE]
+    return np.stack(cols, 1)
 
 
 # ---------------------------------------------------------------- Hinweise
@@ -488,7 +533,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     S_all = np.full((T, G, N), np.nan)
     X_all = [None] * T          # Merkmale ohne Wetterlage
     WL_all = [None] * T         # Wetterlage-Vektor des Tages (von D-2)
-    ST_all = [None] * T         # Strömungsmerkmale des Zieltags (N, 6)
+    ST_all = [None] * T         # Strömungsmerkmale des Zieltags (N, 10)
+    RG_all = [None] * T         # Johnnys Regeln je Größe: Strömung + Inversion (G, N, 16)
+    nied = niederung(stat)
     # Prognosen der Varianten (ohne, mit Wetterlage, mit Strömung) für die automatische Auswahl
     PV = {var: np.full((T, G, N), np.nan) for var in VARIANTEN}
     for (c, ds), r in ablage.items():
@@ -502,6 +549,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     cache = {}
     info = {"wetterlage_genutzt": {}, "stroemung_genutzt": {}}
     check = []     # (Größe, Sektor, Fehler der Stufe 1) für die Prüfung von Johnnys Regel
+    inv_check = {}  # Tmax bei Inversionsneigung: {Modell: [Summe |Fehler|, n]}
     neu = 0
     for t_i, tag in enumerate(tage):
         ged.altern()
@@ -516,7 +564,13 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             wl = [wl[WL_NAMEN.index(k)] for k in WL_AUSWAHL]
         WL_all[t_i] = np.array(wl, dtype=float)
         X_all[t_i] = merkmale(S, streu, C, F[t_i], stat)
-        ST_all[t_i] = stroemung_merkmale(strom(tag, L), S[GROESSEN.index("tmit")])
+        st_roh = strom(tag, L)
+        ST_all[t_i] = stroemung_merkmale(st_roh, S[GROESSEN.index("tmit")],
+                                         strom(tag - timedelta(days=1), L) if L > 0 else None)
+        st4 = st_roh if st_roh is not None else np.full((N, 4), np.nan)
+        st4 = np.concatenate([st4[:, :2], np.hypot(st4[:, 0], st4[:, 1])[:, None], st4[:, 3:4]], 1)
+        RG_all[t_i] = np.stack([np.concatenate([ST_all[t_i], inversion_merkmale(gi, C, S, st4, nied)], 1)
+                                for gi in range(G)])
 
         if tag < START:
             continue
@@ -526,7 +580,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         fertig = all((c, ds) in ablage for c in ids if np.isfinite(S[:, idx[c]]).any())
         # Schon gerechnete Tage bleiben, wie sie sind; fehlt nur die Strömungsvariante (neu seit 13.12.),
         # wird sie nachgetragen, damit die Auswahl gleich genug Vergleichstage hat
-        nur_wind = (art != "live" and fertig and np.isfinite(ST_all[t_i]).all(1).any()
+        nur_wind = (art != "live" and fertig and np.isfinite(ST_all[t_i][:, :6]).all(1).any()
                     and not any(f"wind_wl_{g}" in ablage.get((c, ds), {}) for c in ids[:50] for g in ("tmax", "tmin")))
         if art != "live" and fertig and not nur_wind:
             for c in ids:
@@ -556,8 +610,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         def mit_wl(X, k):
             return np.concatenate([X, np.broadcast_to(WL_all[k], (X.shape[0], len(WL_all[k])))], 1)
 
-        def mit_wind(X, k):
-            return np.concatenate([X, ST_all[k]], 1)
+        def mit_wind(X, k, gi):
+            return np.concatenate([X, RG_all[k][gi]], 1)
 
         # Lernstufe: nur Tage bis D-2 mit Messung
         lern = [k for k in range(t_i - L) if np.isfinite(S_all[k]).any()]
@@ -579,15 +633,15 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 if not ohne_wetterlage and len(WL_all[t_i]):
                     Xm = np.concatenate([mit_wl(X_all[k][gi], k) for k in lern])
                     mods["mit"] = lerne_stufe2(Xm, y)
-                if not OHNE_STROEMUNG and np.isfinite(ST_all[t_i]).any():
-                    Xw = np.concatenate([mit_wind(X_all[k][gi], k) for k in lern])
+                if not OHNE_STROEMUNG and np.isfinite(ST_all[t_i][:, :6]).any():
+                    Xw = np.concatenate([mit_wind(X_all[k][gi], k, gi) for k in lern])
                     mods["wind"] = lerne_stufe2(Xw, y)
                 cache[gi] = alt = (t_i, mods)
             varianten = {"ohne": (alt[1]["ohne"], lambda X: X)}
             if "mit" in alt[1]:
                 varianten["mit"] = (alt[1]["mit"], lambda X: mit_wl(X, t_i))
-            if "wind" in alt[1] and np.isfinite(ST_all[t_i]).all(1).any():
-                varianten["wind"] = (alt[1]["wind"], lambda X: mit_wind(X, t_i))
+            if "wind" in alt[1] and np.isfinite(ST_all[t_i][:, :6]).all(1).any():
+                varianten["wind"] = (alt[1]["wind"], lambda X, gi=gi: mit_wind(X, t_i, gi))
             pv = {}
             for var, (mod, fx) in varianten.items():
                 if mod is None:
@@ -624,7 +678,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 ok = np.isfinite(e["ohne"]) & np.isfinite(e[var])
                 if ok.any(1).sum() >= 10:
                     m = e[var][ok].mean() - e["ohne"][ok].mean()
-                    if m < 0 and (beste is None or m < beste[0]):
+                    # nur mit klarem Vorsprung (1 %), sonst springt die Auswahl im Rauschen hin und her
+                    if m < -0.01 * e["ohne"][ok].mean() and (beste is None or m < beste[0]):
                         beste = (m, var)
             if beste:
                 wahl = beste[1]
@@ -654,19 +709,30 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 if ok.any():
                     pop[ok] = alt[1].predict_proba(XX[gi][ok])[:, 1]
         # Prüfung von Johnnys Regel: Fehler der Stufe 1 (Messung minus Modellmittel) je Sektor
-        if np.isfinite(ST_all[t_i]).all(1).any():
+        if np.isfinite(ST_all[t_i][:, :6]).all(1).any():
             for g in ("tmax", "tmin", "tmit"):
                 gi = GROESSEN.index(g)
                 f = O[t_i, gi] - S[gi]
                 st_ = ST_all[t_i]
                 kalt = S[GROESSEN.index("tmit")] < KALT
                 for name, m in (("ost_kalt", (st_[:, 3] == 1) & kalt), ("sw_w_kalt", (st_[:, 4] == 1) & kalt),
-                                ("sonst_kalt", (st_[:, 3] == 0) & (st_[:, 4] == 0) & kalt)):
+                                ("sonst_kalt", (st_[:, 3] == 0) & (st_[:, 4] == 0) & kalt),
+                                ("sw_auflebend", st_[:, 8] >= 1.0), ("sw_druckfall", st_[:, 9] >= 3.0)):
                     ok = m & np.isfinite(f)
                     if ok.any():
                         check.append((g, name, float(f[ok].sum()), int(ok.sum()),
                                       float((O[t_i, gi] - endg[gi])[ok & np.isfinite(endg[gi])].sum()),
                                       int((ok & np.isfinite(endg[gi])).sum())))
+        gi = GROESSEN.index("tmax")
+        lage = RG_all[t_i][gi][:, 12]
+        for name, m in (("inversion", lage >= 0.4), ("sonst", lage < 0.1)):
+            for mi, mod in enumerate(EIN + ["Lauge-MOS"]):
+                x = endg[gi] if mod == "Lauge-MOS" else F[t_i, gi, mi]
+                ok = m & np.isfinite(x) & np.isfinite(O[t_i, gi])
+                if ok.any():
+                    a = inv_check.setdefault(name, {}).setdefault(mod, [0.0, 0])
+                    a[0] += float(np.abs(O[t_i, gi] - x)[ok].sum())
+                    a[1] += int(ok.sum())
         if nur_wind:
             for c in ids:
                 n = idx[c]
@@ -719,6 +785,12 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
               f"(Modellmittel nach Bias-Korrektur / Lauge):")
         for g, d in info["stroemung_check"].items():
             print("  " + g + ": " + ", ".join(f"{k} {x['modelle']} / {x['lauge']} (n={x['n']})" for k, x in d.items()))
+    if inv_check:
+        info["inversion_check"] = {k: {m: {"mae": round(a[0] / a[1], 2), "n": a[1]} for m, a in d.items()}
+                                   for k, d in inv_check.items()}
+        print(f"{NAME} (Vorlauf {L}) Inversions-Check Tmax, MAE roh je Modell:")
+        for k, d in info["inversion_check"].items():
+            print(f"  {k}: " + ", ".join(f"{m} {x['mae']} (n={x['n']})" for m, x in d.items()))
     if speichern:
         speichere_ablage(ablage, ziel)
         alt = {}
@@ -732,6 +804,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         n_ = lambda c: sum(x["n"] for d in (c or {}).values() for x in d.values())  # noqa: E731
         if n_(alt.get("stroemung_check")) > n_(info.get("stroemung_check")):
             info["stroemung_check"] = alt["stroemung_check"]
+        if n_(alt.get("inversion_check")) > n_(info.get("inversion_check")):
+            info["inversion_check"] = alt["inversion_check"]
         pfad_info.write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{NAME} (Vorlauf {L}): {neu} Station-Tage neu gerechnet, {len(ergebnis)} insgesamt")
     return ergebnis, ablage
