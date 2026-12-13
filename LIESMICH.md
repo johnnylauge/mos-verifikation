@@ -35,3 +35,15 @@ Morgen von D+1 da. Sammeln und Verifikation brauchen nur die Python-Standardbibl
 Definitionen: Tmax = MOSMIX TX (06–18 UTC) gegen TXK; Tmin = TN (18–06 UTC) gegen TNK;
 Tagesmittel = Mittel TTT gegen TMK; Niederschlag = RRdc 06–06 UTC gegen RSK;
 Böe = Max. FX1 gegen FX; Wind = Mittel FF gegen FM; Sonne = Summe SunD1 gegen SDK.
+
+## Wetterturnier Berlin (turnier.py)
+
+Tipp für das Berliner Wetterturnier (wetterturnier.de), alle 12 Parameter für Samstag und Sonntag.
+Gerechnet wird für Berlin-Dahlem und Potsdam getrennt; der Tipp ist die Mitte (ein Wert zwischen
+beiden Messungen zählt voll). Quellen: DWD-MOSMIX (Einzelstationsdateien, jeder Lauf wird in
+daten/turnier/mosmix/ gesammelt), Open-Meteo (ICON-D2, ICON-EU, ECMWF-IFS/AIFS, GFS, UKMO, Météo-France,
+KNMI) und die Tageswerte des Lauge-MOS. Je Modell und Station Bias-Korrektur und 1/MSE-Gewichte
+aus den letzten 90 Tagen gegen die DWD-Stunden- und 10-Minuten-Messungen.
+Gerechnet wird donnerstags bis samstags; der letzte Tipp vor Freitag 15 UTC bleibt als Abgabe-Tipp
+stehen. Ergebnis: daten/turnier/tipp_<Samstag>.json und auf der Seite ganz unten.
+Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py
