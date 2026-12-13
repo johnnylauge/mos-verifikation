@@ -96,6 +96,8 @@ def main():
         if i:
             time.sleep(65)
         hourly = ",".join(f"{x}_previous_day{L}" for x in VARS)
+        if not om.buche(om.einheiten(len(GITTER), len(VARS), (letzter - erster).days + 1), "Strömung"):
+            continue
         antwort = abfrage("https://previous-runs-api.open-meteo.com/v1/forecast", hourly, erster, letzter)
         tag = erster
         while tag <= letzter:
@@ -106,6 +108,8 @@ def main():
             tag += timedelta(days=1)
     time.sleep(2)
     # Kommende drei Tage aus dem aktuellen Lauf
+    if not om.buche(om.einheiten(len(GITTER), len(VARS), 4), "Strömung"):
+        return 0
     antwort = abfrage("https://api.open-meteo.com/v1/forecast", ",".join(VARS), heute, heute + timedelta(days=3))
     for L in (1, 2, 3):
         tag = heute + timedelta(days=L)

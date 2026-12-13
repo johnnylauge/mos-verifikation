@@ -59,9 +59,9 @@ jobs:
           if python -c "import lauge_mos, sys; sys.exit(0 if lauge_mos.update_faellig() else 1)"; then
             echo "faellig=1" >> "$GITHUB_OUTPUT"; echo "Update fällig"
           fi
-      - name: Neuester MOSMIX-Lauf für das Update
+      - name: Neuester MOSMIX_S-Lauf für das Update
         if: steps.update.outputs.faellig == '1'
-        run: MOS_LAUF_STUNDEN=03,09,15,21 MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX-Update fehlgeschlagen"
+        run: MOS_PRODUKT=S MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX_S-Update fehlgeschlagen"
       - name: Strömung (Bodenwind) für das Lauge-MOS
         run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen
@@ -93,11 +93,32 @@ jobs:
           if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ] || [ "${{ steps.update.outputs.faellig }}" = "1" ]; then
             echo "los=1" >> "$GITHUB_OUTPUT"
           fi
+      - name: Stundenmessungen-Zwischenspeicher holen
+        if: steps.pruefen.outputs.los == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/stunden/cache
+          key: stunden-${{ github.run_id }}
+          restore-keys: stunden-
       - name: Verifikation, Lauge-MOS und Karte
         if: steps.pruefen.outputs.los == '1'
         run: |
           python verifiziere.py || echo "Verifikation fehlgeschlagen, Sammlung wird trotzdem gespeichert"
           date -u +%Y-%m-%dT%H:%MZ > daten/stand_verifikation.txt
+      - name: Stundenmessungen neu?
+        id: stunden
+        if: steps.pruefen.outputs.los == '1'
+        run: |
+          f=daten/stunden/cache/messungen.json.gz
+          if [ -f "$f" ] && [ "$(sha1sum < "$f")" != "$(cat daten/stunden/cache/.sha 2>/dev/null)" ]; then
+            sha1sum < "$f" > daten/stunden/cache/.sha; echo "neu=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Stundenmessungen-Zwischenspeicher sichern
+        if: steps.stunden.outputs.neu == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: daten/stunden/cache
+          key: stunden-${{ github.run_id }}
       - name: Webseite hochladen
         id: hochladen
         if: steps.pruefen.outputs.los == '1' && hashFiles('_site/index.html') != ''
