@@ -316,6 +316,7 @@ def wetterlage_vektor(w):
 
 
 VARIANTEN = ("ohne", "mit", "wind")
+OHNE_KURZ = os.environ.get("LAUGE_KURZ") != "1"   # im Test (Okt.–Dez.) ohne Nutzen, daher aus
 OHNE_STROEMUNG = os.environ.get("LAUGE_OHNE_STROEMUNG") == "1"
 WL_AUSWAHL = [k for k in os.environ.get("LAUGE_WL", "").split(",") if k]
 OHNE_STUFE2 = set(os.environ.get("LAUGE_OHNE_STUFE2", "rr").split(","))
@@ -423,13 +424,14 @@ def lies_hinweise():
 class Gedaechtnis:
     """Exponentiell gewichtete Fehlerstatistik je Modell, Größe, Station."""
 
-    def __init__(self, n_st):
+    def __init__(self, n_st, lam=LAMBDA, schrumpf=SCHRUMPF):
         shape = (len(GROESSEN), len(EIN), n_st)
         self.W, self.S1, self.S2 = np.zeros(shape), np.zeros(shape), np.zeros(shape)
+        self.lam, self.schrumpf = lam, schrumpf
 
     def altern(self):
         for a in (self.W, self.S1, self.S2):
-            a *= LAMBDA
+            a *= self.lam
 
     def lernen(self, F, O):
         """F: (G, M, N) Vorhersagen, O: (G, N) Messungen eines Tages."""
@@ -447,10 +449,11 @@ class Gedaechtnis:
             bn = self.S1.sum(2) / Wn
             mn = self.S2.sum(2) / Wn - bn ** 2
             mn_roh = self.S2.sum(2) / Wn
-            bias = (self.S1 + SCHRUMPF * bn[..., None]) / (self.W + SCHRUMPF)
+            k = self.schrumpf
+            bias = (self.S1 + k * bn[..., None]) / (self.W + k)
             var_st = np.where(self.W > 0, self.S2 - self.S1 ** 2 / np.maximum(self.W, 1e-9), 0.0)
-            mse = (var_st + SCHRUMPF * mn[..., None]) / (self.W + SCHRUMPF)
-            mse_roh = (self.S2 + SCHRUMPF * mn_roh[..., None]) / (self.W + SCHRUMPF)
+            mse = (var_st + k * mn[..., None]) / (self.W + k)
+            mse_roh = (self.S2 + k * mn_roh[..., None]) / (self.W + k)
         # Niederschlag: keine additive Korrektur (sonst Regen aus dem Nichts), MSE roh
         i = GROESSEN.index("rr")
         bias[i] = 0.0
@@ -479,13 +482,23 @@ def stufe1(F, bias, mse, Wn, faktor=None):
 
 
 # ---------------------------------------------------------------- Stufe 2
-def merkmale(S, streu, C, F, stat):
-    """Merkmalsmatrix je Größe: (G, N, K)."""
+# Kurze Bilanz (Johnny): Liegen die Modelle weit auseinander, zählt, wer in den letzten Tagen
+# gut lag. Eine zweite Fehlerstatistik mit kurzem Gedächtnis (Halbwert ~2,4 Tage) liefert ein
+# eigenes Modellmittel; dessen Abstand zum normalen Mittel (und dasselbe mal Streuung) geht in die Lernstufe.
+LAMBDA_KURZ = 0.75
+SCHRUMPF_KURZ = 3.0
+
+
+def merkmale(S, streu, C, F, stat, kurz=None):
+    """Merkmalsmatrix je Größe: (G, N, K). kurz: Modellmittel mit kurzem Gedächtnis (G, N)."""
     G, M, N = C.shape
     out = []
     spanne = S[GROESSEN.index("tmax")] - S[GROESSEN.index("tmin")]
+    if kurz is None:
+        kurz = np.full_like(S, np.nan)
     for gi in range(G):
-        cols = [S[gi], streu[gi], np.isfinite(F[gi]).sum(0).astype(float)]
+        d = kurz[gi] - S[gi]
+        cols = [S[gi], streu[gi], np.isfinite(F[gi]).sum(0).astype(float), d, d * streu[gi]]
         cols += [C[gi, m] - S[gi] for m in range(M)]
         cols += [S[k] for k in range(G) if k != gi] + [spanne]
         cols += [stat[:, k] for k in range(stat.shape[1])]
@@ -525,7 +538,7 @@ def begrenzen(gi, x):
 
 # ---------------------------------------------------------------- Ablage
 FELDER = (["station", "datum", "art", "erstellt"] + GROESSEN + ["pop"] + [f"ohne_hinweis_{g}" for g in GROESSEN]
-          + [f"{var}_wl_{g}" for var in ("ohne", "mit", "wind") for g in GROESSEN])
+          + [f"{var}_wl_{g}" for var in ("ohne", "mit", "wind") for g in GROESSEN] + ["streu_tmax", "streu_tmin"])
 
 
 def lade_ablage(ziel=ZIEL):
@@ -625,10 +638,12 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
 
     ablage = lade_ablage(ziel) if not neu_rechnen else {}
     ged = Gedaechtnis(N)
+    ged_k = Gedaechtnis(N, LAMBDA_KURZ, SCHRUMPF_KURZ)
     S_all = np.full((T, G, N), np.nan)
     X_all = [None] * T          # Merkmale ohne Wetterlage
     WL_all = [None] * T         # Wetterlage-Vektor des Tages (von D-2)
     ST_all = [None] * T         # Strömungsmerkmale des Zieltags (N, 10)
+    STREU_all = [None] * T      # Modellstreuung (Stufe 1) je Tag (G, N)
     RG_all = [None] * T         # Johnnys Regeln je Größe: Strömung + Inversion (G, N, 16)
     nied = niederung(stat)
     # Prognosen der Varianten (ohne, mit Wetterlage, mit Strömung) für die automatische Auswahl
@@ -649,11 +664,15 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     neu = 0
     for t_i, tag in enumerate(tage):
         ged.altern()
+        ged_k.altern()
         # Ausgabetag = D - L; an dem Tag liegen Messungen bis zum Vortag vor, also bis D-L-1
         if t_i >= L + 1:
             ged.lernen(F[t_i - L - 1], O[t_i - L - 1])
+            ged_k.lernen(F[t_i - L - 1], O[t_i - L - 1])
         bias, mse, Wn = ged.korrektur()
         C, S, streu = stufe1(F[t_i], bias, mse, Wn)
+        _Ck, S_kurz, _sk = stufe1(F[t_i], *ged_k.korrektur())
+        STREU_all[t_i] = streu
         S_all[t_i] = S
         wl = wetterlage_vektor(wl_alle.get((tag - timedelta(days=L + 1)).isoformat()))
         if WL_AUSWAHL:
@@ -665,7 +684,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                                          strom(tag - timedelta(days=1), L) if L > 0 else None)
         st4 = st_roh if st_roh is not None else np.full((N, 4), np.nan)
         st4 = np.concatenate([st4[:, :2], np.hypot(st4[:, 0], st4[:, 1])[:, None], st4[:, 3:4]], 1)
-        RG_all[t_i] = np.stack([np.concatenate([ST_all[t_i], inversion_merkmale(gi, C, S, st4, nied)], 1)
+        kurz_d = (S_kurz - S) if not OHNE_KURZ else np.full_like(S, np.nan)
+        RG_all[t_i] = np.stack([np.concatenate([ST_all[t_i], inversion_merkmale(gi, C, S, st4, nied),
+                                                np.stack([kurz_d[gi], kurz_d[gi] * streu[gi]], 1)], 1)
                                 for gi in range(G)])
 
         if tag < START:
@@ -852,6 +873,10 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                  **{g: f"{x:.2f}" for g, x in werte.items()}}
             if np.isfinite(pop[n]):
                 r["pop"] = f"{pop[n]:.3f}"
+            for g in ("tmax", "tmin"):
+                x = STREU_all[t_i][GROESSEN.index(g), n]
+                if np.isfinite(x):
+                    r[f"streu_{g}"] = f"{x:.2f}"
             for var in VARIANTEN:
                 r.update({f"{var}_wl_{g}": f"{PV[var][t_i, gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
                           if np.isfinite(PV[var][t_i, gi, n])})
@@ -1104,10 +1129,11 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         start = datetime(vortag.year, vortag.month, vortag.day, 18, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
-            werte = {"tmin": [], "rr": []}
+            werte = {"tmin": [], "rr": [], "ut": []}
             for sid in ids:
                 r = hole(sid)
                 werte["tmin"].append(zahl(r, "tmin"))
+                werte["ut"].append(zahl(r, "streu_tmin"))
                 rv = hole_v(sid) if vortag >= heute else None
                 werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
             schritte.append({"art": "nacht", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
@@ -1115,10 +1141,11 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         start = datetime(tag.year, tag.month, tag.day, 6, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
-            werte = {g: [] for g in ("tmax", "rr", "pop", "sd", "fx", "ff")}
+            werte = {g: [] for g in ("tmax", "rr", "pop", "sd", "fx", "ff", "ut")}
             for sid in ids:
                 r = hole(sid)
                 werte["tmax"].append(zahl(r, "tmax"))
+                werte["ut"].append(zahl(r, "streu_tmax"))
                 werte["rr"].append(rr_teil(sid, r, tag, 0) if r else None)
                 p = zahl(r, "pop", 3)
                 werte["pop"].append(None if p is None else round(p * 100))
@@ -1127,6 +1154,9 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
                 werte["ff"].append(zahl(r, "ff"))
             schritte.append({"art": "tag", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
                              "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
+    for s_ in schritte:
+        if all(v is None for v in s_["werte"].get("ut", [])):
+            s_["werte"].pop("ut", None)
     # nur Schritte, für die es Werte gibt
     schritte = [s for s in schritte if any(v is not None for v in next(iter(s["werte"].values())))]
     return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "stationen": stationen, "schritte": schritte,

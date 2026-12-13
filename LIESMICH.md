@@ -70,3 +70,7 @@ Der Lauf schreibt dazu Prüfzahlen ins Log und in `info.json` (`stroemung_check`
 ## Updates um 00, 06, 12 und 18 UTC
 
 Die verifizierte Lauge-Prognose bleibt bei festen Eingängen (DWD-MOSMIX 09 UTC, ICON 06 UTC, Open-Meteo einmal am Tag), damit der Vergleich mit den anderen Modellen fair bleibt. Zusätzlich rechnet Lauge-MOS viermal am Tag (Termine 00, 06, 12, 18 UTC; der 06-UTC-Termin ab 08 UTC) eine aktualisierte Prognose mit dem neuesten DWD-MOSMIX-Lauf (03/09/15/21 UTC) und den neuesten Läufen von ECMWF IFS, AIFS, GFS und UKMO. Sie erscheint auf der Vorhersageseite (Karte, Tabelle) und liegt in `daten/lauge/aktuell/tag1–3.csv.gz`. ICON bleibt aus Kontingentgründen beim 06-UTC-Lauf. Open-Meteo: etwa 1050 Einheiten je Update; der 06-UTC-Abruf ersetzt den bisherigen täglichen Abruf.
+
+## Unsicherheit (Modellstreuung)
+
+Lauge-MOS speichert je Station die gewichtete Streuung der bias-korrigierten Modelle um ihr Mittel (`streu_tmax`, `streu_tmin`). Die Vorhersagekarte zeigt sie als Größe „Unsicherheit: Streuung der Modelle“ in K: Wo die Zahl hoch ist, liegen die Modelle auseinander und ein genauerer Blick auf Lage und Modellleistung lohnt sich. Eine zusätzliche Kurzbilanz der letzten Tage (`LAUGE_KURZ=1`) ist eingebaut, aber aus, weil sie im Test Oktober bis Dezember nicht geholfen hat.
