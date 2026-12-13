@@ -425,6 +425,16 @@ def main():
     lauge_info = {}
     try:
         import lauge_mos
+        # Update um 00, 06, 12, 18 UTC: neueste Läufe holen (vor der festen Prognose, weil das
+        # 06-UTC-Update zugleich deren Tageseingang liefert)
+        update = lauge_mos.update_faellig()
+        slot = lauge_mos.update_slot()
+        if update:
+            try:
+                lauge_mos.hole_update(cdc, sorted(zuordnung))
+            except Exception as e:  # noqa
+                print(f"{lauge_mos.NAME}: Update-Abruf fehlgeschlagen:", e)
+                update = False
         for L in VORLAEUFE:
             lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L)
             n = sum(paare(mname(lauge_mos.NAME, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
@@ -432,10 +442,16 @@ def main():
             print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare")
             if L == 1:
                 lauge_info = lauge_bilanz(ablage, beob)
+        if update:
+            for L in VORLAEUFE:
+                lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L, aktuell=True)
+            (lauge_mos.AKTUELL / "stand.txt").write_text(slot + "\n")
         lauge_info["prognose"] = lauge_mos.prognose_tabelle(cdc)
         global VORHERSAGE
         VORHERSAGE = lauge_mos.prognose_karte(cdc, zuordnung)
         VORHERSAGE["tabelle"] = lauge_info["prognose"]
+        marke = lauge_mos.AKTUELL / "stand.txt"
+        VORHERSAGE["update"] = marke.read_text().strip() if marke.exists() else None
     except Exception as e:  # noqa
         import traceback
         traceback.print_exc()

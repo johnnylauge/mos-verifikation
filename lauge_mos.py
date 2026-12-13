@@ -93,9 +93,10 @@ def ordner(vorlauf):
     return ZIEL if vorlauf == 1 else ZIEL / f"tag{vorlauf}"
 
 
-def lade_vorhersagen(v, zuordnung, vorlauf=1):
+def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
     """{(cid, datum_iso): {modell: {groesse: wert}}} aus allen gesammelten Läufen,
-    jeweils mit `vorlauf` Tagen zwischen Lauf und Zieltag."""
+    jeweils mit `vorlauf` Tagen zwischen Lauf und Zieltag. Mit aktuell=heute werden für die
+    kommenden Tage die neuesten Läufe (Updates) eingesetzt."""
     fc = {}
 
     def setze(cid, tag, modell, werte):
@@ -145,12 +146,36 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1):
                 if r["station"] in zuordnung and r["modell"] not in fc.get(k, {}):
                     setze(r["station"], r["datum"], r["modell"],
                           {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
+    if aktuell:
+        # Neuester MOSMIX-Lauf (03/09/15/21 UTC) für Tage ab morgen
+        laeufe = sorted(MOSMIX_AKTUELL.glob("MOSMIX_L_*.csv.gz"))
+        if laeufe:
+            pfad = laeufe[-1]
+            lauf = pfad.name[9:19]
+            tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=vorlauf)).date()
+            if tag > aktuell:
+                roh = v.lade_lauf(pfad)
+                for cid, mid in zuordnung.items():
+                    if mid in roh:
+                        setze(cid, tag.isoformat(), "MOSMIX", v.vorhersage_tag(roh[mid], tag))
+        # Neueste Open-Meteo-Läufe
+        dateien = sorted((AKTUELL / "eingang").glob("*.csv.gz"))
+        if dateien:
+            pfad = dateien[-1]
+            abruf = _tag(pfad.name[:10])
+            with gzip.open(pfad, "rt", encoding="utf-8") as f:
+                for r in csv.DictReader(f, delimiter=";"):
+                    if (_tag(r["datum"]) - abruf).days == vorlauf and r["datum"] > aktuell.isoformat() \
+                            and r["station"] in zuordnung:
+                        setze(r["station"], r["datum"], r["modell"],
+                              {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
     return fc
 
 
 def hole_openmeteo_aktuell(cdc, ids, heute):
-    """Aktueller Lauf von IFS/AIFS/GFS/UKMO für die nächsten 3 Tage (einmal am Tag, ~1000 Einheiten)."""
-    import sammle_openmeteo as om
+    """Aktueller Lauf von IFS/AIFS/GFS/UKMO für die nächsten 3 Tage (einmal am Tag, ~1000 Einheiten).
+    Diese Datei ist der feste Eingang der verifizierten Lauge-Prognose. Hat das 06-UTC-Update
+    (ab 08 UTC) schon abgerufen, wird dessen Datei übernommen statt neu abzurufen."""
     pfad = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
     if datetime.now(timezone.utc).hour < 8:
         return
@@ -158,7 +183,14 @@ def hole_openmeteo_aktuell(cdc, ids, heute):
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
             if any(r["datum"] == (heute + timedelta(days=3)).isoformat() for r in csv.DictReader(f, delimiter=";")):
                 return
-    morgen = heute + timedelta(days=1)
+    zeilen = om_abruf(cdc, ids, heute)
+    schreibe_eingang(pfad, zeilen)
+    print(f"{NAME}: aktuelle Open-Meteo-Läufe für {heute + timedelta(days=1)} bis {heute + timedelta(days=3)}: {len(zeilen)} Werte")
+
+
+def om_abruf(cdc, ids, heute):
+    """IFS/AIFS/GFS/UKMO, neuester Lauf, Tageswerte für heute+1 bis heute+3 (~1050 Einheiten)."""
+    import sammle_openmeteo as om
     tage = [heute + timedelta(days=k) for k in (1, 2, 3)]
     vars_ = om.VARS
     zeilen = []
@@ -184,12 +216,72 @@ def hole_openmeteo_aktuell(cdc, ids, heute):
                                        **{g: f"{w[g]:.2f}" for g in w}})
         # höchstens 600 Einheiten je Minute
         time.sleep(len(block) * ((len(vars_) * len(OPENMETEO) + 9) // 10) / 600 * 60 * 1.1)
+    return zeilen
+
+
+def schreibe_eingang(pfad, zeilen):
     pfad.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["station", "datum", "modell"] + GROESSEN, delimiter=";")
         w.writeheader()
         w.writerows(zeilen)
-    print(f"{NAME}: aktuelle Open-Meteo-Läufe für {tage[0]} bis {tage[-1]}: {len(zeilen)} Werte")
+
+
+# ---------------------------------------------------------------- Updates (00, 06, 12, 18 UTC)
+# Die verifizierte Lauge-Prognose bleibt bei ihren festen Eingängen (MOSMIX 09 UTC, ICON 06 UTC,
+# Open-Meteo einmal am Tag), damit der Vergleich mit den anderen Modellen fair bleibt. Zusätzlich
+# rechnet Lauge-MOS viermal am Tag eine aktualisierte Prognose mit den neuesten Läufen von
+# DWD-MOSMIX (03/09/15/21 UTC) und ECMWF/AIFS/GFS/UKMO. Sie wird nur angezeigt (Karte, Tabelle)
+# und liegt in daten/lauge/aktuell/. ICON bleibt beim 06-UTC-Lauf (Open-Meteo-Kontingent).
+AKTUELL = ZIEL / "aktuell"
+MOSMIX_AKTUELL = DATEN / "mosmix_aktuell"
+
+
+def update_slot(jetzt=None):
+    """Aktueller Update-Termin 'JJJJ-MM-TTTHH' (00, 06, 12, 18 UTC). Der 06-UTC-Termin beginnt erst
+    um 08 UTC, weil die 00-UTC-Läufe von ECMWF erst dann bei Open-Meteo vollständig sind."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    h = jetzt.hour // 6 * 6
+    if h == 6 and jetzt.hour < 8:
+        h = 0
+    return f"{jetzt.date().isoformat()}T{h:02d}"
+
+
+def update_faellig(jetzt=None):
+    marke = AKTUELL / "stand.txt"
+    return not (marke.exists() and marke.read_text().strip() == update_slot(jetzt))
+
+
+def hole_update(cdc, ids, jetzt=None):
+    """Neueste Open-Meteo-Läufe für das Update holen (daten/lauge/aktuell/eingang/<Termin>.csv.gz)."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    heute = jetzt.date()
+    slot = update_slot(jetzt)
+    pfad = AKTUELL / "eingang" / f"{slot}.csv.gz"
+    if not pfad.exists():
+        zeilen = om_abruf(cdc, ids, heute)
+        schreibe_eingang(pfad, zeilen)
+        print(f"{NAME}: Update {slot} UTC, neueste Open-Meteo-Läufe: {len(zeilen)} Werte")
+    # 06-UTC-Termin (ab 08 UTC) dient zugleich als fester Tageseingang, spart einen Abruf
+    fest = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
+    if slot.endswith("T06") and not fest.exists():
+        import shutil
+        fest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(pfad, fest)
+    for alt in sorted((AKTUELL / "eingang").glob("*.csv.gz"))[:-2]:
+        alt.unlink()
+
+
+def lade_prognose(L, heute=None):
+    """Ablage des Vorlaufs L, für noch nicht begonnene Tage durch das neueste Update ersetzt."""
+    ab = lade_ablage(ordner(L))
+    pfad = AKTUELL / f"tag{L}.csv.gz"
+    heute = heute or datetime.now(timezone.utc).date()
+    if pfad.exists():
+        for (c, ds), r in lade_ablage_datei(pfad).items():
+            if ds > heute.isoformat():
+                ab[(c, ds)] = r
+    return ab
 
 
 # ---------------------------------------------------------------- Wetterlage
@@ -439,10 +531,13 @@ FELDER = (["station", "datum", "art", "erstellt"] + GROESSEN + ["pop"] + [f"ohne
 def lade_ablage(ziel=ZIEL):
     ab = {}
     for pfad in sorted(ziel.glob("20*.csv.gz")):
-        with gzip.open(pfad, "rt", encoding="utf-8") as f:
-            for r in csv.DictReader(f, delimiter=";"):
-                ab[(r["station"], r["datum"])] = r
+        ab.update(lade_ablage_datei(pfad))
     return ab
+
+
+def lade_ablage_datei(pfad):
+    with gzip.open(pfad, "rt", encoding="utf-8") as f:
+        return {(r["station"], r["datum"]): r for r in csv.DictReader(f, delimiter=";")}
 
 
 def speichere_ablage(ab, ziel=ZIEL):
@@ -473,7 +568,7 @@ def io_text(zeilen):
 
 # ---------------------------------------------------------------- Hauptteil
 def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=False, ohne_wetterlage=False,
-            speichern=True, vorlauf=1):
+            speichern=True, vorlauf=1, aktuell=False):
     """Rechnet alle fehlenden Lauge-MOS-Tage für einen Vorlauf (1, 2 oder 3 Tage).
     Liefert ({(cid, datum): {g: wert}}, ablage)."""
     L = vorlauf
@@ -481,12 +576,12 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ids = sorted(zuordnung)
-    if speichern and L == 1:
+    if speichern and L == 1 and not aktuell:
         try:
             hole_openmeteo_aktuell(cdc, ids, heute)
         except Exception as e:  # noqa
             print(f"{NAME}: aktuelle Open-Meteo-Läufe nicht verfügbar:", e)
-    fc = lade_vorhersagen(v, zuordnung, L)
+    fc = lade_vorhersagen(v, zuordnung, L, aktuell=heute if aktuell else None)
     idx = {c: i for i, c in enumerate(ids)}
     N, G, M = len(ids), len(GROESSEN), len(EIN)
     tage_alle = sorted({_tag(k[1]) for k in fc})
@@ -546,6 +641,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                     if r.get(praefix + g):
                         PV[var][ti[t], gi, idx[c]] = float(r[praefix + g])
     ergebnis = {}
+    update = {}     # nur bei aktuell=True: neu gerechnete, noch nicht begonnene Tage
     cache = {}
     info = {"wetterlage_genutzt": {}, "stroemung_genutzt": {}}
     check = []     # (Größe, Sektor, Fehler der Stufe 1) für die Prüfung von Johnnys Regel
@@ -582,6 +678,10 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         # wird sie nachgetragen, damit die Auswahl gleich genug Vergleichstage hat
         nur_wind = (art != "live" and fertig and np.isfinite(ST_all[t_i][:, :6]).all(1).any()
                     and not any(f"wind_wl_{g}" in ablage.get((c, ds), {}) for c in ids[:50] for g in ("tmax", "tmin")))
+        if aktuell and art != "live":
+            continue
+        if aktuell:
+            nur_wind = False
         if art != "live" and fertig and not nur_wind:
             for c in ids:
                 r = ablage.get((c, ds))
@@ -758,7 +858,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             if mit_hinweis:
                 r.update({f"ohne_hinweis_{g}": f"{ohne_h[gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
                           if np.isfinite(ohne_h[gi, n])})
-            ablage[(c, ds)] = r
+            (update if aktuell else ablage)[(c, ds)] = r
             ergebnis[(c, ds)] = werte
             neu += 1
         if mit_hinweis:
@@ -791,6 +891,13 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         print(f"{NAME} (Vorlauf {L}) Inversions-Check Tmax, MAE roh je Modell:")
         for k, d in info["inversion_check"].items():
             print(f"  {k}: " + ", ".join(f"{m} {x['mae']} (n={x['n']})" for m, x in d.items()))
+    if aktuell:
+        if speichern and update:
+            AKTUELL.mkdir(parents=True, exist_ok=True)
+            with gzip.open(AKTUELL / f"tag{L}.csv.gz", "wt", newline="", encoding="utf-8") as f:
+                f.write(io_text(list(update.values())))
+        print(f"{NAME} Update (Vorlauf {L}): {len(update)} Station-Tage")
+        return ergebnis, update
     if speichern:
         speichere_ablage(ablage, ziel)
         alt = {}
@@ -899,7 +1006,7 @@ def prognose_tabelle(cdc, jetzt=None):
     heute aus der gestern ausgegebenen Prognose)."""
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
-    ablagen = {L: lade_ablage(ordner(L)) for L in (1, 2, 3)}
+    ablagen = {L: lade_prognose(L, heute) for L in (1, 2, 3)}
     cape, sicht = hole_cape(cdc, [sid for sid, _ in TABELLE if sid in cdc], heute)
     orte = []
     for sid, name in TABELLE:
@@ -930,7 +1037,7 @@ def prognose_tabelle(cdc, jetzt=None):
 def mosmix_rr_anteile(zuordnung):
     """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 12-h-Fenster
     {(mosmix_id, ende_iso): mm}, Fenster enden um 06 und 18 UTC."""
-    dateien = sorted((BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"))
+    dateien = sorted([*(BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"), *MOSMIX_AKTUELL.glob("MOSMIX_L_*.csv.gz")], key=lambda p: p.name)
     if not dateien:
         return {}
     gesucht = set(zuordnung.values())
@@ -954,7 +1061,7 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
     Verlauf im neuesten MOSMIX-Lauf auf Tag und Nacht aufgeteilt (sonst halb und halb)."""
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
-    ablagen = {L: lade_ablage(ordner(L)) for L in (1, 2, 3)}
+    ablagen = {L: lade_prognose(L, heute) for L in (1, 2, 3)}
     anteile = mosmix_rr_anteile(zuordnung)
     ids = sorted({sid for ab in ablagen.values() for (sid, d) in ab if sid in cdc and d >= (heute - timedelta(days=1)).isoformat()})
     # 7. Feld: zugeordnete MOSMIX-Kennung (fünfstellig = Hauptstation mit WMO-Nummer, auf der Karte bevorzugt beschriftet)
@@ -1031,7 +1138,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
     Temperatur: verschoben, sodass Höchst- (06–18 UTC) und Tiefstwert (18–06 UTC) den Lauge-Werten
     entsprechen (dazwischen linear). Niederschlag je 12 h, Sonne und Wind je Tag auf die Lauge-Summen bzw.
     -Mittel skaliert, Böen so, dass das Tagesmaximum passt. Zusätzlich die unveränderte MOSMIX-Temperatur."""
-    dateien = sorted((BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"))
+    dateien = sorted([*(BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"), *MOSMIX_AKTUELL.glob("MOSMIX_L_*.csv.gz")], key=lambda p: p.name)
     if not dateien or not schritte:
         return {}
     gesucht = {zuordnung.get(st[0]) for st in stationen} - {None}
