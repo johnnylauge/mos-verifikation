@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MOS- und Modellverifikation Deutschland</title>
+<title>Lauge-MOS: Verifikation und Vorhersage Deutschland</title>
 <style>
 :root{--bg:#ffffff;--fg:#191919;--fg2:#666;--line:#d6d6d6;--land:#f3f3f1;--landline:#c4c4c4;--card:#fafafa;--symK:#2B3445;
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#b4b4b4;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
@@ -15,6 +15,12 @@
 --d0:#1757ac;--d1:#519ced;--d2:#b6d5f8;--d3:#8a8a8a;--d4:#f6b3a6;--d5:#e5605a;--d6:#a8241d;
 --s0:#cce3fd;--s1:#9dc8f7;--s2:#6aabf1;--s3:#338ced;--s4:#2370cd;--s5:#0f4a96;--ring:rgba(255,255,255,.75)}
 .themebtn{margin-left:auto;align-self:flex-end}
+.seiten{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.seiten a{padding:6px 16px;color:var(--fg);text-decoration:none;font-size:14px;border-right:1px solid var(--line)}
+.seiten a:last-child{border-right:0}
+.seiten a.an{background:var(--fg);color:var(--bg)}
+#vhS{flex-wrap:wrap}
+.pt.leer{fill:var(--bg);stroke:var(--fg2);stroke-width:1.2}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 header{padding:16px 20px 4px}
@@ -93,9 +99,11 @@ tbody tr:hover{background:var(--card)}
 </head>
 <body>
 <header>
-  <div style="display:flex;gap:12px;align-items:flex-start"><h1 style="flex:1">Verifikation MOS und Modelle: Messung minus Vorhersage</h1><button class="nav themebtn" id="thema" title="Hell/Dunkel umschalten"></button></div>
+  <nav class="seiten"><a href="./" id="navVer">Verifikation</a><a href="vorhersage.html" id="navVh">Vorhersage</a></nav>
+  <div style="display:flex;gap:12px;align-items:flex-start"><h1 style="flex:1" id="titel">Verifikation MOS und Modelle: Messung minus Vorhersage</h1><button class="nav themebtn" id="thema" title="Hell/Dunkel umschalten"></button></div>
   <div class="sub" id="untertitel"></div>
 </header>
+<div id="seiteVer">
 <div class="filter">
   <label>Vorlauf<select id="selV" style="min-width:110px"></select></label>
   <label>Modell<select id="selM"></select></label>
@@ -144,6 +152,22 @@ tbody tr:hover{background:var(--card)}
   <button class="nav" id="anaBtn">Analyse für den gewählten Tag anzeigen</button>
   <div id="anaText" style="display:none"></div>
 </section>
+</div>
+<div id="seiteVh" style="display:none">
+<div class="filter">
+  <label>Größe<select id="vhG"></select></label>
+  <label style="flex-basis:100%">Zeitraum (UTC)<div class="seg" id="vhS"></div></label>
+</div>
+<main>
+  <div><svg id="vhKarte" viewBox="0 0 627 820" role="img" aria-label="Deutschlandkarte mit der Lauge-MOS-Vorhersage je Station"></svg></div>
+  <div>
+    <div class="tiles" id="vhTiles"></div>
+    <div class="leg" id="vhLeg"></div>
+    <h2 id="vhTabTitel">Stationen</h2>
+    <div class="tabwrap"><table id="vhTab"><thead></thead><tbody></tbody></table></div>
+    <div class="note" id="vhNote"></div>
+  </div>
+</main>
 <section id="prognose">
   <h2>Lauge-MOS: Vorhersage für heute und die nächsten 3 Tage</h2>
   <div class="vsub" id="progSub"></div>
@@ -154,6 +178,7 @@ tbody tr:hover{background:var(--card)}
   <div class="vsub" id="turSub"></div>
   <div class="tabwrap"><table id="turTab"></table></div>
 </section>
+</div>
 <div id="tip"></div>
 <script>
 let D = /*DATEN*/null;
@@ -181,7 +206,13 @@ async function ladeDaten(){
   ladeModelle(meta.modelle.filter(m=>!/ \(Tag \d\)$/.test(m)));
   j('d/analyse.json').then(a=>{meta.analyse=a;}).catch(()=>{});
 }
-ladeDaten().then(start).catch(e=>{document.getElementById('untertitel').textContent='Daten konnten nicht geladen werden: '+e.message});
+const SEITE=/*SEITE*/'verifikation';
+document.getElementById(SEITE==='vorhersage'?'navVh':'navVer').classList.add('an');
+if(SEITE==='vorhersage'){
+  document.getElementById('seiteVer').style.display='none'; document.getElementById('seiteVh').style.display='';
+  document.getElementById('titel').textContent='Lauge-MOS: Vorhersage für die nächsten 72 Stunden';
+  addEventListener('DOMContentLoaded',()=>vorhersageStart());
+} else ladeDaten().then(start).catch(e=>{document.getElementById('untertitel').textContent='Daten konnten nicht geladen werden: '+e.message});
 function start(){
 const K = Math.cos(51.2*Math.PI/180);
 const px = (lat,lon)=>[(lon-5.5)*K*100,(55.2-lat)*100];
@@ -396,16 +427,6 @@ cv.addEventListener('mousemove',e=>{
 cv.addEventListener('mouseleave',()=>{document.getElementById('tip').style.display='none'});
 addEventListener('resize',()=>zeichneVerlauf());
 
-// ---------------------------------------------------------------- Hell/Dunkel
-(function(){
-  const btn=document.getElementById('thema'), modi=['auto','light','dark'], txt={auto:'◐ Automatisch',light:'☀ Hell',dark:'☾ Dunkel'};
-  let m=localStorage.getItem('thema')||'auto';
-  function setze(){ if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
-    btn.textContent=txt[m]; localStorage.setItem('thema',m); }
-  setze();
-  btn.onclick=()=>{ m=modi[(modi.indexOf(m)+1)%3]; setze(); zeichne(); };
-})();
-
 // ---------------------------------------------------------------- Lauge-MOS
 (function(){
   const L=D.lauge||{}, gew=L.gewichte||{}, bias=L.bias||{};
@@ -426,6 +447,33 @@ addEventListener('resize',()=>zeichneVerlauf());
       if(!gg.length) return [`<tr><td>${h.tag}</td><td style="text-align:left">${text}</td><td>–</td><td>–</td><td>–</td><td>Messung steht noch aus</td></tr>`];
       return gg.map(g=>{const x=h[g], d=x.mae_ohne-x.mae_mit; return `<tr><td>${h.tag}</td><td style="text-align:left">${text}</td><td>${(D.groessen[g]||{}).titel||g}</td><td>${x.mae_mit.toFixed(2)}</td><td>${x.mae_ohne.toFixed(2)}</td><td>${d>0.005?'besser um '+d.toFixed(2):d<-0.005?'schlechter um '+(-d).toFixed(2):'kein Unterschied'}</td></tr>`});}).join('')+'</tbody>'
     :'<tbody><tr><td>Noch keine Hinweise.</td></tr></tbody>';
+})();
+
+// ---------------------------------------------------------------- Analyse
+let anaOffen=false;
+function zeigeAnalyse(){
+  const t=selT.value, box=document.getElementById('anaText'), btn=document.getElementById('anaBtn');
+  btn.textContent=anaOffen?'Analyse ausblenden':'Analyse für den gewählten Tag anzeigen';
+  box.style.display=anaOffen?'':'none';
+  if(!anaOffen) return;
+  const datum=new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const txt=(D.analyse||{})[t];
+  box.innerHTML=`<h3>Analyse ${datum}</h3>`+(txt||'<p>Für diesen Tag gibt es noch keine Analyse.</p>')+
+    (vBL.size?'<p class="note">Die Analyse gilt für ganz Deutschland, die Bundesland-Auswahl wirkt hier nicht.</p>':'');
+}
+document.getElementById('anaBtn').onclick=()=>{anaOffen=!anaOffen;zeigeAnalyse(); if(anaOffen) document.getElementById('anaText').scrollIntoView({behavior:'smooth',block:'nearest'})};
+
+window.neuZeichnen=zeichne;
+zeichne();
+}
+// ---------------------------------------------------------------- Hell/Dunkel
+(function(){
+  const btn=document.getElementById('thema'), modi=['auto','light','dark'], txt={auto:'◐ Automatisch',light:'☀ Hell',dark:'☾ Dunkel'};
+  let m=localStorage.getItem('thema')||'auto';
+  function setze(){ if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
+    btn.textContent=txt[m]; localStorage.setItem('thema',m); }
+  setze();
+  btn.onclick=()=>{ m=modi[(modi.indexOf(m)+1)%3]; setze(); if(window.neuZeichnen) window.neuZeichnen(); };
 })();
 
 // ---------------------------------------------------------------- Wettersymbole (Comic-Stil, Kontur über --symK)
@@ -478,8 +526,8 @@ const WSYM=(function(){
 })();
 
 // ---------------------------------------------------------------- Vorhersagetabelle
-(function(){
-  const P=(D.lauge||{}).prognose, tab=document.getElementById('progTab');
+function zeigePrognose(P){
+  const tab=document.getElementById('progTab');
   if(!P||!P.orte||!P.orte.length){ document.getElementById('prognose').style.display='none'; return; }
   const tage=P.orte[0].tage.map(t=>t.datum), heuteTag=(P.orte[0].tage.find(t=>t.heute)||{}).datum;
   const f1=v=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',');
@@ -488,11 +536,11 @@ const WSYM=(function(){
   tab.innerHTML='<thead><tr><th>Ort</th>'+tage.map(t=>`<th>${t===heuteTag?'Heute, ':''}${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</th>`).join('')+'</tr></thead><tbody>'+
     P.orte.map(o=>`<tr><td><b>${o.name}</b></td>`+o.tage.map(t=>t.tmax==null?'<td class="kl">noch keine Daten</td>':
       `<td><div class="sym" title="${t.text}">${WSYM(t.symbol)||t.symbol}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
-})();
+}
 
 
 // ---------------------------------------------------------------- Wetterturnier
-fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(T=>{
+function zeigeTurnier(){ fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(T=>{
   if(!T||!T.tipp) return;
   const box=document.getElementById('turnier'), tab=document.getElementById('turTab');
   const G=[['Sd1','Sonne 11–12 UTC','min'],['Sd24','Sonne relativ','%'],['dd12','Windrichtung 12 UTC','°'],['ff12','Wind 12 UTC','m/s'],
@@ -515,23 +563,100 @@ fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(T=>{
       return `<td title="${top?'Gewichte ('+st[ids[0]].name+'): '+top:''}"><div class="tp">${zahl(g,z.tipp)}</div><div class="kl">${ids.map(i=>zahl(g,(z.stationen||{})[i])).join(' / ')}</div>${z.hinweis?`<div class="kl">${z.hinweis}</div>`:''}</td>`;}).join('')+'</tr>').join('')+
     `</tbody><tfoot><tr><td colspan="${tage.length+1}" class="kl">Klein darunter: ${ids.map(i=>st[i].name).join(' / ')}. Mit der Maus über einen Wert: die Gewichte der Modelle.</td></tr></tfoot>`;
   box.style.display='';
-}).catch(()=>{});
-// ---------------------------------------------------------------- Analyse
-let anaOffen=false;
-function zeigeAnalyse(){
-  const t=selT.value, box=document.getElementById('anaText'), btn=document.getElementById('anaBtn');
-  btn.textContent=anaOffen?'Analyse ausblenden':'Analyse für den gewählten Tag anzeigen';
-  box.style.display=anaOffen?'':'none';
-  if(!anaOffen) return;
-  const datum=new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
-  const txt=(D.analyse||{})[t];
-  box.innerHTML=`<h3>Analyse ${datum}</h3>`+(txt||'<p>Für diesen Tag gibt es noch keine Analyse.</p>')+
-    (vBL.size?'<p class="note">Die Analyse gilt für ganz Deutschland, die Bundesland-Auswahl wirkt hier nicht.</p>':'');
+}).catch(()=>{}); }
+// ---------------------------------------------------------------- Vorhersage-Seite
+async function vorhersageStart(){
+  const sub=document.getElementById('untertitel');
+  sub.textContent='Lade Vorhersage …';
+  let V;
+  try{ const r=await fetch('d/vorhersage.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); V=await r.json(); }
+  catch(e){ sub.textContent='Vorhersage konnte nicht geladen werden: '+e.message; return; }
+  if(V.tabelle) zeigePrognose(V.tabelle); else document.getElementById('prognose').style.display='none';
+  zeigeTurnier();
+  const S=V.schritte||[], ST=V.stationen||[];
+  if(!S.length||!ST.length){ sub.textContent='Noch keine Vorhersage vorhanden.'; return; }
+  const K=Math.cos(51.2*Math.PI/180), px=(lat,lon)=>[(lon-5.5)*K*100,(55.2-lat)*100];
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const DIV=['--d0','--d1','--d2','--d3','--d4','--d5','--d6'], SEQ=['--s0','--s1','--s2','--s3','--s4','--s5'];
+  const BLK={'Baden-Württemberg':'BW','Bayern':'BY','Berlin':'BE','Brandenburg':'BB','Bremen':'HB','Hamburg':'HH','Hessen':'HE','Mecklenburg-Vorpommern':'MV','Niedersachsen':'NI','Nordrhein-Westfalen':'NW','Rheinland-Pfalz':'RP','Saarland':'SL','Sachsen':'SN','Sachsen-Anhalt':'ST','Schleswig-Holstein':'SH','Thüringen':'TH'};
+  const G={
+    tmax:{titel:'Höchsttemperatur 06–18 UTC',kurz:'Tmax',e:'°C',art:'temp'},
+    tmin:{titel:'Tiefsttemperatur 18–06 UTC',kurz:'Tmin',e:'°C',art:'temp'},
+    rr:{titel:'Niederschlag in 12 h',kurz:'Niederschlag',e:'mm',art:'seq',k:[0.1,1,3,6,10,20]},
+    pop:{titel:'Niederschlagswahrscheinlichkeit (24 h)',kurz:'Wahrsch.',e:'%',art:'seq',k:[10,30,50,70,90],d:0},
+    sd:{titel:'Sonnenscheindauer (Tag)',kurz:'Sonne',e:'h',art:'seq',k:[0.5,1,2,4,6,8]},
+    fx:{titel:'Stärkste Böe (24 h)',kurz:'Böe',e:'m/s',art:'seq',k:[5,8,11,14,17,21]},
+    ff:{titel:'Mittlerer Wind (24 h)',kurz:'Wind',e:'m/s',art:'seq',k:[1,2,4,6,8,10]},
+  };
+  const zahl=(v,d=1)=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
+  const wt=d=>new Date(d+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short'});
+  const name=s=>s.art==='tag'?`${wt(s.datum)} 06–18`:`Nacht zum ${wt(s.datum)}`;
+  const nameLang=s=>{const d=new Date(s.datum+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
+    return s.art==='tag'?`${d}, 06–18 UTC`:`Nacht zum ${d}, 18–06 UTC`;};
+  let si=0, g='tmax';
+  const segS=document.getElementById('vhS'), selG=document.getElementById('vhG');
+  segS.innerHTML=S.map((s,i)=>`<button data-i="${i}">${name(s)}</button>`).join('');
+  segS.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const alt=S[si]; si=+b.dataset.i; const neu=S[si];
+    if(!(g in neu.werte)) g=(G[g]||{}).art==='temp'?(neu.art==='tag'?'tmax':'tmin'):(neu.art==='tag'?'tmax':'tmin');
+    fuelle(); zeichne(); });
+  function fuelle(){ const s=S[si]; selG.innerHTML=''; Object.keys(s.werte).forEach(k=>selG.add(new Option(G[k].titel+' ('+G[k].e+')',k)));
+    if(!(g in s.werte)) g=Object.keys(s.werte)[0]; selG.value=g;
+    segS.querySelectorAll('button').forEach(b=>b.classList.toggle('an',+b.dataset.i===si)); }
+  selG.onchange=()=>{g=selG.value; zeichne();};
+  // Karte
+  const svg=document.getElementById('vhKarte'), NS='http://www.w3.org/2000/svg';
+  const gBL=document.createElementNS(NS,'g'); BL.forEach(b=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',b.d);p.setAttribute('class','bl');gBL.appendChild(p)}); svg.appendChild(gBL);
+  const gPt=document.createElementNS(NS,'g'); svg.appendChild(gPt);
+  const tipEl=document.getElementById('tip');
+  function skala(){ const m=G[g], w=S[si].werte[g].filter(v=>v!=null);
+    if(m.art==='temp'){ const ab=w.map(Math.abs).sort((x,y)=>x-y), mx=Math.max(3,ab[Math.floor(ab.length*0.95)]||0); const st=Math.max(1,Math.round(mx/3.5));
+      const k=[-2.5,-1.5,-0.5,0.5,1.5,2.5].map(x=>x*st);
+      return {k, farbe:v=>{let i=0; while(i<6&&v>=k[i]) i++; return css(DIV[i]);}, leer:()=>false, farben:DIV.map(css)}; }
+    const k=m.k, n=k.length, off=6-n;
+    return {k, farbe:v=>{let i=0; while(i<n&&v>=k[i]) i++; return i===0?null:css(SEQ[off+i-1]);}, leer:v=>v<k[0], farben:SEQ.slice(off).map(css)}; }
+  function zeichne(){
+    const s=S[si], m=G[g], w=s.werte[g], sk=skala();
+    gPt.innerHTML='';
+    const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null);
+    // kleine Werte zuerst, große obenauf
+    reihen.slice().sort((a,b)=>(m.art==='temp'?Math.abs(a.v)-Math.abs(b.v):a.v-b.v)).forEach(r=>{
+      const [x,y]=px(r.st[3],r.st[4]), c=document.createElementNS(NS,'circle');
+      c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); c.setAttribute('r',5.2);
+      const f=sk.farbe(r.v); if(f){ c.setAttribute('fill',f); c.setAttribute('class','pt'); } else c.setAttribute('class','pt leer');
+      c.addEventListener('mousemove',e=>tip(e,r.i)); c.addEventListener('mouseleave',()=>{tipEl.style.display='none'});
+      gPt.appendChild(c); });
+    // Kacheln
+    const vs=reihen.map(r=>r.v), mit=vs.reduce((a,b)=>a+b,0)/Math.max(vs.length,1);
+    const mx=reihen.reduce((a,b)=>b.v>a.v?b:a,reihen[0]), mn=reihen.reduce((a,b)=>b.v<a.v?b:a,reihen[0]);
+    const d=m.d??1;
+    document.getElementById('vhTiles').innerHTML=[['Stationen',String(vs.length)],['Mittel',zahl(mit,d)+' '+m.e],
+      ['Höchster Wert',zahl(mx.v,d)+' '+m.e+`<div class="k">${mx.st[1]}</div>`],['Niedrigster Wert',zahl(mn.v,d)+' '+m.e+`<div class="k">${mn.st[1]}</div>`]]
+      .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    // Legende
+    const ticks=sk.k.map(x=>zahl(x,Number.isInteger(x)?0:1));
+    document.getElementById('vhLeg').innerHTML=`<div class="bar">${m.art==='temp'?'':`<span style="background:var(--bg);border:1px solid var(--fg2)"></span>`}${sk.farben.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`+
+      `<div class="ticks"><span></span>${ticks.map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'weniger'}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
+    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. Lauge-MOS mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}.`;
+    // Tabelle
+    const sortiert=reihen.slice().sort((a,b)=>b.v-a.v);
+    document.getElementById('vhTabTitel').textContent=`Stationen nach ${m.kurz} (höchste zuerst)`;
+    const tab=document.getElementById('vhTab'), andere=Object.keys(s.werte).filter(k=>k!==g);
+    tab.tHead.innerHTML=`<tr><th>Station</th><th>BL</th><th>Höhe</th><th>${m.kurz}</th>${andere.map(k=>`<th>${G[k].kurz}</th>`).join('')}</tr>`;
+    tab.tBodies[0].innerHTML=sortiert.map(r=>`<tr><td><span class="sw" style="background:${sk.farbe(r.v)||'transparent'};border:${sk.farbe(r.v)?'0':'1px solid var(--fg2)'}"></span>${r.st[1]}</td><td>${BLK[r.st[2]]||r.st[2]}</td><td>${Math.round(r.st[5])} m</td><td><b>${zahl(r.v,d)}</b></td>${andere.map(k=>`<td>${zahl(s.werte[k][r.i],G[k].d??1)}</td>`).join('')}</tr>`).join('');
+    document.getElementById('vhNote').textContent= s.art==='tag'?'Niederschlag 12 h: Lauge-MOS-Tagessumme (06–06 UTC), nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht aufgeteilt. Wahrscheinlichkeit, Böe, Wind und Sonne gelten für den ganzen Tag.':'Tiefstwert der Nacht 18–06 UTC. Niederschlag 12 h: Lauge-MOS-Tagessumme, nach dem DWD-MOSMIX-Verlauf aufgeteilt.';
+  }
+  function tip(e,i){ const s=S[si], st=ST[i];
+    tipEl.innerHTML=`<b>${st[1]}</b><div class="r"><span>${BLK[st[2]]||st[2]}, ${Math.round(st[5])} m</span><span></span></div>`+
+      Object.keys(s.werte).map(k=>`<div class="r"><span>${G[k].kurz}</span><span>${zahl(s.werte[k][i],G[k].d??1)} ${G[k].e}</span></div>`).join('');
+    tipEl.style.display='block'; const r=tipEl.getBoundingClientRect();
+    tipEl.style.left=Math.min(e.clientX+14,innerWidth-r.width-8)+'px'; tipEl.style.top=Math.min(e.clientY+14,innerHeight-r.height-8)+'px'; }
+  window.neuZeichnen=zeichne;
+  // Standard: der nächste noch nicht begonnene Zeitraum
+  const jetzt=Date.now(); si=Math.max(0,S.findIndex(s=>Date.parse(s.start.replace('Z',':00Z'))>jetzt)); if(si<0) si=0;
+  g=S[si].art==='tag'?'tmax':'tmin';
+  fuelle(); zeichne();
 }
-document.getElementById('anaBtn').onclick=()=>{anaOffen=!anaOffen;zeigeAnalyse(); if(anaOffen) document.getElementById('anaText').scrollIntoView({behavior:'smooth',block:'nearest'})};
 
-zeichne();
-}
 </script>
 </body>
 </html>

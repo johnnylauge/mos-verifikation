@@ -44,6 +44,15 @@ beiden Messungen zählt voll). Quellen: DWD-MOSMIX (Einzelstationsdateien, jeder
 daten/turnier/mosmix/ gesammelt), Open-Meteo (ICON-D2, ICON-EU, ECMWF-IFS/AIFS, GFS, UKMO, Météo-France,
 KNMI) und die Tageswerte des Lauge-MOS. Je Modell und Station Bias-Korrektur und 1/MSE-Gewichte
 aus den letzten 90 Tagen gegen die DWD-Stunden- und 10-Minuten-Messungen.
-Gerechnet wird donnerstags bis samstags; der letzte Tipp vor Freitag 15 UTC bleibt als Abgabe-Tipp
-stehen. Ergebnis: daten/turnier/tipp_<Samstag>.json und auf der Seite ganz unten.
+Gerechnet wird nur freitags: ab 12 UTC der erste Tipp, ab 14 UTC ein Update (Abgabe 15 UTC).
+An den übrigen Tagen werden nur die MOSMIX-Läufe als Lernmaterial gesammelt. Ergebnis: daten/turnier/tipp_<Samstag>.json und auf der Seite ganz unten.
 Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py
+
+## Seiten
+
+- `index.html`, **Verifikation**: Karte und Tabellen mit Messung minus Vorhersage.
+- `vorhersage.html`, **Vorhersage**:
+  - Lauge-MOS-Karte für die nächsten 72 Stunden in 12-Stunden-Schritten. Tagsüber (06–18 UTC) zeigt sie Tmax, Niederschlag, Wahrscheinlichkeit, Sonne, Böe und Wind, nachts (18–06 UTC) Tmin und Niederschlag.
+  - Darunter stehen die Vorhersagetabelle für 5 Orte und der Wetterturnier-Tipp.
+  - Den Niederschlag (06–06 UTC) teilt `lauge_mos.prognose_karte` nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht auf.
+  - Daten: `_site/d/vorhersage.json`.

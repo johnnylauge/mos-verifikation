@@ -745,3 +745,101 @@ def prognose_tabelle(cdc, jetzt=None):
                          "erstellt": r.get("erstellt")})
         orte.append({"id": sid, "name": name, "tage": tage})
     return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "orte": orte}
+
+
+# ---------------------------------------------------------------- Vorhersagekarte (72 h in 12-h-Schritten)
+def mosmix_rr_anteile(zuordnung):
+    """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 12-h-Fenster
+    {(mosmix_id, ende_iso): mm}, Fenster enden um 06 und 18 UTC."""
+    dateien = sorted((BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"))
+    if not dateien:
+        return {}
+    gesucht = set(zuordnung.values())
+    out = {}
+    with gzip.open(dateien[-1], "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            if r["station"] not in gesucht or not r.get("RR1c"):
+                continue
+            t = datetime.strptime(r["zeit"][:13], "%Y-%m-%dT%H")
+            # Stundenwert gilt für die vorangehende Stunde: (t-1h, t] -> Fenster mit Ende 06 bzw. 18 UTC
+            ende = t + timedelta(hours=(6 - t.hour) % 12) if t.hour not in (6, 18) else t
+            k = (r["station"], ende.strftime("%Y-%m-%dT%H"))
+            out[k] = out.get(k, 0.0) + float(r["RR1c"])
+    return out
+
+
+def prognose_karte(cdc, zuordnung, jetzt=None):
+    """Lauge-MOS-Werte aller Stationen für die nächsten 72 Stunden in 12-h-Schritten:
+    Tag (06–18 UTC: Tmax, Sonne, Böe, Wind, Niederschlag 12 h, Wahrscheinlichkeit) und
+    Nacht (18–06 UTC: Tmin, Niederschlag 12 h). Der Niederschlag 06–06 UTC wird nach dem
+    Verlauf im neuesten MOSMIX-Lauf auf Tag und Nacht aufgeteilt (sonst halb und halb)."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    heute = jetzt.date()
+    ablagen = {L: lade_ablage(ordner(L)) for L in (1, 2, 3)}
+    anteile = mosmix_rr_anteile(zuordnung)
+    ids = sorted({sid for ab in ablagen.values() for (sid, d) in ab if sid in cdc and d >= (heute - timedelta(days=1)).isoformat()})
+    stationen = [[sid, cdc[sid]["name"], cdc[sid]["land"], round(cdc[sid]["lat"], 4), round(cdc[sid]["lon"], 4),
+                  cdc[sid]["hoehe"]] for sid in ids]
+
+    def zeile(tag):
+        k = (tag - heute).days
+        L = min(max(k, 1), 3)
+        return lambda sid: ablagen[L].get((sid, tag.isoformat())), L
+
+    def zahl(r, k, nachkomma=1):
+        try:
+            return round(float(r[k]), nachkomma) if r and r.get(k) not in (None, "") else None
+        except ValueError:
+            return None
+
+    def rr_teil(sid, r, tag, teil):
+        """teil 0: 06–18 UTC am Tag, 1: 18–06 UTC in der Nacht danach (aus rr 06–06 des Tages)."""
+        rr = zahl(r, "rr", 2)
+        if rr is None:
+            return None
+        mid = zuordnung.get(sid)
+        a = anteile.get((mid, f"{tag.isoformat()}T18"))
+        b = anteile.get((mid, f"{(tag + timedelta(days=1)).isoformat()}T06"))
+        if a is None or b is None or a + b <= 0:
+            anteil = 0.5
+        else:
+            anteil = a / (a + b)
+        return round(rr * (anteil if teil == 0 else 1 - anteil), 1)
+
+    schritte = []
+    ende_grenze = jetzt + timedelta(hours=72)
+    for k in range(0, 4):
+        tag = heute + timedelta(days=k)
+        hole, L = zeile(tag)
+        vortag = tag - timedelta(days=1)
+        hole_v, _Lv = zeile(vortag) if vortag >= heute - timedelta(days=0) else (lambda sid: None, 1)
+        # Nacht zum Tag: 18 UTC Vortag bis 06 UTC
+        start = datetime(vortag.year, vortag.month, vortag.day, 18, tzinfo=timezone.utc)
+        ende = start + timedelta(hours=12)
+        if ende > jetzt and start < ende_grenze:
+            werte = {"tmin": [], "rr": []}
+            for sid in ids:
+                r = hole(sid)
+                werte["tmin"].append(zahl(r, "tmin"))
+                rv = hole_v(sid) if vortag >= heute else None
+                werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
+            schritte.append({"art": "nacht", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
+                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
+        start = datetime(tag.year, tag.month, tag.day, 6, tzinfo=timezone.utc)
+        ende = start + timedelta(hours=12)
+        if ende > jetzt and start < ende_grenze:
+            werte = {g: [] for g in ("tmax", "rr", "pop", "sd", "fx", "ff")}
+            for sid in ids:
+                r = hole(sid)
+                werte["tmax"].append(zahl(r, "tmax"))
+                werte["rr"].append(rr_teil(sid, r, tag, 0) if r else None)
+                p = zahl(r, "pop", 3)
+                werte["pop"].append(None if p is None else round(p * 100))
+                werte["sd"].append(zahl(r, "sd"))
+                werte["fx"].append(zahl(r, "fx"))
+                werte["ff"].append(zahl(r, "ff"))
+            schritte.append({"art": "tag", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
+                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
+    # nur Schritte, für die es Werte gibt
+    schritte = [s for s in schritte if any(v is not None for v in next(iter(s["werte"].values())))]
+    return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "stationen": stationen, "schritte": schritte}

@@ -47,6 +47,8 @@ GROESSEN = {
 }
 
 
+VORHERSAGE = None  # Lauge-MOS-Vorhersagekarte, von main() gefüllt
+
 def hole(url, versuche=3):
     for i in range(versuche):
         try:
@@ -431,6 +433,9 @@ def main():
             if L == 1:
                 lauge_info = lauge_bilanz(ablage, beob)
         lauge_info["prognose"] = lauge_mos.prognose_tabelle(cdc)
+        global VORHERSAGE
+        VORHERSAGE = lauge_mos.prognose_karte(cdc, zuordnung)
+        VORHERSAGE["tabelle"] = lauge_info["prognose"]
     except Exception as e:  # noqa
         import traceback
         traceback.print_exc()
@@ -538,6 +543,11 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     if tipps:
         (site / "d" / "turnier.json").write_text(tipps[-1].read_text(encoding="utf-8"), encoding="utf-8")
     (site / "index.html").write_text(vorlage.replace("/*BL*/null", bl), encoding="utf-8")
+    # Unterseite Vorhersage: gleiche Vorlage, eigene Daten (Lauge-MOS-Karte in 12-h-Schritten + Tabelle)
+    (site / "vorhersage.html").write_text(vorlage.replace("/*BL*/null", bl).replace("/*SEITE*/'verifikation'", "'vorhersage'"),
+                                          encoding="utf-8")
+    if VORHERSAGE:
+        (site / "d" / "vorhersage.json").write_text(json.dumps(VORHERSAGE, **kompakt), encoding="utf-8")
     (site / ".nojekyll").write_text("")
     groesse = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
     print(f"Webseite in _site/ ({groesse / 1e6:.1f} MB)")
