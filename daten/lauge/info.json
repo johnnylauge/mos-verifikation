@@ -1,40 +1,40 @@
 {
  "wetterlage_genutzt": {
   "tmax": {
-   "genutzt": false,
    "tage": 30,
-   "mae_mit": 0.849,
-   "mae_ohne": 0.825
+   "mae_mit": 0.85,
+   "mae_ohne": 0.825,
+   "genutzt": false
   },
   "tmin": {
-   "genutzt": false,
    "tage": 30,
-   "mae_mit": 1.278,
-   "mae_ohne": 1.239
+   "mae_mit": 1.279,
+   "mae_ohne": 1.238,
+   "genutzt": false
   },
   "tmit": {
-   "genutzt": false,
    "tage": 30,
-   "mae_mit": 0.627,
-   "mae_ohne": 0.588
+   "mae_mit": 0.623,
+   "mae_ohne": 0.584,
+   "genutzt": false
   },
   "fx": {
-   "genutzt": false,
    "tage": 30,
-   "mae_mit": 1.345,
-   "mae_ohne": 1.336
+   "mae_mit": 1.338,
+   "mae_ohne": 1.333,
+   "genutzt": false
   },
   "ff": {
-   "genutzt": false,
    "tage": 30,
-   "mae_mit": 0.585,
-   "mae_ohne": 0.577
+   "mae_mit": 0.586,
+   "mae_ohne": 0.577,
+   "genutzt": false
   },
   "sd": {
-   "genutzt": false,
    "tage": 29,
-   "mae_mit": 1.003,
-   "mae_ohne": 0.957
+   "mae_mit": 1.001,
+   "mae_ohne": 0.955,
+   "genutzt": false
   }
  },
  "stand": "2026-12-14",
@@ -157,5 +157,196 @@
   }
  },
  "hinweise": {},
- "hinweis_groessen": {}
+ "hinweis_groessen": {},
+ "stroemung_genutzt": {
+  "tmax": {
+   "tage": 30,
+   "mae_wind": 0.821,
+   "mae_ohne": 0.825,
+   "genutzt": false
+  },
+  "tmin": {
+   "tage": 30,
+   "mae_wind": 1.235,
+   "mae_ohne": 1.238,
+   "genutzt": false
+  },
+  "tmit": {
+   "tage": 30,
+   "mae_wind": 0.584,
+   "mae_ohne": 0.584,
+   "genutzt": false
+  },
+  "fx": {
+   "tage": 30,
+   "mae_wind": 1.327,
+   "mae_ohne": 1.333,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 30,
+   "mae_wind": 0.568,
+   "mae_ohne": 0.577,
+   "genutzt": true
+  },
+  "sd": {
+   "tage": 29,
+   "mae_wind": 0.985,
+   "mae_ohne": 0.955,
+   "genutzt": false
+  }
+ },
+ "stroemung_check": {
+  "tmax": {
+   "sw_auflebend": {
+    "modelle": 0.17,
+    "n": 3564,
+    "lauge": 0.24
+   },
+   "sonst_kalt": {
+    "modelle": -0.62,
+    "n": 4316,
+    "lauge": 0.08
+   },
+   "sw_druckfall": {
+    "modelle": 0.2,
+    "n": 4842,
+    "lauge": 0.22
+   },
+   "sw_w_kalt": {
+    "modelle": 0.12,
+    "n": 1832,
+    "lauge": 0.13
+   },
+   "ost_kalt": {
+    "modelle": -0.57,
+    "n": 3123,
+    "lauge": 0.07
+   }
+  },
+  "tmin": {
+   "sw_auflebend": {
+    "modelle": 0.74,
+    "n": 3565,
+    "lauge": 0.53
+   },
+   "sonst_kalt": {
+    "modelle": 0.15,
+    "n": 4315,
+    "lauge": 0.14
+   },
+   "sw_druckfall": {
+    "modelle": 0.76,
+    "n": 4843,
+    "lauge": 0.36
+   },
+   "sw_w_kalt": {
+    "modelle": 0.19,
+    "n": 1833,
+    "lauge": 0.08
+   },
+   "ost_kalt": {
+    "modelle": 0.22,
+    "n": 3123,
+    "lauge": 0.04
+   }
+  },
+  "tmit": {
+   "sw_auflebend": {
+    "modelle": 0.04,
+    "n": 3777,
+    "lauge": 0.05
+   },
+   "sonst_kalt": {
+    "modelle": -0.15,
+    "n": 4520,
+    "lauge": 0.07
+   },
+   "sw_druckfall": {
+    "modelle": 0.02,
+    "n": 5108,
+    "lauge": 0.05
+   },
+   "sw_w_kalt": {
+    "modelle": -0.12,
+    "n": 1912,
+    "lauge": -0.08
+   },
+   "ost_kalt": {
+    "modelle": -0.12,
+    "n": 3313,
+    "lauge": 0.02
+   }
+  }
+ },
+ "inversion_check": {
+  "inversion": {
+   "ECMWF-IFS": {
+    "mae": 1.2,
+    "n": 743
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.63,
+    "n": 743
+   },
+   "GFS": {
+    "mae": 1.92,
+    "n": 743
+   },
+   "UKMO": {
+    "mae": 1.23,
+    "n": 743
+   },
+   "Lauge-MOS": {
+    "mae": 1.02,
+    "n": 743
+   },
+   "MOSMIX": {
+    "mae": 0.87,
+    "n": 16
+   },
+   "ICON-D2": {
+    "mae": 1.39,
+    "n": 14
+   },
+   "ICON-EU": {
+    "mae": 1.42,
+    "n": 14
+   }
+  },
+  "sonst": {
+   "ECMWF-IFS": {
+    "mae": 1.18,
+    "n": 27915
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.45,
+    "n": 27915
+   },
+   "GFS": {
+    "mae": 1.28,
+    "n": 27915
+   },
+   "UKMO": {
+    "mae": 1.17,
+    "n": 27915
+   },
+   "Lauge-MOS": {
+    "mae": 0.81,
+    "n": 27915
+   },
+   "MOSMIX": {
+    "mae": 1.07,
+    "n": 1974
+   },
+   "ICON-D2": {
+    "mae": 1.4,
+    "n": 1622
+   },
+   "ICON-EU": {
+    "mae": 1.35,
+    "n": 1622
+   }
+  }
+ }
 }
