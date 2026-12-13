@@ -59,9 +59,9 @@ jobs:
           if python -c "import lauge_mos, sys; sys.exit(0 if lauge_mos.update_faellig() else 1)"; then
             echo "faellig=1" >> "$GITHUB_OUTPUT"; echo "Update fällig"
           fi
-      - name: Neuester MOSMIX-Lauf für das Update
+      - name: Neuester MOSMIX_S-Lauf für das Update
         if: steps.update.outputs.faellig == '1'
-        run: MOS_LAUF_STUNDEN=03,09,15,21 MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX-Update fehlgeschlagen"
+        run: MOS_PRODUKT=S MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX_S-Update fehlgeschlagen"
       - name: Strömung (Bodenwind) für das Lauge-MOS
         run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen

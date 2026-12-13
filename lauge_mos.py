@@ -147,10 +147,9 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                     setze(r["station"], r["datum"], r["modell"],
                           {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
     if aktuell:
-        # Neuester MOSMIX-Lauf (03/09/15/21 UTC) für Tage ab morgen
-        laeufe = sorted(MOSMIX_AKTUELL.glob("MOSMIX_L_*.csv.gz"))
-        if laeufe:
-            pfad = laeufe[-1]
+        # Neuester MOSMIX-Lauf (MOSMIX_S stündlich oder L) für Tage ab morgen
+        pfad = neuester_mosmix_aktuell()
+        if pfad:
             lauf = pfad.name[9:19]
             tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=vorlauf)).date()
             if tag > aktuell:
@@ -249,6 +248,23 @@ def schreibe_eingang(pfad, zeilen):
 # und liegt in daten/lauge/aktuell/. ICON bleibt beim 06-UTC-Lauf (Open-Meteo-Kontingent).
 AKTUELL = ZIEL / "aktuell"
 MOSMIX_AKTUELL = DATEN / "mosmix_aktuell"
+
+
+def _lauf(pfad):
+    """Laufzeit JJJJMMTTHH aus MOSMIX_L_… bzw. MOSMIX_S_…"""
+    return pfad.name[9:19]
+
+
+def neuester_mosmix_aktuell():
+    """Neuester Lauf für die Updates: MOSMIX_S (stündlich) oder MOSMIX_L, je nachdem, was jünger ist."""
+    laeufe = sorted(MOSMIX_AKTUELL.glob("MOSMIX_[LS]_*.csv.gz"), key=lambda p: (_lauf(p), p.name))
+    return laeufe[-1] if laeufe else None
+
+
+def mosmix_dateien_nach_lauf():
+    """Alle gespeicherten MOSMIX-Läufe (Archiv L 09 und Update-Läufe L/S), nach Laufzeit sortiert."""
+    return sorted([*(DATEN / "mosmix").glob("MOSMIX_L_*.csv.gz"), *MOSMIX_AKTUELL.glob("MOSMIX_[LS]_*.csv.gz")],
+                  key=lambda p: (_lauf(p), p.name))
 
 
 def update_slot(jetzt=None):
@@ -1079,7 +1095,7 @@ def prognose_tabelle(cdc, jetzt=None):
 def mosmix_rr_anteile(zuordnung):
     """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 12-h-Fenster
     {(mosmix_id, ende_iso): mm}, Fenster enden um 06 und 18 UTC."""
-    dateien = sorted([*(BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"), *MOSMIX_AKTUELL.glob("MOSMIX_L_*.csv.gz")], key=lambda p: p.name)
+    dateien = mosmix_dateien_nach_lauf()
     if not dateien:
         return {}
     gesucht = set(zuordnung.values())
@@ -1185,7 +1201,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
     Temperatur: verschoben, sodass Höchst- (06–18 UTC) und Tiefstwert (18–06 UTC) den Lauge-Werten
     entsprechen (dazwischen linear). Niederschlag je 12 h, Sonne und Wind je Tag auf die Lauge-Summen bzw.
     -Mittel skaliert, Böen so, dass das Tagesmaximum passt. Zusätzlich die unveränderte MOSMIX-Temperatur."""
-    dateien = sorted([*(BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"), *MOSMIX_AKTUELL.glob("MOSMIX_L_*.csv.gz")], key=lambda p: p.name)
+    dateien = mosmix_dateien_nach_lauf()
     if not dateien or not schritte:
         return {}
     gesucht = {zuordnung.get(st[0]) for st in stationen} - {None}

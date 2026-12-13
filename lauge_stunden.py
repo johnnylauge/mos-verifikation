@@ -237,6 +237,25 @@ def mosmix_stunden(v, zuordnung, ids, L, tage):
     return A
 
 
+def mosmix_neuester(v, zuordnung, ids, tag):
+    """TTT des neuesten Update-Laufs (meist MOSMIX_S) für `tag`: (N, 24) in °C oder None."""
+    import lauge_mos
+    pfad = lauge_mos.neuester_mosmix_aktuell()
+    if pfad is None or lauge_mos._lauf(pfad)[:8] >= tag.strftime("%Y%m%d"):
+        return None
+    idx = {s: i for i, s in enumerate(ids)}
+    A = np.full((len(ids), 24), np.nan)
+    roh = v.lade_lauf(pfad)
+    for sid, mid in zuordnung.items():
+        if sid in idx and mid in roh:
+            for hh in range(24):
+                r = roh[mid].get(f"{tag.isoformat()}T{hh:02d}:00")
+                if r and r.get("TTT") not in (None, ""):
+                    A[idx[sid], hh] = float(r["TTT"]) - 273.15
+    print(f"Lauge stündlich: MOSMIX-Eingang für {tag} aus {pfad.name}")
+    return A
+
+
 def om_felder(ids, L, tage):
     """(T, 4, N, 24) Open-Meteo-Stundentemperaturen."""
     idx = {s: i for i, s in enumerate(ids)}
@@ -375,6 +394,10 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
     F = np.full((T, len(EIN), N, 24), np.nan)
     F[:, 0] = mosmix_stunden(v, zuordnung, ids, L, tage)
     F[:, 1:] = om_felder(ids, L, tage)
+    # Für den Zieltag den neuesten DWD-Lauf (MOSMIX_S) statt L 09 vom Vortag
+    neu = mosmix_neuester(v, zuordnung, ids, ziel)
+    if neu is not None:
+        F[-1, 0] = np.where(np.isfinite(neu), neu, F[-1, 0])
     # Für den Zieltag zusätzlich die neuesten Open-Meteo-Läufe, wo das Archiv noch nichts hat
     akt = om_aktuell(ids, heute)
     if ziel.isoformat() in akt:
