@@ -720,7 +720,7 @@ async function vorhersageStart(){
     if(!H){ if(!Hladen){ Hladen=true; fetch('d/stunden.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{H=j||{}; if(letzt) tip(...letzt);}).catch(()=>{H={};}); }
       return '<div class="vk">Stundenverlauf wird geladen …</div>'; }
     if(!H.start) return '';
-    const [k,titel,e,art]=HV[g]||HV.tmax, ys=(H[k]||[])[i], ym=k==='t'?(H.tm||[])[i]:null;
+    const [k,titel,e,art]=HV[g]||HV.tmax, th=k==='t'&&H.th?H.th[i]:null, ys=th||(H[k]||[])[i], ym=k==='t'?(H.tm||[])[i]:null;
     if(!ys||ys.every(v=>v==null)) return '<div class="vk">Kein Stundenverlauf (keine MOSMIX-Station in der Nähe).</div>';
     const W=330, Hh=150, L=34, R=8, T=10, B=24, n=H.n, t0=Date.parse(H.start+':00Z');
     const alle=[...ys,...(ym||[])].filter(v=>v!=null);
@@ -740,7 +740,7 @@ async function vorhersageStart(){
       if(ym) o+=`<path d="${pfad(ym)}" fill="none" stroke="var(--fg2)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
       o+=`<path d="${pfad(ys)}" fill="none" stroke="${css(k==='t'?'--d5':'--s4')}" stroke-width="2"/>`; }
     o+='</svg>';
-    const leg=ym?`<div class="vkleg"><span><i style="background:${css('--d5')}"></i>Lauge-MOS</span><span><i style="border-top:1.5px dashed var(--fg2);height:0"></i>DWD-MOSMIX</span></div>`:'';
+    const leg=ym?`<div class="vkleg"><span><i style="background:${css('--d5')}"></i>${th?'Lauge-MOS stündlich':'Lauge-MOS'}</span><span><i style="border-top:1.5px dashed var(--fg2);height:0"></i>DWD-MOSMIX</span></div>`:'';
     return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC</div>${o}${leg}</div>`;
   }
   function tip(e,i){ const s=S[si], st=ST[i]; letzt=[e,i];

@@ -446,6 +446,17 @@ def main():
             for L in VORLAEUFE:
                 lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L, aktuell=True)
             (lauge_mos.AKTUELL / "stand.txt").write_text(slot + "\n")
+            # Lauge stündlich (Temperatur): 90 Tage Stundenwerte nachladen (Etappen, nicht im
+            # 06-UTC-Termin, der mit dem großen täglichen Abruf zusammenfällt), dann lernen und rechnen
+            try:
+                import lauge_stunden
+                if not slot.endswith("T06"):
+                    lauge_stunden.nachladen(cdc, sorted(zuordnung))
+                lauge_stunden.main(sys.modules[__name__], zuordnung, cdc)
+            except Exception as e:  # noqa
+                import traceback
+                traceback.print_exc()
+                print("Lauge stündlich fehlgeschlagen:", e)
         lauge_info["prognose"] = lauge_mos.prognose_tabelle(cdc)
         global VORHERSAGE
         VORHERSAGE = lauge_mos.prognose_karte(cdc, zuordnung)

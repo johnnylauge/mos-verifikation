@@ -193,7 +193,11 @@ def om_abruf(cdc, ids, heute):
     import sammle_openmeteo as om
     tage = [heute + timedelta(days=k) for k in (1, 2, 3)]
     vars_ = om.VARS
+    if not om.buche(om.einheiten(len(ids), len(vars_) * len(OPENMETEO), 5), "Lauge aktuell",
+                    0 if om.normal_heute_geladen() else 3200):
+        raise RuntimeError("Open-Meteo-Kontingent erschöpft")
     zeilen = []
+    stunden = {}
     for b in range(0, len(ids), 50):
         block = ids[b:b + 50]
         url = ("https://api.open-meteo.com/v1/forecast"
@@ -214,9 +218,19 @@ def om_abruf(cdc, ids, heute):
                     if w:
                         zeilen.append({"station": sid, "datum": tag.isoformat(), "modell": name,
                                        **{g: f"{w[g]:.2f}" for g in w}})
+                # Stundentemperaturen für Lauge stündlich
+                tt = reihen.get("temperature_2m") or []
+                for t, w in zip(h.get("time", []), tt):
+                    if t[:10] > heute.isoformat():
+                        stunden.setdefault(t[:10], {}).setdefault(sid, {}).setdefault(name, [None] * 24)[int(t[11:13])] = w
         # höchstens 600 Einheiten je Minute
         time.sleep(len(block) * ((len(vars_) * len(OPENMETEO) + 9) // 10) / 600 * 60 * 1.1)
+    STUNDEN_LETZT.clear()
+    STUNDEN_LETZT.update(stunden)
     return zeilen
+
+
+STUNDEN_LETZT = {}   # Stundentemperaturen des letzten om_abruf {datum: {sid: {modell: [24]}}}
 
 
 def schreibe_eingang(pfad, zeilen):
@@ -261,6 +275,8 @@ def hole_update(cdc, ids, jetzt=None):
     if not pfad.exists():
         zeilen = om_abruf(cdc, ids, heute)
         schreibe_eingang(pfad, zeilen)
+        with gzip.open(AKTUELL / "eingang" / f"stunden_{slot}.json.gz", "wt", encoding="utf-8") as f:
+            json.dump(STUNDEN_LETZT, f, separators=(",", ":"))
         print(f"{NAME}: Update {slot} UTC, neueste Open-Meteo-Läufe: {len(zeilen)} Werte")
     # 06-UTC-Termin (ab 08 UTC) dient zugleich als fester Tageseingang, spart einen Abruf
     fest = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
@@ -268,8 +284,9 @@ def hole_update(cdc, ids, jetzt=None):
         import shutil
         fest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pfad, fest)
-    for alt in sorted((AKTUELL / "eingang").glob("*.csv.gz"))[:-2]:
-        alt.unlink()
+    for muster in ("20*.csv.gz", "stunden_*.json.gz"):
+        for alt in sorted((AKTUELL / "eingang").glob(muster))[:-2]:
+            alt.unlink()
 
 
 def lade_prognose(L, heute=None):
@@ -1284,4 +1301,17 @@ def prognose_stunden(stationen, schritte, zuordnung):
         aus["ff"].append(rund(FF2))
         aus["fx"].append(rund(FX2))
         aus["sd"].append([None if v is None else round(v) for v in SD2])
+    # Lauge-MOS stündlich (eigenes Stundenmodell, falls schon gelernt)
+    pfad = ZIEL / "stunden" / "aktuell.json"
+    if pfad.exists():
+        try:
+            st_ = json.loads(pfad.read_text(encoding="utf-8"))
+            th = []
+            for st in stationen:
+                reihe = [(st_.get(h.strftime("%Y-%m-%d"), {}).get(st[0]) or [None] * 24)[h.hour] for h in stunden]
+                th.append(reihe if any(x is not None for x in reihe) else None)
+            if any(x is not None for x in th):
+                aus["th"] = th
+        except Exception as e:  # noqa
+            print("Lauge stündlich: aktuell.json nicht lesbar:", e)
     return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": dateien[-1].name[9:19], **aus}
