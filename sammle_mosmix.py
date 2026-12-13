@@ -162,6 +162,8 @@ def main():
         print("Keine Läufe im Verzeichnis gefunden:", URL)
         return 1
     gesucht = [l for l in laeufe if l[-2:] in LAUF_STUNDEN]
+    if os.environ.get("MOS_NUR_NEUESTER") == "1":
+        gesucht = sorted(gesucht)[-1:]   # für die Lauge-Updates reicht der neueste Lauf
     if not gesucht:
         print("Kein passender Lauf (", sorted(LAUF_STUNDEN), ") gerade verfügbar. Vorhanden:", laeufe)
     neu = 0

@@ -66,3 +66,7 @@ Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py
 - Inversion mit zähem Nebel oder Hochnebel (schwacher Wind, kleine Tagesspanne, tiefe Wolken), besonders in Niederungen (Station tiefer als ihre Umgebung im Umkreis von 30 km): ICON-D2, ICON-EU und UKMO liegen bei der Temperatur meist besser.
 
 Der Lauf schreibt dazu Prüfzahlen ins Log und in `info.json` (`stroemung_check`, `inversion_check`).
+
+## Updates um 00, 06, 12 und 18 UTC
+
+Die verifizierte Lauge-Prognose bleibt bei festen Eingängen (DWD-MOSMIX 09 UTC, ICON 06 UTC, Open-Meteo einmal am Tag), damit der Vergleich mit den anderen Modellen fair bleibt. Zusätzlich rechnet Lauge-MOS viermal am Tag (Termine 00, 06, 12, 18 UTC; der 06-UTC-Termin ab 08 UTC) eine aktualisierte Prognose mit dem neuesten DWD-MOSMIX-Lauf (03/09/15/21 UTC) und den neuesten Läufen von ECMWF IFS, AIFS, GFS und UKMO. Sie erscheint auf der Vorhersageseite (Karte, Tabelle) und liegt in `daten/lauge/aktuell/tag1–3.csv.gz`. ICON bleibt aus Kontingentgründen beim 06-UTC-Lauf. Open-Meteo: etwa 1050 Einheiten je Update; der 06-UTC-Abruf ersetzt den bisherigen täglichen Abruf.

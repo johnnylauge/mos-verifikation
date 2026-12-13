@@ -53,6 +53,15 @@ jobs:
           BACKFILL_TAGE: ${{ inputs.backfill_tage || '0' }}
       - name: Großwetterlage (Hintergrund für die Tagesanalyse)
         run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
+      - name: Lauge-Update fällig? (00, 06, 12, 18 UTC)
+        id: update
+        run: |
+          if python -c "import lauge_mos, sys; sys.exit(0 if lauge_mos.update_faellig() else 1)"; then
+            echo "faellig=1" >> "$GITHUB_OUTPUT"; echo "Update fällig"
+          fi
+      - name: Neuester MOSMIX-Lauf für das Update
+        if: steps.update.outputs.faellig == '1'
+        run: MOS_LAUF_STUNDEN=03,09,15,21 MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX-Update fehlgeschlagen"
       - name: Strömung (Bodenwind) für das Lauge-MOS
         run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen
@@ -81,7 +90,7 @@ jobs:
           letzte=$(git log -1 --format=%ct -- daten/stand_verifikation.txt 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
-          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ]; then
+          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ] || [ "${{ steps.update.outputs.faellig }}" = "1" ]; then
             echo "los=1" >> "$GITHUB_OUTPUT"
           fi
       - name: Verifikation, Lauge-MOS und Karte

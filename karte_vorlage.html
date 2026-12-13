@@ -695,7 +695,7 @@ async function vorhersageStart(){
     const ticks=sk.k.map(x=>zahl(x,Number.isInteger(x)?0:1));
     document.getElementById('vhLeg').innerHTML=`<div class="bar">${sk.farben.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`+
       `<div class="ticks"><span></span>${(m.art==='temp'?ticks:ticks.slice(1)).map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'ab '+ticks[0]+' '+m.e}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
-    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. Lauge-MOS mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}.`;
+    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. Lauge-MOS mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}${V.update?`, mit den neuesten Modellläufen (Update ${V.update.slice(11,13)} UTC vom ${V.update.slice(8,10)}.${V.update.slice(5,7)}.)`:''}.`;
     // Tabelle
     const tab=document.getElementById('vhTab'), andere=Object.keys(s.werte).filter(k=>k!==g);
     const spalten=[['name','Station'],['bl','BL'],['hoehe','Höhe'],[g,m.kurz],...andere.map(k=>[k,G[k].kurz])];
