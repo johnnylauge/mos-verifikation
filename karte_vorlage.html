@@ -607,6 +607,7 @@ async function vorhersageStart(){
     sd:{titel:'Sonnenscheindauer (Tag)',kurz:'Sonne',e:'h',art:'seq',k:[0.5,1,2,4,6,8]},
     fx:{titel:'Stärkste Böe (24 h)',kurz:'Böe',e:'m/s',art:'seq',k:[5,8,11,14,17,21]},
     ff:{titel:'Mittlerer Wind (24 h)',kurz:'Wind',e:'m/s',art:'seq',k:[1,2,4,6,8,10]},
+    ut:{titel:'Unsicherheit: Streuung der Modelle (Temperatur)',kurz:'Streuung',e:'K',art:'seq',k:[0,0.4,0.7,1,1.5,2],dk:1},
   };
   const zahl=(v,d=1)=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
   const wt=d=>new Date(d+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short'});
@@ -649,7 +650,7 @@ async function vorhersageStart(){
     const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null&&(!vhBL.size||vhBL.has(BLK[r.st[2]]||r.st[2])));
     document.querySelectorAll('#vhBL button').forEach(b=>b.classList.toggle('an',b.dataset.k===''?vhBL.size===0:vhBL.has(b.dataset.k)));
     // Zahlen statt Punkte: Extremwerte zuerst, dann Hauptstationen, dann die übrigen gleichmäßig verteilt; was sich überlappen würde, entfällt
-    const txt=v=>zahl(Math.round(v)+0,0), hell=hex=>{const h=hex.replace('#',''); if(h.length<6) return true;
+    const txt=v=>m.dk?zahl(v,m.dk):zahl(Math.round(v)+0,0), hell=hex=>{const h=hex.replace('#',''); if(h.length<6) return true;
       const [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255).map(c=>c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4);
       return 0.2126*r+0.7152*g_+0.0722*b>0.35;};
     const hash=id=>{let h=0; for(const ch of id) h=(h*131+ch.charCodeAt(0))%1000003; return h;};
