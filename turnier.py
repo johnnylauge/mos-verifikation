@@ -409,7 +409,7 @@ def hole_om_aktuell():
     """Aktuelle Läufe, höchstens alle 2 Stunden neu."""
     pfad = CACHE / "openmeteo_aktuell.json"
     daten = lies_json(pfad, {})
-    if daten and not alt(pfad, 2):
+    if daten and not alt(pfad, 1.5):
         return daten
     neu = {}
     for sid in STATIONEN:
@@ -691,46 +691,38 @@ def rechne(messungen, om_verlauf, om_aktuell, ausgabe, tage):
     return ergebnis
 
 
-def turniertage(heute):
-    """Nächstes Wochenende (Samstag, Sonntag), Vorlauf höchstens 3 Tage; sonst leer."""
-    sa = heute + timedelta(days=(5 - heute.weekday()) % 7)
-    if heute.weekday() == 6:  # Sonntag: nur noch der laufende Tag
-        sa = heute - timedelta(days=1)
-    return [t for t in (sa, sa + timedelta(days=1)) if 1 <= (t - heute).days <= max(VORLAEUFE)], sa
-
-
 def main():
+    """Gerechnet wird nur freitags: ab 12 UTC der erste Tipp, ab 14 UTC ein Update (Abgabe 15 UTC).
+    An den anderen Tagen werden nur die MOSMIX-Läufe gesammelt (Lernmaterial, MOSMIX hat kein Archiv)."""
     ZIEL.mkdir(parents=True, exist_ok=True)
     heute = JETZT.date()
-    tage, sa = turniertage(heute)
-    if os.environ.get("TURNIER_TEST"):  # Probelauf an beliebigen Tagen: morgen und übermorgen
-        sa = heute + timedelta(days=1)
-        tage = [sa, sa + timedelta(days=1)]
-    # Daten jeden Tag sammeln (MOSMIX hat kein Archiv), rechnen nur Do bis Sa
     hole_mosmix()
-    if not tage:
-        print("Turnier: kein Wochenende in Reichweite, nur MOSMIX gesammelt")
+    sa = heute + timedelta(days=1)
+    tage = [sa, sa + timedelta(days=1)]
+    abgabe = datetime(heute.year, heute.month, heute.day, 15, tzinfo=timezone.utc)
+    pfad = ZIEL / f"tipp_{sa.isoformat()}.json"
+    alt_erg = lies_json(pfad, {}) or {}
+    if os.environ.get("TURNIER_TEST"):  # Probelauf an beliebigen Tagen: morgen und übermorgen
+        stufe = "test"
+    elif heute.weekday() != 4 or JETZT.hour < 12 or JETZT > abgabe:
+        print("Turnier: kein Rechenzeitpunkt (Freitag 12–15 UTC), nur MOSMIX gesammelt")
         return 0
+    else:
+        stufe = "12" if JETZT.hour < 14 else "14"
+        if alt_erg.get("stufe") == stufe:
+            print(f"Turnier: Tipp der Stufe {stufe} UTC liegt schon vor")
+            return 0
     messungen = hole_messungen()
     om_verlauf = hole_om_verlauf()
     om_aktuell = hole_om_aktuell()
     erg = rechne(messungen, om_verlauf, om_aktuell, JETZT, tage)
     erg["erstellt"] = JETZT.strftime("%Y-%m-%dT%H:%MZ")
+    erg["stufe"] = stufe
     erg["openmeteoAbruf"] = om_aktuell.get("_abruf")
-    abgabe = datetime(sa.year, sa.month, sa.day, 15, tzinfo=timezone.utc) - timedelta(days=1)
     erg["abgabe"] = abgabe.strftime("%Y-%m-%dT%H:%MZ")
-    pfad = ZIEL / f"tipp_{sa.isoformat()}.json"
-    alt_erg = lies_json(pfad, {})
-    # Der letzte Tipp vor Abgabeschluss wird als Abgabe-Tipp festgehalten
-    if JETZT <= abgabe:
-        erg["abgabeTipp"] = {"erstellt": erg["erstellt"], "tipp": erg["tipp"]}
-    elif alt_erg.get("abgabeTipp"):
-        erg["abgabeTipp"] = alt_erg["abgabeTipp"]
-    # Nur speichern, wenn sich der Tipp geändert hat (sonst startet jede Stunde eine Verifikation)
-    if (alt_erg.get("tipp"), alt_erg.get("abgabeTipp", {}).get("tipp")) != \
-            (json.loads(json.dumps(erg["tipp"])), json.loads(json.dumps(erg.get("abgabeTipp", {}).get("tipp")))):
-        schreibe_json(pfad, erg)
-        print(f"Turnier: neuer Tipp gespeichert ({pfad.name})")
+    erg["abgabeTipp"] = {"erstellt": erg["erstellt"], "tipp": erg["tipp"]}
+    schreibe_json(pfad, erg)
+    print(f"Turnier: Tipp ({stufe} UTC) gespeichert ({pfad.name})")
     for t, z in erg["tipp"].items():
         print(f"Turnier {t}: " + ", ".join(f"{g} {z[g]['tipp']}" for g in GROESSEN if g in z))
     return 0

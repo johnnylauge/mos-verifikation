@@ -44,6 +44,6 @@ beiden Messungen zählt voll). Quellen: DWD-MOSMIX (Einzelstationsdateien, jeder
 daten/turnier/mosmix/ gesammelt), Open-Meteo (ICON-D2, ICON-EU, ECMWF-IFS/AIFS, GFS, UKMO, Météo-France,
 KNMI) und die Tageswerte des Lauge-MOS. Je Modell und Station Bias-Korrektur und 1/MSE-Gewichte
 aus den letzten 90 Tagen gegen die DWD-Stunden- und 10-Minuten-Messungen.
-Gerechnet wird donnerstags bis samstags; der letzte Tipp vor Freitag 15 UTC bleibt als Abgabe-Tipp
-stehen. Ergebnis: daten/turnier/tipp_<Samstag>.json und auf der Seite ganz unten.
+Gerechnet wird nur freitags: ab 12 UTC der erste Tipp, ab 14 UTC ein Update (Abgabe 15 UTC).
+An den übrigen Tagen werden nur die MOSMIX-Läufe als Lernmaterial gesammelt. Ergebnis: daten/turnier/tipp_<Samstag>.json und auf der Seite ganz unten.
 Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py

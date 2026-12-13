@@ -5,8 +5,9 @@ on:
     # GitHub startet geplante Läufe oft mit Stunden Verspätung, deshalb stündlich.
     # Schon gespeicherte Läufe werden übersprungen, das dauert dann nur Sekunden.
     - cron: "23 * * * *"
-    # Wetterturnier: Abgabe freitags 15 UTC, zusätzliche Läufe am Freitagmittag
-    - cron: "47 11,12,13 * * 5"
+    # Wetterturnier: Tipp freitags ab 12 UTC, Update ab 14 UTC (Abgabe 15 UTC)
+    - cron: "3 12,14 * * 5"
+    - cron: "33 12,14 * * 5"
   push:
     branches: [main]
     paths: [hinweise.txt]   # neue Hinweise für Lauge-MOS sofort einrechnen
