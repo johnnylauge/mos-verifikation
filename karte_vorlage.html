@@ -629,9 +629,12 @@ async function vorhersageStart(){
   const gPt=document.createElementNS(NS,'g'); svg.appendChild(gPt);
   const tipEl=document.getElementById('tip');
   function skala(){ const m=G[g], w=S[si].werte[g].filter(v=>v!=null);
-    if(m.art==='temp'){ const ab=w.map(Math.abs).sort((x,y)=>x-y), mx=Math.max(3,ab[Math.floor(ab.length*0.95)]||0); const st=Math.max(1,Math.round(mx/3.5));
-      const k=[-2.5,-1.5,-0.5,0.5,1.5,2.5].map(x=>x*st);
-      return {k, farbe:v=>{let i=0; while(i<6&&v>=k[i]) i++; return css(DIV[i]);}, leer:()=>false, farben:DIV.map(css)}; }
+    if(m.art==='temp'){
+      // feste Klassen in 5-Grad-Schritten: unter -20 dunkellila, Blautöne bis 0, grünblau 0–5, dann grün, gelb, orange, rot ab 20
+      const K=[-20,-15,-10,-5,0,5,10,15,20,25], F=['#5b2a86','#16297a','#1f4fa8','#3d7fd9','#8ec5f2','#45b3a5','#9ccf5a','#f2d43a','#f29a2e','#e0442f','#9e1a1a'];
+      const idx=v=>{let i=0; while(i<K.length&&v>=K[i]) i++; return i;};
+      const i0=w.length?idx(Math.min(...w)):4, i1=w.length?idx(Math.max(...w)):5;
+      return {k:K.slice(i0,i1), farbe:v=>F[idx(v)], leer:()=>false, farben:F.slice(i0,i1+1)}; }
     const k=m.k, n=k.length, off=6-n;
     return {k, farbe:v=>{let i=0; while(i<n&&v>=k[i]) i++; return i===0?null:css(SEQ[off+i-1]);}, leer:v=>v<k[0], farben:SEQ.slice(off).map(css)}; }
   function zeichne(){
