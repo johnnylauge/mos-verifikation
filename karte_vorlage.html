@@ -624,8 +624,7 @@ async function vorhersageStart(){
     const s=S[si], m=G[g], w=s.werte[g], sk=skala();
     gPt.innerHTML='';
     const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null);
-    // Zahlen statt Punkte: Extremwerte zuerst, dann gleichmäßig verteilt; was sich überlappen würde,
-    // bleibt ein kleiner Punkt (Wert per Maus)
+    // Zahlen statt Punkte: Extremwerte zuerst, dann gleichmäßig verteilt; was sich überlappen würde, entfällt
     const txt=v=>zahl(Math.round(v)+0,0), hell=hex=>{const h=hex.replace('#',''); if(h.length<6) return true;
       const [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255).map(c=>c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4);
       return 0.2126*r+0.7152*g_+0.0722*b>0.35;};
@@ -634,18 +633,15 @@ async function vorhersageStart(){
     const reihenfolge=reihen.slice().sort((a,b)=>(extrem.has(b.i)-extrem.has(a.i))||(hash(a.st[0])-hash(b.st[0])));
     const belegt=[], FS=12, HH=13;
     const frei=(x0,y0,x1,y1)=>belegt.every(([a0,b0,a1,b1])=>x1<a0||x0>a1||y1<b0||y0>b1);
-    const punkte=[], labels=[];
+    const labels=[];
     for(const r of reihenfolge){
       const [x,y]=px(r.st[3],r.st[4]), f=sk.farbe(r.v);
-      if(!f){ punkte.push([r,x,y,null]); continue; }   // kein Niederschlag usw.: nur Ring
+      if(!f) continue;   // z. B. kein Niederschlag: keine Zahl
       const t=txt(r.v), w=t.length*7+2, box=[x-w/2-1,y-HH/2-1,x+w/2+1,y+HH/2+1];
-      if(frei(...box)){ belegt.push(box); labels.push([r,x,y,f,t,w]); } else punkte.push([r,x,y,f]);
+      if(frei(...box)){ belegt.push(box); labels.push([r,x,y,f,t,w]); }
     }
     const maus=(el,r)=>{el.addEventListener('mousemove',e=>tip(e,r.i)); el.addEventListener('mouseleave',()=>{tipEl.style.display='none'});};
-    for(const [r,x,y,f] of punkte){ const c=document.createElementNS(NS,'circle');
-      c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); c.setAttribute('r',f?2.6:2.4);
-      if(f){ c.setAttribute('fill',f); c.setAttribute('class','pt klein'); } else c.setAttribute('class','pt leer klein');
-      maus(c,r); gPt.appendChild(c); }
+    // Stationen ohne Platz für ihre Zahl (und ohne Niederschlag) werden nicht gezeichnet; alle Werte stehen in der Tabelle
     const dunkel=!hell(css('--bg')||'#ffffff');
     // Im hellen Modus: Farbton behalten, Helligkeit so stauchen, dass auch die hellen Klassen lesbar sind
     const dunkler=hex=>{const h=hex.replace('#',''); let [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255);
@@ -667,8 +663,8 @@ async function vorhersageStart(){
       .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     // Legende
     const ticks=sk.k.map(x=>zahl(x,Number.isInteger(x)?0:1));
-    document.getElementById('vhLeg').innerHTML=`<div class="bar">${m.art==='temp'?'':`<span style="background:var(--bg);border:1px solid var(--fg2)"></span>`}${sk.farben.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`+
-      `<div class="ticks"><span></span>${ticks.map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'weniger'}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
+    document.getElementById('vhLeg').innerHTML=`<div class="bar">${sk.farben.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`+
+      `<div class="ticks"><span></span>${(m.art==='temp'?ticks:ticks.slice(1)).map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'ab '+ticks[0]+' '+m.e}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
     document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. Lauge-MOS mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}.`;
     // Tabelle
     const sortiert=reihen.slice().sort((a,b)=>b.v-a.v);
