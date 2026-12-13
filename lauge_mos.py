@@ -842,4 +842,129 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
                              "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
     # nur Schritte, für die es Werte gibt
     schritte = [s for s in schritte if any(v is not None for v in next(iter(s["werte"].values())))]
-    return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "stationen": stationen, "schritte": schritte}
+    return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "stationen": stationen, "schritte": schritte,
+            "stunden": prognose_stunden(stationen, schritte, zuordnung)}
+
+
+def prognose_stunden(stationen, schritte, zuordnung):
+    """Stundenverlauf je Station: Kurve des neuesten DWD-MOSMIX-Laufs, an die Lauge-MOS-Werte angepasst.
+    Temperatur: verschoben, sodass Höchst- (06–18 UTC) und Tiefstwert (18–06 UTC) den Lauge-Werten
+    entsprechen (dazwischen linear). Niederschlag je 12 h, Sonne und Wind je Tag auf die Lauge-Summen bzw.
+    -Mittel skaliert, Böen so, dass das Tagesmaximum passt. Zusätzlich die unveränderte MOSMIX-Temperatur."""
+    dateien = sorted((BASIS / "daten" / "mosmix").glob("MOSMIX_L_*.csv.gz"))
+    if not dateien or not schritte:
+        return {}
+    gesucht = {zuordnung.get(st[0]) for st in stationen} - {None}
+    roh = {}
+    with gzip.open(dateien[-1], "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            if r["station"] in gesucht:
+                roh.setdefault(r["station"], {})[r["zeit"][:13]] = r
+    start = datetime.strptime(schritte[0]["start"][:13], "%Y-%m-%dT%H")
+    ende = datetime.strptime(schritte[-1]["ende"][:13], "%Y-%m-%dT%H")
+    stunden = []
+    t = start + timedelta(hours=1)
+    while t <= ende:
+        stunden.append(t)
+        t += timedelta(hours=1)
+    n = len(stunden)
+
+    def z(x, f=float):
+        try:
+            return f(x) if x not in (None, "") else None
+        except ValueError:
+            return None
+
+    aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd")}
+    for si, st in enumerate(stationen):
+        r = roh.get(zuordnung.get(st[0]), {})
+        zeile = [r.get(h.strftime("%Y-%m-%dT%H"), {}) for h in stunden]
+        T = [None if z(x.get("TTT")) is None else z(x.get("TTT")) - 273.15 for x in zeile]
+        RR = [z(x.get("RR1c")) for x in zeile]
+        FF = [z(x.get("FF")) for x in zeile]
+        FX = [z(x.get("FX1")) for x in zeile]
+        SD = [None if z(x.get("SunD1")) is None else z(x.get("SunD1")) / 60 for x in zeile]
+        if all(v is None for v in T):
+            for k in aus:
+                aus[k].append(None)
+            continue
+        idx = {h: i for i, h in enumerate(stunden)}
+
+        def fenster(a, b):  # Stunden mit Ende in (a, b]
+            return [idx[h] for h in stunden if a < h <= b]
+
+        # Temperatur: Anker an Extremstunden
+        anker = []
+        for s in schritte:
+            a = datetime.strptime(s["start"][:13], "%Y-%m-%dT%H")
+            w = s["werte"].get("tmax" if s["art"] == "tag" else "tmin", [None] * len(stationen))[si]
+            ii = [i for i in fenster(a - timedelta(hours=1), a + timedelta(hours=12)) if T[i] is not None]
+            if w is None or not ii:
+                continue
+            i0 = (max if s["art"] == "tag" else min)(ii, key=lambda i: T[i])
+            anker.append((i0, w - T[i0]))
+        anker.sort()
+        T2 = []
+        for i, v in enumerate(T):
+            if v is None or not anker:
+                T2.append(v)
+                continue
+            if i <= anker[0][0]:
+                d = anker[0][1]
+            elif i >= anker[-1][0]:
+                d = anker[-1][1]
+            else:
+                for (i1, d1), (i2, d2) in zip(anker, anker[1:]):
+                    if i1 <= i <= i2:
+                        d = d1 + (d2 - d1) * (i - i1) / max(i2 - i1, 1)
+                        break
+            T2.append(v + d)
+        # Niederschlag je 12-h-Schritt
+        RR2 = list(RR)
+        for s in schritte:
+            a = datetime.strptime(s["start"][:13], "%Y-%m-%dT%H")
+            w = s["werte"].get("rr", [None] * len(stationen))[si]
+            ii = [i for i in fenster(a, a + timedelta(hours=12)) if RR[i] is not None]
+            if w is None:
+                continue
+            if not ii:  # MOSMIX ohne Stundenwerte: Lauge-Menge gleichmäßig verteilen
+                ii = fenster(a, a + timedelta(hours=12))
+                for i in ii:
+                    RR2[i] = w / len(ii)
+                continue
+            summe = sum(RR[i] for i in ii)
+            for i in ii:
+                RR2[i] = RR[i] * w / summe if summe > 0 else w / len(ii)
+        # Sonne, Wind, Böe je Tag (Werte stehen im Tag-Schritt, gelten 00–24 UTC)
+        SD2, FF2, FX2 = list(SD), list(FF), list(FX)
+        for s in schritte:
+            if s["art"] != "tag":
+                continue
+            tag0 = datetime.strptime(s["datum"], "%Y-%m-%d")
+            ii = fenster(tag0, tag0 + timedelta(days=1))
+            for werte, neu, k, art in ((SD, SD2, "sd", "summe"), (FF, FF2, "ff", "mittel"), (FX, FX2, "fx", "max")):
+                w = s["werte"].get(k, [None] * len(stationen))[si]
+                jj = [i for i in ii if werte[i] is not None]
+                if w is None or not jj:
+                    continue
+                if art == "summe":
+                    basis = sum(werte[i] for i in jj)
+                    ziel = w * 60
+                elif art == "mittel":
+                    basis = sum(werte[i] for i in jj) / len(jj)
+                    ziel = w
+                else:
+                    basis = max(werte[i] for i in jj)
+                    ziel = w
+                for i in jj:
+                    neu[i] = werte[i] * ziel / basis if basis > 0 else werte[i]
+                    if k == "sd":
+                        neu[i] = min(neu[i], 60.0)
+        rund = lambda xs: [None if v is None else round(v, 1) for v in xs]  # noqa: E731
+        aus["t"].append(rund(T2))
+        aus["tm"].append(rund(T))
+        aus["rr"].append(rund(RR2))
+        aus["ff"].append(rund(FF2))
+        aus["fx"].append(rund(FX2))
+        aus["sd"].append([None if v is None else round(v) for v in SD2])
+    return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": dateien[-1].name[9:19], **aus}
