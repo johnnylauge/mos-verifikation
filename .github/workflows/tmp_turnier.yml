@@ -1,0 +1,29 @@
+name: tmp-turnier
+on:
+  push:
+    branches: [claude/project-thread-u56cgw]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          TURNIER_TEST=1 python turnier.py
+          ls -la daten/turnier daten/turnier/cache daten/turnier/mosmix
+          python - <<'PY'
+          import json,glob,gzip
+          t=json.load(open(sorted(glob.glob("daten/turnier/tipp_*.json"))[-1]))
+          print(json.dumps(t["stationen"]))
+          for sid,d in t["details"].items():
+              for tag,w in d.items():
+                  for g,x in w.items():
+                      print(sid,tag,g,round(x["wert"],2),x["modelle"],x["gewichte"])
+          m=json.load(gzip.open("daten/turnier/cache/messungen.json.gz","rt"))
+          for sid,v in m.items():
+              h=sorted(v["h"]); z=sorted(v["z"])
+              print(sid,"h",len(h),h[:1],h[-3:],[v["h"][k] for k in h[-2:]])
+              print(sid,"z",len(z),z[:1],z[-2:],[v["z"][k] for k in z[-2:]])
+          PY
