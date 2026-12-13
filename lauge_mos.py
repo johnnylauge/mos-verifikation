@@ -561,6 +561,21 @@ def lerne_pop(X, y):
     return mod
 
 
+# Bremse für Tmax/Tmin/Tmit (Johnny, 13.12.): die Lernstufe darf vom Modellmittel (Stufe 1) nur um
+# a + b * Streuung der Modelle abweichen. Rückwärtstest 1.10.–11.12. mit 0,75/0,75: Tmin-MAE 1,359 -> 1,349 K,
+# Fehler über 3 K 8,3 % -> 7,9 %, Tmax unverändert. LAUGE_BREMSE=aus schaltet sie ab, "a,b" setzt andere Werte.
+_B = os.environ.get("LAUGE_BREMSE", "0.75,0.75")
+BREMSE = tuple(float(x) for x in _B.split(",")) if _B and _B != "aus" else None
+
+
+def bremsen(gi, p, S, streu):
+    if BREMSE is None or GROESSEN[gi] not in ("tmax", "tmin", "tmit"):
+        return p
+    a, b = BREMSE
+    lim = a + b * np.nan_to_num(streu, nan=0.0)
+    return S + np.clip(p - S, -lim, lim)
+
+
 def begrenzen(gi, x):
     if GROESSEN[gi] in ("rr", "fx", "ff", "sd"):
         x = np.maximum(x, 0.0)
@@ -807,7 +822,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                     ok = np.isfinite(p)
                     if ok.any():
                         p[ok] = SS[gi, ok] + mod.predict(fx(XX[gi])[ok])
-                    pv[var + name] = begrenzen(gi, p)
+                    pv[var + name] = begrenzen(gi, bremsen(gi, p, SS[gi], STREU_all[t_i][gi]))
                 PV[var][t_i, gi] = pv[var]
             # Auswahl: Variante mit kleinerem MAE in den letzten 30 Tagen (Messungen bis D-2)
             wahl = "ohne"

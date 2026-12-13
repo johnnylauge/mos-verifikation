@@ -71,6 +71,10 @@ Der Lauf schreibt dazu Prüfzahlen ins Log und in `info.json` (`stroemung_check`
 
 Die verifizierte Lauge-Prognose bleibt bei festen Eingängen (DWD-MOSMIX 09 UTC, ICON 06 UTC, Open-Meteo einmal am Tag), damit der Vergleich mit den anderen Modellen fair bleibt. Zusätzlich rechnet Lauge-MOS viermal am Tag (Termine 00, 06, 12, 18 UTC; der 06-UTC-Termin ab 08 UTC) eine aktualisierte Prognose mit dem neuesten DWD-Lauf aus MOSMIX_S (stündlich gerechnet, etwa 45 Minuten nach der vollen Stunde auf opendata; weniger Elemente als MOSMIX_L, nur als Gesamtdatei aller Stationen, `MOS_PRODUKT=S` in `sammle_mosmix.py`) und den neuesten Läufen von ECMWF IFS, AIFS, GFS und UKMO. Sie erscheint auf der Vorhersageseite (Karte, Tabelle) und liegt in `daten/lauge/aktuell/tag1–3.csv.gz`. ICON bleibt aus Kontingentgründen beim 06-UTC-Lauf. Open-Meteo: etwa 1050 Einheiten je Update; der 06-UTC-Abruf ersetzt den bisherigen täglichen Abruf.
 
+## Bremse für die Temperatur
+
+Bei Tmax, Tmin und Tagesmittel darf die Lernstufe höchstens 0,75 K + 0,75 × Modellstreuung vom bias-korrigierten Modellmittel abweichen. Sind sich die Modelle einig, bleibt Lauge-MOS also nah an ihnen. Rückwärtstest 1.10.–11.12.: Tmin-MAE 1,359 → 1,349 K, Fehler über 3 K von 8,3 % auf 7,9 %. Abschalten mit `LAUGE_BREMSE=aus`.
+
 ## Unsicherheit (Modellstreuung)
 
 Lauge-MOS speichert je Station die gewichtete Streuung der bias-korrigierten Modelle um ihr Mittel (`streu_tmax`, `streu_tmin`). Die Vorhersagekarte zeigt sie als Größe „Unsicherheit: Streuung der Modelle“ in K: Wo die Zahl hoch ist, liegen die Modelle auseinander und ein genauerer Blick auf Lage und Modellleistung lohnt sich. Eine zusätzliche Kurzbilanz der letzten Tage (`LAUGE_KURZ=1`) ist eingebaut, aber aus, weil sie im Test Oktober bis Dezember nicht geholfen hat.
