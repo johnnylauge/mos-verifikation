@@ -547,7 +547,10 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     (site / "vorhersage.html").write_text(vorlage.replace("/*BL*/null", bl).replace("/*SEITE*/'verifikation'", "'vorhersage'"),
                                           encoding="utf-8")
     if VORHERSAGE:
+        stunden = VORHERSAGE.pop("stunden", None)
         (site / "d" / "vorhersage.json").write_text(json.dumps(VORHERSAGE, **kompakt), encoding="utf-8")
+        if stunden:  # Stundenverlauf je Station, lädt die Seite erst beim ersten Darüberfahren
+            (site / "d" / "stunden.json").write_text(json.dumps(stunden, **kompakt), encoding="utf-8")
     (site / ".nojekyll").write_text("")
     groesse = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
     print(f"Webseite in _site/ ({groesse / 1e6:.1f} MB)")
