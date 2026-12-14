@@ -519,7 +519,8 @@ def main():
         # Register: laufende Eingriffe (abgelaufene und beendete fallen raus) und offene Vorschläge
         VORHERSAGE["eingriffe_aktiv"] = [
             {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "wolken",
-                                   "hoehe_min", "hoehe_max", "begruendung", "mittel_vorher", "mittel_nachher", "einheit")}
+                                   "hoehe_min", "hoehe_max", "begruendung", "mittel_vorher", "mittel_nachher", "einheit",
+                                   "kurve", "bereiche")}
             for e in (json.loads(lauge_mos.EINGRIFFE.read_text(encoding="utf-8")) if lauge_mos.EINGRIFFE.exists() else [])
             if isinstance(e, dict) and not e.get("vorschlag") and not e.get("aufgehoben")
             and str(e.get("bis") or e.get("von") or "") >= heute_iso]
