@@ -106,6 +106,8 @@ jobs:
           restore-keys: stunden-
       - name: Verifikation, Lauge-MOS und Karte
         if: steps.pruefen.outputs.los == '1'
+        env:
+          EINGRIFF_PASSWORT: ${{ secrets.EINGRIFF_PASSWORT }}   # nur als Hash auf der Seite (Eingriffskarte)
         run: |
           python verifiziere.py || echo "Verifikation fehlgeschlagen, Sammlung wird trotzdem gespeichert"
           date -u +%Y-%m-%dT%H:%MZ > daten/stand_verifikation.txt

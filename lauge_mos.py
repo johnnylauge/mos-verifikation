@@ -474,6 +474,8 @@ def lies_eingriffe():
     modelle = {m.lower(): m for m in EIN}
     modelle["dwd-mosmix"] = "MOSMIX"
     for e in roh if isinstance(roh, list) else []:
+        if not isinstance(e, dict) or e.get("vorschlag") or e.get("aufgehoben"):
+            continue    # Entscheidungen über Vorschläge und beendete Eingriffe
         try:
             von = _tag(e["von"])
             bis = _tag(e.get("bis") or e["von"])
@@ -522,6 +524,20 @@ def gebietslage(st_roh, sel):
     dd = (math.degrees(math.atan2(-u, -v_)) + 360) % 360   # Herkunftsrichtung
     return {"dd": round(dd), "ff": round(float(math.hypot(u, v_)), 1),
             "wolken": None if not np.isfinite(wolken) else round(float(wolken), 2)}
+
+
+# Gelernte Übertragungen: erst nach Johnnys OK wirksam ("ok") oder sofort ("sofort"), siehe Register der Seite
+VORSCHLAG_MODUS = os.environ.get("LAUGE_VORSCHLAG", "ok")
+
+
+def lies_entscheidungen():
+    """{(vorschlag_id, tag_iso): "angenommen"|"verworfen"} aus eingriffe.json."""
+    try:
+        roh = json.loads(EINGRIFFE.read_text(encoding="utf-8")) if EINGRIFFE.exists() else []
+    except ValueError:
+        return {}
+    return {(e["vorschlag"], e.get("tag", "")): e.get("entscheidung", "")
+            for e in roh if isinstance(e, dict) and e.get("vorschlag")}
 
 
 def lies_lernbeispiele():
@@ -878,6 +894,11 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     hinweise = lies_hinweise()
     eingriffe = lies_eingriffe()
     lernbsp = lies_lernbeispiele()
+    entscheidungen = lies_entscheidungen()
+    try:
+        eingriffe_roh = json.loads(EINGRIFFE.read_text(encoding="utf-8")) if EINGRIFFE.exists() else []
+    except ValueError:
+        eingriffe_roh = []
     try:
         import sammle_stroemung
         strom = sammle_stroemung.fuer_stationen([[cdc[c]["lat"], cdc[c]["lon"]] for c in ids])
@@ -907,7 +928,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     ergebnis = {}
     update = {}     # nur bei aktuell=True: neu gerechnete, noch nicht begonnene Tage
     cache = {}
-    info = {"wetterlage_genutzt": {}, "stroemung_genutzt": {}}
+    info = {"wetterlage_genutzt": {}, "stroemung_genutzt": {}, "vorschlaege": {}}
     check = []     # (Größe, Sektor, Fehler der Stufe 1) für die Prüfung von Johnnys Regel
     check_reg = []  # wie check, zusätzlich je Region
     REGIONEN_MASKE = {r: np.array([r in regionen(cdc[c]) for c in ids]) for r in REGION_NAMEN}
@@ -982,7 +1003,20 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         NWh = NW[t_i].copy()            # Wolken mit Johnnys Eingriffen
         sd_faktor = np.ones(len(ids))   # Sonne direkt nach dem freien Himmel am Tag
         wolk_sel = np.zeros(len(ids), bool)
-        for e in eingriffe + gelernte_eingriffe(lernbsp, tag, st_roh, ids):
+        gelernt = []
+        for e in gelernte_eingriffe(lernbsp, tag, st_roh, ids):
+            ent = entscheidungen.get((e["id"], ds))
+            if ent == "verworfen":
+                continue
+            if ent == "angenommen" or VORSCHLAG_MODUS == "sofort":
+                gelernt.append(e)
+            elif tag >= heute:   # nur kommende Tage als Vorschlag zeigen
+                vb = next((x for x in eingriffe_roh if x.get("id") == e["gelernt_aus"]), {})
+                info["vorschlaege"][f"{e['id']}|{ds}"] = {
+                    "id": e["id"], "tag": ds, "art": e["art"], "wert": e["wert"], "modell": e["modell"],
+                    "groessen": e["groessen"], "begruendung": e["begruendung"], "gelernt_aus": e["gelernt_aus"],
+                    "stationen": len(e["stationen"]), "polygon": vb.get("polygon")}
+        for e in eingriffe + gelernt:
             if not e["von"] <= tag <= e["bis"]:
                 continue
             sel = (np.array([c in e["stationen"] for c in ids]) if "stationen" in e else
@@ -1269,7 +1303,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         hw = {**alt.get("hinweise", {}), **info.get("hinweise", {})}
         hg = {**alt.get("hinweis_groessen", {}), **info.get("hinweis_groessen", {})}
         eg = {**alt.get("eingriffe", {}), **info.get("eingriffe", {})}
-        info = {**alt, **info, "hinweise": hw, "hinweis_groessen": hg, "eingriffe": eg}
+        info = {**alt, **info, "hinweise": hw, "hinweis_groessen": hg, "eingriffe": eg,
+                "vorschlaege": {k: x for k, x in info.get("vorschlaege", {}).items() if x["tag"] >= heute.isoformat()}}
         # Der Strömungs-Check vom großen Nachrechnen bleibt stehen, bis ein späterer mehr Tage umfasst
         n_ = lambda c: sum(x["n"] for d in (c or {}).values() for x in d.values())  # noqa: E731
         if n_(alt.get("stroemung_check")) > n_(info.get("stroemung_check")):

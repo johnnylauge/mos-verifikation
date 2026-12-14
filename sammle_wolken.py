@@ -84,10 +84,12 @@ def main():
     if stand == heute.isoformat():
         print("Wolken heute schon geladen.")
         return 0
-    erster = heute - timedelta(days=RUECKWAERTS if len(daten) < 30 else 5)
     letzter = heute - timedelta(days=1)
     n = 0
     for i, L in enumerate((1, 2, 3)):
+        # je Vorlauf: 90 Tage nachladen, solange er noch lückenhaft ist (z. B. Kontingent am ersten Tag)
+        vorhanden = sum(1 for k, x in daten.items() if k < heute.isoformat() and len(x.get(str(L), {})) == len(MODELLE))
+        erster = heute - timedelta(days=RUECKWAERTS if vorhanden < 60 else 5)
         if i:
             time.sleep(65)
         hourly = ",".join(f"{x}_previous_day{L}" for x in VARS)

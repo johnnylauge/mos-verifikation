@@ -122,3 +122,14 @@ Météo-France AROME France über Open-Meteo, nur Vorlauf 1 (Johnnys Wunsch: ein
 Previous Runs nach daten/openmeteo/meteofrance_arome_france/, beim ersten Mal 90 Tage in Etappen;
 Vorhersage für morgen einmal am Tag ab 08 UTC nach daten/lauge/eingang/JJJJ-MM-TT_arome.csv.gz.
 ~530 Einheiten am Tag. Nicht in den Updates (Kontingent) und nicht im Analysetext.
+
+## Register und Passwort (Eingriffskarte)
+Register (aufklappbar): laufende Eingriffe (ändern, beenden) und Vorschläge (annehmen, verwerfen); Abgelaufenes fällt raus.
+Gelernte Übertragungen wirken nur nach Johnnys OK (`LAUGE_VORSCHLAG=ok`, Alternative `sofort`). Entscheidungen
+stehen in eingriffe.json als `{"vorschlag", "tag", "entscheidung"}`, beendete Eingriffe tragen `"aufgehoben"`.
+Passwort: GitHub-Secret `EINGRIFF_PASSWORT`; auf der Seite steht nur ein PBKDF2-Hash (300 000 Runden),
+geprüft im Browser. Ohne Secret ist das Werkzeug offen. Wirksam werden Eingriffe ohnehin nur über Issues des Eigentümers.
+
+## Tagesbilanz
+verifiziere.py schreibt daten/lauge/tagesbilanz.json: je Tag (14 Tage), Größe und Region MAE/Bias aller Modelle
+(Vorlauf 1) und die 12 größten Lauge-Fehler mit MOSMIX zum Vergleich.
