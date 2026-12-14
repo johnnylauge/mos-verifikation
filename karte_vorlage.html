@@ -137,6 +137,9 @@ details.mehr{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
 #egKurve .ber.aktiv{fill-opacity:.22}
 #egKurve .wahl{fill:var(--c4);fill-opacity:.18}
 #egKurve .zeiger{stroke:var(--fg);stroke-width:1;opacity:.5}
+#egKurve .pt{fill:var(--bg);stroke:var(--c1);stroke-width:1.2;cursor:pointer}
+#egKurve .pt.eb{fill:var(--c1)}
+#egKurve .pt.pa{fill:var(--c4);stroke:var(--c4);r:5}
 #eg .egform{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
 #eg input[type=number]{font:inherit;width:80px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
 #eg textarea{font:inherit;width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
@@ -315,7 +318,7 @@ th,td{padding:5px 4px}
       <div id="egKurveBox" style="display:none;margin-top:10px">
         <svg id="egKurve" viewBox="0 0 640 250" role="img" aria-label="Temperaturkurve der Fläche zum Hoch- und Runterziehen"></svg>
         <div class="regelzeile"><span id="egKurveInfo"></span></div>
-        <div class="note" id="egKurveHilfe">Waagerecht ziehen markiert Stunden, auch innerhalb eines vorhandenen Bereichs (die Änderungen addieren sich). Senkrecht ziehen verschiebt den gewählten Bereich, sonst den kürzesten unter dem Zeiger; ein Klick wählt einen Bereich aus. Die Ränder laufen über 3 Stunden weich aus. Die Kurve beginnt um 01 Uhr (00 UTC) des nächsten Tages, weil die Prognose für den laufenden Tag schon am Vorabend festgeschrieben wird. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
+        <div class="note" id="egKurveHilfe">Jede Stunde hat einen Punkt: Punkt 1 und dann Punkt 2 anklicken wählt den Abschnitt dazwischen, einen einzelnen Punkt hoch- oder runterziehen ändert nur diese Stunde. Waagerecht ziehen markiert ebenfalls Stunden, auch innerhalb eines vorhandenen Bereichs (die Änderungen addieren sich). Senkrecht ziehen verschiebt den gewählten Bereich, sonst den kürzesten unter dem Zeiger; ein Klick wählt einen Bereich aus. Die Ränder laufen über 3 Stunden weich aus. Die Kurve beginnt um 01 Uhr (00 UTC) des nächsten Tages, weil die Prognose für den laufenden Tag schon am Vorabend festgeschrieben wird. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
         <div class="egknoepfe"><button class="nav" id="egKurveZurueck">Gewählten Bereich entfernen</button><button class="nav" id="egKurveLeer">Alle Bereiche löschen</button></div>
       </div>
       <div id="egRegler">
@@ -1068,6 +1071,7 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
       b.classList.toggle('an',gewaehlt.has(t.datum)); b.onclick=()=>{ gewaehlt.has(t.datum)&&gewaehlt.size>1?gewaehlt.delete(t.datum):gewaehlt.add(t.datum); fuelleTage(); rechne(); };
       tagBox.appendChild(b); }); }
   // ---- Temperaturkurve: Stundenverlauf je Station (d/stunden.json), Mittel der Auswahl, Bereiche ziehen
+  let einzel={}, punktA=null;   // einzeln gezogene Stunden (ohne Auslaufen) und erster angeklickter Punkt
   let HK=null, bereiche=[], aktivB=-1, wahl=null, ziehe=null, zeigeH=null;
   const STD=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'numeric',hourCycle:'h23'});
   const RAND=3, kv=document.getElementById('egKurve'), kInfo=document.getElementById('egKurveInfo');
@@ -1081,6 +1085,7 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   function deltaH(){ const n=HK?HK.n:0, d=new Array(n).fill(0);
     bereiche.forEach(b=>{ for(let i=Math.max(0,b.a-RAND);i<=Math.min(n-1,b.b+RAND);i++){
       const ab=i<b.a?b.a-i:i>b.b?i-b.b:0; d[i]+=b.d*(ab===0?1:0.5*(1+Math.cos(Math.PI*ab/(RAND+1)))); } });
+    for(const i in einzel) if(+i<n) d[+i]+=einzel[i];
     return d; }
   function mittelKurve(sel){ if(!HK) return null; const n=HK.n, m=new Array(n).fill(null);
     for(let i=0;i<n;i++){ let su=0,k=0; sel.forEach((x,j)=>{ const v=x&&HK.t[j]?HK.t[j][i]:null; if(v!=null){ su+=v; k++; } }); if(k) m[i]=su/k; }
@@ -1109,9 +1114,15 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     const pfad=f=>{ let p='', an=false; for(let i=i0;i<n;i++){ const v=f(i); if(v==null){ an=false; continue; } p+=(an?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1); an=true; } return p; };
     el('path',{d:pfad(i=>m[i]),class:'alt'});
     el('path',{d:pfad(i=>m[i]==null?null:m[i]+d[i]),class:'neu'});
+    // Ein Punkt je Stunde: anklicken (Punkt 1, Punkt 2) wählt einen Abschnitt, einzeln ziehen verschiebt nur diese Stunde
+    kv._m=m; kv._d=d;
+    for(let i=i0;i<n;i++) if(m[i]!=null) el('circle',{cx:X(i).toFixed(1),cy:Y(m[i]+d[i]).toFixed(1),r:2.6,
+      class:'pt'+(einzel[i]?' eb':'')+(punktA===i?' pa':'')});
     if(zeigeH!=null&&zeigeH>=i0&&zeigeH<n) el('line',{x1:X(zeigeH),x2:X(zeigeH),y1:T,y2:H_-B,class:'zeiger'});
     const h=zeigeH!=null&&zeigeH>=i0?zeigeH:null;
     kInfo.innerHTML=(h!=null&&m[h]!=null?`<b>${hTxt(h)}</b>: ${zahl(m[h],1)} °C`+(Math.abs(d[h])>=0.05?` → <b>${zahl(m[h]+d[h],1)} °C</b>`:'')+' · ':'')+
+      (punktA!=null?`<b>Punkt 1: ${hTxt(punktA)}</b>, jetzt Punkt 2 anklicken · `:'')+
+      (Object.keys(einzel).length?`${Object.keys(einzel).length} einzeln gezogene Stunde${Object.keys(einzel).length>1?'n':''} · `:'')+
       (bereiche.length?bereiche.map((b,k)=>`<span data-b="${k}" style="cursor:pointer;${k===aktivB?'font-weight:700;color:var(--fg)':''}">${hTxt(b.a)} bis ${hTxt(b.b)} ${b.d>0?'+':b.d<0?'−':'±'}${zahl(Math.abs(b.d),1)} K</span>`).join(' · ')+(bereiche.length>1?' · <b>zusammen bis '+(Math.max(...d)>0.05?'+'+zahl(Math.max(...d),1):'')+(Math.min(...d)<-0.05?' −'+zahl(-Math.min(...d),1):'')+' K</b>':''):'Noch keine Stunden markiert.'); }
   function kurvePunkt(ev){ const r=kv.getBoundingClientRect(), mp=kv._map; if(!mp) return null;
     const x=(ev.clientX-r.left)/r.width*mp.W, y=(ev.clientY-r.top)/r.height*mp.H_;
@@ -1122,25 +1133,34 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   let start=null;
   const unter=i=>{ if(aktivB>=0&&bereiche[aktivB]&&i>=bereiche[aktivB].a&&i<=bereiche[aktivB].b) return aktivB;
     let k=-1; bereiche.forEach((b,j)=>{ if(i>=b.a&&i<=b.b&&(k<0||b.b-b.a<bereiche[k].b-bereiche[k].a)) k=j; }); return k; };
+  const amPunkt=(ev,p)=>{ const mp=kv._map, m=kv._m, d=kv._d; if(!mp||!m||m[p.i]==null) return false;
+    const r=kv.getBoundingClientRect(), y=(ev.clientY-r.top)/r.height*mp.H_; return Math.abs(mp.Y(m[p.i]+d[p.i])-y)<10; };
   kv.addEventListener('pointerdown',ev=>{ const p=kurvePunkt(ev); if(!p) return; kv.setPointerCapture(ev.pointerId);
-    start={x:ev.clientX,y:ev.clientY,p}; });
+    start={x:ev.clientX,y:ev.clientY,p,punkt:amPunkt(ev,p)}; });
   kv.addEventListener('pointermove',ev=>{ const p=kurvePunkt(ev); if(!p) return; zeigeH=p.i;
     if(start&&!ziehe&&!wahl){ const dx=Math.abs(ev.clientX-start.x), dy=Math.abs(ev.clientY-start.y);
       if(dx>6&&dx>=dy){ wahl={a:start.p.i,b:p.i}; }
-      else if(dy>6){ const k=unter(start.p.i); if(k>=0){ aktivB=k; ziehe={k,v0:start.p.v,d0:bereiche[k].d}; } } }
-    if(ziehe){ bereiche[ziehe.k].d=Math.round((ziehe.d0+p.v-ziehe.v0)*10)/10; }
+      else if(dy>6){ const i=start.p.i, ak=aktivB>=0&&bereiche[aktivB]&&i>=bereiche[aktivB].a&&i<=bereiche[aktivB].b;
+        if(start.punkt&&!ak){ ziehe={e:i,v0:start.p.v,d0:einzel[i]||0}; }
+        else { const k=unter(i); if(k>=0){ aktivB=k; ziehe={k,v0:start.p.v,d0:bereiche[k].d}; } } } }
+    if(ziehe&&ziehe.e!=null){ const x=Math.round((ziehe.d0+p.v-ziehe.v0)*10)/10; if(x) einzel[ziehe.e]=x; else delete einzel[ziehe.e]; }
+    else if(ziehe){ bereiche[ziehe.k].d=Math.round((ziehe.d0+p.v-ziehe.v0)*10)/10; }
     else if(wahl){ wahl.b=p.i; }
     rechne(false); });
   const loslassen=()=>{
     if(wahl){ const a=Math.min(wahl.a,wahl.b), b=Math.max(wahl.a,wahl.b);
       if(b>a){ bereiche.push({a,b,d:0}); aktivB=bereiche.length-1; } wahl=null; }
-    else if(start&&!ziehe){ const k=unter(start.p.i); aktivB=k; }   // Klick wählt einen Bereich
+    else if(start&&!ziehe&&start.punkt){   // Klick auf Stundenpunkte: Punkt 1, dann Punkt 2 ergibt einen Abschnitt
+      const i=start.p.i;
+      if(punktA==null) punktA=i;
+      else { const a=Math.min(punktA,i), b=Math.max(punktA,i); bereiche.push({a,b,d:0}); aktivB=bereiche.length-1; punktA=null; } }
+    else if(start&&!ziehe){ const k=unter(start.p.i); aktivB=k; punktA=null; }   // Klick daneben wählt einen Bereich
     ziehe=null; start=null; rechne(false); };
   kv.addEventListener('pointerup',loslassen); kv.addEventListener('pointercancel',loslassen);
   kv.addEventListener('pointerleave',()=>{ if(!ziehe&&!wahl){ zeigeH=null; rechne(false); } });
   document.getElementById('egKurveZurueck').onclick=()=>{ if(aktivB>=0) bereiche.splice(aktivB,1); else bereiche.pop(); aktivB=bereiche.length-1; rechne(false); };
   kInfo.addEventListener('click',ev=>{ const t=ev.target.closest('[data-b]'); if(!t) return; aktivB=+t.dataset.b; rechne(false); });
-  document.getElementById('egKurveLeer').onclick=()=>{ bereiche=[]; aktivB=-1; rechne(false); };
+  document.getElementById('egKurveLeer').onclick=()=>{ bereiche=[]; einzel={}; punktA=null; aktivB=-1; rechne(false); };
   // ---- Werte an den Stationen (wie auf der Vorhersagekarte), statt nur Punkte
   const gLab=document.createElementNS(NS,'g'); svg.insertBefore(gLab,gPoly);
   // Temperatur in denselben 5-Grad-Farben wie die Vorhersagekarte (für Schrift etwas abgedunkelt bzw. aufgehellt)
@@ -1200,7 +1220,7 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     document.getElementById('egTiles').innerHTML=[['Stationen in der Fläche',zu?String(nSt):'–'],...(km?[]:[[wk?'Mittel der Modelle':'Mittel Lauge-MOS (rein)',mittel==null?'–':zahl(mittel,d)+' '+e]]),
       ...(km?[['Bereiche',String(bereiche.length)]]:[['Dein Wert',ziehen&&mittel!=null?zahl(neu,d)+' '+e:'–'],['Tage',String(ts.length)]])]
       .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-    const ok=zu&&nSt>0&&beg.value.trim().length>2&&(km?bereiche.some(b=>b.d!==0):ziehen?delta!==0:true);
+    const ok=zu&&nSt>0&&beg.value.trim().length>2&&(km?(bereiche.some(b=>b.d!==0)||Object.keys(einzel).length>0):ziehen?delta!==0:true);
     bSend.disabled=bKopie.disabled=!ok;
     if(!bearbeite) note.textContent=doppelt?`Achtung: ${doppelt} Station${doppelt>1?'en stecken':' steckt'} schon in einem anderen laufenden Eingriff für dieselbe Größe und dieselben Tage, die Änderungen addieren sich dort.`:
       '„Abschicken“ öffnet auf GitHub ein fertig ausgefülltes Issue, dort nur noch auf „Create“ klicken. Danach rechnet das Lauge-MOS in wenigen Minuten neu.';
@@ -1214,14 +1234,15 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
       const dH=deltaH().map(v=>Math.round(v*10)/10), nz=dH.map((v,i)=>v!==0?i:-1).filter(i=>i>=0), a=nz[0], b=nz[nz.length-1];
       x.art='kurve'; x.groessen=['tmax','tmin','tmit']; x.kurve={start:hIso(a),delta:dH.slice(a,b+1)}; x.einheit='K';
       x.von=hIso(a).slice(0,10); x.bis=hIso(b).slice(0,10);
-      x.bereiche=bereiche.filter(q=>q.d!==0).map(q=>({von:hIso(q.a),bis:hIso(q.b),d:q.d})); }
+      x.bereiche=bereiche.filter(q=>q.d!==0).map(q=>({von:hIso(q.a),bis:hIso(q.b),d:q.d}));
+      if(Object.keys(einzel).length) x.einzel=Object.fromEntries(Object.entries(einzel).map(([i,v])=>[hIso(+i),v])); }
     else if(wk){ const k=selSchicht.value+'_'+selZeit.value, neu=Math.round(+regler.value);
       x.wolken={[k]:neu}; x.groessen=['tmax','tmin','tmit','sd']; x.mittel_vorher=Math.round(mittel); x.mittel_nachher=neu; x.einheit='%'; }
     else if(ziehen){ x.wert=+(delta*EG[g].f).toFixed(2); x.mittel_vorher=+mittel.toFixed(2); x.mittel_nachher=+(mittel+delta).toFixed(2); x.einheit=e; }
     else x.modell=selMod.value;
     if(hmin.value!=='') x.hoehe_min=+hmin.value; if(hmax.value!=='') x.hoehe_max=+hmax.value;
     const SCH={nl:'tiefe Wolken',nmh:'mittelhohe/hohe Wolken'};
-    const was=x.art==='kurve'?'Temperaturkurve '+bereiche.filter(q=>q.d!==0).map(q=>`${hTxt(q.a)} bis ${hTxt(q.b)} ${q.d>0?'+':'−'}${zahl(Math.abs(q.d),1)} K`).join(', '):wk?`${SCH[selSchicht.value]} ${selZeit.value==='nacht'?'nachts':'tagsüber'} ${Math.round(mittel)} → ${Math.round(+regler.value)} %`:ziehen?`${G[g]?.kurz||g} ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`:`${g==='temp'?'Temperatur':G[g]?.kurz||g} ${selMod.value} ${selArt.value}`;
+    const was=x.art==='kurve'?'Temperaturkurve '+[...bereiche.filter(q=>q.d!==0).map(q=>`${hTxt(q.a)} bis ${hTxt(q.b)} ${q.d>0?'+':'−'}${zahl(Math.abs(q.d),1)} K`),...(Object.keys(einzel).length?[Object.keys(einzel).length+(Object.keys(einzel).length>1?' einzelne Stunden':' einzelne Stunde')]:[])].join(', '):wk?`${SCH[selSchicht.value]} ${selZeit.value==='nacht'?'nachts':'tagsüber'} ${Math.round(mittel)} → ${Math.round(+regler.value)} %`:ziehen?`${G[g]?.kurz||g} ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`:`${g==='temp'?'Temperatur':G[g]?.kurz||g} ${selMod.value} ${selArt.value}`;
     if(bearbeite){ x.aktion='aendern'; x.id=bearbeite; }
     const titel=`Eingriff${bearbeite?' ändern ('+bearbeite+')':''}: ${was}${x.art==='kurve'?'':', '+(tageS.length>1?tageS[0]+' bis '+tageS[tageS.length-1]:tageS[0])} (${nSt} Stationen)`;
     return {x,titel}; }
@@ -1268,7 +1289,8 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   function laden(e){
     bearbeite=e.id; poly=(e.polygon||[]).map(([a,b])=>px(a,b)); zu=poly.length>=3; maus=null; bFertig.disabled=true; zeichnePoly();
     selArt.value=e.art==='kurve'?'verschieben':e.art;
-    if(e.art==='kurve'){ selG.value='temp'; bereiche=HK?(e.bereiche||[]).map(q=>({a:hIdx(q.von),b:hIdx(q.bis),d:q.d})).filter(q=>q.b>=0):[]; aktivB=bereiche.length-1; }
+    if(e.art==='kurve'){ selG.value='temp'; bereiche=HK?(e.bereiche||[]).map(q=>({a:hIdx(q.von),b:hIdx(q.bis),d:q.d})).filter(q=>q.b>=0):[]; aktivB=bereiche.length-1;
+      einzel={}; if(HK) Object.entries(e.einzel||{}).forEach(([iso,v])=>{ const i=hIdx(iso); if(i>=0) einzel[i]=v; }); punktA=null; }
     else if(e.art==='wolken'){ const k=Object.keys(e.wolken||{})[0]||'nl_nacht'; selSchicht.value=k.split('_')[0]; selZeit.value=k.split('_')[1]; }
     else if((e.groessen||[])[0]) selG.value=['tmax','tmin','tmit'].includes(e.groessen[0])?'temp':e.groessen[0];
     if(e.modell) selMod.value=e.modell;

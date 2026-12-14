@@ -37,7 +37,7 @@ def main():
             meldung = f"Vorschlag {e['vorschlag']} für {e['tag']} {'angenommen' if aktion == 'annehmen' else 'verworfen'}."
         schreibe(alle)
         return ausgabe(meldung)
-    erlaubt = {"von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung", "hoehe_min", "hoehe_max", "wolken", "mittel_vorher", "mittel_nachher", "einheit", "kurve", "bereiche"}
+    erlaubt = {"von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung", "hoehe_min", "hoehe_max", "wolken", "mittel_vorher", "mittel_nachher", "einheit", "kurve", "bereiche", "einzel"}
     alt_id = e.get("id") if aktion == "aendern" else None
     e = {k: v for k, v in e.items() if k in erlaubt}
     e["id"] = alt_id or f"{e.get('von', date.today().isoformat())}-{nummer}"
