@@ -427,9 +427,38 @@ def inversion_merkmale(gi, C, S, st, nied):
 
 
 # ---------------------------------------------------------------- Hinweise
+LAENDER = {"Baden-Württemberg": "BW", "Bayern": "BY", "Berlin": "BE", "Brandenburg": "BB", "Bremen": "HB",
+           "Hamburg": "HH", "Hessen": "HE", "Mecklenburg-Vorpommern": "MV", "Niedersachsen": "NI",
+           "Nordrhein-Westfalen": "NW", "Rheinland-Pfalz": "RP", "Saarland": "SL", "Sachsen": "SN",
+           "Sachsen-Anhalt": "ST", "Schleswig-Holstein": "SH", "Thüringen": "TH"}
+
+
+REGION_NAMEN = ("Nord", "Ost", "Süd", "West", "Niederung", "Bergland")
+
+
+def regionen(st):
+    """Regionen einer Station: eine Himmelsrichtung (Nord ab 52,5° N, Süd unter 49,8° N, dazwischen Ost ab
+    11° O, sonst West) und, je nach Höhe, Niederung (unter 200 m) oder Bergland (ab 500 m)."""
+    if st["lat"] >= 52.5:
+        r = ["Nord"]
+    elif st["lat"] < 49.8:
+        r = ["Süd"]
+    else:
+        r = ["Ost" if st["lon"] >= 11.0 else "West"]
+    if st["hoehe"] < 200:
+        r.append("Niederung")
+    elif st["hoehe"] >= 500:
+        r.append("Bergland")
+    return r
+
+
+def land_kuerzel(land):
+    return LAENDER.get(land, land)
+
+
 def lies_hinweise():
-    """Zeilen wie: 2026-12-12 bis 2026-12-14: tmax tmin ICON-D2 stärker  (# = Kommentar)
-    Liefert [(von, bis, groessen, modell, wirkung, text)]."""
+    """Zeilen wie: 2026-12-12 bis 2026-12-14: tmax tmin ICON-D2 stärker in BB MV  (# = Kommentar)
+    Liefert [(von, bis, groessen, modell, wirkung, text, laender)]; laender = None heißt bundesweit."""
     out = []
     if not HINWEISE.exists():
         return out
@@ -447,9 +476,11 @@ def lies_hinweise():
             gs = sorted({g for wort in woerter for g in ALIAS.get(wort, [])})
             ms = [modelle[w] for w in woerter if w in modelle]
             wirk = [w for w in woerter if w in HINWEIS_FAKTOR]
+            # Bundesländer nur als Großbuchstaben-Kürzel (BB, MV …), damit Wörter wie "st" nicht zählen
+            laender = {w for w in re.findall(r"\b[A-Z]{2}\b", teil) if w in LAENDER.values()} or None
             if ms and wirk:
                 for mod in ms:
-                    out.append((von, bis, gs or list(GROESSEN), mod, wirk[-1], teil.strip()))
+                    out.append((von, bis, gs or list(GROESSEN), mod, wirk[-1], teil.strip(), laender))
     return out
 
 
@@ -495,7 +526,7 @@ class Gedaechtnis:
 
 
 def stufe1(F, bias, mse, Wn, faktor=None):
-    """Kombination eines Tages. F (G,M,N). faktor (G,M) Hinweis-Gewichte oder None."""
+    """Kombination eines Tages. F (G,M,N). faktor (G,M,N) Hinweis-Gewichte oder None."""
     C = F + bias
     w = 1.0 / mse
     w = np.where((Wn >= MIN_TAGE)[..., None] & np.isfinite(C), w, 0.0)
@@ -503,10 +534,10 @@ def stufe1(F, bias, mse, Wn, faktor=None):
         # Ein per Hinweis bevorzugtes Modell ohne Erfahrung bekommt das mittlere Gewicht der anderen
         mittel = np.where(w > 0, w, 0.0).sum(1) / np.maximum((w > 0).sum(1), 1)
         mittel = np.where(mittel > 0, mittel, 1.0)
-        neu_dabei = (faktor[..., None] > 1) & (w == 0) & np.isfinite(F)
+        neu_dabei = (faktor > 1) & (w == 0) & np.isfinite(F)
         w = np.where(neu_dabei, mittel[:, None, :], w)
         C = np.where(neu_dabei & ~np.isfinite(C), F, C)
-        w = w * faktor[..., None]
+        w = w * faktor
     sw = w.sum(1)
     with np.errstate(invalid="ignore", divide="ignore"):
         S = np.where(sw > 0, (w * np.nan_to_num(C)).sum(1) / sw, np.nan)
@@ -708,6 +739,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     cache = {}
     info = {"wetterlage_genutzt": {}, "stroemung_genutzt": {}}
     check = []     # (Größe, Sektor, Fehler der Stufe 1) für die Prüfung von Johnnys Regel
+    check_reg = []  # wie check, zusätzlich je Region
+    REGIONEN_MASKE = {r: np.array([r in regionen(cdc[c]) for c in ids]) for r in REGION_NAMEN}
+    inv_check_reg = {}  # Inversions-Check je Region: {Region: {Modell: [Summe |Fehler|, n]}}
     inv_check = {}  # Tmax bei Inversionsneigung: {Modell: [Summe |Fehler|, n]}
     neu = 0
     for t_i, tag in enumerate(tage):
@@ -759,18 +793,21 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             continue
 
         # Hinweise für diesen Tag
-        faktor = np.ones((G, M))
+        faktor = np.ones((G, M, len(ids)))
         hw_text = []
-        for von, bis, gs, mod, wirk, text in hinweise:
+        for von, bis, gs, mod, wirk, text, laender in hinweise:
             if von <= tag <= bis:
+                sel = np.ones(len(ids), bool) if laender is None else \
+                    np.array([land_kuerzel(cdc[c]["land"]) in laender for c in ids])
                 for g in gs:
                     gi = GROESSEN.index(g)
                     if wirk == "nur":
-                        faktor[gi] = np.minimum(faktor[gi], 1e-6)
-                        faktor[gi, EIN.index(mod)] = 1e6
+                        faktor[gi][:, sel] = np.minimum(faktor[gi][:, sel], 1e-6)
+                        faktor[gi, EIN.index(mod), sel] = 1e6
                     else:
-                        faktor[gi, EIN.index(mod)] *= HINWEIS_FAKTOR[wirk]
+                        faktor[gi, EIN.index(mod), sel] *= HINWEIS_FAKTOR[wirk]
                 hw_text.append(text)
+        betroffen = (faktor != 1).any((0, 1))
         mit_hinweis = bool(hw_text)
         if mit_hinweis:
             Ch, Sh, streuh = stufe1(F[t_i], bias, mse, Wn, faktor)
@@ -892,6 +929,13 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                         check.append((g, name, float(f[ok].sum()), int(ok.sum()),
                                       float((O[t_i, gi] - endg[gi])[ok & np.isfinite(endg[gi])].sum()),
                                       int((ok & np.isfinite(endg[gi])).sum())))
+                    # dasselbe je Region (Nord/Ost/Süd/West, Niederung/Bergland)
+                    for reg, rm in REGIONEN_MASKE.items():
+                        okr = ok & rm
+                        if okr.any():
+                            check_reg.append((g, name, reg, float(f[okr].sum()), int(okr.sum()),
+                                              float((O[t_i, gi] - endg[gi])[okr & np.isfinite(endg[gi])].sum()),
+                                              int((okr & np.isfinite(endg[gi])).sum())))
         gi = GROESSEN.index("tmax")
         lage = RG_all[t_i][gi][:, 12]
         for name, m in (("inversion", lage >= 0.4), ("sonst", lage < 0.1)):
@@ -902,6 +946,12 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                     a = inv_check.setdefault(name, {}).setdefault(mod, [0.0, 0])
                     a[0] += float(np.abs(O[t_i, gi] - x)[ok].sum())
                     a[1] += int(ok.sum())
+                if ok.any() and name == "inversion":
+                    for reg, rm in REGIONEN_MASKE.items():
+                        if (ok & rm).any():
+                            a = inv_check_reg.setdefault(reg, {}).setdefault(mod, [0.0, 0])
+                            a[0] += float(np.abs(O[t_i, gi] - x)[ok & rm].sum())
+                            a[1] += int((ok & rm).sum())
         if nur_wind:
             for c in ids:
                 n = idx[c]
@@ -928,7 +978,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             for var in VARIANTEN:
                 r.update({f"{var}_wl_{g}": f"{PV[var][t_i, gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
                           if np.isfinite(PV[var][t_i, gi, n])})
-            if mit_hinweis:
+            if mit_hinweis and betroffen[n]:
                 r.update({f"ohne_hinweis_{g}": f"{ohne_h[gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
                           if np.isfinite(ohne_h[gi, n])})
             (update if aktuell else ablage)[(c, ds)] = r
@@ -954,6 +1004,14 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         info["stroemung_check"] = {g: {name: {"modelle": round(a[0] / a[1], 2) if a[1] else None, "n": a[1],
                                               "lauge": round(a[2] / a[3], 2) if a[3] else None}
                                        for name, a in d.items()} for g, d in tab.items()}
+        treg = {}
+        for g, name, reg, s1, n1, s2, n2 in check_reg:
+            a = treg.setdefault(g, {}).setdefault(name, {}).setdefault(reg, [0.0, 0, 0.0, 0])
+            a[0] += s1; a[1] += n1; a[2] += s2; a[3] += n2
+        info["stroemung_check_region"] = {
+            g: {name: {reg: {"modelle": round(a[0] / a[1], 2) if a[1] else None, "n": a[1],
+                             "lauge": round(a[2] / a[3], 2) if a[3] else None} for reg, a in d2.items()}
+                for name, d2 in d.items()} for g, d in treg.items()}
         print(f"{NAME} (Vorlauf {L}) Strömungs-Check, Messung minus Vorhersage bei Kälte "
               f"(Modellmittel nach Bias-Korrektur / Lauge):")
         for g, d in info["stroemung_check"].items():
@@ -961,6 +1019,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     if inv_check:
         info["inversion_check"] = {k: {m: {"mae": round(a[0] / a[1], 2), "n": a[1]} for m, a in d.items()}
                                    for k, d in inv_check.items()}
+        info["inversion_check_region"] = {k: {m: {"mae": round(a[0] / a[1], 2), "n": a[1]} for m, a in d.items()}
+                                          for k, d in inv_check_reg.items()}
         print(f"{NAME} (Vorlauf {L}) Inversions-Check Tmax, MAE roh je Modell:")
         for k, d in info["inversion_check"].items():
             print(f"  {k}: " + ", ".join(f"{m} {x['mae']} (n={x['n']})" for m, x in d.items()))
@@ -984,8 +1044,13 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         n_ = lambda c: sum(x["n"] for d in (c or {}).values() for x in d.values())  # noqa: E731
         if n_(alt.get("stroemung_check")) > n_(info.get("stroemung_check")):
             info["stroemung_check"] = alt["stroemung_check"]
+        n2_ = lambda c: sum(x["n"] for d in (c or {}).values() for e in d.values() for x in e.values())  # noqa: E731
+        if n2_(alt.get("stroemung_check_region")) > n2_(info.get("stroemung_check_region")):
+            info["stroemung_check_region"] = alt["stroemung_check_region"]
         if n_(alt.get("inversion_check")) > n_(info.get("inversion_check")):
             info["inversion_check"] = alt["inversion_check"]
+        if n_(alt.get("inversion_check_region")) > n_(info.get("inversion_check_region")):
+            info["inversion_check_region"] = alt["inversion_check_region"]
         pfad_info.write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{NAME} (Vorlauf {L}): {neu} Station-Tage neu gerechnet, {len(ergebnis)} insgesamt")
     return ergebnis, ablage

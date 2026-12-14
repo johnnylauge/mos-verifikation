@@ -1,0 +1,61 @@
+name: Wecker für die Lauge-Updates
+
+# GitHub startet geplante Läufe (cron) bei Last stark verspätet oder gar nicht: der stündliche
+# Lauf von sammeln.yml kam zuletzt nur etwa alle 12 Stunden. Dieser Wecker wartet deshalb in
+# einem Job bis zum nächsten Termin, startet dann sammeln.yml per workflow_dispatch und stellt
+# sich selbst neu. Termine (UTC): 00:25, 08:25 (der 06-UTC-Termin beginnt erst um 08 UTC),
+# 12:25, 18:25 und freitags für das Wetterturnier zusätzlich 12:05 und 14:05.
+# Öffentliche Repos haben unbegrenzte Actions-Minuten; der wartende Job kostet also nichts.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */6 * * *"   # Ersatzstart, falls die Kette einmal abreißt
+
+permissions:
+  actions: write
+
+concurrency:
+  group: wecker
+  cancel-in-progress: true   # ein neuer Wecker ersetzt den wartenden; er rechnet denselben Termin aus
+
+jobs:
+  warten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Bis zum nächsten Termin warten, dann sammeln starten
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'EOF' > ziel.txt
+          from datetime import datetime, timedelta, timezone
+          jetzt = datetime.now(timezone.utc)
+          termine = []
+          for t in range(0, 3):
+              tag = (jetzt + timedelta(days=t)).date()
+              for hh, mm in ((0, 25), (8, 25), (12, 25), (18, 25)):
+                  termine.append(datetime(tag.year, tag.month, tag.day, hh, mm, tzinfo=timezone.utc))
+              if tag.weekday() == 4:   # Freitag: Turnier-Tipp 12 UTC und Update 14 UTC
+                  for hh, mm in ((12, 5), (14, 5)):
+                      termine.append(datetime(tag.year, tag.month, tag.day, hh, mm, tzinfo=timezone.utc))
+          ziel = min(t for t in termine if t > jetzt + timedelta(seconds=60))
+          print(int(ziel.timestamp()))
+          EOF
+          ziel=$(cat ziel.txt); jetzt=$(date -u +%s); warte=$((ziel - jetzt))
+          grenze=19800   # 5,5 h: danach stellt sich der Wecker nur neu, ohne zu sammeln
+          echo "Nächster Termin: $(date -u -d @$ziel '+%Y-%m-%d %H:%M UTC'), warte $((warte / 60)) min"
+          if [ "$warte" -gt "$grenze" ]; then
+            sleep "$grenze"
+          else
+            sleep "$warte"
+            gh api -X POST "repos/$REPO/actions/workflows/sammeln.yml/dispatches" -f ref=main
+            echo "sammeln.yml gestartet"
+          fi
+      - name: Wecker neu stellen
+        if: success() || failure()   # nicht, wenn ein neuerer Wecker diesen abgelöst hat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh api -X POST "repos/$REPO/actions/workflows/wecker.yml/dispatches" -f ref=main
