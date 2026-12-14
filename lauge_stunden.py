@@ -297,13 +297,14 @@ def om_aktuell(ids, heute):
 
 
 # ---------------------------------------------------------------- Lernen und Rechnen
-def stufe1(F, B, Q, W):
+def stufe1(F, B, Q, W, hoch=1.0):
     """F (M, N, 24) Vorhersagen, B/Q (M, N, 8) Bias/MSE je 3-h-Fenster, W (M,) Erfahrung.
+    Gewichte 1/MSE**hoch (hoch > 1 bevorzugt das beste Modell stärker).
     Liefert C (korrigiert), S (gewichtetes Mittel), Streuung."""
     fen = np.arange(24) // 3
     C = F + B[..., fen]
     mse = Q.mean(2)                                # (M, N)
-    w = np.where(np.isfinite(C) & (W[:, None, None] > 0), 1.0 / np.maximum(mse, 0.05)[..., None], 0.0)
+    w = np.where(np.isfinite(C) & (W[:, None, None] > 0), 1.0 / np.maximum(mse, 0.05)[..., None] ** hoch, 0.0)
     sw = w.sum(0)
     with np.errstate(invalid="ignore", divide="ignore"):
         S = np.where(sw > 0, (w * np.nan_to_num(C)).sum(0) / sw, np.nan)
@@ -414,12 +415,18 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
     stat = np.array([[cdc[s]["hoehe"], cdc[s]["lat"], cdc[s]["lon"]] for s in ids])
     lt = lauge_tageswerte(ids, L)
     ged = Gedaechtnis(len(EIN), N)
-    X_all, y_all, S_all = [None] * T, [None] * T, [None] * T
-    ergebnis = None
-    fehler = {m: [0.0, 0] for m in EIN + ["Stufe 1", "Lauge-MOS"]}
+    # Drei Grundlagen für die Lernstufe, im Prüfzeitraum verglichen; die beste liefert die Prognose:
+    #   mittel: Stufe 1 mit Gewichten 1/MSE; scharf: 1/MSE³ (das beste Modell zählt viel stärker);
+    #   mosmix: der DWD-MOSMIX selbst (wo er fehlt: scharf)
+    GRUND = ("mittel", "scharf", "mosmix")
+    X_all = {g: [None] * T for g in GRUND}
+    y_all = {g: [None] * T for g in GRUND}
+    ergebnis = {}
+    namen = EIN + ["Stufe 1"] + [f"Lauge-MOS ({g})" for g in GRUND]
+    fehler = {m: [0.0, 0] for m in namen}
     # Fehler-Tagesgang: je Modell und UTC-Stunde Summe |Fehler|, Summe (Messung minus Vorhersage), Anzahl
-    tagesgang = {m: np.zeros((3, 24)) for m in fehler}
-    modell, gelernt_an = None, -99
+    tagesgang = {m: np.zeros((3, 24)) for m in namen}
+    modell, gelernt_an = {g: None for g in GRUND}, -99
     for k, d in enumerate(tage):
         ged.altern()
         if k >= L + 1:
@@ -428,34 +435,45 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
         if not np.isfinite(F[k]).any():
             continue
         C, S, streu = stufe1(F[k], B, Q, W)
+        _, S3, _ = stufe1(F[k], B, Q, W, hoch=3.0)
+        basis = {"mittel": S, "scharf": S3, "mosmix": np.where(np.isfinite(F[k, 0]), F[k, 0], S3)}
         tx = np.array([lt.get((s, d.isoformat()), (np.nan, np.nan))[0] for s in ids])
         tn = np.array([lt.get((s, d.isoformat()), (np.nan, np.nan))[1] for s in ids])
-        X_all[k] = merkmale(S, streu, C, stat, tx, tn, d)
-        S_all[k] = S
-        y_all[k] = (O[k] - S).reshape(-1)
+        for g, Sg in basis.items():
+            X_all[g][k] = merkmale(Sg, streu, C, stat, tx, tn, d)
+            y_all[g][k] = (O[k] - Sg).reshape(-1)
         # Lernstufe: nur Tage bis D-L-1; im Prüfzeitraum alle 3 Tage neu, für den Zieltag frisch
         pruef = d >= heute - timedelta(days=auswertung_tage) and d < heute
         if not (pruef or d == ziel):
             continue
-        lern = [j for j in range(max(0, k - L - 60), k - L) if X_all[j] is not None]
+        lern = [j for j in range(max(0, k - L - 60), k - L) if X_all["mittel"][j] is not None]
         if len(lern) < MIN_LERNTAGE:
             continue
-        if d == ziel or k - gelernt_an >= 3 or modell is None:
-            modell = lerne(np.concatenate([X_all[j] for j in lern]), np.concatenate([y_all[j] for j in lern]))
+        neu_lernen = d == ziel or k - gelernt_an >= 3 or all(m is None for m in modell.values())
+        P = {}
+        for g, Sg in basis.items():
+            if neu_lernen:
+                modell[g] = lerne(np.concatenate([X_all[g][j] for j in lern]),
+                                  np.concatenate([y_all[g][j] for j in lern]))
+            Pg = Sg.copy()
+            ok = np.isfinite(X_all[g][k][:, 0])
+            if modell[g] is not None and ok.any():
+                p = Pg.reshape(-1)
+                p[ok] = p[ok] + modell[g].predict(X_all[g][k][ok])
+                Pg = p.reshape(N, 24)
+            P[g] = Pg
+        if neu_lernen:
             gelernt_an = k
-        P = S.copy()
-        ok = np.isfinite(X_all[k][:, 0])
-        if modell is not None and ok.any():
-            p = P.reshape(-1)
-            p[ok] = p[ok] + modell.predict(X_all[k][ok])
-            P = p.reshape(N, 24)
         if d == ziel:
-            ergebnis = {s: [None if not np.isfinite(P[i, h]) else round(float(P[i, h]), 1) for h in range(24)]
-                        for i, s in enumerate(ids) if np.isfinite(P[i]).any()}
+            ergebnis = {g: {s: [None if not np.isfinite(P[g][i, h]) else round(float(P[g][i, h]), 1)
+                                for h in range(24)] for i, s in enumerate(ids) if np.isfinite(P[g][i]).any()}
+                        for g in GRUND}
         elif pruef:
-            ok = np.isfinite(O[k])
-            for name, x in [(m, F[k, mi]) for mi, m in enumerate(EIN)] + [("Stufe 1", S), ("Lauge-MOS", P)]:
-                o = ok & np.isfinite(x) & np.isfinite(P)
+            ok = np.isfinite(O[k]) & np.isfinite(P["mittel"])
+            reihen = [(m, F[k, mi]) for mi, m in enumerate(EIN)] + [("Stufe 1", S)] + \
+                     [(f"Lauge-MOS ({g})", P[g]) for g in GRUND]
+            for name, x in reihen:
+                o = ok & np.isfinite(x)
                 fehler[name][0] += float(np.abs(O[k] - x)[o].sum())
                 fehler[name][1] += int(o.sum())
                 dd = np.where(o, O[k] - x, 0.0)
@@ -465,7 +483,12 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
         a, b, n = tagesgang[m]
         x["mae_h"] = [round(float(a[h] / n[h]), 2) if n[h] else None for h in range(24)]
         x["bias_h"] = [round(float(b[h] / n[h]), 2) if n[h] else None for h in range(24)]
-    return ergebnis, ziel, pruefung
+    # Beste Grundlage wählen; sie erscheint als "Lauge-MOS" (Seite, Wochenbilanz)
+    wahl = min((g for g in GRUND if f"Lauge-MOS ({g})" in pruefung),
+               key=lambda g: pruefung[f"Lauge-MOS ({g})"]["mae"], default="mittel")
+    if f"Lauge-MOS ({wahl})" in pruefung:
+        pruefung["Lauge-MOS"] = {**pruefung[f"Lauge-MOS ({wahl})"], "grundlage": wahl}
+    return (ergebnis or {}).get(wahl), ziel, pruefung
 
 
 def main(v, zuordnung, cdc, jetzt=None):

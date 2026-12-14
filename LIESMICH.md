@@ -85,6 +85,28 @@ Lauge-MOS speichert je Station die gewichtete Streuung der bias-korrigierten Mod
 
 ## Lauge-MOS stündlich (Temperatur)
 
-`lauge_stunden.py` lernt die Temperatur stündlich: Eingänge sind DWD-MOSMIX (TTT, 09-UTC-Lauf) und ECMWF IFS, AIFS, GFS, UKMO (Open-Meteo Previous Runs, Stundenwerte in `daten/stunden/om/L1–3/`, beim normalen Tagesabruf mitgespeichert und 90 Tage in Etappen nachgeladen), Ziel sind die stündlichen DWD-Messungen (CDC hourly air_temperature, im Actions-Cache). Stufe 1 korrigiert den Bias je Modell, Station und 3-h-Tageszeit, Stufe 2 lernt den Restfehler mit Tagesgang, Streuung, Modellabweichungen, Station und den Lauge-Tageswerten. Für den Zieltag nimmt es statt des 09-UTC-Laufs vom Vortag den neuesten MOSMIX_S-Lauf. Gerechnet wird bei jedem Update (00/06/12/18 UTC); die Prognose erscheint im Stundenverlauf der Vorhersagekarte, Prüfzahlen in `daten/lauge/stunden/info.json`, dort auch der Fehler-Tagesgang je Modell und UTC-Stunde (`mae_h`, `bias_h` = Messung minus Vorhersage). Die Verifikationsseite zeigt ihn im Abschnitt Lauge-MOS als Diagramm.
+`lauge_stunden.py` lernt die Temperatur stündlich: Eingänge sind DWD-MOSMIX (TTT, 09-UTC-Lauf) und ECMWF IFS, AIFS, GFS, UKMO (Open-Meteo Previous Runs, Stundenwerte in `daten/stunden/om/L1–3/`, beim normalen Tagesabruf mitgespeichert und 90 Tage in Etappen nachgeladen), Ziel sind die stündlichen DWD-Messungen (CDC hourly air_temperature, im Actions-Cache). Stufe 1 korrigiert den Bias je Modell, Station und 3-h-Tageszeit. Stufe 2 lernt den Restfehler auf drei Grundlagen (Mittel mit Gewichten 1/MSE, „scharf“ mit 1/MSE³, MOSMIX selbst); die im Prüfzeitraum beste liefert die Prognose. Gelernt wird mit Tagesgang, Streuung, Modellabweichungen, Station und den Lauge-Tageswerten. Für den Zieltag nimmt es statt des 09-UTC-Laufs vom Vortag den neuesten MOSMIX_S-Lauf. Gerechnet wird bei jedem Update (00/06/12/18 UTC); die Prognose erscheint im Stundenverlauf der Vorhersagekarte, Prüfzahlen in `daten/lauge/stunden/info.json`, dort auch der Fehler-Tagesgang je Modell und UTC-Stunde (`mae_h`, `bias_h` = Messung minus Vorhersage). Die Verifikationsseite zeigt ihn im Abschnitt Lauge-MOS als Diagramm.
 
 Alle Open-Meteo-Abrufe buchen ihre Einheiten vorher in `daten/openmeteo_einheiten.json` (Tagesbudget 9500) und lassen sich aus, wenn es nicht reicht; weniger wichtige Abrufe halten Platz für die Updates und den täglichen Abruf frei.
+
+## Eingriffe per Fläche (Lauge-MOS⁺)
+Auf der Vorhersageseite unter „Eingreifen“: Fläche auf der Karte zeichnen, Größe, Tage und
+optional die Höhenlage (ab/bis m) wählen, dann den Mittelwert der Fläche per Regler hoch- oder
+runterziehen oder ein Modell stärker/schwächer/nur/ohne nehmen, Begründung eintragen.
+„Abschicken“ öffnet ein vorausgefülltes Issue („Eingriff: …“). Der Workflow `eingriff.yml`
+übernimmt nur Issues des Repo-Eigentümers, trägt den JSON-Block in `eingriffe.json` ein
+(`eingriff_uebernehmen.py`), startet die Neuberechnung und schließt das Issue.
+Das Lauge-MOS rechnet mit und ohne Eingriffe/Hinweise: In der Verifikation heißt das reine MOS
+„Lauge-MOS“, das mit Johnnys Eingriffen und Hinweisen „Lauge-MOS⁺“. `daten/lauge/eingriffe_bilanz.json`
+bewertet jeden Eingriff je Tag (geholfen/geschadet/neutral). Lernen: Ein Eingriff, der geholfen hat,
+wird halb so stark auf dieselben Stationen übertragen, wenn die ECMWF-Strömung im Gebiet ähnlich ist
+(Windrichtung ±45°, Wind ±3 m/s, tiefe Wolken ±25 %), frühestens zwei Tage nach dem Vorbild
+(kein Blick in die Zukunft). Schaden die Übertragungen öfter als sie helfen, wird das Vorbild verworfen.
+
+## Bewölkung nach Stockwerken
+Merkmal der Lernstufe (keine Zielgröße): Bedeckungsgrad gesamt, tief und mittelhoch/hoch,
+Nacht 19–06 und Tag 07–18 UTC. Quellen: DWD-MOSMIX (N, Nl, Nm, Nh), ICON-D2/EU (CLCT, CLCL, CLCM,
+CLCH, dreistündlich) und ECMWF-IFS, GFS, UKMO über Open-Meteo auf dem 56-Punkte-Gitter
+(`sammle_wolken.py`, `daten/wolken/wolken.json`). Die Lernstufe sieht Modellmittel, ICON und MOSMIX
+getrennt. Hintergrund (Johnny): ICON trifft tiefe Wolken bei Inversion oft gut, mittelhohe/hohe
+Wolken werden gern überschätzt. MOSMIX- und ICON-Wolken gibt es erst ab Dezember 2026.
