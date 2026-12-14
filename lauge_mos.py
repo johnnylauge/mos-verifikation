@@ -320,8 +320,28 @@ def lade_prognose(L, heute=None):
     if pfad.exists():
         for (c, ds), r in lade_ablage_datei(pfad).items():
             if ds > heute.isoformat():
-                ab[(c, ds)] = r
+                ab[(c, ds)] = _eingriffe_uebertragen(r, ab.get((c, ds)))
     return ab
+
+
+def _eingriffe_uebertragen(ru, ra):
+    """Das Update entsteht nur um 00/06/12/18 UTC. Ist die feste Prognose neuer (z. B. nach einem Eingriff),
+    gilt deren Stand der Eingriffe: Abstand Lauge-MOS⁺ minus Lauge-MOS auf das Update übertragen bzw. entfernen."""
+    if not ra or ra.get("erstellt", "") <= ru.get("erstellt", ""):
+        return ru
+    ru = dict(ru)
+    for g in GROESSEN:
+        basis = ru.get(f"ohne_hinweis_{g}") or ru.get(g)
+        mit, ohne_ = ra.get(g), ra.get(f"ohne_hinweis_{g}")
+        if basis in (None, ""):
+            continue
+        if mit not in (None, "") and ohne_ not in (None, ""):
+            x = float(basis) + float(mit) - float(ohne_)
+            ru[g] = f"{max(x, 0.0) if g in ('rr', 'sd', 'fx', 'ff') else x:.2f}"
+            ru[f"ohne_hinweis_{g}"] = basis
+        elif ru.get(f"ohne_hinweis_{g}") not in (None, ""):
+            ru[g], ru[f"ohne_hinweis_{g}"] = basis, ""
+    return ru
 
 
 # ---------------------------------------------------------------- Wetterlage
