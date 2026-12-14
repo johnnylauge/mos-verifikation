@@ -561,12 +561,13 @@ _STUNDEN_T = {}
 
 
 def stunden_temperatur(zuordnung, ids, tag):
-    """Temperatur je Station und UTC-Stunde (N, 24) für `tag` aus dem neuesten MOSMIX-Lauf, der ihn enthält."""
+    """Temperatur je Station und UTC-Stunde (N, 30) von 18 UTC am Vortag bis 23 UTC am `tag`
+    (Spalte 0 = Vortag 18 UTC, 6 = tag 00 UTC) aus dem neuesten MOSMIX-Lauf von vor dem Tag."""
     if tag in _STUNDEN_T:
         return _STUNDEN_T[tag]
-    A = np.full((len(ids), 24), np.nan)
+    A = np.full((len(ids), 30), np.nan)
     gesucht = {zuordnung.get(c): i for i, c in enumerate(ids) if zuordnung.get(c)}
-    praefix = tag.isoformat()
+    t0 = datetime(tag.year, tag.month, tag.day) - timedelta(hours=6)
     for pfad in reversed(mosmix_dateien_nach_lauf()):
         if _lauf(pfad)[:8] >= tag.strftime("%Y%m%d"):
             continue     # nur Läufe von vor dem Tag
@@ -574,34 +575,47 @@ def stunden_temperatur(zuordnung, ids, tag):
             with gzip.open(pfad, "rt", encoding="utf-8") as f:
                 for r in csv.DictReader(f, delimiter=";"):
                     i = gesucht.get(r["station"])
-                    if i is not None and r["zeit"].startswith(praefix) and r.get("TTT") not in (None, ""):
-                        A[i, int(r["zeit"][11:13])] = float(r["TTT"]) - 273.15
+                    if i is None or r.get("TTT") in (None, ""):
+                        continue
+                    k = int((datetime.strptime(r["zeit"][:13], "%Y-%m-%dT%H") - t0).total_seconds() // 3600)
+                    if 0 <= k < 30:
+                        A[i, k] = float(r["TTT"]) - 273.15
         except (OSError, ValueError, KeyError):
             continue
-        if np.isfinite(A).any():
+        if np.isfinite(A[:, 6:]).any():
             break
     _STUNDEN_T[tag] = A
     return A
 
 
 def kurven_verschiebung(e, tag, T):
-    """Aus Johnnys stündlicher Verschiebung (Eingriff "kurve") die Änderung von Tx, Tn und Tagesmittel je Station.
-    T: (N, 24) Stundentemperatur des Tages (00–23 UTC). Ohne Stundenkurve: Tx nach 11–15 UTC, Tn nach 03–07 UTC."""
+    """Aus Johnnys stündlicher Verschiebung (Eingriff "kurve") die Änderung von Tx, Tn und Tagesmittel je Station,
+    in den Zeitfenstern der Verifikation: Tx 06–18 UTC, Tn 18 UTC am Vortag bis 06 UTC (Johnny 14.12.: vorher wurde
+    Tn im Kalendertag gesucht, dann lag die kälteste Stunde oft am Abend außerhalb seiner Kurve).
+    T: (N, 30) Stundentemperatur ab 18 UTC am Vortag (stunden_temperatur). Ohne Stundenkurve: Tx nach 11–15 UTC,
+    Tn nach 03–07 UTC."""
     k = e["kurve"]
-    d = np.zeros(24)
-    for h in range(24):
-        i = int((datetime(tag.year, tag.month, tag.day, h) - k["start"]).total_seconds() // 3600)
+    t0 = datetime(tag.year, tag.month, tag.day) - timedelta(hours=6)
+    d = np.zeros(30)
+    for h in range(30):
+        i = int((t0 + timedelta(hours=h) - k["start"]).total_seconds() // 3600)
         if 0 <= i < len(k["delta"]):
             d[h] = k["delta"][i]
     if not d.any():
         return None
+    TX, TN, TAG = slice(12, 25), slice(0, 13), slice(6, 30)
+
+    def extrem(f, w, ersatz):
+        Tw = T[:, w]
+        ok = np.isfinite(Tw).sum(1) >= 10
+        Tf = np.where(np.isfinite(Tw), Tw, np.nanmean(Tw, 1, keepdims=True))
+        return np.where(ok, f(Tf + d[w], 1) - f(Tf, 1), ersatz)
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        ok = np.isfinite(T).sum(1) >= 20
-        Tf = np.where(np.isfinite(T), T, np.nanmean(T, 1, keepdims=True))
-        tx = np.where(ok, np.nanmax(Tf + d, 1) - np.nanmax(Tf, 1), d[11:16].mean())
-        tn = np.where(ok, np.nanmin(Tf + d, 1) - np.nanmin(Tf, 1), d[3:8].mean())
-    return {"tmax": tx, "tmin": tn, "tmit": np.full(T.shape[0], d.mean())}
+        tx = extrem(np.nanmax, TX, d[17:22].mean())
+        tn = extrem(np.nanmin, TN, d[9:14].mean())
+    return {"tmax": tx, "tmin": tn, "tmit": np.full(T.shape[0], d[TAG].mean())}
 
 
 # Johnny setzt im Eingriff die Bewölkung (%) einer Schicht; wirkt über die Wolkenmerkmale der Lernstufe
@@ -1276,7 +1290,12 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             for var, (mod, fx) in varianten.items():
                 if mod is None:
                     continue
-                for name, SS, XX in (("", S, X_all[t_i]), ("h", Sh if mit_hinweis else None, Xh if mit_hinweis else None)):
+                # Mit Hinweis/Eingriff: Modellmischung Sh plus die Korrektur der Lernstufe aus den Merkmalen des reinen MOS.
+                # Nur bei gesetzten Wolken die geänderten Merkmale (darüber wirkt der Eingriff). Johnny 14.12.: sonst
+                # reagierte die Lernstufe auf die neue Mischung und „ICON-EU stärker“ machte das Saarland kälter,
+                # obwohl ICON-EU wärmer war.
+                XXh = np.where(wolk_sel[None, :, None], Xh, X_all[t_i]) if mit_hinweis else None
+                for name, SS, XX in (("", S, X_all[t_i]), ("h", Sh if mit_hinweis else None, XXh)):
                     if SS is None:
                         continue
                     p = np.array(SS[gi])
