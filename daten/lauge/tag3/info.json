@@ -1,39 +1,39 @@
 {
  "wetterlage_genutzt": {
   "tmax": {
-   "tage": 13,
-   "mae_mit": 1.201,
-   "mae_ohne": 1.114,
+   "tage": 12,
+   "mae_mit": 1.066,
+   "mae_ohne": 1.027,
    "genutzt": false
   },
   "tmin": {
-   "tage": 13,
-   "mae_mit": 1.53,
-   "mae_ohne": 1.527,
+   "tage": 12,
+   "mae_mit": 1.723,
+   "mae_ohne": 1.687,
    "genutzt": false
   },
   "tmit": {
-   "tage": 13,
-   "mae_mit": 0.933,
-   "mae_ohne": 0.866,
+   "tage": 12,
+   "mae_mit": 0.972,
+   "mae_ohne": 0.857,
    "genutzt": false
   },
   "fx": {
-   "tage": 13,
-   "mae_mit": 2.299,
-   "mae_ohne": 2.219,
+   "tage": 12,
+   "mae_mit": 2.311,
+   "mae_ohne": 2.307,
    "genutzt": false
   },
   "ff": {
-   "tage": 13,
-   "mae_mit": 0.964,
-   "mae_ohne": 1.005,
+   "tage": 12,
+   "mae_mit": 0.914,
+   "mae_ohne": 0.939,
    "genutzt": false
   },
   "sd": {
    "tage": 12,
-   "mae_mit": 1.061,
-   "mae_ohne": 0.957,
+   "mae_mit": 1.024,
+   "mae_ohne": 0.932,
    "genutzt": false
   }
  },
@@ -124,39 +124,39 @@
  "hinweis_groessen": {},
  "stroemung_genutzt": {
   "tmax": {
-   "tage": 13,
-   "mae_wind": 1.011,
-   "mae_ohne": 1.114,
+   "tage": 12,
+   "mae_wind": 1.012,
+   "mae_ohne": 1.027,
    "genutzt": true
   },
   "tmin": {
-   "tage": 13,
-   "mae_wind": 1.355,
-   "mae_ohne": 1.527,
+   "tage": 12,
+   "mae_wind": 1.538,
+   "mae_ohne": 1.687,
    "genutzt": true
   },
   "tmit": {
-   "tage": 13,
-   "mae_wind": 0.825,
-   "mae_ohne": 0.866,
-   "genutzt": true
+   "tage": 12,
+   "mae_wind": 0.863,
+   "mae_ohne": 0.857,
+   "genutzt": false
   },
   "fx": {
-   "tage": 13,
-   "mae_wind": 2.3,
-   "mae_ohne": 2.219,
+   "tage": 12,
+   "mae_wind": 2.455,
+   "mae_ohne": 2.307,
    "genutzt": false
   },
   "ff": {
-   "tage": 13,
-   "mae_wind": 0.928,
-   "mae_ohne": 1.005,
+   "tage": 12,
+   "mae_wind": 0.891,
+   "mae_ohne": 0.939,
    "genutzt": true
   },
   "sd": {
    "tage": 12,
-   "mae_wind": 1.154,
-   "mae_ohne": 0.957,
+   "mae_wind": 1.144,
+   "mae_ohne": 0.932,
    "genutzt": false
   }
  },

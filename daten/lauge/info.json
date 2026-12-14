@@ -1,42 +1,5 @@
 {
- "wetterlage_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_mit": 0.849,
-   "mae_ohne": 0.825,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_mit": 1.278,
-   "mae_ohne": 1.239,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_mit": 0.627,
-   "mae_ohne": 0.588,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 30,
-   "mae_mit": 1.345,
-   "mae_ohne": 1.336,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 30,
-   "mae_mit": 0.585,
-   "mae_ohne": 0.577,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 29,
-   "mae_mit": 1.003,
-   "mae_ohne": 0.957,
-   "genutzt": false
-  }
- },
+ "wetterlage_genutzt": {},
  "stand": "2026-12-14",
  "gewichte": {
   "tmax": {
@@ -158,44 +121,7 @@
  },
  "hinweise": {},
  "hinweis_groessen": {},
- "stroemung_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_wind": 0.821,
-   "mae_ohne": 0.825,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_wind": 1.235,
-   "mae_ohne": 1.239,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_wind": 0.584,
-   "mae_ohne": 0.588,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 30,
-   "mae_wind": 1.327,
-   "mae_ohne": 1.336,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 30,
-   "mae_wind": 0.568,
-   "mae_ohne": 0.577,
-   "genutzt": true
-  },
-  "sd": {
-   "tage": 29,
-   "mae_wind": 0.985,
-   "mae_ohne": 0.957,
-   "genutzt": false
-  }
- },
+ "stroemung_genutzt": {},
  "stroemung_check": {
   "tmax": {
    "sw_auflebend": {
