@@ -1,46 +1,83 @@
 {
- "wetterlage_genutzt": {},
- "stand": "2026-12-15",
+ "wetterlage_genutzt": {
+  "tmax": {
+   "tage": 12,
+   "mae_mit": 1.277,
+   "mae_ohne": 1.156,
+   "genutzt": false
+  },
+  "tmin": {
+   "tage": 13,
+   "mae_mit": 1.418,
+   "mae_ohne": 1.405,
+   "genutzt": false
+  },
+  "tmit": {
+   "tage": 12,
+   "mae_mit": 0.844,
+   "mae_ohne": 0.763,
+   "genutzt": false
+  },
+  "fx": {
+   "tage": 12,
+   "mae_mit": 1.762,
+   "mae_ohne": 1.753,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 12,
+   "mae_mit": 0.76,
+   "mae_ohne": 0.765,
+   "genutzt": false
+  },
+  "sd": {
+   "tage": 12,
+   "mae_mit": 0.888,
+   "mae_ohne": 0.917,
+   "genutzt": true
+  }
+ },
+ "stand": "2026-12-16",
  "gewichte": {
   "tmax": {
    "ECMWF-IFS": 0.212,
-   "ECMWF-AIFS": 0.404,
+   "ECMWF-AIFS": 0.403,
    "GFS": 0.128,
    "UKMO": 0.256
   },
   "tmin": {
-   "MOSMIX": 0.288,
-   "ECMWF-IFS": 0.191,
+   "MOSMIX": 0.287,
+   "ECMWF-IFS": 0.192,
    "ECMWF-AIFS": 0.199,
    "GFS": 0.157,
    "UKMO": 0.165
   },
   "tmit": {
-   "ECMWF-IFS": 0.241,
-   "ECMWF-AIFS": 0.373,
-   "GFS": 0.143,
-   "UKMO": 0.242
+   "ECMWF-IFS": 0.242,
+   "ECMWF-AIFS": 0.372,
+   "GFS": 0.144,
+   "UKMO": 0.243
   },
   "rr": {
-   "ECMWF-IFS": 0.276,
+   "ECMWF-IFS": 0.277,
    "ECMWF-AIFS": 0.314,
    "GFS": 0.193,
-   "UKMO": 0.216
+   "UKMO": 0.217
   },
   "fx": {
-   "GFS": 0.335,
-   "UKMO": 0.665
+   "GFS": 0.336,
+   "UKMO": 0.664
   },
   "ff": {
    "ECMWF-IFS": 0.277,
    "ECMWF-AIFS": 0.257,
-   "GFS": 0.206,
+   "GFS": 0.207,
    "UKMO": 0.26
   },
   "sd": {
    "ECMWF-IFS": 0.357,
-   "ECMWF-AIFS": 0.38,
-   "GFS": 0.263
+   "ECMWF-AIFS": 0.379,
+   "GFS": 0.264
   }
  },
  "bias": {
@@ -87,7 +124,44 @@
  },
  "hinweise": {},
  "hinweis_groessen": {},
- "stroemung_genutzt": {},
+ "stroemung_genutzt": {
+  "tmax": {
+   "tage": 12,
+   "mae_wind": 1.031,
+   "mae_ohne": 1.156,
+   "genutzt": true
+  },
+  "tmin": {
+   "tage": 13,
+   "mae_wind": 1.358,
+   "mae_ohne": 1.405,
+   "genutzt": true
+  },
+  "tmit": {
+   "tage": 12,
+   "mae_wind": 0.723,
+   "mae_ohne": 0.763,
+   "genutzt": true
+  },
+  "fx": {
+   "tage": 12,
+   "mae_wind": 1.706,
+   "mae_ohne": 1.753,
+   "genutzt": true
+  },
+  "ff": {
+   "tage": 12,
+   "mae_wind": 0.697,
+   "mae_ohne": 0.765,
+   "genutzt": true
+  },
+  "sd": {
+   "tage": 12,
+   "mae_wind": 1.048,
+   "mae_ohne": 0.917,
+   "genutzt": false
+  }
+ },
  "stroemung_check": {
   "tmax": {
    "sw_w_kalt": {
