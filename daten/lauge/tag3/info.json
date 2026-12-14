@@ -388,6 +388,7 @@
    "art": "kurve",
    "wert": 0.0,
    "modell": null,
+   "modelle": [],
    "begruendung": "Wird nicht mehr so kalt, denke ich",
    "gelernt_aus": null,
    "wolken": {},
@@ -738,6 +739,9 @@
    "art": "stärker",
    "wert": 0.0,
    "modell": "ICON-EU",
+   "modelle": [
+    "ICON-EU"
+   ],
    "begruendung": "Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat.",
    "gelernt_aus": null,
    "wolken": {},

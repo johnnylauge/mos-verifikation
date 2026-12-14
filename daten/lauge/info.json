@@ -524,6 +524,7 @@
    "art": "verschieben",
    "wert": 1.0,
    "modell": null,
+   "modelle": [],
    "begruendung": "Denke du bist gegenüber den Modellen generell zu tief in der Nacht und ich möchte es hier auch mal testen. Der Südwestwind spricht eher für milde Bedingungen.",
    "gelernt_aus": null,
    "wolken": {},
@@ -872,6 +873,9 @@
    "art": "stärker",
    "wert": 0.0,
    "modell": "ICON-EU",
+   "modelle": [
+    "ICON-EU"
+   ],
    "begruendung": "Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat.",
    "gelernt_aus": null,
    "wolken": {},
