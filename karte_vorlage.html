@@ -959,6 +959,7 @@ async function vorhersageStart(){
 // ---------------------------------------------------------------- Eingreifen (Fläche zeichnen, Mittelwert ziehen)
 function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   const REPO='johnnylauge/mos-verifikation', NS='http://www.w3.org/2000/svg';
+  let bearbeite=null;   // id des Eingriffs, der gerade geändert wird
   const svg=document.getElementById('egKarte'), selG=document.getElementById('egG'), selArt=document.getElementById('egArt'),
     selMod=document.getElementById('egMod'), hmin=document.getElementById('egHmin'), hmax=document.getElementById('egHmax'),
     regler=document.getElementById('egWert'), beg=document.getElementById('egBeg'), bSend=document.getElementById('egSenden'),
@@ -1008,11 +1009,22 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     p.setAttribute('points',pts.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')); p.setAttribute('class','egpoly');
     if(!zu) p.style.fillOpacity='0'; gPoly.appendChild(p);
     poly.forEach(([x,y],k)=>{ const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',k===0&&!zu?7:4.5); c.setAttribute('class','egvx'); gPoly.appendChild(c); }); }
-  svg.addEventListener('click',ev=>{ if(zu) return; const q=svgPunkt(ev);
+  // Andocken: Klicks nahe an Ecken oder Kanten vorhandener Flächen (laufende Eingriffe, Vorschläge) rasten dort ein
+  const FANG=9;
+  const fremde=()=>[...(V.eingriffe_aktiv||[]),...(V.vorschlaege||[])].filter(e=>e.polygon&&e.polygon.length>=3&&e.id!==bearbeite)
+    .map(e=>e.polygon.map(([a,b])=>px(a,b)));
+  function einrasten(q){ let best=null, bd=FANG;
+    for(const pg of fremde()) for(const v of pg){ const d=Math.hypot(v[0]-q[0],v[1]-q[1]); if(d<bd){ bd=d; best=v.slice(); } }
+    if(best) return best;
+    for(const pg of fremde()) for(let i=0;i<pg.length;i++){ const a=pg[i], b=pg[(i+1)%pg.length], dx=b[0]-a[0], dy=b[1]-a[1], l2=dx*dx+dy*dy;
+      if(!l2) continue; const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l2)), r=[a[0]+t*dx,a[1]+t*dy], d=Math.hypot(r[0]-q[0],r[1]-q[1]);
+      if(d<bd){ bd=d; best=r; } }
+    return best||q; }
+  svg.addEventListener('click',ev=>{ if(zu) return; const q=einrasten(svgPunkt(ev));
     if(poly.length>=3&&Math.hypot(q[0]-poly[0][0],q[1]-poly[0][1])<12){ zu=true; }
     else poly.push(q);
     bFertig.disabled=poly.length<3||zu; zeichnePoly(); rechne(); });
-  svg.addEventListener('mousemove',ev=>{ if(zu||!poly.length) return; maus=svgPunkt(ev); zeichnePoly(); });
+  svg.addEventListener('mousemove',ev=>{ if(zu||!poly.length) return; maus=einrasten(svgPunkt(ev)); zeichnePoly(); });
   bFertig.onclick=()=>{ if(poly.length>=3){ zu=true; maus=null; bFertig.disabled=true; zeichnePoly(); rechne(); } };
   document.getElementById('egNeu').onclick=()=>{ poly=[]; zu=false; maus=null; bFertig.disabled=true; zeichnePoly(); rechne(); };
   // Tage
@@ -1030,6 +1042,12 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     punkte.forEach((c,i)=>c.classList.toggle('drin',sel[i]));
     const vs=[]; ts.forEach(t=>{ const w=wk?((S[t.i].wolken||{})[selSchicht.value]||[]):werteTag(g,t); sel.forEach((x,i)=>{ if(x&&w[i]!=null) vs.push(w[i]); }); });
     nSt=sel.filter(Boolean).length; mittel=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
+    // Stationen, die schon in einem anderen laufenden Eingriff derselben Größe an denselben Tagen stecken
+    const tageSel=ts.map(t=>t.datum), gr=wk?'wolken':g;
+    const andere=(V.eingriffe_aktiv||[]).filter(e=>e.id!==bearbeite&&e.polygon&&(wk?e.art==='wolken':(e.groessen||[]).includes(gr)&&e.art!=='wolken')
+      &&tageSel.some(d=>d>=e.von&&d<=(e.bis||e.von)));
+    const innenP=(pg,x,y)=>{ let d_=false; for(let i=0,j=pg.length-1;i<pg.length;j=i++){ const [xi,yi]=pg[i],[xj,yj]=pg[j]; if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi) d_=!d_; } return d_; };
+    const doppelt=zu?sel.filter((x,i)=>x&&andere.some(e=>ST[i][5]>=(e.hoehe_min??-1e9)&&ST[i][5]<=(e.hoehe_max??1e9)&&innenP(e.polygon.map(([a,b])=>px(a,b)),...XY[i]))).length:0;
     const ziehen=selArt.value==='verschieben'||wk;
     document.getElementById('egModL').style.display=ziehen?'none':'';
     document.getElementById('egGL').style.display=wk?'none':'';
@@ -1050,6 +1068,8 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
       .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     const ok=zu&&nSt>0&&beg.value.trim().length>2&&(ziehen?delta!==0:true);
     bSend.disabled=bKopie.disabled=!ok;
+    if(!bearbeite) note.textContent=doppelt?`Achtung: ${doppelt} Station${doppelt>1?'en stecken':' steckt'} schon in einem anderen laufenden Eingriff für dieselbe Größe und dieselben Tage, die Änderungen addieren sich dort.`:
+      '„Abschicken“ öffnet auf GitHub ein fertig ausgefülltes Issue, dort nur noch auf „Create“ klicken. Danach rechnet das Lauge-MOS in wenigen Minuten neu.';
     return {g,ts,delta,e,d}; }
   selG.onchange=()=>{ fuelleTage(); rechne(); };
   selArt.onchange=()=>{ fuelleTage(); rechne(); }; selSchicht.onchange=()=>rechne(); selZeit.onchange=()=>{ fuelleTage(); rechne(); }; hmin.oninput=hmax.oninput=()=>rechne(); regler.oninput=()=>rechne(false); beg.oninput=()=>rechne(false);
@@ -1081,7 +1101,6 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   fuelleTage(); rechne();
 
   // ---- Register: laufende Eingriffe und Vorschläge; abgelaufene sind schon serverseitig entfernt
-  let bearbeite=null;
   const gZeig=document.createElementNS(NS,'g'); svg.insertBefore(gZeig,gPoly);
   const zeigeFlaeche=poly_=>{ gZeig.innerHTML=''; if(!poly_) return; const p=document.createElementNS(NS,'polygon');
     p.setAttribute('points',poly_.map(([a,b])=>px(a,b).map(v=>v.toFixed(1)).join(',')).join(' ')); p.setAttribute('class','egzeig'); gZeig.appendChild(p); };
