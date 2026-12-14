@@ -13,6 +13,7 @@ import csv
 import gzip
 import io
 import json
+import os
 import math
 import sys
 import time
@@ -502,10 +503,20 @@ def main():
         VORHERSAGE["eingriffe"] = [{k: x for k, x in e.items() if k not in ("stationen_ids", "lage")}
                                    for e in lauge_info.get("eingriffe", [])]
         heute_iso = datetime.now(timezone.utc).date().isoformat()
+        # Register: laufende Eingriffe (abgelaufene und beendete fallen raus) und offene Vorschläge
         VORHERSAGE["eingriffe_aktiv"] = [
-            {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "wolken", "begruendung")}
+            {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "wolken",
+                                   "hoehe_min", "hoehe_max", "begruendung", "mittel_vorher", "mittel_nachher", "einheit")}
             for e in (json.loads(lauge_mos.EINGRIFFE.read_text(encoding="utf-8")) if lauge_mos.EINGRIFFE.exists() else [])
-            if str(e.get("bis") or e.get("von") or "") >= heute_iso]
+            if isinstance(e, dict) and not e.get("vorschlag") and not e.get("aufgehoben")
+            and str(e.get("bis") or e.get("von") or "") >= heute_iso]
+        vorschlaege = {}
+        for L in VORLAEUFE:
+            pi = lauge_mos.ordner(L) / "info.json"
+            if pi.exists():
+                vorschlaege.update(json.loads(pi.read_text(encoding="utf-8")).get("vorschlaege", {}))
+        VORHERSAGE["vorschlaege"] = sorted((x for x in vorschlaege.values() if x.get("tag", "") > heute_iso),
+                                           key=lambda x: (x["tag"], x["id"]))
         marke = lauge_mos.AKTUELL / "stand.txt"
         VORHERSAGE["update"] = marke.read_text().strip() if marke.exists() else None
     except Exception as e:  # noqa
@@ -520,9 +531,63 @@ def main():
         for z in zeilen:
             w.writerow(list(z) + [round(z[7] - z[6], 2)])  # Messung minus Vorhersage
 
+    try:
+        tagesbilanz(zeilen, cdc)
+    except Exception as e:  # noqa
+        print("Tagesbilanz fehlgeschlagen:", e)
     baue_karte(zeilen, cdc, zuordnung, lauge_info)
     print(f"Fertig: {len(zeilen)} Paare. Karte: {BASIS / 'karte.html'}")
     return 0
+
+
+def tagesbilanz(zeilen, cdc, tage=14):
+    """Fehler der letzten Tage je Modell, Größe und Region (Vorlauf 1) plus die größten Lauge-Fehler je Tag:
+    daten/lauge/tagesbilanz.json. Für die Wochenbilanz und um schlechte Tage schnell zu verstehen."""
+    import lauge_mos
+    alle_tage = sorted({z[1] for z in zeilen})[-tage:]
+    grenze = set(alle_tage)
+    summe = {}
+    lauge = {}
+    for modell, tag, _lauf, cid, _sid, g, vh, obs in zeilen:
+        if tag not in grenze or " (Tag " in modell or cid not in cdc:
+            continue
+        d = obs - vh
+        for reg in ["Deutschland"] + lauge_mos.regionen(cdc[cid]):
+            x = summe.setdefault(tag, {}).setdefault(g, {}).setdefault(reg, {}).setdefault(modell, [0, 0.0, 0.0])
+            x[0] += 1
+            x[1] += d
+            x[2] += abs(d)
+        if modell in ("Lauge-MOS", "MOSMIX"):
+            lauge.setdefault((tag, g, cid), {})[modell] = vh
+            lauge[(tag, g, cid)]["obs"] = obs
+    aus = {}
+    for tag, gs in summe.items():
+        for g, regs in gs.items():
+            ziel = aus.setdefault(tag, {}).setdefault(g, {})
+            for reg, ms in regs.items():
+                ziel[reg] = {m: {"n": n, "bias": round(b / n, 2), "mae": round(a / n, 2)} for m, (n, b, a) in ms.items() if n}
+            # größte Lauge-Fehler mit MOSMIX zum Vergleich
+            fehler = [(abs(x["obs"] - x["Lauge-MOS"]), cid, x) for (t, g_, cid), x in lauge.items()
+                      if t == tag and g_ == g and "Lauge-MOS" in x]
+            ziel["schlimmste"] = [{"station": cid, "name": cdc[cid]["name"], "hoehe": cdc[cid]["hoehe"],
+                                   "mess": round(x["obs"], 1), "lauge": round(x["Lauge-MOS"], 1),
+                                   "mosmix": None if "MOSMIX" not in x else round(x["MOSMIX"], 1)}
+                                  for _, cid, x in sorted(fehler, reverse=True)[:12]]
+    (DATEN / "lauge" / "tagesbilanz.json").write_text(json.dumps(aus, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def schloss():
+    """Passwortsperre der Eingriffskarte: aus dem GitHub-Secret EINGRIFF_PASSWORT wird ein gesalzener,
+    langsamer Hash (PBKDF2-SHA256); nur der landet auf der Seite, das Passwort nie. Ohne Secret: offen."""
+    import hashlib
+    pw = os.environ.get("EINGRIFF_PASSWORT", "")
+    if not pw:
+        return None
+    # festes Salz, damit der Hash zwischen den Läufen gleich bleibt (der Browser merkt sich das Entsperren)
+    salz = hashlib.sha256(b"mos-verifikation/eingriff").hexdigest()[:32]
+    runden = 300000
+    h = hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), bytes.fromhex(salz), runden).hex()
+    return {"salz": salz, "runden": runden, "hash": h}
 
 
 def lauge_bilanz(ablage, beob):
@@ -660,8 +725,8 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
         (site / "d" / "turnier.json").write_text(tipps[-1].read_text(encoding="utf-8"), encoding="utf-8")
     (site / "index.html").write_text(vorlage.replace("/*BL*/null", bl), encoding="utf-8")
     # Unterseite Vorhersage: gleiche Vorlage, eigene Daten (Lauge-MOS-Karte in 12-h-Schritten + Tabelle)
-    (site / "vorhersage.html").write_text(vorlage.replace("/*BL*/null", bl).replace("/*SEITE*/'verifikation'", "'vorhersage'"),
-                                          encoding="utf-8")
+    (site / "vorhersage.html").write_text(vorlage.replace("/*BL*/null", bl).replace("/*SEITE*/'verifikation'", "'vorhersage'")
+                                          .replace("/*SCHLOSS*/null", json.dumps(schloss())), encoding="utf-8")
     if VORHERSAGE:
         stunden = VORHERSAGE.pop("stunden", None)
         (site / "d" / "vorhersage.json").write_text(json.dumps(VORHERSAGE, **kompakt), encoding="utf-8")

@@ -131,7 +131,13 @@ details.mehr{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
 #eg .egknoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #eg button.haupt{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #eg button:disabled{opacity:.45;cursor:default}
-#egBil td,#egBil th{font-size:12px}
+#egBil td,#egBil th,#egRegTab td,#egRegTab th{font-size:12px}
+#egRegTab td:nth-child(3),#egRegTab th:nth-child(3){text-align:left}
+#egRegTab button{font-size:12px;padding:3px 8px;margin-left:4px}
+#egRegTab tr.gewaehlt td{background:var(--card)}
+.status{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid var(--c1);color:var(--c1)}
+.status.vorschlag{border-color:var(--c4);color:var(--c4)}
+#egKarte .egzeig{fill:var(--c4);fill-opacity:.18;stroke:var(--c4);stroke-width:2.5}
 #egBil td:nth-child(2),#egBil th:nth-child(2){text-align:left}
 .urteil{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid var(--line)}
 .urteil.geholfen{border-color:var(--c3);color:var(--c3)}
@@ -257,7 +263,16 @@ th,td{padding:5px 4px}
 </main>
 <details class="mehr" id="eg">
   <summary>Eingreifen: deine Einschätzung ins Lauge-MOS geben</summary>
-  <div class="vsub">Klick auf die Karte setzt Eckpunkte einer Fläche, ein Klick auf den ersten Punkt (oder „Fläche fertig“) schließt sie. Dann Größe, Tage und auf Wunsch die Höhenlage wählen und den Mittelwert der Fläche mit dem Regler hoch- oder runterziehen, oder ein Modell stärker oder schwächer gewichten. Mit „Wolken setzen“ gibst du die tiefen oder mittelhohen/hohen Wolken für Nacht oder Tag vor: Die Sonne ändert sich direkt im Verhältnis des freien Himmels, die Temperatur so, wie die Lernstufe den Zusammenhang aus den letzten Wochen kennt. Das Lauge-MOS rechnet danach mit und ohne deinen Eingriff: In der Verifikation steht das Ergebnis mit Eingriff als Lauge-MOS⁺. Hat der Eingriff geholfen, überträgt das MOS ihn halb so stark auf ähnliche Lagen (gleiches Gebiet, ähnlicher Wind und ähnliche tiefe Wolken laut ECMWF), hat er geschadet, wird er verworfen.</div>
+  <div class="vsub">Klick auf die Karte setzt Eckpunkte einer Fläche, ein Klick auf den ersten Punkt (oder „Fläche fertig“) schließt sie. Dann Größe, Tage und auf Wunsch die Höhenlage wählen und den Mittelwert der Fläche mit dem Regler hoch- oder runterziehen, oder ein Modell stärker oder schwächer gewichten. Mit „Wolken setzen“ gibst du die tiefen oder mittelhohen/hohen Wolken für Nacht oder Tag vor: Die Sonne ändert sich direkt im Verhältnis des freien Himmels, die Temperatur so, wie die Lernstufe den Zusammenhang aus den letzten Wochen kennt. Das Lauge-MOS rechnet danach mit und ohne deinen Eingriff: In der Verifikation steht das Ergebnis mit Eingriff als Lauge-MOS⁺. Hat der Eingriff geholfen, schlägt das MOS ihn bei ähnlicher Lage (gleiches Gebiet, ähnlicher Wind und ähnliche tiefe Wolken laut ECMWF) halb so stark wieder vor, hat er geschadet, wird er verworfen. Vorschläge und laufende Eingriffe stehen im Register.</div>
+  <div id="egSperre" style="display:none;margin:12px 0">
+    <label>Passwort für das Eingriffswerkzeug<div style="display:flex;gap:8px"><input type="password" id="egPw" autocomplete="current-password" style="font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)"><button class="nav haupt" id="egPwOk">Öffnen</button></div></label>
+    <div class="note" id="egPwNote"></div>
+  </div>
+  <div id="egInhalt">
+  <details id="egReg" class="mehr" style="margin-top:10px">
+    <summary id="egRegTitel">Register: laufende Eingriffe und Vorschläge</summary>
+    <div class="tabwrap"><table id="egRegTab"><thead><tr><th>Status</th><th>Tage</th><th>Eingriff</th><th>Höhe / Stationen</th><th></th></tr></thead><tbody></tbody></table></div>
+  </details>
   <div class="eggrid">
     <div>
       <svg id="egKarte" viewBox="0 0 627 820" role="img" aria-label="Karte zum Zeichnen der Eingriffsfläche"></svg>
@@ -293,6 +308,7 @@ th,td{padding:5px 4px}
       <div class="tabwrap"><table id="egBil"><thead><tr><th>Tag</th><th>Eingriff</th><th>Stationen</th><th>MAE ohne / mit</th><th>Urteil</th></tr></thead><tbody></tbody></table></div>
     </div>
   </div>
+  </div>
 </details>
 <section id="prognose">
   <h2>Lauge-MOS: Vorhersage für heute und die nächsten 3 Tage</h2>
@@ -309,6 +325,7 @@ th,td{padding:5px 4px}
 <script>
 let D = /*DATEN*/null;
 const BL = /*BL*/null;
+const SCHLOSS = /*SCHLOSS*/null;   // Passwortsperre der Eingriffskarte (nur Hash, aus dem GitHub-Secret)
 let nachLaden=null, offen=0, ladeModelle=()=>{};
 async function ladeDaten(){
   if(D) return;
@@ -960,10 +977,10 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     S.forEach((s,i)=>{ if(!offen(s)||!(g in s.werte)) return; if(g==='tmin'?s.art!=='nacht':s.art!=='tag') return; out.push({datum:s.datum,i}); });
     return out; }
   function werteTag(g,t){ const s=S[t.i];
-    if(g!=='rr') return (s.wPlus||s.werte)[g];
+    if(g!=='rr') return (s.wRein||s.wPlus||s.werte)[g];
     // Niederschlag 06–06 UTC: Tag plus folgende Nacht
     const n=S.find(x=>x.art==='nacht'&&x.datum>s.datum&&Date.parse(x.start.replace('Z',':00Z'))===Date.parse(s.start.replace('Z',':00Z'))+12*36e5);
-    const rr=(s.wPlus||s.werte).rr, rn=n&&(n.wPlus||n.werte).rr;
+    const rr=(s.wRein||s.wPlus||s.werte).rr, rn=n&&(n.wRein||n.wPlus||n.werte).rr;
     return rr.map((v,k)=>v==null?null:v+(rn&&rn[k]!=null?rn[k]:0)); }
   Object.keys(EG).forEach(g=>{ if(tage(g).length) selG.add(new Option(g==='rr'?'Niederschlag 24 h (06–06 UTC)':G[g].titel,g)); });
   if(!selG.options.length){ document.getElementById('eg').style.display='none'; return; }
@@ -1028,7 +1045,7 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     document.getElementById('egMin').textContent=mittel==null?'':zahl(+regler.min,d)+' '+e;
     document.getElementById('egMax').textContent=mittel==null?'':zahl(+regler.max,d)+' '+e;
     document.getElementById('egDelta').textContent=mittel==null?'':(delta===0?'unverändert':`Änderung ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`);
-    document.getElementById('egTiles').innerHTML=[['Stationen in der Fläche',zu?String(nSt):'–'],[wk?'Mittel der Modelle':'Mittel Lauge-MOS',mittel==null?'–':zahl(mittel,d)+' '+e],
+    document.getElementById('egTiles').innerHTML=[['Stationen in der Fläche',zu?String(nSt):'–'],[wk?'Mittel der Modelle':'Mittel Lauge-MOS (rein)',mittel==null?'–':zahl(mittel,d)+' '+e],
       ['Dein Wert',ziehen&&mittel!=null?zahl(neu,d)+' '+e:'–'],['Tage',String(ts.length)]]
       .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     const ok=zu&&nSt>0&&beg.value.trim().length>2&&(ziehen?delta!==0:true);
@@ -1046,7 +1063,8 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     if(hmin.value!=='') x.hoehe_min=+hmin.value; if(hmax.value!=='') x.hoehe_max=+hmax.value;
     const SCH={nl:'tiefe Wolken',nmh:'mittelhohe/hohe Wolken'};
     const was=wk?`${SCH[selSchicht.value]} ${selZeit.value==='nacht'?'nachts':'tagsüber'} ${Math.round(mittel)} → ${Math.round(+regler.value)} %`:ziehen?`${G[g]?.kurz||g} ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`:`${G[g]?.kurz||g} ${selMod.value} ${selArt.value}`;
-    const titel=`Eingriff: ${was}, ${tageS.length>1?tageS[0]+' bis '+tageS[tageS.length-1]:tageS[0]} (${nSt} Stationen)`;
+    if(bearbeite){ x.aktion='aendern'; x.id=bearbeite; }
+    const titel=`Eingriff${bearbeite?' ändern ('+bearbeite+')':''}: ${was}, ${tageS.length>1?tageS[0]+' bis '+tageS[tageS.length-1]:tageS[0]} (${nSt} Stationen)`;
     return {x,titel}; }
   bSend.onclick=()=>{ const {x,titel}=eingriff();
     const body='Begründung: '+x.begruendung+'\n\n```json\n'+JSON.stringify(x)+'\n```\n';
@@ -1061,6 +1079,67 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     return `<tr><td>${b.tag}</td><td>${was}${b.gelernt_aus?' (gelernt)':''}<div class="k" style="color:var(--fg2)">${(b.begruendung||'').replace(/</g,'&lt;')}</div></td><td>${b.stationen}</td><td>${m.n?zahl(m.mae_ohne,2)+' / '+zahl(m.mae_mit,2):'–'}</td><td><span class="urteil ${b.urteil}">${URT[b.urteil]||b.urteil}</span></td></tr>`; }).join('')
     :'<tr><td colspan="5" style="color:var(--fg2)">Noch keine Eingriffe.</td></tr>';
   fuelleTage(); rechne();
+
+  // ---- Register: laufende Eingriffe und Vorschläge; abgelaufene sind schon serverseitig entfernt
+  let bearbeite=null;
+  const gZeig=document.createElementNS(NS,'g'); svg.insertBefore(gZeig,gPoly);
+  const zeigeFlaeche=poly_=>{ gZeig.innerHTML=''; if(!poly_) return; const p=document.createElementNS(NS,'polygon');
+    p.setAttribute('points',poly_.map(([a,b])=>px(a,b).map(v=>v.toFixed(1)).join(',')).join(' ')); p.setAttribute('class','egzeig'); gZeig.appendChild(p); };
+  const issue=(titel,x)=>window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent('```json\n'+JSON.stringify(x)+'\n```\n')}`,'_blank','noopener');
+  const SCH={nl:'tief',nmh:'mittelhoch'};
+  const beschreibe=e=>{ const g=(e.groessen||[])[0];
+    if(e.art==='wolken') return 'Wolken '+Object.entries(e.wolken||{}).map(([k,v])=>`${SCH[k.split('_')[0]]} ${k.endsWith('nacht')?'nachts':'tags'} ${v} %`).join(', ');
+    if(e.art==='verschieben') return `${G[g]?.kurz||g} ${e.wert>0?'+':'−'}${zahl(Math.abs(e.wert*(g==='fx'||g==='ff'?3.6:1)),1)} ${g==='fx'||g==='ff'?'km/h':g==='rr'?'mm':g==='sd'?'h':'K'}`;
+    return `${G[g]?.kurz||g}: ${e.modell} ${e.art}`; };
+  const tageTxt=(a,b)=>a===b||!b?wt(a):wt(a)+' bis '+wt(b);
+  const aktiv=V.eingriffe_aktiv||[], vor=V.vorschlaege||[];
+  document.getElementById('egRegTitel').textContent=`Register: ${aktiv.length} laufende Eingriff${aktiv.length===1?'':'e'}, ${vor.length} Vorschl${vor.length===1?'ag':'äge'}`;
+  const tb=document.querySelector('#egRegTab tbody');
+  tb.innerHTML=(aktiv.length||vor.length)?aktiv.map((e,k)=>`<tr data-a="${k}"><td><span class="status">aktiv</span></td><td>${tageTxt(e.von,e.bis)}</td><td>${beschreibe(e)}<div style="color:var(--fg2)">${(e.begruendung||'').replace(/</g,'&lt;')}</div></td><td>${e.hoehe_min!=null||e.hoehe_max!=null?`${e.hoehe_min??'…'}–${e.hoehe_max??'…'} m`:''}</td><td><button class="nav" data-t="aendern">Ändern</button><button class="nav" data-t="beenden">Beenden</button></td></tr>`).join('')
+    +vor.map((e,k)=>`<tr data-v="${k}"><td><span class="status vorschlag">Vorschlag</span></td><td>${wt(e.tag)}</td><td>${beschreibe(e)}<div style="color:var(--fg2)">${(e.begruendung||'').replace(/</g,'&lt;')}</div></td><td>${e.stationen}</td><td><button class="nav" data-t="annehmen">Annehmen</button><button class="nav" data-t="verwerfen">Verwerfen</button></td></tr>`).join('')
+    :'<tr><td colspan="5" style="color:var(--fg2)">Keine laufenden Eingriffe und keine Vorschläge.</td></tr>';
+  tb.querySelectorAll('tr[data-a],tr[data-v]').forEach(tr=>{
+    const e=tr.dataset.a!=null?aktiv[+tr.dataset.a]:vor[+tr.dataset.v];
+    tr.addEventListener('mouseenter',()=>zeigeFlaeche(e.polygon)); tr.addEventListener('mouseleave',()=>zeigeFlaeche(null));
+    tr.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const t=b.dataset.t;
+      if(t==='beenden') issue(`Eingriff beenden: ${e.id}`,{aktion:'beenden',id:e.id});
+      else if(t==='annehmen'||t==='verwerfen') issue(`Eingriff-Vorschlag ${t}: ${e.id} am ${e.tag}`,{aktion:t,vorschlag:e.id,tag:e.tag});
+      else laden(e); }); });
+  // Eingriff zum Ändern in die Maske laden
+  function laden(e){
+    bearbeite=e.id; poly=(e.polygon||[]).map(([a,b])=>px(a,b)); zu=poly.length>=3; maus=null; bFertig.disabled=true; zeichnePoly();
+    selArt.value=e.art;
+    if(e.art==='wolken'){ const k=Object.keys(e.wolken||{})[0]||'nl_nacht'; selSchicht.value=k.split('_')[0]; selZeit.value=k.split('_')[1]; }
+    else if((e.groessen||[])[0]) selG.value=e.groessen[0];
+    if(e.modell) selMod.value=e.modell;
+    hmin.value=e.hoehe_min??''; hmax.value=e.hoehe_max??''; beg.value=e.begruendung||'';
+    gewaehlt.clear(); tage(aktG()).forEach(t=>{ if(t.datum>=e.von&&t.datum<=(e.bis||e.von)) gewaehlt.add(t.datum); });
+    fuelleTage(); rechne(true);
+    if(e.art==='wolken') regler.value=Object.values(e.wolken||{})[0];
+    else if(e.art==='verschieben'&&mittel!=null){ const g=aktG(); regler.value=mittel+e.wert/(EG[g]?.f||1); }
+    rechne(false);
+    tb.querySelectorAll('tr').forEach(tr=>tr.classList.toggle('gewaehlt',tr.dataset.a!=null&&aktiv[+tr.dataset.a]===e));
+    bSend.textContent='Änderung abschicken'; note.textContent=`Du änderst Eingriff ${e.id}. „Fläche löschen“ bricht ab.`;
+    svg.scrollIntoView({behavior:'smooth',block:'start'}); }
+  document.getElementById('egNeu').addEventListener('click',()=>{ bearbeite=null; bSend.textContent='Eingriff abschicken';
+    tb.querySelectorAll('tr').forEach(tr=>tr.classList.remove('gewaehlt')); });
+
+  // ---- Passwortsperre: Hash aus dem GitHub-Secret, Prüfung im Browser (PBKDF2-SHA256)
+  const inhalt=document.getElementById('egInhalt'), sperre=document.getElementById('egSperre');
+  if(SCHLOSS){
+    const offen=()=>{ sperre.style.display='none'; inhalt.style.display=''; };
+    if(localStorage.getItem('egSchluessel')===SCHLOSS.hash) offen();
+    else { inhalt.style.display='none'; sperre.style.display='';
+      const pruefe=async()=>{ const pw=document.getElementById('egPw').value, enc=new TextEncoder();
+        const key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+        const salz=new Uint8Array(SCHLOSS.salz.match(/../g).map(h=>parseInt(h,16)));
+        const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salz,iterations:SCHLOSS.runden},key,256);
+        const hex=[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+        if(hex===SCHLOSS.hash){ localStorage.setItem('egSchluessel',hex); offen(); }
+        else document.getElementById('egPwNote').textContent='Passwort falsch.'; };
+      document.getElementById('egPwOk').onclick=pruefe;
+      document.getElementById('egPw').addEventListener('keydown',ev=>{ if(ev.key==='Enter') pruefe(); }); }
+  }
 }
 
 </script>
