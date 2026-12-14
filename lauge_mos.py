@@ -502,10 +502,19 @@ def lies_eingriffe():
             art = e["art"]
             mod = modelle.get(str(e.get("modell", "")).lower())
             wolken = {k: float(x) for k, x in (e.get("wolken") or {}).items() if k in WOLKEN_EINGRIFF and x is not None}
+            kurve = None
             if art == "wolken":
                 if not wolken:
                     continue
                 gs = ["tmax", "tmin", "tmit", "sd"]
+            elif art == "kurve":
+                # Johnnys Temperaturkurve: stündliche Verschiebung (K) ab "start" (UTC-Stunde)
+                k = e.get("kurve") or {}
+                kurve = {"start": datetime.strptime(k["start"][:13], "%Y-%m-%dT%H"),
+                         "delta": [float(x or 0.0) for x in k["delta"]]}
+                if not any(kurve["delta"]):
+                    continue
+                gs = ["tmax", "tmin", "tmit"]
             elif len(poly) < 3 or art not in ("verschieben", *HINWEIS_FAKTOR) or (art != "verschieben" and not mod):
                 continue
             if len(poly) < 3:
@@ -513,12 +522,60 @@ def lies_eingriffe():
             hmin = e.get("hoehe_min")
             hmax = e.get("hoehe_max")
             out.append({**e, "von": von, "bis": bis, "polygon": poly, "groessen": gs, "modell": mod, "wolken": wolken,
+                        "kurve": kurve,
                         "wert": float(e.get("wert") or 0.0),
                         "hoehe_min": -1e9 if hmin in (None, "") else float(hmin),
                         "hoehe_max": 1e9 if hmax in (None, "") else float(hmax)})
         except (KeyError, TypeError, ValueError) as fehler:
             print("Eingriff übersprungen:", e.get("id"), fehler)
     return out
+
+
+_STUNDEN_T = {}
+
+
+def stunden_temperatur(zuordnung, ids, tag):
+    """Temperatur je Station und UTC-Stunde (N, 24) für `tag` aus dem neuesten MOSMIX-Lauf, der ihn enthält."""
+    if tag in _STUNDEN_T:
+        return _STUNDEN_T[tag]
+    A = np.full((len(ids), 24), np.nan)
+    gesucht = {zuordnung.get(c): i for i, c in enumerate(ids) if zuordnung.get(c)}
+    praefix = tag.isoformat()
+    for pfad in reversed(mosmix_dateien_nach_lauf()):
+        if _lauf(pfad)[:8] >= tag.strftime("%Y%m%d"):
+            continue     # nur Läufe von vor dem Tag
+        try:
+            with gzip.open(pfad, "rt", encoding="utf-8") as f:
+                for r in csv.DictReader(f, delimiter=";"):
+                    i = gesucht.get(r["station"])
+                    if i is not None and r["zeit"].startswith(praefix) and r.get("TTT") not in (None, ""):
+                        A[i, int(r["zeit"][11:13])] = float(r["TTT"]) - 273.15
+        except (OSError, ValueError, KeyError):
+            continue
+        if np.isfinite(A).any():
+            break
+    _STUNDEN_T[tag] = A
+    return A
+
+
+def kurven_verschiebung(e, tag, T):
+    """Aus Johnnys stündlicher Verschiebung (Eingriff "kurve") die Änderung von Tx, Tn und Tagesmittel je Station.
+    T: (N, 24) Stundentemperatur des Tages (00–23 UTC). Ohne Stundenkurve: Tx nach 11–15 UTC, Tn nach 03–07 UTC."""
+    k = e["kurve"]
+    d = np.zeros(24)
+    for h in range(24):
+        i = int((datetime(tag.year, tag.month, tag.day, h) - k["start"]).total_seconds() // 3600)
+        if 0 <= i < len(k["delta"]):
+            d[h] = k["delta"][i]
+    if not d.any():
+        return None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        ok = np.isfinite(T).sum(1) >= 20
+        Tf = np.where(np.isfinite(T), T, np.nanmean(T, 1, keepdims=True))
+        tx = np.where(ok, np.nanmax(Tf + d, 1) - np.nanmax(Tf, 1), d[11:16].mean())
+        tn = np.where(ok, np.nanmin(Tf + d, 1) - np.nanmin(Tf, 1), d[3:8].mean())
+    return {"tmax": tx, "tmin": tn, "tmit": np.full(T.shape[0], d.mean())}
 
 
 # Johnny setzt im Eingriff die Bewölkung (%) einer Schicht; wirkt über die Wolkenmerkmale der Lernstufe
@@ -593,7 +650,7 @@ def gelernte_eingriffe(lernbsp, tag, st_roh, ids):
     pos = {c: i for i, c in enumerate(ids)}
     out, gesehen = [], set()
     for b in bekannt:
-        if b.get("gelernt_aus") or b.get("urteil") != "geholfen" or b["id"] in gesehen or b.get("art") == "wolken":
+        if b.get("gelernt_aus") or b.get("urteil") != "geholfen" or b["id"] in gesehen or b.get("art") in ("wolken", "kurve"):
             continue
         gut, schlecht = bilanz.get(b["id"], [0, 0])
         if schlecht > gut:
@@ -1095,7 +1152,11 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 q = np.where(ok_, (100.0 - np.nan_to_num(neu_tag)) / np.maximum(100.0 - np.nan_to_num(alt_tag), 10.0), 1.0)
                 if any(k.endswith("tag") for k in e["wolken"]):
                     sd_faktor[sel] *= np.clip(q, 0.0, 3.0)
-            for g in ([] if e["art"] == "wolken" else e["groessen"]):
+            if e["art"] == "kurve":
+                kv = kurven_verschiebung(e, tag, stunden_temperatur(zuordnung, ids, tag))
+                for g, x in (kv or {}).items():
+                    versch[GROESSEN.index(g), sel] += x[sel]
+            for g in ([] if e["art"] in ("wolken", "kurve") else e["groessen"]):
                 gi = GROESSEN.index(g)
                 if e["art"] == "verschieben":
                     versch[gi, sel] += e["wert"]
@@ -1109,6 +1170,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 "id": e.get("id"), "tag": tag.isoformat(), "stationen": [c for c, x in zip(ids, sel) if x],
                 "groessen": e["groessen"], "art": e["art"], "wert": e["wert"], "modell": e["modell"],
                 "begruendung": e.get("begruendung", ""), "gelernt_aus": e.get("gelernt_aus"), "wolken": e.get("wolken"),
+                "bereiche": e.get("bereiche"),
                 "lage_strom": gebietslage(st_roh, sel)}
         betroffen = (faktor != 1).any((0, 1)) | (versch != 0).any(0) | wolk_sel
         mit_hinweis = bool(hw_text)

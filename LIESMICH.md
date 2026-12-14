@@ -145,3 +145,10 @@ Johnny: „Die Ausgangslage muss gut erfasst werden. Sonst ist es suchen im Dunk
 Johnny: synoptische Übersicht und Wetterberichte des DWD täglich mitnehmen, fürs Verständnis der Großwetterlage.
 - Quelle opendata.dwd.de/weather/text_forecasts/txt/: SXDL31/SXDL33 (synoptische Übersicht Kurz-/Mittelfrist), VHDL…_DWOG (Vorhersage Deutschland). Kein Archiv beim DWD, deshalb bei jedem Lauf; jede Ausgabe einmal unter `daten/texte/JJJJ-MM/`, mit Quellenangabe.
 - `daten/texte/stichworte.json`: je Ausgabe, wie oft Begriffe zur Lage vorkommen (Kaltfront, Trog, Hochnebel, Inversion, Glätte …). Erst für Wochenbilanz und Lagevergleich, noch kein Merkmal im Lauge-MOS.
+
+## Temperaturkurve (Eingriff „kurve“)
+Johnny: bei der Temperatur nicht zwischen Tx und Tn unterscheiden, sondern die Kurve (Mittel der ausgewählten Stationen) über die ganze Zeitachse für ausgewählte Stunden hoch- oder runterziehen.
+- Seite: Größe „Temperatur (Stundenkurve)“. Diagramm aus `d/stunden.json` (Lauge-MOS-Stundenverlauf), waagerecht ziehen markiert Stunden, im Bereich senkrecht ziehen verschiebt sie; Ränder laufen über 3 Stunden (Kosinus) aus. Mehrere Bereiche möglich.
+- Übergabe: `{"art": "kurve", "kurve": {"start": "JJJJ-MM-TTTHH" (UTC), "delta": [K je Stunde]}, "bereiche": [...]}`.
+- Rechnung (`kurven_verschiebung`): je Station und Tag (00–23 UTC) mit der Stundenkurve des neuesten MOSMIX-Laufs vor dem Tag: Tx = Maximum der verschobenen Kurve minus altes Maximum, Tn ebenso mit dem Minimum, Tagesmittel = mittlere Verschiebung. Ohne Stundenkurve: Tx nach 11–15 UTC, Tn nach 03–07 UTC.
+- Eingriffskarte zeigt an den Stationen Werte statt Punkte (Temperatur in den Farben der Vorhersagekarte; bei der Kurve zur gezeigten Stunde, geänderte Werte unterstrichen).
