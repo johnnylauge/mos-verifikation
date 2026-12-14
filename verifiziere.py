@@ -344,7 +344,7 @@ def lade_duett(paar):
 
 # ---------------------------------------------------------------- Hauptteil
 LAUGE_PLUS = "Lauge-MOS⁺"   # mit Johnnys Hinweisen und Eingriffen
-MODELLE_BASIS = ["Lauge-MOS", LAUGE_PLUS, "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+MODELLE_BASIS = ["Lauge-MOS", LAUGE_PLUS, "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME"]
 VORLAEUFE = [1, 2, 3]  # Tage zwischen Lauf und Zieltag
 
 
@@ -354,7 +354,8 @@ def mname(modell, vorlauf):
 
 
 MODELLE = [mname(m, L) for L in VORLAEUFE for m in MODELLE_BASIS]
-OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
+OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO",
+             "meteofrance_arome_france": "AROME"}   # AROME nur Vorlauf 1 (sammle_arome.py)
 
 
 def main():
@@ -502,7 +503,7 @@ def main():
                                    for e in lauge_info.get("eingriffe", [])]
         heute_iso = datetime.now(timezone.utc).date().isoformat()
         VORHERSAGE["eingriffe_aktiv"] = [
-            {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung")}
+            {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "wolken", "begruendung")}
             for e in (json.loads(lauge_mos.EINGRIFFE.read_text(encoding="utf-8")) if lauge_mos.EINGRIFFE.exists() else [])
             if str(e.get("bis") or e.get("von") or "") >= heute_iso]
         marke = lauge_mos.AKTUELL / "stand.txt"
@@ -561,7 +562,7 @@ def lauge_bilanz(ablage, beob):
     for schluessel, e in sorted(info.get("eingriffe", {}).items(), key=lambda kv: kv[1].get("tag", "")):
         ds = e.get("tag")
         eintrag = {k: e.get(k) for k in ("id", "tag", "art", "wert", "modell", "begruendung", "groessen",
-                                         "gelernt_aus", "lage_strom")}
+                                         "gelernt_aus", "lage_strom", "wolken")}
         eintrag["stationen"] = len(e.get("stationen", []))
         eintrag["stationen_ids"] = e.get("stationen", [])
         urteil = []
@@ -623,7 +624,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     try:
         import analyse
         # Lauge-MOS (noch) nicht in den Analysetext, dessen Regeln kennen es nicht
-        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS")}, stationen, tage)
+        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS") and m != "AROME"}, stationen, tage)
     except Exception as e:  # noqa
         print("Analyse fehlgeschlagen:", e)
         daten["analyse"] = {}
