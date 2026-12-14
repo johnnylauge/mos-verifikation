@@ -314,8 +314,8 @@ th,td{padding:5px 4px}
       <div id="egKurveBox" style="display:none;margin-top:10px">
         <svg id="egKurve" viewBox="0 0 640 250" role="img" aria-label="Temperaturkurve der Fläche zum Hoch- und Runterziehen"></svg>
         <div class="regelzeile"><span id="egKurveInfo"></span></div>
-        <div class="note" id="egKurveHilfe">Waagerecht ziehen markiert Stunden. Danach im markierten Bereich hoch- oder runterziehen. Die Ränder laufen über 3 Stunden weich aus. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
-        <div class="egknoepfe"><button class="nav" id="egKurveZurueck">Letzten Bereich entfernen</button><button class="nav" id="egKurveLeer">Alle Bereiche löschen</button></div>
+        <div class="note" id="egKurveHilfe">Waagerecht ziehen markiert Stunden, auch innerhalb eines vorhandenen Bereichs (die Änderungen addieren sich). Senkrecht ziehen verschiebt den gewählten Bereich, sonst den kürzesten unter dem Zeiger; ein Klick wählt einen Bereich aus. Die Ränder laufen über 3 Stunden weich aus. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
+        <div class="egknoepfe"><button class="nav" id="egKurveZurueck">Gewählten Bereich entfernen</button><button class="nav" id="egKurveLeer">Alle Bereiche löschen</button></div>
       </div>
       <div id="egRegler">
         <input type="range" id="egWert" aria-label="Neuer Mittelwert der Fläche">
@@ -1106,25 +1106,34 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     if(zeigeH!=null&&zeigeH>=i0&&zeigeH<n) el('line',{x1:X(zeigeH),x2:X(zeigeH),y1:T,y2:H_-B,class:'zeiger'});
     const h=zeigeH!=null&&zeigeH>=i0?zeigeH:null;
     kInfo.innerHTML=(h!=null&&m[h]!=null?`<b>${hTxt(h)}</b>: ${zahl(m[h],1)} °C`+(Math.abs(d[h])>=0.05?` → <b>${zahl(m[h]+d[h],1)} °C</b>`:'')+' · ':'')+
-      (bereiche.length?bereiche.map(b=>`${hTxt(b.a)} bis ${hTxt(b.b)} ${b.d>0?'+':'−'}${zahl(Math.abs(b.d),1)} K`).join(' · '):'Noch keine Stunden markiert.'); }
+      (bereiche.length?bereiche.map((b,k)=>`<span data-b="${k}" style="cursor:pointer;${k===aktivB?'font-weight:700;color:var(--fg)':''}">${hTxt(b.a)} bis ${hTxt(b.b)} ${b.d>0?'+':b.d<0?'−':'±'}${zahl(Math.abs(b.d),1)} K</span>`).join(' · ')+(bereiche.length>1?' · <b>zusammen bis '+(Math.max(...d)>0.05?'+'+zahl(Math.max(...d),1):'')+(Math.min(...d)<-0.05?' −'+zahl(-Math.min(...d),1):'')+' K</b>':''):'Noch keine Stunden markiert.'); }
   function kurvePunkt(ev){ const r=kv.getBoundingClientRect(), mp=kv._map; if(!mp) return null;
     const x=(ev.clientX-r.left)/r.width*mp.W, y=(ev.clientY-r.top)/r.height*mp.H_;
     const i=Math.round(mp.i0+(x-mp.L)/(mp.W-mp.L-mp.R)*Math.max(mp.n-1-mp.i0,1));
     return {i:Math.max(mp.i0,Math.min(mp.n-1,i)), v:mp.hi-(y-mp.T)/(mp.H_-mp.T-mp.B)*(mp.hi-mp.lo)}; }
+  // Geste: waagerecht ziehen markiert neue Stunden (auch innerhalb vorhandener Bereiche, Änderungen addieren sich),
+  // senkrecht ziehen verschiebt den gewählten bzw. kürzesten Bereich unter dem Zeiger
+  let start=null;
+  const unter=i=>{ if(aktivB>=0&&bereiche[aktivB]&&i>=bereiche[aktivB].a&&i<=bereiche[aktivB].b) return aktivB;
+    let k=-1; bereiche.forEach((b,j)=>{ if(i>=b.a&&i<=b.b&&(k<0||b.b-b.a<bereiche[k].b-bereiche[k].a)) k=j; }); return k; };
   kv.addEventListener('pointerdown',ev=>{ const p=kurvePunkt(ev); if(!p) return; kv.setPointerCapture(ev.pointerId);
-    const k=bereiche.findIndex(b=>p.i>=b.a&&p.i<=b.b);
-    if(k>=0){ aktivB=k; ziehe={k,v0:p.v,d0:bereiche[k].d}; } else { wahl={a:p.i,b:p.i}; aktivB=-1; }
-    rechne(false); });
+    start={x:ev.clientX,y:ev.clientY,p}; });
   kv.addEventListener('pointermove',ev=>{ const p=kurvePunkt(ev); if(!p) return; zeigeH=p.i;
+    if(start&&!ziehe&&!wahl){ const dx=Math.abs(ev.clientX-start.x), dy=Math.abs(ev.clientY-start.y);
+      if(dx>6&&dx>=dy){ wahl={a:start.p.i,b:p.i}; }
+      else if(dy>6){ const k=unter(start.p.i); if(k>=0){ aktivB=k; ziehe={k,v0:start.p.v,d0:bereiche[k].d}; } } }
     if(ziehe){ bereiche[ziehe.k].d=Math.round((ziehe.d0+p.v-ziehe.v0)*10)/10; }
     else if(wahl){ wahl.b=p.i; }
     rechne(false); });
-  const loslassen=()=>{ if(wahl){ const a=Math.min(wahl.a,wahl.b), b=Math.max(wahl.a,wahl.b);
-      if(b>a){ bereiche=bereiche.filter(x=>x.b<a||x.a>b); bereiche.push({a,b,d:0}); aktivB=bereiche.length-1; } wahl=null; }
-    ziehe=null; rechne(false); };
+  const loslassen=()=>{
+    if(wahl){ const a=Math.min(wahl.a,wahl.b), b=Math.max(wahl.a,wahl.b);
+      if(b>a){ bereiche.push({a,b,d:0}); aktivB=bereiche.length-1; } wahl=null; }
+    else if(start&&!ziehe){ const k=unter(start.p.i); aktivB=k; }   // Klick wählt einen Bereich
+    ziehe=null; start=null; rechne(false); };
   kv.addEventListener('pointerup',loslassen); kv.addEventListener('pointercancel',loslassen);
   kv.addEventListener('pointerleave',()=>{ if(!ziehe&&!wahl){ zeigeH=null; rechne(false); } });
-  document.getElementById('egKurveZurueck').onclick=()=>{ bereiche.pop(); aktivB=bereiche.length-1; rechne(false); };
+  document.getElementById('egKurveZurueck').onclick=()=>{ if(aktivB>=0) bereiche.splice(aktivB,1); else bereiche.pop(); aktivB=bereiche.length-1; rechne(false); };
+  kInfo.addEventListener('click',ev=>{ const t=ev.target.closest('[data-b]'); if(!t) return; aktivB=+t.dataset.b; rechne(false); });
   document.getElementById('egKurveLeer').onclick=()=>{ bereiche=[]; aktivB=-1; rechne(false); };
   // ---- Werte an den Stationen (wie auf der Vorhersagekarte), statt nur Punkte
   const gLab=document.createElementNS(NS,'g'); svg.insertBefore(gLab,gPoly);
