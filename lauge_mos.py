@@ -64,7 +64,7 @@ GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
 # Johnny: ICON trifft die tiefen Wolken bei winterlichen Inversionen oft gut, mittelhohe/hohe Wolken
 # (Warmfront mit nur Schleierwolken) werden gern überschätzt. Die Lernstufe sieht deshalb jede Schicht getrennt.
 WOLKEN = ["n_nacht", "n_tag", "nl_nacht", "nl_tag", "nmh_nacht", "nmh_tag"]
-EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME"]
+EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN"]
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS",
              "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
 
@@ -137,8 +137,9 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                 setze(r["station"], r["datum"], name,
                       {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
 
-    # AROME nur mit Vorlauf 1 (sammle_arome.py, ein Lauf am Tag)
-    for kurz, name in {**OPENMETEO, **({"meteofrance_arome_france": "AROME"} if vorlauf == 1 else {})}.items():
+    # AROME und ALADIN nur mit Vorlauf 1 (sammle_arome.py / sammle_aladin.py, ein Lauf am Tag)
+    nur1 = {"meteofrance_arome_france": "AROME", "chmi_aladin_central_europe_2km": "ALADIN"}
+    for kurz, name in {**OPENMETEO, **(nur1 if vorlauf == 1 else {})}.items():
         om_ordner = DATEN / ("openmeteo" if vorlauf == 1 else f"openmeteo_t{vorlauf}")
         for pfad in sorted((om_ordner / kurz).glob("*.csv.gz")):
             lies_om(pfad, name, False)
@@ -517,10 +518,15 @@ def lies_eingriffe():
         try:
             von = _tag(e["von"])
             bis = _tag(e.get("bis") or e["von"])
-            poly = [(float(a), float(b)) for a, b in e["polygon"]]
+            # Johnny (14.12.): mehrere Flächen je Eingriff ("polygone"), "polygon" bleibt die erste
+            poly = [[(float(a), float(b)) for a, b in p] for p in (e.get("polygone") or [e["polygon"]])]
+            poly = [p for p in poly if len(p) >= 3]
             gs = [g for g in e.get("groessen", []) if g in GROESSEN] or list(GROESSEN)
             art = e["art"]
-            mod = modelle.get(str(e.get("modell", "")).lower())
+            # und mehrere Modelle ("modelle"), "modell" bleibt das erste
+            mods = [modelle.get(str(m).lower()) for m in (e.get("modelle") or [e.get("modell", "")])]
+            mods = [m for m in mods if m]
+            mod = mods[0] if mods else None
             wolken = {k: float(x) for k, x in (e.get("wolken") or {}).items() if k in WOLKEN_EINGRIFF and x is not None}
             kurve = None
             if art == "wolken":
@@ -535,13 +541,13 @@ def lies_eingriffe():
                 if not any(kurve["delta"]):
                     continue
                 gs = ["tmax", "tmin", "tmit"]
-            elif len(poly) < 3 or art not in ("verschieben", *HINWEIS_FAKTOR) or (art != "verschieben" and not mod):
+            elif not poly or art not in ("verschieben", *HINWEIS_FAKTOR) or (art != "verschieben" and not mod):
                 continue
-            if len(poly) < 3:
+            if not poly:
                 continue
             hmin = e.get("hoehe_min")
             hmax = e.get("hoehe_max")
-            out.append({**e, "von": von, "bis": bis, "polygon": poly, "groessen": gs, "modell": mod, "wolken": wolken,
+            out.append({**e, "von": von, "bis": bis, "polygon": poly, "groessen": gs, "modell": mod, "modelle": mods, "wolken": wolken,
                         "kurve": kurve,
                         "wert": float(e.get("wert") or 0.0),
                         "hoehe_min": -1e9 if hmin in (None, "") else float(hmin),
@@ -684,18 +690,21 @@ def gelernte_eingriffe(lernbsp, tag, st_roh, ids):
             continue
         gesehen.add(b["id"])
         mod = b.get("modell")
+        mods = b.get("modelle") or ([mod] if mod else [])
         art = b["art"]
         if art in ("nur", "ohne"):      # harte Eingriffe nur abgeschwächt übertragen
             art = "stärker" if art == "nur" else "schwächer"
         out.append({"id": f"gelernt:{b['id']}", "von": tag, "bis": tag, "stationen": set(stationen),
                     "groessen": [g for g in b.get("groessen", []) if g in GROESSEN], "art": art,
-                    "wert": LERN_ANTEIL * float(b.get("wert") or 0.0), "modell": mod, "gelernt_aus": b["id"],
+                    "wert": LERN_ANTEIL * float(b.get("wert") or 0.0), "modell": mod, "modelle": mods, "gelernt_aus": b["id"],
                     "begruendung": f"gelernt aus {b['id']} ({b.get('begruendung') or 'ohne Begründung'})"})
     return out
 
 
 def im_polygon(lat, lon, poly):
-    """Punkt in Polygon (Strahlverfahren), poly = [(lat, lon), …]."""
+    """Punkt in Polygon (Strahlverfahren), poly = [(lat, lon), …] oder eine Liste solcher Flächen (dann: in einer davon)."""
+    if poly and isinstance(poly[0][0], (list, tuple)):
+        return any(im_polygon(lat, lon, p) for p in poly)
     drin = False
     j = len(poly) - 1
     for i in range(len(poly)):
@@ -1200,16 +1209,18 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 gi = GROESSEN.index(g)
                 if e["art"] == "verschieben":
                     versch[gi, sel] += e["wert"]
-                elif e["art"] == "nur":
+                elif e["art"] == "nur":    # mehrere Modelle: nur diese, untereinander nach ihrer Güte
                     faktor[gi][:, sel] = np.minimum(faktor[gi][:, sel], 1e-6)
-                    faktor[gi, EIN.index(e["modell"]), sel] = 1e6
+                    for m in e.get("modelle") or [e["modell"]]:
+                        faktor[gi, EIN.index(m), sel] = 1e6
                 else:
-                    faktor[gi, EIN.index(e["modell"]), sel] *= HINWEIS_FAKTOR[e["art"]]
+                    for m in e.get("modelle") or [e["modell"]]:
+                        faktor[gi, EIN.index(m), sel] *= HINWEIS_FAKTOR[e["art"]]
             hw_text.append(f"Eingriff {e.get('id', '')}: {e.get('text') or e.get('begruendung', '')}".strip())
             info.setdefault("eingriffe", {})[f"{e.get('id', '')}|{tag.isoformat()}"] = {
                 "id": e.get("id"), "tag": tag.isoformat(), "stationen": [c for c, x in zip(ids, sel) if x],
                 "groessen": e["groessen"], "art": e["art"], "wert": e["wert"], "modell": e["modell"],
-                "begruendung": e.get("begruendung", ""), "gelernt_aus": e.get("gelernt_aus"), "wolken": e.get("wolken"),
+                "modelle": e.get("modelle"), "begruendung": e.get("begruendung", ""), "gelernt_aus": e.get("gelernt_aus"), "wolken": e.get("wolken"),
                 "bereiche": e.get("bereiche"),
                 "lage_strom": gebietslage(st_roh, sel)}
         betroffen = (faktor != 1).any((0, 1)) | (versch != 0).any(0) | wolk_sel

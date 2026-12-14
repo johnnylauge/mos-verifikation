@@ -352,7 +352,7 @@ def lade_duett(paar):
 
 # ---------------------------------------------------------------- Hauptteil
 LAUGE_PLUS = "Lauge-MOS⁺"   # mit Johnnys Hinweisen und Eingriffen
-MODELLE_BASIS = ["Lauge-MOS", LAUGE_PLUS, "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME"]
+MODELLE_BASIS = ["Lauge-MOS", LAUGE_PLUS, "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN"]
 VORLAEUFE = [1, 2, 3]  # Tage zwischen Lauf und Zieltag
 
 
@@ -363,7 +363,8 @@ def mname(modell, vorlauf):
 
 MODELLE = [mname(m, L) for L in VORLAEUFE for m in MODELLE_BASIS]
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO",
-             "meteofrance_arome_france": "AROME"}   # AROME nur Vorlauf 1 (sammle_arome.py)
+             "meteofrance_arome_france": "AROME",   # AROME nur Vorlauf 1 (sammle_arome.py)
+             "chmi_aladin_central_europe_2km": "ALADIN"}   # ALADIN (CHMI) nur Vorlauf 1 (sammle_aladin.py)
 
 
 def main():
@@ -520,7 +521,7 @@ def main():
         VORHERSAGE["eingriffe_aktiv"] = [
             {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "wolken",
                                    "hoehe_min", "hoehe_max", "begruendung", "mittel_vorher", "mittel_nachher", "einheit",
-                                   "kurve", "bereiche", "einzel")}
+                                   "kurve", "bereiche", "einzel", "polygone", "modelle")}
             for e in (json.loads(lauge_mos.EINGRIFFE.read_text(encoding="utf-8")) if lauge_mos.EINGRIFFE.exists() else [])
             if isinstance(e, dict) and not e.get("vorschlag") and not e.get("aufgehoben")
             and str(e.get("bis") or e.get("von") or "") >= heute_iso]
@@ -703,7 +704,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     try:
         import analyse
         # Lauge-MOS (noch) nicht in den Analysetext, dessen Regeln kennen es nicht
-        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS") and m != "AROME"}, stationen, tage)
+        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS") and m not in ("AROME", "ALADIN")}, stationen, tage)
     except Exception as e:  # noqa
         print("Analyse fehlgeschlagen:", e)
         daten["analyse"] = {}

@@ -158,3 +158,11 @@ Johnny: bei der Temperatur nicht zwischen Tx und Tn unterscheiden, sondern die K
 ### Böe, Wind und Wahrscheinlichkeit je 12 h
 
 Auf der Vorhersagekarte stehen Böe, mittlerer Wind und Niederschlagswahrscheinlichkeit wie der Niederschlag je 12 h (Tag 06–18 UTC, Nacht 18–06 UTC). Böe und Wind kommen aus dem an den Lauge-Tageswert angepassten Stundenverlauf (stärkste bzw. mittlere Stunde im Fenster). Die Wahrscheinlichkeit 06–06 UTC wird nach dem Regenverlauf so auf Tag und Nacht aufgeteilt, dass beide zusammen wieder den 24-h-Wert ergeben. Die Sonnenscheindauer bleibt die Summe des ganzen Tages. Verifiziert und in der Eingriffskarte verändert werden weiter die Tageswerte (`tag24`).
+
+### ALADIN (tschechischer Wetterdienst)
+
+`sammle_aladin.py` holt das ALADIN des CHMI (Gebiet Mitteleuropa, 2,3 km, 4 Läufe am Tag, 72 h) über Open-Meteo, genau wie AROME mit Vorlauf 1: Previous Runs nach `daten/openmeteo/chmi_aladin_central_europe_2km/`, der Lauf für morgen nach `daten/lauge/eingang/JJJJ-MM-TT_aladin.csv.gz`. Das Gitter deckt ganz Deutschland ab (Sylt bis Bodensee nachgerechnet). Das österreichische ALADIN rechnet GeoSphere nicht mehr; sein Nachfolger C-LAEF reicht nur bis 51,5 °N.
+
+### Eingriffe mit mehreren Flächen und Modellen
+
+Auf der Eingriffskarte können mehrere Flächen gezeichnet und mehrere Modelle gewählt werden. Im Eingriff stehen dann `polygone` (alle Flächen) und `modelle` (alle Modelle); `polygon` und `modell` bleiben die ersten, damit ältere Einträge gleich gelesen werden. Bei „nur“ zählen alle gewählten Modelle, untereinander nach ihrer Güte gewichtet.
