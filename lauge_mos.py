@@ -64,7 +64,7 @@ GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
 # Johnny: ICON trifft die tiefen Wolken bei winterlichen Inversionen oft gut, mittelhohe/hohe Wolken
 # (Warmfront mit nur Schleierwolken) werden gern überschätzt. Die Lernstufe sieht deshalb jede Schicht getrennt.
 WOLKEN = ["n_nacht", "n_tag", "nl_nacht", "nl_tag", "nmh_nacht", "nmh_tag"]
-EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME"]
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS",
              "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
 
@@ -137,7 +137,8 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                 setze(r["station"], r["datum"], name,
                       {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
 
-    for kurz, name in OPENMETEO.items():
+    # AROME nur mit Vorlauf 1 (sammle_arome.py, ein Lauf am Tag)
+    for kurz, name in {**OPENMETEO, **({"meteofrance_arome_france": "AROME"} if vorlauf == 1 else {})}.items():
         om_ordner = DATEN / ("openmeteo" if vorlauf == 1 else f"openmeteo_t{vorlauf}")
         for pfad in sorted((om_ordner / kurz).glob("*.csv.gz")):
             lies_om(pfad, name, False)
@@ -460,7 +461,8 @@ def regionen(st):
 
 def lies_eingriffe():
     """Eingriffe aus eingriffe.json: [{"id", "von", "bis", "polygon": [[lat, lon], …], "groessen": [...],
-    "art": "verschieben"|"stärker"|"schwächer"|"nur"|"ohne", "wert" (bei verschieben), "modell", "begruendung"}]."""
+    "art": "verschieben"|"stärker"|"schwächer"|"nur"|"ohne"|"wolken", "wert" (bei verschieben), "modell",
+    "wolken": {"nl_nacht": %, ...} (bei wolken), "hoehe_min", "hoehe_max", "begruendung"}]."""
     if not EINGRIFFE.exists():
         return []
     try:
@@ -479,11 +481,18 @@ def lies_eingriffe():
             gs = [g for g in e.get("groessen", []) if g in GROESSEN] or list(GROESSEN)
             art = e["art"]
             mod = modelle.get(str(e.get("modell", "")).lower())
-            if len(poly) < 3 or art not in ("verschieben", *HINWEIS_FAKTOR) or (art != "verschieben" and not mod):
+            wolken = {k: float(x) for k, x in (e.get("wolken") or {}).items() if k in WOLKEN_EINGRIFF and x is not None}
+            if art == "wolken":
+                if not wolken:
+                    continue
+                gs = ["tmax", "tmin", "tmit", "sd"]
+            elif len(poly) < 3 or art not in ("verschieben", *HINWEIS_FAKTOR) or (art != "verschieben" and not mod):
+                continue
+            if len(poly) < 3:
                 continue
             hmin = e.get("hoehe_min")
             hmax = e.get("hoehe_max")
-            out.append({**e, "von": von, "bis": bis, "polygon": poly, "groessen": gs, "modell": mod,
+            out.append({**e, "von": von, "bis": bis, "polygon": poly, "groessen": gs, "modell": mod, "wolken": wolken,
                         "wert": float(e.get("wert") or 0.0),
                         "hoehe_min": -1e9 if hmin in (None, "") else float(hmin),
                         "hoehe_max": 1e9 if hmax in (None, "") else float(hmax)})
@@ -492,6 +501,9 @@ def lies_eingriffe():
     return out
 
 
+# Johnny setzt im Eingriff die Bewölkung (%) einer Schicht; wirkt über die Wolkenmerkmale der Lernstufe
+# auf Temperatur und Sonne, die Sonne zusätzlich direkt im Verhältnis des freien Himmels.
+WOLKEN_EINGRIFF = ["nl_nacht", "nl_tag", "nmh_nacht", "nmh_tag"]
 LERN_ANTEIL = 0.5      # gelernte Eingriffe wirken nur halb so stark wie das Vorbild
 LERN_WINKEL = 45.0     # Windrichtung im Gebiet darf so weit abweichen (Grad)
 LERN_WOLKEN = 25.0     # tiefe Wolken im Gebiet (%) dürfen so weit abweichen
@@ -547,7 +559,7 @@ def gelernte_eingriffe(lernbsp, tag, st_roh, ids):
     pos = {c: i for i, c in enumerate(ids)}
     out, gesehen = [], set()
     for b in bekannt:
-        if b.get("gelernt_aus") or b.get("urteil") != "geholfen" or b["id"] in gesehen:
+        if b.get("gelernt_aus") or b.get("urteil") != "geholfen" or b["id"] in gesehen or b.get("art") == "wolken":
             continue
         gut, schlecht = bilanz.get(b["id"], [0, 0])
         if schlecht > gut:
@@ -759,7 +771,8 @@ def begrenzen(gi, x):
 
 # ---------------------------------------------------------------- Ablage
 FELDER = (["station", "datum", "art", "erstellt"] + GROESSEN + ["pop"] + [f"ohne_hinweis_{g}" for g in GROESSEN]
-          + [f"{var}_wl_{g}" for var in ("ohne", "mit", "wind") for g in GROESSEN] + ["streu_tmax", "streu_tmin"])
+          + [f"{var}_wl_{g}" for var in ("ohne", "mit", "wind") for g in GROESSEN] + ["streu_tmax", "streu_tmin"]
+          + [f"w_{k}" for k in WOLKEN_EINGRIFF])
 
 
 def lade_ablage(ziel=ZIEL):
@@ -966,6 +979,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 hw_text.append(text)
         # Eingriffe per Polygon: Modellgewicht wie ein Hinweis, oder Wert direkt verschieben
         versch = np.zeros((G, len(ids)))
+        NWh = NW[t_i].copy()            # Wolken mit Johnnys Eingriffen
+        sd_faktor = np.ones(len(ids))   # Sonne direkt nach dem freien Himmel am Tag
+        wolk_sel = np.zeros(len(ids), bool)
         for e in eingriffe + gelernte_eingriffe(lernbsp, tag, st_roh, ids):
             if not e["von"] <= tag <= e["bis"]:
                 continue
@@ -974,7 +990,23 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                              and e["hoehe_min"] <= (cdc[c].get("hoehe") or 0) <= e["hoehe_max"] for c in ids]))
             if not sel.any():
                 continue
-            for g in e["groessen"]:
+            if e["art"] == "wolken":
+                wolk_sel |= sel
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", RuntimeWarning)
+                    alt_tag = np.nanmean(NWh[WOLKEN.index("n_tag")][:, sel], 0)
+                    for k, x in e["wolken"].items():
+                        NWh[WOLKEN.index(k)][:, sel] = x
+                    for zeit in ("nacht", "tag"):
+                        if any(k.endswith(zeit) for k in e["wolken"]):
+                            NWh[WOLKEN.index(f"n_{zeit}")][:, sel] = np.fmax(NWh[WOLKEN.index(f"nl_{zeit}")][:, sel],
+                                                                          NWh[WOLKEN.index(f"nmh_{zeit}")][:, sel])
+                    neu_tag = np.nanmean(NWh[WOLKEN.index("n_tag")][:, sel], 0)
+                ok_ = np.isfinite(alt_tag) & np.isfinite(neu_tag)
+                q = np.where(ok_, (100.0 - np.nan_to_num(neu_tag)) / np.maximum(100.0 - np.nan_to_num(alt_tag), 10.0), 1.0)
+                if any(k.endswith("tag") for k in e["wolken"]):
+                    sd_faktor[sel] *= np.clip(q, 0.0, 3.0)
+            for g in ([] if e["art"] == "wolken" else e["groessen"]):
                 gi = GROESSEN.index(g)
                 if e["art"] == "verschieben":
                     versch[gi, sel] += e["wert"]
@@ -987,13 +1019,13 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             info.setdefault("eingriffe", {})[f"{e.get('id', '')}|{tag.isoformat()}"] = {
                 "id": e.get("id"), "tag": tag.isoformat(), "stationen": [c for c, x in zip(ids, sel) if x],
                 "groessen": e["groessen"], "art": e["art"], "wert": e["wert"], "modell": e["modell"],
-                "begruendung": e.get("begruendung", ""), "gelernt_aus": e.get("gelernt_aus"),
+                "begruendung": e.get("begruendung", ""), "gelernt_aus": e.get("gelernt_aus"), "wolken": e.get("wolken"),
                 "lage_strom": gebietslage(st_roh, sel)}
-        betroffen = (faktor != 1).any((0, 1)) | (versch != 0).any(0)
+        betroffen = (faktor != 1).any((0, 1)) | (versch != 0).any(0) | wolk_sel
         mit_hinweis = bool(hw_text)
         if mit_hinweis:
             Ch, Sh, streuh = stufe1(F[t_i], bias, mse, Wn, faktor)
-            Xh = merkmale(Sh, streuh, Ch, F[t_i], stat, wolken=NW[t_i])
+            Xh = merkmale(Sh, streuh, Ch, F[t_i], stat, wolken=NWh)
 
         def mit_wl(X, k):
             return np.concatenate([X, np.broadcast_to(WL_all[k], (X.shape[0], len(WL_all[k])))], 1)
@@ -1082,6 +1114,10 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 continue
             ohne_h[gi] = pv[wahl]
             endg[gi] = pv[wahl + "h"] if mit_hinweis else pv[wahl]
+        # Sonne bei gesetzter Tagesbewölkung: reines MOS mal Anteil freien Himmels (neu / vorher)
+        if (sd_faktor != 1).any():
+            gi = GROESSEN.index("sd")
+            endg[gi] = np.where(sd_faktor != 1, begrenzen(gi, ohne_h[gi] * sd_faktor), endg[gi])
         # Verschiebungen aus Eingriffen zuletzt (die Variante "ohne_hinweis" bleibt unverschoben)
         if (versch != 0).any():
             for gi in range(G):
@@ -1162,6 +1198,11 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 x = STREU_all[t_i][GROESSEN.index(g), n]
                 if np.isfinite(x):
                     r[f"streu_{g}"] = f"{x:.2f}"
+            # Wolken (Mittel der Modelle, ohne Eingriffe) für den Regler der Eingriffskarte
+            for k in WOLKEN_EINGRIFF:
+                w_ = NW[t_i, WOLKEN.index(k), :, n]
+                if np.isfinite(w_).any():
+                    r[f"w_{k}"] = f"{np.nanmean(w_):.0f}"
             for var in VARIANTEN:
                 r.update({f"{var}_wl_{g}": f"{PV[var][t_i, gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
                           if np.isfinite(PV[var][t_i, gi, n])})
@@ -1420,6 +1461,49 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             anteil = a / (a + b)
         return round(rr * (anteil if teil == 0 else 1 - anteil), 1)
 
+    def ohne(r):
+        """Zeile ohne Johnnys Hinweise und Eingriffe (reines Lauge-MOS); unverändert, wenn nichts angepasst war."""
+        if not r or not any(r.get(f"ohne_hinweis_{g}") not in (None, "") for g in GROESSEN):
+            return r
+        return {**r, **{g: r[f"ohne_hinweis_{g}"] for g in GROESSEN if r.get(f"ohne_hinweis_{g}") not in (None, "")}}
+
+    def nacht(hole, hole_v, vortag):
+        werte = {"tmin": [], "rr": [], "ut": []}
+        for sid in ids:
+            r = hole(sid)
+            werte["tmin"].append(zahl(r, "tmin"))
+            werte["ut"].append(zahl(r, "streu_tmin"))
+            rv = hole_v(sid) if vortag >= heute else None
+            werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
+        return werte
+
+    def tagwerte(hole, tag):
+        werte = {g: [] for g in ("tmax", "rr", "pop", "sd", "fx", "ff", "ut")}
+        for sid in ids:
+            r = hole(sid)
+            werte["tmax"].append(zahl(r, "tmax"))
+            werte["ut"].append(zahl(r, "streu_tmax"))
+            werte["rr"].append(rr_teil(sid, r, tag, 0) if r else None)
+            p = zahl(r, "pop", 3)
+            werte["pop"].append(None if p is None else round(p * 100))
+            werte["sd"].append(zahl(r, "sd"))
+            werte["fx"].append(zahl(r, "fx"))
+            werte["ff"].append(zahl(r, "ff"))
+        return werte
+
+    def rein(h):
+        return lambda sid: ohne(h(sid))
+
+    def wolken(hole, zeit):
+        """Modellmittel der tiefen und mittelhohen/hohen Wolken (%) für den Regler der Eingriffskarte."""
+        w = {k: [zahl(hole(sid), f"w_{k}_{zeit}", 0) for sid in ids] for k in ("nl", "nmh")}
+        return {"wolken": w} if any(x is not None for v_ in w.values() for x in v_) else {}
+
+    def mit_ohne(werte, werte_ohne):
+        """Reines Lauge-MOS nur dort mitgeben, wo es von Lauge-MOS⁺ abweicht (Umschalter auf der Seite)."""
+        o = {g: w for g, w in werte_ohne.items() if g != "ut" and w != werte.get(g)}
+        return {"ohne": o} if o else {}
+
     schritte = []
     ende_grenze = jetzt + timedelta(hours=72)
     for k in range(0, 4):
@@ -1431,31 +1515,17 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         start = datetime(vortag.year, vortag.month, vortag.day, 18, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
-            werte = {"tmin": [], "rr": [], "ut": []}
-            for sid in ids:
-                r = hole(sid)
-                werte["tmin"].append(zahl(r, "tmin"))
-                werte["ut"].append(zahl(r, "streu_tmin"))
-                rv = hole_v(sid) if vortag >= heute else None
-                werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
+            werte = nacht(hole, hole_v, vortag)
             schritte.append({"art": "nacht", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
-                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
+                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte,
+                             **mit_ohne(werte, nacht(rein(hole), rein(hole_v), vortag)), **wolken(hole, "nacht")})
         start = datetime(tag.year, tag.month, tag.day, 6, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
-            werte = {g: [] for g in ("tmax", "rr", "pop", "sd", "fx", "ff", "ut")}
-            for sid in ids:
-                r = hole(sid)
-                werte["tmax"].append(zahl(r, "tmax"))
-                werte["ut"].append(zahl(r, "streu_tmax"))
-                werte["rr"].append(rr_teil(sid, r, tag, 0) if r else None)
-                p = zahl(r, "pop", 3)
-                werte["pop"].append(None if p is None else round(p * 100))
-                werte["sd"].append(zahl(r, "sd"))
-                werte["fx"].append(zahl(r, "fx"))
-                werte["ff"].append(zahl(r, "ff"))
+            werte = tagwerte(hole, tag)
             schritte.append({"art": "tag", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
-                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
+                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte,
+                             **mit_ohne(werte, tagwerte(rein(hole), tag)), **wolken(hole, "tag")})
     for s_ in schritte:
         if all(v is None for v in s_["werte"].get("ut", [])):
             s_["werte"].pop("ut", None)

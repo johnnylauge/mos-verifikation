@@ -243,6 +243,7 @@ th,td{padding:5px 4px}
   <label>Größe<select id="vhG"></select></label>
   <label style="flex-basis:100%">Bundesland (eins oder mehrere, wirkt auf Karte und Tabelle)<div class="chips" id="vhBL"></div></label>
   <label style="flex-basis:100%">Zeitraum (UTC)<div class="seg" id="vhS"></div></label>
+  <label id="vhPlusL" style="display:none">Variante<div class="seg" id="vhPlus"><button data-p="1" class="an">Lauge-MOS⁺ (mit deinen Anpassungen)</button><button data-p="0">Lauge-MOS (rein)</button></div></label>
 </div>
 <main>
   <div><svg id="vhKarte" viewBox="0 0 627 820" role="img" aria-label="Deutschlandkarte mit der Lauge-MOS-Vorhersage je Station"></svg></div>
@@ -256,7 +257,7 @@ th,td{padding:5px 4px}
 </main>
 <details class="mehr" id="eg">
   <summary>Eingreifen: deine Einschätzung ins Lauge-MOS geben</summary>
-  <div class="vsub">Klick auf die Karte setzt Eckpunkte einer Fläche, ein Klick auf den ersten Punkt (oder „Fläche fertig“) schließt sie. Dann Größe, Tage und auf Wunsch die Höhenlage wählen und den Mittelwert der Fläche mit dem Regler hoch- oder runterziehen, oder ein Modell stärker oder schwächer gewichten. Das Lauge-MOS rechnet danach mit und ohne deinen Eingriff: In der Verifikation steht das Ergebnis mit Eingriff als Lauge-MOS⁺. Hat der Eingriff geholfen, überträgt das MOS ihn halb so stark auf ähnliche Lagen (gleiches Gebiet, ähnlicher Wind und ähnliche tiefe Wolken laut ECMWF), hat er geschadet, wird er verworfen.</div>
+  <div class="vsub">Klick auf die Karte setzt Eckpunkte einer Fläche, ein Klick auf den ersten Punkt (oder „Fläche fertig“) schließt sie. Dann Größe, Tage und auf Wunsch die Höhenlage wählen und den Mittelwert der Fläche mit dem Regler hoch- oder runterziehen, oder ein Modell stärker oder schwächer gewichten. Mit „Wolken setzen“ gibst du die tiefen oder mittelhohen/hohen Wolken für Nacht oder Tag vor: Die Sonne ändert sich direkt im Verhältnis des freien Himmels, die Temperatur so, wie die Lernstufe den Zusammenhang aus den letzten Wochen kennt. Das Lauge-MOS rechnet danach mit und ohne deinen Eingriff: In der Verifikation steht das Ergebnis mit Eingriff als Lauge-MOS⁺. Hat der Eingriff geholfen, überträgt das MOS ihn halb so stark auf ähnliche Lagen (gleiches Gebiet, ähnlicher Wind und ähnliche tiefe Wolken laut ECMWF), hat er geschadet, wird er verworfen.</div>
   <div class="eggrid">
     <div>
       <svg id="egKarte" viewBox="0 0 627 820" role="img" aria-label="Karte zum Zeichnen der Eingriffsfläche"></svg>
@@ -264,14 +265,17 @@ th,td{padding:5px 4px}
     </div>
     <div>
       <div class="egform">
-        <label>Größe<select id="egG"></select></label>
+        <label id="egGL">Größe<select id="egG"></select></label>
         <label>Art<select id="egArt">
           <option value="verschieben">Wert hoch- oder runterziehen</option>
           <option value="stärker">Modell stärker gewichten</option>
           <option value="schwächer">Modell schwächer gewichten</option>
           <option value="nur">nur dieses Modell</option>
           <option value="ohne">ohne dieses Modell</option>
+          <option value="wolken">Wolken setzen</option>
         </select></label>
+        <label id="egWolkL" style="display:none">Wolken<select id="egSchicht"><option value="nl">tief</option><option value="nmh">mittelhoch und hoch</option></select></label>
+        <label id="egZeitL" style="display:none">Zeit<select id="egZeit"><option value="nacht">Nacht (19–06 UTC)</option><option value="tag">Tag (07–18 UTC)</option></select></label>
         <label id="egModL" style="display:none">Modell<select id="egMod"></select></label>
         <label>Höhe ab (m)<input type="number" id="egHmin" step="50" placeholder="beliebig"></label>
         <label>Höhe bis (m)<input type="number" id="egHmax" step="50" placeholder="beliebig"></label>
@@ -371,7 +375,7 @@ fuelleG();
 const W=()=>D.werte[selM.value]||{};
 [...D.tage].reverse().forEach(t=>selT.add(new Option(new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),t)));
 const untertitel=()=>document.getElementById('untertitel').textContent =
-  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen mit 1, 2 oder 3 Tagen Vorlauf (Lauge-MOS: eigenes MOS aus allen Modellen, DWD-MOSMIX (MOSMIX_L 09 UTC), ICON 06 UTC, ICON-D2 nur 1 Tag, ECMWF/AIFS/GFS/UKMO über Open-Meteo Previous Runs) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
+  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen mit 1, 2 oder 3 Tagen Vorlauf (Lauge-MOS: eigenes MOS aus allen Modellen, DWD-MOSMIX (MOSMIX_L 09 UTC), ICON 06 UTC, ICON-D2 nur 1 Tag, ECMWF/AIFS/GFS/UKMO über Open-Meteo Previous Runs, AROME nur 1 Tag) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
 untertitel();
 let nlTimer=null;
 nachLaden=()=>{untertitel(); clearTimeout(nlTimer); nlTimer=setTimeout(()=>{fuelleG(); zeichne();},150);};
@@ -755,7 +759,13 @@ async function vorhersageStart(){
   const S=V.schritte||[], ST=V.stationen||[];
   // Wind und Böen in km/h anzeigen (Daten kommen in m/s)
   const kmh=a=>a&&a.map(v=>v==null?v:Math.round(v*3.6*10)/10);
-  S.forEach(s=>['ff','fx'].forEach(k=>{ if(s.werte&&s.werte[k]) s.werte[k]=kmh(s.werte[k]); }));
+  S.forEach(s=>['ff','fx'].forEach(k=>{ if(s.werte&&s.werte[k]) s.werte[k]=kmh(s.werte[k]); if(s.ohne&&s.ohne[k]) s.ohne[k]=kmh(s.ohne[k]); }));
+  // Lauge-MOS⁺ (mit Johnnys Hinweisen und Eingriffen) oder reines Lauge-MOS, Umschalter nur wo es Anpassungen gibt
+  let plus=true;
+  S.forEach(s=>{ s.wPlus=s.werte; if(s.ohne) s.wRein={...s.werte,...s.ohne}; });
+  const plusBox=document.getElementById('vhPlusL');
+  document.querySelectorAll('#vhPlus button').forEach(b=>b.onclick=()=>{ plus=b.dataset.p==='1';
+    S.forEach(s=>{ s.werte=plus||!s.wRein?s.wPlus:s.wRein; }); zeichne(); });
   if(!S.length||!ST.length){ sub.textContent='Noch keine Vorhersage vorhanden.'; return; }
   const K=Math.cos(51.2*Math.PI/180), px=(lat,lon)=>[(lon-5.5)*K*100,(55.2-lat)*100];
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -807,6 +817,8 @@ async function vorhersageStart(){
     const k=m.k, n=k.length, off=6-n;
     return {k, farbe:v=>{let i=0; while(i<n&&v>=k[i]) i++; return i===0?null:css(SEQ[off+i-1]);}, leer:v=>v<k[0], farben:SEQ.slice(off).map(css)}; }
   function zeichne(){
+    plusBox.style.display=S[si].wRein?'':'none';
+    document.querySelectorAll('#vhPlus button').forEach(b=>b.classList.toggle('an',(b.dataset.p==='1')===plus));
     const s=S[si], m=G[g], w=s.werte[g], sk=skala();
     gPt.innerHTML='';
     const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null&&(!vhBL.size||vhBL.has(BLK[r.st[2]]||r.st[2])));
@@ -858,7 +870,7 @@ async function vorhersageStart(){
     const ticks=sk.k.map(x=>zahl(x,Number.isInteger(x)?0:1));
     document.getElementById('vhLeg').innerHTML=`<div class="bar">${sk.farben.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`+
       `<div class="ticks"><span></span>${(m.art==='temp'?ticks:ticks.slice(1)).map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'ab '+ticks[0]+' '+m.e}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
-    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. Lauge-MOS mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}${V.update?`, mit den neuesten Modellläufen (Update ${V.update.slice(11,13)} UTC vom ${V.update.slice(8,10)}.${V.update.slice(5,7)}.)`:''}.`;
+    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. ${s.wRein?(plus?'Lauge-MOS⁺ (mit deinen Anpassungen)':'Lauge-MOS ohne deine Anpassungen'):'Lauge-MOS'} mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}${V.update?`, mit den neuesten Modellläufen (Update ${V.update.slice(11,13)} UTC vom ${V.update.slice(8,10)}.${V.update.slice(5,7)}.)`:''}.`;
     // Tabelle
     const tab=document.getElementById('vhTab'), andere=Object.keys(s.werte).filter(k=>k!==g);
     const spalten=[['name','Station'],['bl','BL'],['hoehe','Höhe'],[g,m.kurz],...andere.map(k=>[k,G[k].kurz])];
@@ -933,8 +945,12 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   const svg=document.getElementById('egKarte'), selG=document.getElementById('egG'), selArt=document.getElementById('egArt'),
     selMod=document.getElementById('egMod'), hmin=document.getElementById('egHmin'), hmax=document.getElementById('egHmax'),
     regler=document.getElementById('egWert'), beg=document.getElementById('egBeg'), bSend=document.getElementById('egSenden'),
-    bKopie=document.getElementById('egKopie'), bFertig=document.getElementById('egFertig'), note=document.getElementById('egNote');
-  const MODELLE=['MOSMIX','ICON-D2','ICON-EU','ECMWF-IFS','ECMWF-AIFS','GFS','UKMO'];
+    bKopie=document.getElementById('egKopie'), bFertig=document.getElementById('egFertig'), note=document.getElementById('egNote'),
+    selSchicht=document.getElementById('egSchicht'), selZeit=document.getElementById('egZeit');
+  const wolkenArt=()=>selArt.value==='wolken';
+  // Bei „Wolken setzen“ richten sich die Tage nach Nacht (Tmin-Schritte) oder Tag (Tmax-Schritte)
+  const aktG=()=>wolkenArt()?(selZeit.value==='nacht'?'tmin':'tmax'):selG.value;
+  const MODELLE=['MOSMIX','ICON-D2','ICON-EU','ECMWF-IFS','ECMWF-AIFS','GFS','UKMO','AROME'];
   MODELLE.forEach(m=>selMod.add(new Option(m,m)));
   // Größen, die man ziehen kann, mit Schrittweite, Spanne des Reglers und Umrechnung in die Einheit des MOS
   const EG={tmax:{s:0.5,sp:8,f:1},tmin:{s:0.5,sp:8,f:1},rr:{s:0.5,sp:15,f:1},sd:{s:0.5,sp:6,f:1},fx:{s:1,sp:40,f:1/3.6},ff:{s:1,sp:25,f:1/3.6}};
@@ -944,10 +960,11 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     S.forEach((s,i)=>{ if(!offen(s)||!(g in s.werte)) return; if(g==='tmin'?s.art!=='nacht':s.art!=='tag') return; out.push({datum:s.datum,i}); });
     return out; }
   function werteTag(g,t){ const s=S[t.i];
-    if(g!=='rr') return s.werte[g];
+    if(g!=='rr') return (s.wPlus||s.werte)[g];
     // Niederschlag 06–06 UTC: Tag plus folgende Nacht
     const n=S.find(x=>x.art==='nacht'&&x.datum>s.datum&&Date.parse(x.start.replace('Z',':00Z'))===Date.parse(s.start.replace('Z',':00Z'))+12*36e5);
-    return s.werte.rr.map((v,k)=>v==null?null:v+(n&&n.werte.rr[k]!=null?n.werte.rr[k]:0)); }
+    const rr=(s.wPlus||s.werte).rr, rn=n&&(n.wPlus||n.werte).rr;
+    return rr.map((v,k)=>v==null?null:v+(rn&&rn[k]!=null?rn[k]:0)); }
   Object.keys(EG).forEach(g=>{ if(tage(g).length) selG.add(new Option(g==='rr'?'Niederschlag 24 h (06–06 UTC)':G[g].titel,g)); });
   if(!selG.options.length){ document.getElementById('eg').style.display='none'; return; }
   let poly=[], zu=false, maus=null;
@@ -984,7 +1001,7 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   // Tage
   const tagBox=document.getElementById('egTage');
   const wt=d=>new Date(d+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
-  function fuelleTage(){ const g=selG.value, ts=tage(g);
+  function fuelleTage(){ const g=aktG(), ts=tage(g);
     [...gewaehlt].forEach(d=>{ if(!ts.some(t=>t.datum===d)) gewaehlt.delete(d); });
     if(!gewaehlt.size&&ts.length) gewaehlt.add(ts[0].datum);
     tagBox.innerHTML=''; ts.forEach(t=>{ const b=document.createElement('button'); b.textContent=(g==='tmin'?'Nacht zum ':'')+wt(t.datum);
@@ -992,36 +1009,43 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
       tagBox.appendChild(b); }); }
   let mittel=null, nSt=0;
   function rechne(neuerRegler=true){
-    const g=selG.value, m=G[g], eg=EG[g], sel=auswahl(), ts=tage(g).filter(t=>gewaehlt.has(t.datum));
+    const wk=wolkenArt(), g=aktG(), m=G[g], eg=wk?{s:5,sp:100,f:1}:EG[g], sel=auswahl(), ts=tage(g).filter(t=>gewaehlt.has(t.datum));
     punkte.forEach((c,i)=>c.classList.toggle('drin',sel[i]));
-    const vs=[]; ts.forEach(t=>{ const w=werteTag(g,t); sel.forEach((x,i)=>{ if(x&&w[i]!=null) vs.push(w[i]); }); });
+    const vs=[]; ts.forEach(t=>{ const w=wk?((S[t.i].wolken||{})[selSchicht.value]||[]):werteTag(g,t); sel.forEach((x,i)=>{ if(x&&w[i]!=null) vs.push(w[i]); }); });
     nSt=sel.filter(Boolean).length; mittel=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
-    const ziehen=selArt.value==='verschieben';
+    const ziehen=selArt.value==='verschieben'||wk;
     document.getElementById('egModL').style.display=ziehen?'none':'';
+    document.getElementById('egGL').style.display=wk?'none':'';
+    document.getElementById('egWolkL').style.display=document.getElementById('egZeitL').style.display=wk?'':'none';
     document.getElementById('egRegler').style.display=ziehen?'':'none';
-    const e=g==='rr'?'mm':m.e, d=eg.s<1?1:0;
+    const e=wk?'%':g==='rr'?'mm':m.e, d=eg.s<1?1:0;
     if(mittel!=null&&neuerRegler){ const r0=Math.round(mittel/eg.s)*eg.s;
-      regler.min=(g==='rr'||g==='sd'||g==='fx'||g==='ff')?Math.max(0,r0-eg.sp):r0-eg.sp; regler.max=r0+eg.sp; regler.step=eg.s; regler.value=mittel; }
+      if(wk){ regler.min=0; regler.max=100; }
+      else { regler.min=(g==='rr'||g==='sd'||g==='fx'||g==='ff')?Math.max(0,r0-eg.sp):r0-eg.sp; regler.max=r0+eg.sp; }
+      regler.step=eg.s; regler.value=mittel; }
     regler.disabled=mittel==null;
     const neu=mittel==null?null:+regler.value, delta=mittel==null?0:Math.round((neu-mittel)/eg.s)*eg.s;
     document.getElementById('egMin').textContent=mittel==null?'':zahl(+regler.min,d)+' '+e;
     document.getElementById('egMax').textContent=mittel==null?'':zahl(+regler.max,d)+' '+e;
     document.getElementById('egDelta').textContent=mittel==null?'':(delta===0?'unverändert':`Änderung ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`);
-    document.getElementById('egTiles').innerHTML=[['Stationen in der Fläche',zu?String(nSt):'–'],['Mittel Lauge-MOS',mittel==null?'–':zahl(mittel,d)+' '+e],
+    document.getElementById('egTiles').innerHTML=[['Stationen in der Fläche',zu?String(nSt):'–'],[wk?'Mittel der Modelle':'Mittel Lauge-MOS',mittel==null?'–':zahl(mittel,d)+' '+e],
       ['Dein Wert',ziehen&&mittel!=null?zahl(neu,d)+' '+e:'–'],['Tage',String(ts.length)]]
       .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     const ok=zu&&nSt>0&&beg.value.trim().length>2&&(ziehen?delta!==0:true);
     bSend.disabled=bKopie.disabled=!ok;
     return {g,ts,delta,e,d}; }
   selG.onchange=()=>{ fuelleTage(); rechne(); };
-  selArt.onchange=()=>rechne(false); hmin.oninput=hmax.oninput=()=>rechne(); regler.oninput=()=>rechne(false); beg.oninput=()=>rechne(false);
-  function eingriff(){ const {g,ts,delta,e,d}=rechne(false), ziehen=selArt.value==='verschieben', tageS=ts.map(t=>t.datum).sort();
+  selArt.onchange=()=>{ fuelleTage(); rechne(); }; selSchicht.onchange=()=>rechne(); selZeit.onchange=()=>{ fuelleTage(); rechne(); }; hmin.oninput=hmax.oninput=()=>rechne(); regler.oninput=()=>rechne(false); beg.oninput=()=>rechne(false);
+  function eingriff(){ const {g,ts,delta,e,d}=rechne(false), wk=wolkenArt(), ziehen=selArt.value==='verschieben', tageS=ts.map(t=>t.datum).sort();
     const x={von:tageS[0],bis:tageS[tageS.length-1],polygon:poly.map(q=>ll(...q).map(v=>+v.toFixed(3))),groessen:[g],art:selArt.value,
       begruendung:beg.value.trim()};
-    if(ziehen){ x.wert=+(delta*EG[g].f).toFixed(2); x.mittel_vorher=+mittel.toFixed(2); x.mittel_nachher=+(mittel+delta).toFixed(2); x.einheit=e; }
+    if(wk){ const k=selSchicht.value+'_'+selZeit.value, neu=Math.round(+regler.value);
+      x.wolken={[k]:neu}; x.groessen=['tmax','tmin','tmit','sd']; x.mittel_vorher=Math.round(mittel); x.mittel_nachher=neu; x.einheit='%'; }
+    else if(ziehen){ x.wert=+(delta*EG[g].f).toFixed(2); x.mittel_vorher=+mittel.toFixed(2); x.mittel_nachher=+(mittel+delta).toFixed(2); x.einheit=e; }
     else x.modell=selMod.value;
     if(hmin.value!=='') x.hoehe_min=+hmin.value; if(hmax.value!=='') x.hoehe_max=+hmax.value;
-    const was=ziehen?`${G[g]?.kurz||g} ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`:`${G[g]?.kurz||g} ${selMod.value} ${selArt.value}`;
+    const SCH={nl:'tiefe Wolken',nmh:'mittelhohe/hohe Wolken'};
+    const was=wk?`${SCH[selSchicht.value]} ${selZeit.value==='nacht'?'nachts':'tagsüber'} ${Math.round(mittel)} → ${Math.round(+regler.value)} %`:ziehen?`${G[g]?.kurz||g} ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`:`${G[g]?.kurz||g} ${selMod.value} ${selArt.value}`;
     const titel=`Eingriff: ${was}, ${tageS.length>1?tageS[0]+' bis '+tageS[tageS.length-1]:tageS[0]} (${nSt} Stationen)`;
     return {x,titel}; }
   bSend.onclick=()=>{ const {x,titel}=eingriff();
@@ -1032,8 +1056,8 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   // Bilanz der bisherigen Eingriffe
   const URT={geholfen:'geholfen',geschadet:'geschadet',neutral:'neutral',gemischt:'gemischt',offen:'noch offen'};
   const bil=(V.eingriffe||[]).slice().sort((a,b)=>b.tag.localeCompare(a.tag)).slice(0,40);
-  document.querySelector('#egBil tbody').innerHTML=bil.length?bil.map(b=>{ const g=(b.groessen||[])[0], m=b[g]||{};
-    const was=b.art==='verschieben'?`${G[g]?.kurz||g} ${b.wert>0?'+':'−'}${zahl(Math.abs(b.wert*(g==='fx'||g==='ff'?3.6:1)),1)}`:`${G[g]?.kurz||g}: ${b.modell} ${b.art}`;
+  document.querySelector('#egBil tbody').innerHTML=bil.length?bil.map(b=>{ const g=(b.groessen||[]).find(x=>b[x]&&b[x].n)||(b.groessen||[])[0], m=b[g]||{};
+    const was=b.art==='wolken'?'Wolken '+Object.entries(b.wolken||{}).map(([k,v])=>`${k.startsWith('nl')?'tief':'mittelhoch'} ${k.endsWith('nacht')?'nachts':'tags'} ${v} %`).join(', '):b.art==='verschieben'?`${G[g]?.kurz||g} ${b.wert>0?'+':'−'}${zahl(Math.abs(b.wert*(g==='fx'||g==='ff'?3.6:1)),1)}`:`${G[g]?.kurz||g}: ${b.modell} ${b.art}`;
     return `<tr><td>${b.tag}</td><td>${was}${b.gelernt_aus?' (gelernt)':''}<div class="k" style="color:var(--fg2)">${(b.begruendung||'').replace(/</g,'&lt;')}</div></td><td>${b.stationen}</td><td>${m.n?zahl(m.mae_ohne,2)+' / '+zahl(m.mae_mit,2):'–'}</td><td><span class="urteil ${b.urteil}">${URT[b.urteil]||b.urteil}</span></td></tr>`; }).join('')
     :'<tr><td colspan="5" style="color:var(--fg2)">Noch keine Eingriffe.</td></tr>';
   fuelleTage(); rechne();

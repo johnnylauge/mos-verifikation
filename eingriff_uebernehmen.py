@@ -17,7 +17,7 @@ def main():
     if not m:
         raise SystemExit("Kein JSON-Block im Issue gefunden")
     e = json.loads(m.group(1))
-    erlaubt = {"von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung", "hoehe_min", "hoehe_max", "mittel_vorher", "mittel_nachher", "einheit"}
+    erlaubt = {"von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung", "hoehe_min", "hoehe_max", "wolken", "mittel_vorher", "mittel_nachher", "einheit"}
     e = {k: v for k, v in e.items() if k in erlaubt}
     e["id"] = f"{e.get('von', date.today().isoformat())}-{nummer}"
     e["issue"] = int(nummer) if nummer.isdigit() else None
@@ -37,6 +37,7 @@ def main():
     # eine Zeile je Eingriff, gut lesbar und von Hand änderbar
     PFAD.write_text("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in alle) + "\n]\n", encoding="utf-8")
     was = (f"um {e['wert']:+.1f}".replace(".", ",") if e["art"] == "verschieben"
+           else "Wolken " + ", ".join(f"{k} {v:.0f} %" for k, v in (e.get("wolken") or {}).items()) if e["art"] == "wolken"
            else f"{e.get('modell')} {e['art']}")
     meldung = f"Eingriff {e['id']} übernommen: {', '.join(e.get('groessen', []))} {was}, {e['von']} bis {e.get('bis') or e['von']}."
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:

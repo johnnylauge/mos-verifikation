@@ -110,3 +110,15 @@ CLCH, dreistündlich) und ECMWF-IFS, GFS, UKMO über Open-Meteo auf dem 56-Punkt
 (`sammle_wolken.py`, `daten/wolken/wolken.json`). Die Lernstufe sieht Modellmittel, ICON und MOSMIX
 getrennt. Hintergrund (Johnny): ICON trifft tiefe Wolken bei Inversion oft gut, mittelhohe/hohe
 Wolken werden gern überschätzt. MOSMIX- und ICON-Wolken gibt es erst ab Dezember 2026.
+
+## Wolken setzen (Eingriff)
+Art „Wolken setzen“ in der Eingriffskarte: tiefe oder mittelhohe/hohe Wolken (%) für Nacht oder Tag.
+Die Wolkenmerkmale der Lernstufe werden im Gebiet überschrieben (Temperatur folgt dem gelernten
+Zusammenhang), die Sonne direkt: reines Lauge-MOS mal (100 − neue Tagesbedeckung)/(100 − alte), höchstens ×3.
+Wolken-Eingriffe werden bewertet, aber nicht automatisch auf andere Tage übertragen.
+
+## AROME (sammle_arome.py)
+Météo-France AROME France über Open-Meteo, nur Vorlauf 1 (Johnnys Wunsch: ein Lauf am Tag).
+Previous Runs nach daten/openmeteo/meteofrance_arome_france/, beim ersten Mal 90 Tage in Etappen;
+Vorhersage für morgen einmal am Tag ab 08 UTC nach daten/lauge/eingang/JJJJ-MM-TT_arome.csv.gz.
+~530 Einheiten am Tag. Nicht in den Updates (Kontingent) und nicht im Analysetext.
