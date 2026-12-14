@@ -140,3 +140,8 @@ Johnny: „Die Ausgangslage muss gut erfasst werden. Sonst ist es suchen im Dunk
 - Schneehöhe vom Tag vor dem Ausgabetag aus den Tageswerten (KL, `SHK_TAG`).
 - Lauge-MOS-Variante „ist“: Merkmale = Messung minus eigene Vorhersage für den Ausgabetag (Tx, Tn), Messung minus Vorhersage für den Zieltag, 17-UTC-Wert minus vorhergesagter Tiefstwert (nur Vorlauf 1), Schneehöhe. Sie konkurriert wie Wetterlage und Strömung: genutzt nur mit 1 % Vorsprung in den letzten 30 Tagen. Für vergangene Tage wird sie einmal nachgetragen, ohne die gespeicherten Endwerte zu ändern.
 - Kein Blick in die Zukunft: Werte gibt es erst, wenn 17 bzw. 08 UTC gemessen ist; die feste Prognose für Tag D entsteht am Abend von D-1.
+
+## DWD-Wettertexte (sammle_texte.py)
+Johnny: synoptische Übersicht und Wetterberichte des DWD täglich mitnehmen, fürs Verständnis der Großwetterlage.
+- Quelle opendata.dwd.de/weather/text_forecasts/txt/: SXDL31/SXDL33 (synoptische Übersicht Kurz-/Mittelfrist), VHDL…_DWOG (Vorhersage Deutschland). Kein Archiv beim DWD, deshalb bei jedem Lauf; jede Ausgabe einmal unter `daten/texte/JJJJ-MM/`, mit Quellenangabe.
+- `daten/texte/stichworte.json`: je Ausgabe, wie oft Begriffe zur Lage vorkommen (Kaltfront, Trog, Hochnebel, Inversion, Glätte …). Erst für Wochenbilanz und Lagevergleich, noch kein Merkmal im Lauge-MOS.
