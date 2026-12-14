@@ -154,3 +154,7 @@ Johnny: bei der Temperatur nicht zwischen Tx und Tn unterscheiden, sondern die K
 - Eingriffskarte zeigt an den Stationen Werte statt Punkte (Temperatur in den Farben der Vorhersagekarte; bei der Kurve zur gezeigten Stunde, geänderte Werte unterstrichen).
 
 - Der laufende Tag (bis 00 UTC morgen) ist im Diagramm grau: dort gezogene Änderungen zeigt nur die Vorhersagekarte (Lauge-MOS⁺ für den heutigen Tagschritt, `anzeige_eingriffe`), die Wertung nutzt die am Vorabend festgeschriebene Prognose.
+
+### Böe, Wind und Wahrscheinlichkeit je 12 h
+
+Auf der Vorhersagekarte stehen Böe, mittlerer Wind und Niederschlagswahrscheinlichkeit wie der Niederschlag je 12 h (Tag 06–18 UTC, Nacht 18–06 UTC). Böe und Wind kommen aus dem an den Lauge-Tageswert angepassten Stundenverlauf (stärkste bzw. mittlere Stunde im Fenster). Die Wahrscheinlichkeit 06–06 UTC wird nach dem Regenverlauf so auf Tag und Nacht aufgeteilt, dass beide zusammen wieder den 24-h-Wert ergeben. Die Sonnenscheindauer bleibt die Summe des ganzen Tages. Verifiziert und in der Eingriffskarte verändert werden weiter die Tageswerte (`tag24`).

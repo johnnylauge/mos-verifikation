@@ -1669,14 +1669,19 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             return r
         return {**r, **{g: r[f"ohne_hinweis_{g}"] for g in GROESSEN if r.get(f"ohne_hinweis_{g}") not in (None, "")}}
 
-    def nacht(hole, hole_v, vortag):
-        werte = {"tmin": [], "rr": [], "ut": []}
+    def nacht(hole, hole_v, vortag, hole_p=None):
+        werte = {"tmin": [], "rr": [], "ut": [], "pop": []}
         for sid in ids:
             r = hole(sid)
             werte["tmin"].append(zahl(r, "tmin"))
             werte["ut"].append(zahl(r, "streu_tmin"))
             rv = hole_v(sid) if vortag >= heute else None
             werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
+            # vorläufig der 24-h-Wert 06–06 UTC des Vortags, auf_12_stunden teilt ihn auf
+            p = zahl(hole_p(sid), "pop", 3) if hole_p else None
+            werte["pop"].append(None if p is None else round(p * 100))
+        if all(v is None for v in werte["pop"]):
+            werte.pop("pop")
         return werte
 
     def tagwerte(hole, tag):
@@ -1731,10 +1736,11 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         start = datetime(vortag.year, vortag.month, vortag.day, 18, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
-            werte = nacht(hole, hole_v, vortag)
+            hole_p = zeile(vortag)[0]
+            werte = nacht(hole, hole_v, vortag, hole_p)
             schritte.append({"art": "nacht", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
                              "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte,
-                             **mit_ohne(werte, nacht(rein(hole), rein(hole_v), vortag)), **wolken(hole, "nacht")})
+                             **mit_ohne(werte, nacht(rein(hole), rein(hole_v), vortag, rein(hole_p))), **wolken(hole, "nacht")})
         start = datetime(tag.year, tag.month, tag.day, 6, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
@@ -1751,8 +1757,106 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             s_["werte"].pop("ut", None)
     # nur Schritte, für die es Werte gibt
     schritte = [s for s in schritte if any(v is not None for v in next(iter(s["werte"].values())))]
+    stunden = stunden_mit_kurven(stationen, schritte, zuordnung, ids, cdc)
+    try:
+        auf_12_stunden(schritte, stunden)
+    except Exception as e:  # noqa
+        print("Böe/Wind/Wahrscheinlichkeit je 12 h nicht möglich:", e)
     return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "stationen": stationen, "schritte": schritte,
-            "stunden": stunden_mit_kurven(stationen, schritte, zuordnung, ids, cdc)}
+            "stunden": stunden}
+
+
+def auf_12_stunden(schritte, stunden):
+    """Johnny (14.12.): Böe, Wind und Niederschlagswahrscheinlichkeit je 12 h statt je Tag; Sonne bleibt Tagessumme.
+    Böe = stärkste, Wind = mittlere Stunde des an den Lauge-Tageswert angepassten Stundenverlaufs im Fenster.
+    Wahrscheinlichkeit: der 24-h-Wert (06–06 UTC) wird nach dem Regenverlauf auf Tag und Nacht aufgeteilt,
+    sodass 1 − (1 − p_Tag)(1 − p_Nacht) = p_24 bleibt. Die 24-h-Werte bleiben für die Eingriffskarte in tag24."""
+    n_st = len(next(iter(schritte[0]["werte"].values()))) if schritte else 0
+    leer = [None] * n_st
+    t0 = datetime.strptime(stunden["start"], "%Y-%m-%dT%H") if stunden else None
+
+    def fenster(s):
+        if not t0:
+            return []
+        a = datetime.strptime(s["start"][:13], "%Y-%m-%dT%H")
+        return [j for j in range(stunden["n"]) if a < t0 + timedelta(hours=j) <= a + timedelta(hours=12)]
+
+    def reihe(k, i, jj):
+        r = (stunden.get(k) or [])[i] if stunden and i < len(stunden.get(k) or []) else None
+        return [r[j] for j in jj if r and r[j] is not None]
+
+    def nass(i, jj):   # Gewicht des Fensters: Stunden mit Niederschlag, geglättet
+        return sum(1 for v in reihe("rr", i, jj) if v >= 0.1) + 0.5
+
+    tag_von = {s["datum"]: s for s in schritte if s["art"] == "tag"}
+    # 24-h-Werte sichern (rein, für die Eingriffskarte)
+    for s in tag_von.values():
+        rein = {**s["werte"], **s.get("ohne", {})}
+        s["tag24"] = {g: list(rein[g]) for g in ("fx", "ff", "pop") if g in rein}
+        s["_plus24"] = {g: list(s["werte"][g]) for g in ("fx", "ff", "pop") if g in s["werte"]}
+        s["_rein24"] = {g: list(rein[g]) for g in ("fx", "ff", "pop") if g in rein}
+
+    for s in schritte:
+        jj = fenster(s)
+        tag = s["datum"] if s["art"] == "tag" else (_tag(s["datum"]) - timedelta(days=1)).isoformat()
+        quelle = tag_von.get(s["datum"]) or tag_von.get(tag)  # Wind/Böe: Tag selbst, nachts der folgende Tag
+        neu, ohne = {}, {}
+        # Böe und Wind aus dem Stundenverlauf
+        for g, f in (("fx", max), ("ff", lambda x: sum(x) / len(x))):
+            if not quelle or g not in quelle["_plus24"]:
+                continue
+            p24, r24 = quelle["_plus24"][g], quelle["_rein24"][g]
+            w, wo = [], []
+            for i in range(n_st):
+                x = reihe(g, i, jj)
+                v = round(f(x), 1) if len(x) >= 6 else (p24[i] if s["art"] == "tag" else None)
+                w.append(v)
+                wo.append(None if v is None or r24[i] is None or not p24[i] else round(v * r24[i] / p24[i], 1))
+            neu[g] = w
+            if wo != w:
+                ohne[g] = wo
+        # Wahrscheinlichkeit
+        if s["art"] == "tag":
+            t24 = tag_von[s["datum"]]
+            pp, pr = t24["_plus24"].get("pop"), t24["_rein24"].get("pop")
+            gegen = next((x for x in schritte if x["art"] == "nacht"
+                          and x["datum"] == (_tag(s["datum"]) + timedelta(days=1)).isoformat()), None)
+        else:
+            t24 = tag_von.get(tag)
+            if t24:
+                pp, pr = t24["_plus24"].get("pop"), t24["_rein24"].get("pop")
+            else:   # Nacht zu heute: 24-h-Wert von gestern steht vorläufig im Schritt
+                pp = s["werte"].get("pop")
+                pr = {**s["werte"], **s.get("ohne", {})}.get("pop")
+            gegen = t24
+        if pp is not None:
+            jg = fenster(gegen) if gegen else []
+            w, wo = [], []
+            for i in range(n_st):
+                a, b = nass(i, jj), (nass(i, jg) if jg else None)
+                anteil = a / (a + b) if b else 0.5
+                def teil(p):
+                    return None if p is None else round(100 * (1 - (1 - min(p, 99.9) / 100) ** anteil))
+                w.append(teil(pp[i]))
+                wo.append(teil(pr[i]) if pr else teil(pp[i]))
+            neu["pop"] = w
+            if wo != w:
+                ohne["pop"] = wo
+        if s["art"] == "tag":
+            s["werte"].update(neu)
+        else:
+            # nachts hinter Niederschlag einreihen
+            s["werte"].update({g: neu[g] for g in ("pop", "fx", "ff") if g in neu})
+        if ohne:
+            s.setdefault("ohne", {}).update(ohne)
+        for g in ("fx", "ff", "pop"):
+            if s.get("ohne", {}).get(g) == s["werte"].get(g):
+                s["ohne"].pop(g, None)
+        if "ohne" in s and not s["ohne"]:
+            s.pop("ohne")
+    for s in tag_von.values():
+        s.pop("_plus24", None)
+        s.pop("_rein24", None)
 
 
 def stunden_mit_kurven(stationen, schritte, zuordnung, ids, cdc):
