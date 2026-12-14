@@ -1,39 +1,39 @@
 {
  "wetterlage_genutzt": {
   "tmax": {
-   "tage": 13,
-   "mae_mit": 1.226,
-   "mae_ohne": 1.129,
+   "tage": 30,
+   "mae_mit": 1.031,
+   "mae_ohne": 0.981,
    "genutzt": false
   },
   "tmin": {
-   "tage": 13,
-   "mae_mit": 1.483,
-   "mae_ohne": 1.454,
-   "genutzt": false
+   "tage": 30,
+   "mae_mit": 1.444,
+   "mae_ohne": 1.469,
+   "genutzt": true
   },
   "tmit": {
-   "tage": 13,
-   "mae_mit": 0.96,
-   "mae_ohne": 0.873,
+   "tage": 30,
+   "mae_mit": 0.859,
+   "mae_ohne": 0.851,
    "genutzt": false
   },
   "fx": {
-   "tage": 13,
-   "mae_mit": 2.29,
-   "mae_ohne": 2.21,
+   "tage": 30,
+   "mae_mit": 1.855,
+   "mae_ohne": 1.762,
    "genutzt": false
   },
   "ff": {
-   "tage": 13,
-   "mae_mit": 0.96,
-   "mae_ohne": 1.001,
+   "tage": 30,
+   "mae_mit": 0.793,
+   "mae_ohne": 0.784,
    "genutzt": false
   },
   "sd": {
-   "tage": 11,
-   "mae_mit": 0.965,
-   "mae_ohne": 0.859,
+   "tage": 28,
+   "mae_mit": 1.269,
+   "mae_ohne": 1.224,
    "genutzt": false
   }
  },
@@ -124,39 +124,39 @@
  "hinweis_groessen": {},
  "stroemung_genutzt": {
   "tmax": {
-   "tage": 13,
-   "mae_wind": 1.015,
-   "mae_ohne": 1.129,
-   "genutzt": true
+   "tage": 30,
+   "mae_wind": 0.981,
+   "mae_ohne": 0.981,
+   "genutzt": false
   },
   "tmin": {
-   "tage": 13,
-   "mae_wind": 1.317,
-   "mae_ohne": 1.454,
-   "genutzt": true
+   "tage": 30,
+   "mae_wind": 1.459,
+   "mae_ohne": 1.469,
+   "genutzt": false
   },
   "tmit": {
-   "tage": 13,
-   "mae_wind": 0.809,
-   "mae_ohne": 0.873,
-   "genutzt": true
+   "tage": 30,
+   "mae_wind": 0.848,
+   "mae_ohne": 0.851,
+   "genutzt": false
   },
   "fx": {
-   "tage": 13,
-   "mae_wind": 2.26,
-   "mae_ohne": 2.21,
+   "tage": 30,
+   "mae_wind": 1.818,
+   "mae_ohne": 1.762,
    "genutzt": false
   },
   "ff": {
-   "tage": 13,
-   "mae_wind": 0.917,
-   "mae_ohne": 1.001,
-   "genutzt": true
+   "tage": 30,
+   "mae_wind": 0.781,
+   "mae_ohne": 0.784,
+   "genutzt": false
   },
   "sd": {
-   "tage": 11,
-   "mae_wind": 0.989,
-   "mae_ohne": 0.859,
+   "tage": 28,
+   "mae_wind": 1.269,
+   "mae_ohne": 1.224,
    "genutzt": false
   }
  },
@@ -290,5 +290,665 @@
   }
  },
  "eingriffe": {},
- "vorschlaege": {}
+ "vorschlaege": {},
+ "ist_genutzt": {
+  "tmax": {
+   "tage": 26,
+   "mae_ist": 0.98,
+   "mae_ohne": 0.994,
+   "genutzt": false
+  },
+  "tmin": {
+   "tage": 26,
+   "mae_ist": 1.463,
+   "mae_ohne": 1.437,
+   "genutzt": false
+  },
+  "tmit": {
+   "tage": 26,
+   "mae_ist": 0.802,
+   "mae_ohne": 0.844,
+   "genutzt": false
+  },
+  "fx": {
+   "tage": 26,
+   "mae_ist": 1.71,
+   "mae_ohne": 1.651,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 26,
+   "mae_ist": 0.741,
+   "mae_ohne": 0.744,
+   "genutzt": false
+  },
+  "sd": {
+   "tage": 25,
+   "mae_ist": 1.2,
+   "mae_ohne": 1.191,
+   "genutzt": false
+  }
+ },
+ "stroemung_check_region": {
+  "tmax": {
+   "sw_w_kalt": {
+    "Ost": {
+     "modelle": 0.78,
+     "n": 467,
+     "lauge": 0.6
+    },
+    "Süd": {
+     "modelle": 0.6,
+     "n": 661,
+     "lauge": 0.25
+    },
+    "West": {
+     "modelle": -0.14,
+     "n": 398,
+     "lauge": -0.19
+    },
+    "Bergland": {
+     "modelle": 0.56,
+     "n": 489,
+     "lauge": 0.11
+    },
+    "Nord": {
+     "modelle": 0.34,
+     "n": 360,
+     "lauge": 0.57
+    },
+    "Niederung": {
+     "modelle": 0.37,
+     "n": 703,
+     "lauge": 0.54
+    }
+   },
+   "sw_auflebend": {
+    "Süd": {
+     "modelle": 0.73,
+     "n": 518,
+     "lauge": 0.18
+    },
+    "West": {
+     "modelle": -0.08,
+     "n": 271,
+     "lauge": -0.22
+    },
+    "Niederung": {
+     "modelle": 0.65,
+     "n": 430,
+     "lauge": 0.52
+    },
+    "Nord": {
+     "modelle": 1.15,
+     "n": 161,
+     "lauge": 1.02
+    },
+    "Ost": {
+     "modelle": 0.68,
+     "n": 193,
+     "lauge": 0.33
+    },
+    "Bergland": {
+     "modelle": 0.48,
+     "n": 245,
+     "lauge": -0.07
+    }
+   },
+   "sw_druckfall": {
+    "Nord": {
+     "modelle": 0.76,
+     "n": 188,
+     "lauge": 0.61
+    },
+    "Ost": {
+     "modelle": 1.07,
+     "n": 378,
+     "lauge": 0.69
+    },
+    "Süd": {
+     "modelle": 0.88,
+     "n": 733,
+     "lauge": 0.37
+    },
+    "West": {
+     "modelle": 0.14,
+     "n": 534,
+     "lauge": -0.08
+    },
+    "Niederung": {
+     "modelle": 0.61,
+     "n": 629,
+     "lauge": 0.43
+    },
+    "Bergland": {
+     "modelle": 0.75,
+     "n": 397,
+     "lauge": 0.25
+    }
+   },
+   "sonst_kalt": {
+    "Nord": {
+     "modelle": -0.08,
+     "n": 595,
+     "lauge": 0.17
+    },
+    "Niederung": {
+     "modelle": -0.26,
+     "n": 1346,
+     "lauge": 0.15
+    },
+    "Ost": {
+     "modelle": -0.09,
+     "n": 743,
+     "lauge": 0.38
+    },
+    "West": {
+     "modelle": -0.32,
+     "n": 935,
+     "lauge": 0.14
+    },
+    "Bergland": {
+     "modelle": -0.38,
+     "n": 1033,
+     "lauge": 0.19
+    },
+    "Süd": {
+     "modelle": -1.0,
+     "n": 1771,
+     "lauge": -0.28
+    }
+   },
+   "ost_kalt": {
+    "Süd": {
+     "modelle": -0.67,
+     "n": 585,
+     "lauge": -0.15
+    },
+    "West": {
+     "modelle": -0.14,
+     "n": 889,
+     "lauge": 0.2
+    },
+    "Niederung": {
+     "modelle": -0.28,
+     "n": 1134,
+     "lauge": 0.04
+    },
+    "Bergland": {
+     "modelle": -0.27,
+     "n": 299,
+     "lauge": 0.12
+    },
+    "Nord": {
+     "modelle": -0.3,
+     "n": 529,
+     "lauge": 0.0
+    },
+    "Ost": {
+     "modelle": -0.52,
+     "n": 345,
+     "lauge": -0.17
+    }
+   }
+  },
+  "tmin": {
+   "sw_w_kalt": {
+    "Ost": {
+     "modelle": 0.58,
+     "n": 467,
+     "lauge": 0.34
+    },
+    "Süd": {
+     "modelle": 0.01,
+     "n": 661,
+     "lauge": -0.44
+    },
+    "West": {
+     "modelle": 0.54,
+     "n": 399,
+     "lauge": 0.18
+    },
+    "Bergland": {
+     "modelle": -0.24,
+     "n": 489,
+     "lauge": -0.5
+    },
+    "Nord": {
+     "modelle": 0.03,
+     "n": 360,
+     "lauge": -0.24
+    },
+    "Niederung": {
+     "modelle": 0.39,
+     "n": 703,
+     "lauge": 0.12
+    }
+   },
+   "sw_auflebend": {
+    "Süd": {
+     "modelle": 0.76,
+     "n": 518,
+     "lauge": 0.24
+    },
+    "West": {
+     "modelle": 1.09,
+     "n": 272,
+     "lauge": 0.65
+    },
+    "Niederung": {
+     "modelle": 1.41,
+     "n": 430,
+     "lauge": 1.26
+    },
+    "Nord": {
+     "modelle": 1.3,
+     "n": 161,
+     "lauge": 1.47
+    },
+    "Ost": {
+     "modelle": 0.87,
+     "n": 193,
+     "lauge": 0.97
+    },
+    "Bergland": {
+     "modelle": 0.15,
+     "n": 245,
+     "lauge": -0.1
+    }
+   },
+   "sw_druckfall": {
+    "Nord": {
+     "modelle": 0.95,
+     "n": 188,
+     "lauge": 0.06
+    },
+    "Ost": {
+     "modelle": 0.61,
+     "n": 378,
+     "lauge": 0.17
+    },
+    "Süd": {
+     "modelle": 1.18,
+     "n": 733,
+     "lauge": 0.32
+    },
+    "West": {
+     "modelle": 0.65,
+     "n": 535,
+     "lauge": -0.08
+    },
+    "Niederung": {
+     "modelle": 0.86,
+     "n": 629,
+     "lauge": 0.04
+    },
+    "Bergland": {
+     "modelle": 0.66,
+     "n": 397,
+     "lauge": 0.06
+    }
+   },
+   "sonst_kalt": {
+    "Nord": {
+     "modelle": -0.42,
+     "n": 595,
+     "lauge": -0.37
+    },
+    "Niederung": {
+     "modelle": 0.04,
+     "n": 1346,
+     "lauge": 0.08
+    },
+    "Ost": {
+     "modelle": 0.15,
+     "n": 743,
+     "lauge": 0.3
+    },
+    "West": {
+     "modelle": 0.07,
+     "n": 935,
+     "lauge": 0.12
+    },
+    "Bergland": {
+     "modelle": 0.22,
+     "n": 1033,
+     "lauge": 0.1
+    },
+    "Süd": {
+     "modelle": 0.27,
+     "n": 1771,
+     "lauge": 0.28
+    }
+   },
+   "ost_kalt": {
+    "Süd": {
+     "modelle": 0.28,
+     "n": 585,
+     "lauge": 0.26
+    },
+    "West": {
+     "modelle": 0.55,
+     "n": 889,
+     "lauge": 0.56
+    },
+    "Niederung": {
+     "modelle": 0.22,
+     "n": 1134,
+     "lauge": 0.26
+    },
+    "Bergland": {
+     "modelle": 0.6,
+     "n": 299,
+     "lauge": 0.49
+    },
+    "Nord": {
+     "modelle": 0.13,
+     "n": 529,
+     "lauge": 0.2
+    },
+    "Ost": {
+     "modelle": 0.15,
+     "n": 345,
+     "lauge": 0.21
+    }
+   }
+  },
+  "tmit": {
+   "sw_w_kalt": {
+    "Ost": {
+     "modelle": 0.13,
+     "n": 475,
+     "lauge": 0.15
+    },
+    "Süd": {
+     "modelle": -0.06,
+     "n": 701,
+     "lauge": -0.0
+    },
+    "West": {
+     "modelle": -0.21,
+     "n": 411,
+     "lauge": -0.11
+    },
+    "Bergland": {
+     "modelle": -0.11,
+     "n": 507,
+     "lauge": -0.1
+    },
+    "Nord": {
+     "modelle": -0.28,
+     "n": 392,
+     "lauge": -0.31
+    },
+    "Niederung": {
+     "modelle": -0.08,
+     "n": 751,
+     "lauge": -0.06
+    }
+   },
+   "sw_auflebend": {
+    "Süd": {
+     "modelle": 0.14,
+     "n": 551,
+     "lauge": 0.24
+    },
+    "West": {
+     "modelle": -0.17,
+     "n": 286,
+     "lauge": -0.01
+    },
+    "Niederung": {
+     "modelle": 0.22,
+     "n": 476,
+     "lauge": 0.27
+    },
+    "Nord": {
+     "modelle": 0.16,
+     "n": 190,
+     "lauge": 0.06
+    },
+    "Ost": {
+     "modelle": 0.22,
+     "n": 196,
+     "lauge": 0.27
+    },
+    "Bergland": {
+     "modelle": -0.14,
+     "n": 259,
+     "lauge": -0.08
+    }
+   },
+   "sw_druckfall": {
+    "Nord": {
+     "modelle": 0.08,
+     "n": 207,
+     "lauge": 0.07
+    },
+    "Ost": {
+     "modelle": 0.13,
+     "n": 383,
+     "lauge": 0.12
+    },
+    "Süd": {
+     "modelle": 0.2,
+     "n": 775,
+     "lauge": 0.24
+    },
+    "West": {
+     "modelle": -0.34,
+     "n": 556,
+     "lauge": -0.21
+    },
+    "Niederung": {
+     "modelle": -0.02,
+     "n": 670,
+     "lauge": 0.09
+    },
+    "Bergland": {
+     "modelle": -0.01,
+     "n": 413,
+     "lauge": -0.04
+    }
+   },
+   "sonst_kalt": {
+    "Nord": {
+     "modelle": -0.18,
+     "n": 663,
+     "lauge": 0.01
+    },
+    "Niederung": {
+     "modelle": -0.09,
+     "n": 1451,
+     "lauge": 0.12
+    },
+    "Ost": {
+     "modelle": 0.05,
+     "n": 750,
+     "lauge": 0.16
+    },
+    "West": {
+     "modelle": -0.22,
+     "n": 972,
+     "lauge": -0.05
+    },
+    "Bergland": {
+     "modelle": -0.08,
+     "n": 1069,
+     "lauge": -0.05
+    },
+    "Süd": {
+     "modelle": -0.32,
+     "n": 1857,
+     "lauge": -0.14
+    }
+   },
+   "ost_kalt": {
+    "Süd": {
+     "modelle": -0.14,
+     "n": 624,
+     "lauge": 0.11
+    },
+    "West": {
+     "modelle": 0.26,
+     "n": 936,
+     "lauge": 0.5
+    },
+    "Niederung": {
+     "modelle": 0.06,
+     "n": 1238,
+     "lauge": 0.39
+    },
+    "Bergland": {
+     "modelle": 0.05,
+     "n": 310,
+     "lauge": 0.07
+    },
+    "Nord": {
+     "modelle": -0.03,
+     "n": 592,
+     "lauge": 0.36
+    },
+    "Ost": {
+     "modelle": -0.07,
+     "n": 350,
+     "lauge": 0.09
+    }
+   }
+  }
+ },
+ "inversion_check_region": {
+  "Nord": {
+   "ECMWF-IFS": {
+    "mae": 1.2,
+    "n": 74
+   },
+   "ECMWF-AIFS": {
+    "mae": 0.99,
+    "n": 74
+   },
+   "GFS": {
+    "mae": 2.92,
+    "n": 74
+   },
+   "UKMO": {
+    "mae": 1.61,
+    "n": 74
+   },
+   "Lauge-MOS": {
+    "mae": 0.95,
+    "n": 74
+   }
+  },
+  "Ost": {
+   "ECMWF-IFS": {
+    "mae": 2.13,
+    "n": 152
+   },
+   "ECMWF-AIFS": {
+    "mae": 2.16,
+    "n": 152
+   },
+   "GFS": {
+    "mae": 2.25,
+    "n": 152
+   },
+   "UKMO": {
+    "mae": 1.77,
+    "n": 152
+   },
+   "Lauge-MOS": {
+    "mae": 1.47,
+    "n": 152
+   }
+  },
+  "West": {
+   "ECMWF-IFS": {
+    "mae": 1.59,
+    "n": 138
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.65,
+    "n": 138
+   },
+   "GFS": {
+    "mae": 1.6,
+    "n": 138
+   },
+   "UKMO": {
+    "mae": 1.43,
+    "n": 138
+   },
+   "Lauge-MOS": {
+    "mae": 1.08,
+    "n": 138
+   }
+  },
+  "Niederung": {
+   "ECMWF-IFS": {
+    "mae": 1.75,
+    "n": 253
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.54,
+    "n": 253
+   },
+   "GFS": {
+    "mae": 2.54,
+    "n": 253
+   },
+   "UKMO": {
+    "mae": 1.53,
+    "n": 253
+   },
+   "Lauge-MOS": {
+    "mae": 1.14,
+    "n": 253
+   }
+  },
+  "Bergland": {
+   "ECMWF-IFS": {
+    "mae": 1.46,
+    "n": 101
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.49,
+    "n": 101
+   },
+   "GFS": {
+    "mae": 1.72,
+    "n": 101
+   },
+   "UKMO": {
+    "mae": 1.36,
+    "n": 101
+   },
+   "Lauge-MOS": {
+    "mae": 1.37,
+    "n": 101
+   }
+  },
+  "Süd": {
+   "ECMWF-IFS": {
+    "mae": 1.43,
+    "n": 184
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.27,
+    "n": 184
+   },
+   "GFS": {
+    "mae": 2.04,
+    "n": 184
+   },
+   "UKMO": {
+    "mae": 1.07,
+    "n": 184
+   },
+   "Lauge-MOS": {
+    "mae": 1.08,
+    "n": 184
+   }
+  }
+ }
 }
