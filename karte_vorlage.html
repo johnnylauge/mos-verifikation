@@ -243,6 +243,7 @@ th,td{padding:5px 4px}
   <label>Größe<select id="vhG"></select></label>
   <label style="flex-basis:100%">Bundesland (eins oder mehrere, wirkt auf Karte und Tabelle)<div class="chips" id="vhBL"></div></label>
   <label style="flex-basis:100%">Zeitraum (UTC)<div class="seg" id="vhS"></div></label>
+  <label id="vhPlusL" style="display:none">Variante<div class="seg" id="vhPlus"><button data-p="1" class="an">Lauge-MOS⁺ (mit deinen Anpassungen)</button><button data-p="0">Lauge-MOS (rein)</button></div></label>
 </div>
 <main>
   <div><svg id="vhKarte" viewBox="0 0 627 820" role="img" aria-label="Deutschlandkarte mit der Lauge-MOS-Vorhersage je Station"></svg></div>
@@ -755,7 +756,13 @@ async function vorhersageStart(){
   const S=V.schritte||[], ST=V.stationen||[];
   // Wind und Böen in km/h anzeigen (Daten kommen in m/s)
   const kmh=a=>a&&a.map(v=>v==null?v:Math.round(v*3.6*10)/10);
-  S.forEach(s=>['ff','fx'].forEach(k=>{ if(s.werte&&s.werte[k]) s.werte[k]=kmh(s.werte[k]); }));
+  S.forEach(s=>['ff','fx'].forEach(k=>{ if(s.werte&&s.werte[k]) s.werte[k]=kmh(s.werte[k]); if(s.ohne&&s.ohne[k]) s.ohne[k]=kmh(s.ohne[k]); }));
+  // Lauge-MOS⁺ (mit Johnnys Hinweisen und Eingriffen) oder reines Lauge-MOS, Umschalter nur wo es Anpassungen gibt
+  let plus=true;
+  S.forEach(s=>{ s.wPlus=s.werte; if(s.ohne) s.wRein={...s.werte,...s.ohne}; });
+  const plusBox=document.getElementById('vhPlusL');
+  document.querySelectorAll('#vhPlus button').forEach(b=>b.onclick=()=>{ plus=b.dataset.p==='1';
+    S.forEach(s=>{ s.werte=plus||!s.wRein?s.wPlus:s.wRein; }); zeichne(); });
   if(!S.length||!ST.length){ sub.textContent='Noch keine Vorhersage vorhanden.'; return; }
   const K=Math.cos(51.2*Math.PI/180), px=(lat,lon)=>[(lon-5.5)*K*100,(55.2-lat)*100];
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -807,6 +814,8 @@ async function vorhersageStart(){
     const k=m.k, n=k.length, off=6-n;
     return {k, farbe:v=>{let i=0; while(i<n&&v>=k[i]) i++; return i===0?null:css(SEQ[off+i-1]);}, leer:v=>v<k[0], farben:SEQ.slice(off).map(css)}; }
   function zeichne(){
+    plusBox.style.display=S[si].wRein?'':'none';
+    document.querySelectorAll('#vhPlus button').forEach(b=>b.classList.toggle('an',(b.dataset.p==='1')===plus));
     const s=S[si], m=G[g], w=s.werte[g], sk=skala();
     gPt.innerHTML='';
     const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null&&(!vhBL.size||vhBL.has(BLK[r.st[2]]||r.st[2])));
@@ -858,7 +867,7 @@ async function vorhersageStart(){
     const ticks=sk.k.map(x=>zahl(x,Number.isInteger(x)?0:1));
     document.getElementById('vhLeg').innerHTML=`<div class="bar">${sk.farben.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`+
       `<div class="ticks"><span></span>${(m.art==='temp'?ticks:ticks.slice(1)).map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'ab '+ticks[0]+' '+m.e}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
-    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. Lauge-MOS mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}${V.update?`, mit den neuesten Modellläufen (Update ${V.update.slice(11,13)} UTC vom ${V.update.slice(8,10)}.${V.update.slice(5,7)}.)`:''}.`;
+    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. ${s.wRein?(plus?'Lauge-MOS⁺ (mit deinen Anpassungen)':'Lauge-MOS ohne deine Anpassungen'):'Lauge-MOS'} mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}${V.update?`, mit den neuesten Modellläufen (Update ${V.update.slice(11,13)} UTC vom ${V.update.slice(8,10)}.${V.update.slice(5,7)}.)`:''}.`;
     // Tabelle
     const tab=document.getElementById('vhTab'), andere=Object.keys(s.werte).filter(k=>k!==g);
     const spalten=[['name','Station'],['bl','BL'],['hoehe','Höhe'],[g,m.kurz],...andere.map(k=>[k,G[k].kurz])];
@@ -944,10 +953,11 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     S.forEach((s,i)=>{ if(!offen(s)||!(g in s.werte)) return; if(g==='tmin'?s.art!=='nacht':s.art!=='tag') return; out.push({datum:s.datum,i}); });
     return out; }
   function werteTag(g,t){ const s=S[t.i];
-    if(g!=='rr') return s.werte[g];
+    if(g!=='rr') return (s.wPlus||s.werte)[g];
     // Niederschlag 06–06 UTC: Tag plus folgende Nacht
     const n=S.find(x=>x.art==='nacht'&&x.datum>s.datum&&Date.parse(x.start.replace('Z',':00Z'))===Date.parse(s.start.replace('Z',':00Z'))+12*36e5);
-    return s.werte.rr.map((v,k)=>v==null?null:v+(n&&n.werte.rr[k]!=null?n.werte.rr[k]:0)); }
+    const rr=(s.wPlus||s.werte).rr, rn=n&&(n.wPlus||n.werte).rr;
+    return rr.map((v,k)=>v==null?null:v+(rn&&rn[k]!=null?rn[k]:0)); }
   Object.keys(EG).forEach(g=>{ if(tage(g).length) selG.add(new Option(g==='rr'?'Niederschlag 24 h (06–06 UTC)':G[g].titel,g)); });
   if(!selG.options.length){ document.getElementById('eg').style.display='none'; return; }
   let poly=[], zu=false, maus=null;

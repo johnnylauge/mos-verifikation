@@ -1420,6 +1420,44 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             anteil = a / (a + b)
         return round(rr * (anteil if teil == 0 else 1 - anteil), 1)
 
+    def ohne(r):
+        """Zeile ohne Johnnys Hinweise und Eingriffe (reines Lauge-MOS); unverändert, wenn nichts angepasst war."""
+        if not r or not any(r.get(f"ohne_hinweis_{g}") not in (None, "") for g in GROESSEN):
+            return r
+        return {**r, **{g: r[f"ohne_hinweis_{g}"] for g in GROESSEN if r.get(f"ohne_hinweis_{g}") not in (None, "")}}
+
+    def nacht(hole, hole_v, vortag):
+        werte = {"tmin": [], "rr": [], "ut": []}
+        for sid in ids:
+            r = hole(sid)
+            werte["tmin"].append(zahl(r, "tmin"))
+            werte["ut"].append(zahl(r, "streu_tmin"))
+            rv = hole_v(sid) if vortag >= heute else None
+            werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
+        return werte
+
+    def tagwerte(hole, tag):
+        werte = {g: [] for g in ("tmax", "rr", "pop", "sd", "fx", "ff", "ut")}
+        for sid in ids:
+            r = hole(sid)
+            werte["tmax"].append(zahl(r, "tmax"))
+            werte["ut"].append(zahl(r, "streu_tmax"))
+            werte["rr"].append(rr_teil(sid, r, tag, 0) if r else None)
+            p = zahl(r, "pop", 3)
+            werte["pop"].append(None if p is None else round(p * 100))
+            werte["sd"].append(zahl(r, "sd"))
+            werte["fx"].append(zahl(r, "fx"))
+            werte["ff"].append(zahl(r, "ff"))
+        return werte
+
+    def rein(h):
+        return lambda sid: ohne(h(sid))
+
+    def mit_ohne(werte, werte_ohne):
+        """Reines Lauge-MOS nur dort mitgeben, wo es von Lauge-MOS⁺ abweicht (Umschalter auf der Seite)."""
+        o = {g: w for g, w in werte_ohne.items() if g != "ut" and w != werte.get(g)}
+        return {"ohne": o} if o else {}
+
     schritte = []
     ende_grenze = jetzt + timedelta(hours=72)
     for k in range(0, 4):
@@ -1431,31 +1469,17 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         start = datetime(vortag.year, vortag.month, vortag.day, 18, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
-            werte = {"tmin": [], "rr": [], "ut": []}
-            for sid in ids:
-                r = hole(sid)
-                werte["tmin"].append(zahl(r, "tmin"))
-                werte["ut"].append(zahl(r, "streu_tmin"))
-                rv = hole_v(sid) if vortag >= heute else None
-                werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
+            werte = nacht(hole, hole_v, vortag)
             schritte.append({"art": "nacht", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
-                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
+                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte,
+                             **mit_ohne(werte, nacht(rein(hole), rein(hole_v), vortag))})
         start = datetime(tag.year, tag.month, tag.day, 6, tzinfo=timezone.utc)
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
-            werte = {g: [] for g in ("tmax", "rr", "pop", "sd", "fx", "ff", "ut")}
-            for sid in ids:
-                r = hole(sid)
-                werte["tmax"].append(zahl(r, "tmax"))
-                werte["ut"].append(zahl(r, "streu_tmax"))
-                werte["rr"].append(rr_teil(sid, r, tag, 0) if r else None)
-                p = zahl(r, "pop", 3)
-                werte["pop"].append(None if p is None else round(p * 100))
-                werte["sd"].append(zahl(r, "sd"))
-                werte["fx"].append(zahl(r, "fx"))
-                werte["ff"].append(zahl(r, "ff"))
+            werte = tagwerte(hole, tag)
             schritte.append({"art": "tag", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
-                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte})
+                             "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte,
+                             **mit_ohne(werte, tagwerte(rein(hole), tag))})
     for s_ in schritte:
         if all(v is None for v in s_["werte"].get("ut", [])):
             s_["werte"].pop("ut", None)
