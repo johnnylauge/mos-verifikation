@@ -795,14 +795,15 @@ class Gedaechtnis:
         for a in (self.W, self.S1, self.S2):
             a *= self.lam
 
-    def lernen(self, F, O):
-        """F: (G, M, N) Vorhersagen, O: (G, N) Messungen eines Tages."""
+    def lernen(self, F, O, gewicht=None):
+        """F: (G, M, N) Vorhersagen, O: (G, N) Messungen eines Tages. gewicht (G, N): Anteil, mit dem der Tag zählt."""
         e = O[:, None, :] - F
         ok = np.isfinite(e)
         e0 = np.where(ok, e, 0.0)
-        self.W += ok
-        self.S1 += e0
-        self.S2 += e0 * e0
+        g = 1.0 if gewicht is None else np.nan_to_num(gewicht)[:, None, :]
+        self.W += ok * g
+        self.S1 += e0 * g
+        self.S2 += e0 * e0 * g
 
     def korrektur(self):
         """bias (G,M,N), mse (G,M,N), bundesweite Erfahrung (G,M)."""
@@ -821,6 +822,40 @@ class Gedaechtnis:
         bias[i] = 0.0
         mse[i] = mse_roh[i]
         return bias, np.maximum(mse, 0.05), Wn
+
+
+# Johnny (14.12., Frankfurt-Fall): unter geschlossener tiefer Wolkendecke strahlt es nachts kaum aus, Tmin bleibt höher.
+# Bias je Modell deshalb getrennt für trübe und klare Nächte (bzw. Tage) gelernt und nach der vorhergesagten
+# tiefen Bewölkung (Modellmittel) gemischt. An mit LAUGE_WOLKENBIAS=1.
+WOLKENBIAS = os.environ.get("LAUGE_WOLKENBIAS", "0") == "1"   # noch aus: Test 14.12. siehe LIESMICH
+WOLKE_KLAR, WOLKE_TRUEB = 30.0, 80.0      # % tiefe Wolken: darunter klar, darüber trüb, dazwischen gemischt
+
+
+def trueb_anteil(nw):
+    """Anteil 0..1 „trüb“ je Größe und Station aus den Wolken eines Tages (len(WOLKEN), M, N):
+    Tmin nach den tiefen Wolken der Nacht, Tmax nach denen des Tages, Tagesmittel aus beiden."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        # tiefe Wolken, wo es sie gibt (MOSMIX, ICON, Gitter erst seit Dezember), sonst Gesamtbedeckung
+        nacht = np.nanmean(nw[WOLKEN.index("nl_nacht")], 0)
+        tag = np.nanmean(nw[WOLKEN.index("nl_tag")], 0)
+        nacht = np.where(np.isfinite(nacht), nacht, np.nanmean(nw[WOLKEN.index("n_nacht")], 0))
+        tag = np.where(np.isfinite(tag), tag, np.nanmean(nw[WOLKEN.index("n_tag")], 0))
+    f = lambda x: np.clip((x - WOLKE_KLAR) / (WOLKE_TRUEB - WOLKE_KLAR), 0.0, 1.0)  # noqa: E731
+    a = np.full((len(GROESSEN), nw.shape[-1]), np.nan)
+    a[GROESSEN.index("tmin")] = f(nacht)
+    a[GROESSEN.index("tmax")] = f(tag)
+    a[GROESSEN.index("tmit")] = f((nacht + tag) / 2)
+    return a
+
+
+def wolken_bias(bias, ged_t, ged_k, anteil):
+    """Bias (G, M, N) nach Bewölkung: wo der Wolkenanteil bekannt ist, Mischung aus Trüb- und Klar-Gedächtnis."""
+    bt, _m, _w = ged_t.korrektur()
+    bk, _m, _w = ged_k.korrektur()
+    a = anteil[:, None, :]
+    neu = a * bt + (1 - a) * bk
+    return np.where(np.isfinite(a) & np.isfinite(neu), neu, bias)
 
 
 def stufe1(F, bias, mse, Wn, faktor=None):
@@ -1067,6 +1102,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     ablage = lade_ablage(ziel) if not neu_rechnen else {}
     ged = Gedaechtnis(N)
     ged_k = Gedaechtnis(N, LAMBDA_KURZ, SCHRUMPF_KURZ)
+    ged_trueb, ged_klar = Gedaechtnis(N), Gedaechtnis(N)   # Bias nach Bewölkung (WOLKENBIAS)
     S_all = np.full((T, G, N), np.nan)
     X_all = [None] * T          # Merkmale ohne Wetterlage
     WL_all = [None] * T         # Wetterlage-Vektor des Tages (von D-2)
@@ -1098,10 +1134,19 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         ged.altern()
         ged_k.altern()
         # Ausgabetag = D - L; an dem Tag liegen Messungen bis zum Vortag vor, also bis D-L-1
+        if WOLKENBIAS:
+            ged_trueb.altern()
+            ged_klar.altern()
         if t_i >= L + 1:
             ged.lernen(F[t_i - L - 1], O[t_i - L - 1])
             ged_k.lernen(F[t_i - L - 1], O[t_i - L - 1])
+            if WOLKENBIAS:
+                a_ = trueb_anteil(NW[t_i - L - 1])
+                ged_trueb.lernen(F[t_i - L - 1], O[t_i - L - 1], np.where(np.isfinite(a_), a_, 0.0))
+                ged_klar.lernen(F[t_i - L - 1], O[t_i - L - 1], np.where(np.isfinite(a_), 1 - a_, 0.0))
         bias, mse, Wn = ged.korrektur()
+        if WOLKENBIAS:
+            bias = wolken_bias(bias, ged_trueb, ged_klar, trueb_anteil(NW[t_i]))
         C, S, streu = stufe1(F[t_i], bias, mse, Wn)
         _Ck, S_kurz, _sk = stufe1(F[t_i], *ged_k.korrektur())
         STREU_all[t_i] = streu
@@ -1240,7 +1285,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         betroffen = (faktor != 1).any((0, 1)) | (versch != 0).any(0) | wolk_sel
         mit_hinweis = bool(hw_text)
         if mit_hinweis:
-            Ch, Sh, streuh = stufe1(F[t_i], bias, mse, Wn, faktor)
+            # gesetzte Wolken wirken auch über den Wolken-Bias (trübe Nacht -> Tmin höher)
+            bias_h = wolken_bias(bias, ged_trueb, ged_klar, trueb_anteil(NWh)) if WOLKENBIAS and wolk_sel.any() else bias
+            Ch, Sh, streuh = stufe1(F[t_i], bias_h, mse, Wn, faktor)
             Xh = merkmale(Sh, streuh, Ch, F[t_i], stat, wolken=NWh)
 
         def mit_wl(X, k):

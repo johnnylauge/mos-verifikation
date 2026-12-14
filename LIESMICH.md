@@ -166,3 +166,7 @@ Auf der Vorhersagekarte stehen Böe, mittlerer Wind und Niederschlagswahrscheinl
 ### Eingriffe mit mehreren Flächen und Modellen
 
 Auf der Eingriffskarte können mehrere Flächen gezeichnet und mehrere Modelle gewählt werden. Im Eingriff stehen dann `polygone` (alle Flächen) und `modelle` (alle Modelle); `polygon` und `modell` bleiben die ersten, damit ältere Einträge gleich gelesen werden. Bei „nur“ zählen alle gewählten Modelle, untereinander nach ihrer Güte gewichtet.
+
+### Wolken-Bias (Test, noch aus)
+
+Johnny (14.12., Frankfurt): unter geschlossener tiefer Wolkendecke strahlt es nachts kaum aus. `LAUGE_WOLKENBIAS=1` lernt den Bias je Modell getrennt für trübe und klare Nächte (Tage) und mischt ihn nach der vorhergesagten Bewölkung. Test 1.10.–10.12. (Stufe 1, Vorlauf 1): Tmin 1,484 → 1,496, Tmax 0,920 → 0,921, Tagesmittel 0,641 → 0,629. Tiefe Wolken gibt es rückwirkend erst seit Dezember, davor nur die Gesamtbedeckung, die fast jede Nacht „trüb“ nennt. Befund: In trüben Nächten liegt Tmin im Mittel 0,35 K zu kalt (klare Nächte −0,04 K). Neuer Test, sobald zwei bis drei Wochen tiefe Wolken vorliegen.
