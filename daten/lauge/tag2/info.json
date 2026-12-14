@@ -7,9 +7,9 @@
    "genutzt": false
   },
   "tmin": {
-   "tage": 13,
-   "mae_mit": 1.418,
-   "mae_ohne": 1.405,
+   "tage": 14,
+   "mae_mit": 1.407,
+   "mae_ohne": 1.383,
    "genutzt": false
   },
   "tmit": {
@@ -40,39 +40,39 @@
  "stand": "2026-12-16",
  "gewichte": {
   "tmax": {
-   "ECMWF-IFS": 0.212,
-   "ECMWF-AIFS": 0.403,
+   "ECMWF-IFS": 0.215,
+   "ECMWF-AIFS": 0.396,
    "GFS": 0.128,
-   "UKMO": 0.256
+   "UKMO": 0.261
   },
   "tmin": {
-   "MOSMIX": 0.287,
-   "ECMWF-IFS": 0.192,
-   "ECMWF-AIFS": 0.199,
-   "GFS": 0.157,
-   "UKMO": 0.165
+   "MOSMIX": 0.307,
+   "ECMWF-IFS": 0.184,
+   "ECMWF-AIFS": 0.198,
+   "GFS": 0.149,
+   "UKMO": 0.162
   },
   "tmit": {
-   "ECMWF-IFS": 0.242,
-   "ECMWF-AIFS": 0.372,
+   "ECMWF-IFS": 0.247,
+   "ECMWF-AIFS": 0.364,
    "GFS": 0.144,
-   "UKMO": 0.243
+   "UKMO": 0.245
   },
   "rr": {
-   "ECMWF-IFS": 0.277,
-   "ECMWF-AIFS": 0.314,
-   "GFS": 0.193,
-   "UKMO": 0.217
+   "ECMWF-IFS": 0.276,
+   "ECMWF-AIFS": 0.312,
+   "GFS": 0.188,
+   "UKMO": 0.225
   },
   "fx": {
-   "GFS": 0.336,
-   "UKMO": 0.664
+   "GFS": 0.329,
+   "UKMO": 0.671
   },
   "ff": {
-   "ECMWF-IFS": 0.277,
-   "ECMWF-AIFS": 0.257,
-   "GFS": 0.207,
-   "UKMO": 0.26
+   "ECMWF-IFS": 0.278,
+   "ECMWF-AIFS": 0.258,
+   "GFS": 0.203,
+   "UKMO": 0.262
   },
   "sd": {
    "ECMWF-IFS": 0.357,
@@ -82,23 +82,23 @@
  },
  "bias": {
   "tmax": {
-   "ECMWF-IFS": 0.21,
-   "ECMWF-AIFS": 1.23,
-   "GFS": -0.5,
+   "ECMWF-IFS": 0.22,
+   "ECMWF-AIFS": 1.19,
+   "GFS": -0.48,
    "UKMO": 0.32
   },
   "tmin": {
-   "MOSMIX": -0.82,
-   "ECMWF-IFS": -0.52,
-   "ECMWF-AIFS": -1.0,
-   "GFS": -1.16,
-   "UKMO": -1.0
+   "MOSMIX": -0.74,
+   "ECMWF-IFS": -0.45,
+   "ECMWF-AIFS": -0.99,
+   "GFS": -1.1,
+   "UKMO": -0.95
   },
   "tmit": {
-   "ECMWF-IFS": 0.16,
-   "ECMWF-AIFS": 0.21,
+   "ECMWF-IFS": 0.15,
+   "ECMWF-AIFS": 0.16,
    "GFS": -0.4,
-   "UKMO": -0.18
+   "UKMO": -0.16
   },
   "rr": {
    "ECMWF-IFS": 0.0,
@@ -107,14 +107,14 @@
    "UKMO": 0.0
   },
   "fx": {
-   "GFS": -0.16,
-   "UKMO": 1.08
+   "GFS": -0.29,
+   "UKMO": 1.06
   },
   "ff": {
-   "ECMWF-IFS": 0.26,
+   "ECMWF-IFS": 0.25,
    "ECMWF-AIFS": 0.34,
-   "GFS": 0.1,
-   "UKMO": 0.33
+   "GFS": 0.07,
+   "UKMO": 0.34
   },
   "sd": {
    "ECMWF-IFS": -2.21,
@@ -290,5 +290,6 @@
     "n": 705
    }
   }
- }
+ },
+ "eingriffe": {}
 }

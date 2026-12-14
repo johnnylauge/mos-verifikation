@@ -1,33 +1,33 @@
 {
  "wetterlage_genutzt": {
   "tmax": {
-   "tage": 12,
-   "mae_mit": 1.251,
-   "mae_ohne": 1.153,
+   "tage": 13,
+   "mae_mit": 1.226,
+   "mae_ohne": 1.129,
    "genutzt": false
   },
   "tmin": {
-   "tage": 12,
-   "mae_mit": 1.503,
-   "mae_ohne": 1.492,
+   "tage": 13,
+   "mae_mit": 1.483,
+   "mae_ohne": 1.454,
    "genutzt": false
   },
   "tmit": {
-   "tage": 12,
-   "mae_mit": 0.962,
-   "mae_ohne": 0.884,
+   "tage": 13,
+   "mae_mit": 0.96,
+   "mae_ohne": 0.873,
    "genutzt": false
   },
   "fx": {
-   "tage": 12,
-   "mae_mit": 2.307,
-   "mae_ohne": 2.225,
+   "tage": 13,
+   "mae_mit": 2.29,
+   "mae_ohne": 2.21,
    "genutzt": false
   },
   "ff": {
-   "tage": 12,
-   "mae_mit": 0.973,
-   "mae_ohne": 1.016,
+   "tage": 13,
+   "mae_mit": 0.96,
+   "mae_ohne": 1.001,
    "genutzt": false
   },
   "sd": {
@@ -40,37 +40,37 @@
  "stand": "2026-12-17",
  "gewichte": {
   "tmax": {
-   "ECMWF-IFS": 0.2,
-   "ECMWF-AIFS": 0.394,
-   "GFS": 0.14,
-   "UKMO": 0.267
+   "ECMWF-IFS": 0.202,
+   "ECMWF-AIFS": 0.392,
+   "GFS": 0.139,
+   "UKMO": 0.266
   },
   "tmin": {
-   "ECMWF-IFS": 0.27,
-   "ECMWF-AIFS": 0.278,
-   "GFS": 0.23,
-   "UKMO": 0.223
+   "ECMWF-IFS": 0.268,
+   "ECMWF-AIFS": 0.289,
+   "GFS": 0.217,
+   "UKMO": 0.225
   },
   "tmit": {
-   "ECMWF-IFS": 0.229,
-   "ECMWF-AIFS": 0.372,
-   "GFS": 0.159,
+   "ECMWF-IFS": 0.231,
+   "ECMWF-AIFS": 0.378,
+   "GFS": 0.151,
    "UKMO": 0.24
   },
   "rr": {
-   "ECMWF-IFS": 0.271,
-   "ECMWF-AIFS": 0.299,
+   "ECMWF-IFS": 0.277,
+   "ECMWF-AIFS": 0.291,
    "GFS": 0.228,
-   "UKMO": 0.202
+   "UKMO": 0.205
   },
   "fx": {
-   "GFS": 0.358,
-   "UKMO": 0.642
+   "GFS": 0.36,
+   "UKMO": 0.64
   },
   "ff": {
-   "ECMWF-IFS": 0.28,
+   "ECMWF-IFS": 0.282,
    "ECMWF-AIFS": 0.259,
-   "GFS": 0.204,
+   "GFS": 0.203,
    "UKMO": 0.256
   },
   "sd": {
@@ -81,22 +81,22 @@
  },
  "bias": {
   "tmax": {
-   "ECMWF-IFS": 0.19,
-   "ECMWF-AIFS": 1.27,
-   "GFS": -0.56,
-   "UKMO": 0.42
+   "ECMWF-IFS": 0.23,
+   "ECMWF-AIFS": 1.26,
+   "GFS": -0.49,
+   "UKMO": 0.41
   },
   "tmin": {
-   "ECMWF-IFS": -0.46,
-   "ECMWF-AIFS": -1.07,
-   "GFS": -1.15,
-   "UKMO": -0.93
+   "ECMWF-IFS": -0.37,
+   "ECMWF-AIFS": -1.06,
+   "GFS": -1.02,
+   "UKMO": -0.86
   },
   "tmit": {
-   "ECMWF-IFS": 0.2,
-   "ECMWF-AIFS": 0.18,
-   "GFS": -0.36,
-   "UKMO": -0.08
+   "ECMWF-IFS": 0.22,
+   "ECMWF-AIFS": 0.16,
+   "GFS": -0.27,
+   "UKMO": -0.06
   },
   "rr": {
    "ECMWF-IFS": 0.0,
@@ -105,13 +105,13 @@
    "UKMO": 0.0
   },
   "fx": {
-   "GFS": -0.14,
-   "UKMO": 1.14
+   "GFS": -0.25,
+   "UKMO": 1.09
   },
   "ff": {
-   "ECMWF-IFS": 0.27,
-   "ECMWF-AIFS": 0.35,
-   "GFS": 0.1,
+   "ECMWF-IFS": 0.28,
+   "ECMWF-AIFS": 0.36,
+   "GFS": 0.12,
    "UKMO": 0.36
   },
   "sd": {
@@ -124,33 +124,33 @@
  "hinweis_groessen": {},
  "stroemung_genutzt": {
   "tmax": {
-   "tage": 12,
-   "mae_wind": 1.033,
-   "mae_ohne": 1.153,
+   "tage": 13,
+   "mae_wind": 1.015,
+   "mae_ohne": 1.129,
    "genutzt": true
   },
   "tmin": {
-   "tage": 12,
-   "mae_wind": 1.342,
-   "mae_ohne": 1.492,
+   "tage": 13,
+   "mae_wind": 1.317,
+   "mae_ohne": 1.454,
    "genutzt": true
   },
   "tmit": {
-   "tage": 12,
-   "mae_wind": 0.825,
-   "mae_ohne": 0.884,
+   "tage": 13,
+   "mae_wind": 0.809,
+   "mae_ohne": 0.873,
    "genutzt": true
   },
   "fx": {
-   "tage": 12,
-   "mae_wind": 2.284,
-   "mae_ohne": 2.225,
+   "tage": 13,
+   "mae_wind": 2.26,
+   "mae_ohne": 2.21,
    "genutzt": false
   },
   "ff": {
-   "tage": 12,
-   "mae_wind": 0.929,
-   "mae_ohne": 1.016,
+   "tage": 13,
+   "mae_wind": 0.917,
+   "mae_ohne": 1.001,
    "genutzt": true
   },
   "sd": {
@@ -288,5 +288,6 @@
     "n": 653
    }
   }
- }
+ },
+ "eingriffe": {}
 }
