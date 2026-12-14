@@ -66,6 +66,8 @@ jobs:
         run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
       - name: Wolken (ECMWF, GFS, UKMO) für das Lauge-MOS
         run: python sammle_wolken.py || echo "Wolken fehlgeschlagen"
+      - name: DWD-Wettertexte (synoptische Übersicht, Vorhersage Deutschland)
+        run: python sammle_texte.py || echo "DWD-Texte fehlgeschlagen"
       - name: AROME (Vorlauf 1) über Open-Meteo
         run: python sammle_arome.py || echo "AROME fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen
