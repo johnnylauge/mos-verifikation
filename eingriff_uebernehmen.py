@@ -37,7 +37,7 @@ def main():
             meldung = f"Vorschlag {e['vorschlag']} für {e['tag']} {'angenommen' if aktion == 'annehmen' else 'verworfen'}."
         schreibe(alle)
         return ausgabe(meldung)
-    erlaubt = {"von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung", "hoehe_min", "hoehe_max", "wolken", "mittel_vorher", "mittel_nachher", "einheit", "kurve", "bereiche", "einzel"}
+    erlaubt = {"von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung", "hoehe_min", "hoehe_max", "wolken", "mittel_vorher", "mittel_nachher", "einheit", "kurve", "bereiche", "einzel", "polygone", "modelle"}
     alt_id = e.get("id") if aktion == "aendern" else None
     e = {k: v for k, v in e.items() if k in erlaubt}
     e["id"] = alt_id or f"{e.get('von', date.today().isoformat())}-{nummer}"
@@ -64,9 +64,10 @@ def main():
            else "Wolken " + ", ".join(f"{k} {v:.0f} %" for k, v in (e.get("wolken") or {}).items()) if e["art"] == "wolken"
            else "Temperaturkurve " + ", ".join(f"{b.get('von')}–{b.get('bis')} {float(b.get('d', 0)):+.1f} K".replace(".", ",")
                                                for b in (e.get("bereiche") or [])) if e["art"] == "kurve"
-           else f"{e.get('modell')} {e['art']}")
+           else f"{', '.join(e.get('modelle') or [e.get('modell')])} {e['art']}")
     meldung = (f"Eingriff {e['id']} {'geändert' if alt_id else 'übernommen'}: {', '.join(e.get('groessen', []))} {was}, "
-               f"{e['von']} bis {e.get('bis') or e['von']}.")
+               f"{e['von']} bis {e.get('bis') or e['von']}"
+               + (f", {len(e['polygone'])} Flächen" if len(e.get("polygone") or []) > 1 else "") + ".")
     ausgabe(meldung)
 
 

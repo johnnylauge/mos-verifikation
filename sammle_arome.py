@@ -20,6 +20,7 @@ import verifiziere as v
 
 KURZ = "meteofrance_arome_france"
 NAME = "AROME"
+ENDUNG = "arome"   # Eingangsdatei daten/lauge/eingang/JJJJ-MM-TT_{ENDUNG}.csv.gz
 BASIS = Path(__file__).resolve().parent
 STAND = om.ZIEL / KURZ / "stand.json"
 RUECKWAERTS = 90
@@ -47,7 +48,7 @@ def vergangen(cdc, ids, von, bis, heute):
     hourly = [f"{x}_previous_day1" for x in om.VARS]
     neu = {}
     for sid, h in abruf(om.API, cdc, ids, hourly, von - timedelta(days=1), min(heute, bis + timedelta(days=1)),
-                        "AROME"):
+                        NAME):
         reihen = {x: h.get(f"{x}_previous_day1") for x in om.VARS}
         d = von
         while d <= bis:
@@ -56,24 +57,24 @@ def vergangen(cdc, ids, von, bis, heute):
                 neu[(sid, d.isoformat())] = w
             d += timedelta(days=1)
     om.speichere(KURZ, neu, 1)
-    print(f"AROME: {len(neu)} Station-Tage {von} bis {bis} gespeichert")
+    print(f"{NAME}: {len(neu)} Station-Tage {von} bis {bis} gespeichert")
     return len(neu)
 
 
 def morgen(cdc, ids, heute):
     import lauge_mos
-    pfad = lauge_mos.ZIEL / "eingang" / f"{heute.isoformat()}_arome.csv.gz"
+    pfad = lauge_mos.ZIEL / "eingang" / f"{heute.isoformat()}_{ENDUNG}.csv.gz"
     if pfad.exists() or datetime.now(timezone.utc).hour < 8:
         return
     tag = heute + timedelta(days=1)
     zeilen = []
     for sid, h in abruf("https://api.open-meteo.com/v1/forecast", cdc, ids, om.VARS, heute, tag + timedelta(days=1),
-                        "AROME morgen"):
+                        f"{NAME} morgen"):
         w = om.tageswerte(h.get("time", []), {x: h.get(x) for x in om.VARS}, tag)
         if w:
             zeilen.append({"station": sid, "datum": tag.isoformat(), "modell": NAME, **{g: f"{w[g]:.2f}" for g in w}})
     lauge_mos.schreibe_eingang(pfad, zeilen)
-    print(f"AROME: Vorhersage für {tag}: {len(zeilen)} Stationen")
+    print(f"{NAME}: Vorhersage für {tag}: {len(zeilen)} Stationen")
 
 
 def main():
@@ -95,7 +96,7 @@ def main():
                 stand["etappe"] = heute.isoformat()
         morgen(cdc, ids, heute)
     except RuntimeError:
-        print("AROME: Open-Meteo-Kontingent reicht gerade nicht, später.")
+        print(f"{NAME}: Open-Meteo-Kontingent reicht gerade nicht, später.")
     STAND.parent.mkdir(parents=True, exist_ok=True)
     STAND.write_text(json.dumps(stand))
     return 0

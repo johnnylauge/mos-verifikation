@@ -70,6 +70,8 @@ jobs:
         run: python sammle_texte.py || echo "DWD-Texte fehlgeschlagen"
       - name: AROME (Vorlauf 1) über Open-Meteo
         run: python sammle_arome.py || echo "AROME fehlgeschlagen"
+      - name: ALADIN (CHMI, Vorlauf 1) über Open-Meteo
+        run: python sammle_aladin.py || echo "ALADIN fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen
         uses: actions/cache/restore@v4
         with:
