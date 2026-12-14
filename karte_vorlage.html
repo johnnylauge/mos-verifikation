@@ -83,6 +83,7 @@ tbody tr:hover{background:var(--card)}
 .seg button{font:inherit;font-size:13px;padding:5px 11px;border:0;background:var(--bg);color:var(--fg);cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button.an{background:var(--fg);color:var(--bg)}
+.seg button:disabled{opacity:.35;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer}
 .chips button.an{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -263,7 +264,7 @@ th,td{padding:5px 4px}
   <label>Größe<select id="vhG"></select></label>
   <label style="flex-basis:100%">Bundesland (eins oder mehrere, wirkt auf Karte und Tabelle)<div class="chips" id="vhBL"></div></label>
   <label style="flex-basis:100%">Zeitraum (UTC)<div class="seg" id="vhS"></div></label>
-  <label id="vhPlusL" style="display:none">Variante<div class="seg" id="vhPlus"><button data-p="1" class="an">Lauge-MOS⁺ (mit deinen Anpassungen)</button><button data-p="0">Lauge-MOS (rein)</button></div></label>
+  <label id="vhPlusL">Variante<div class="seg" id="vhPlus"><button data-p="0">Lauge-MOS</button><button data-p="1" class="an">Lauge-MOS⁺</button></div></label>
 </div>
 <main>
   <div><svg id="vhKarte" viewBox="0 0 627 820" role="img" aria-label="Deutschlandkarte mit der Lauge-MOS-Vorhersage je Station"></svg></div>
@@ -857,8 +858,12 @@ async function vorhersageStart(){
     const k=m.k, n=k.length, off=6-n;
     return {k, farbe:v=>{let i=0; while(i<n&&v>=k[i]) i++; return i===0?null:css(SEQ[off+i-1]);}, leer:v=>v<k[0], farben:SEQ.slice(off).map(css)}; }
   function zeichne(){
-    plusBox.style.display=S[si].wRein?'':'none';
-    document.querySelectorAll('#vhPlus button').forEach(b=>b.classList.toggle('an',(b.dataset.p==='1')===plus));
+    // Beide Knöpfe immer da; Lauge-MOS⁺ nur wählbar, wenn in diesem Zeitschritt etwas angepasst ist
+    const hatPlus=!!S[si].wRein;
+    document.querySelectorAll('#vhPlus button').forEach(b=>{ const p=b.dataset.p==='1';
+      if(p){ b.disabled=!hatPlus; b.title=hatPlus?'Mit deinen Anpassungen':'In diesem Zeitschritt gibt es keine Anpassungen'; }
+      else b.title='Reines Lauge-MOS ohne deine Anpassungen';
+      b.classList.toggle('an',hatPlus?p===plus:!p); });
     const s=S[si], m=G[g], w=s.werte[g], sk=skala();
     gPt.innerHTML='';
     const reihen=ST.map((st,i)=>({i,st,v:w[i]})).filter(r=>r.v!=null&&(!vhBL.size||vhBL.has(BLK[r.st[2]]||r.st[2])));
