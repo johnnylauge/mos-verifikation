@@ -133,3 +133,10 @@ geprüft im Browser. Ohne Secret ist das Werkzeug offen. Wirksam werden Eingriff
 ## Tagesbilanz
 verifiziere.py schreibt daten/lauge/tagesbilanz.json: je Tag (14 Tage), Größe und Region MAE/Bias aller Modelle
 (Vorlauf 1) und die 12 größten Lauge-Fehler mit MOSMIX zum Vergleich.
+
+## Ausgangslage (sammle_ist.py)
+Johnny: „Die Ausgangslage muss gut erfasst werden. Sonst ist es suchen im Dunkeln.“
+- Je Station und Tag: höchster Stundenwert 06–17 UTC, tiefster 00–08 UTC, Temperatur um 17 UTC. Quelle DWD, für den laufenden Tag die 10-Minuten-Werte „now“, für die Vortage die Stundenwerte „recent“. Ablage `daten/ist/JJJJ-MM.json` und `daten/ist/heute.json`.
+- Schneehöhe vom Tag vor dem Ausgabetag aus den Tageswerten (KL, `SHK_TAG`).
+- Lauge-MOS-Variante „ist“: Merkmale = Messung minus eigene Vorhersage für den Ausgabetag (Tx, Tn), Messung minus Vorhersage für den Zieltag, 17-UTC-Wert minus vorhergesagter Tiefstwert (nur Vorlauf 1), Schneehöhe. Sie konkurriert wie Wetterlage und Strömung: genutzt nur mit 1 % Vorsprung in den letzten 30 Tagen. Für vergangene Tage wird sie einmal nachgetragen, ohne die gespeicherten Endwerte zu ändern.
+- Kein Blick in die Zukunft: Werte gibt es erst, wenn 17 bzw. 08 UTC gemessen ist; die feste Prognose für Tag D entsteht am Abend von D-1.

@@ -234,6 +234,7 @@ th,td{padding:5px 4px}
   <div class="tabwrap"><table id="laugeGew"></table></div>
   <div class="vsub" id="laugeWl" style="margin-top:8px"></div>
   <div class="vsub" id="laugeSw" style="margin-top:8px"></div>
+  <div class="vsub" id="laugeIst" style="margin-top:8px"></div>
   <h2>Deine Hinweise und ihre Wirkung</h2>
   <div class="vsub">Hinweise trägst du in <a href="https://github.com/johnnylauge/mos-verifikation/edit/main/hinweise.txt" target="_blank" rel="noopener">hinweise.txt</a> ein, z. B. <code>2026-12-12 bis 2026-12-14: tmax tmin ICON-D2 stärker</code>. Lauge-MOS rechnet dann mit und ohne Hinweis. MAE mit Hinweis kleiner = Hinweis hat geholfen.</div>
   <div class="tabwrap"><table id="laugeHw"></table></div>
@@ -640,6 +641,9 @@ addEventListener('resize',()=>zeichneVerlauf());
     Object.entries(sw).map(([g,x])=>`${(D.groessen[g]||{}).titel||g}: ${x.genutzt?'<b>genutzt</b>':'nicht genutzt'}`+(x.mae_wind!=null?` (MAE mit ${x.mae_wind.toFixed(2)}, ohne ${x.mae_ohne.toFixed(2)})`:'')).join(' · ')+
     (sc.tmax?`<br>Bei Kälte, Messung minus bias-korrigiertes Modellmittel (Höchsttemperatur): Ost bis Südsüdost ${fmt(sc.tmax.ost_kalt?.modelle,1)} K, Südwest bis West ${fmt(sc.tmax.sw_w_kalt?.modelle,1)} K, sonst ${fmt(sc.tmax.sonst_kalt?.modelle,1)} K.`+(sc.tmin?.sw_auflebend?` Auflebender Südwestwind, Tiefsttemperatur: ${fmt(sc.tmin.sw_auflebend.modelle,1)} K.`:''):'')+
     (Object.keys(ic).length?`<br>Höchsttemperatur bei Inversionsneigung, mittlerer Fehler roh: `+Object.entries(ic).sort((a,b)=>a[1].mae-b[1].mae).map(([m,x])=>`${anzeige(m)} ${x.mae.toFixed(2)}`).join(', ')+` (${Object.values(ic)[0].n} Station-Tage).`:''):'';
+  const ist=L.ist||{};
+  document.getElementById('laugeIst').innerHTML= Object.keys(ist).length? '<b>Ausgangslage in der Lernstufe:</b> Lauge-MOS weiß, was die Stationen am Ausgabetag bis 17 UTC gemessen haben (Höchstwert 06–17 UTC, Tiefstwert 00–08 UTC, Temperatur um 17 UTC, DWD-Stunden- und 10-Minuten-Werte) und wie weit die eigene Vorhersage für diesen Tag danebenlag, dazu die Schneehöhe. Genutzt wird das nur, wenn es in den letzten 30 Tagen besser war. '+
+    Object.entries(ist).map(([g,x])=>`${(D.groessen[g]||{}).titel||g}: ${x.genutzt?'<b>genutzt</b>':'nicht genutzt'}`+(x.mae_ist!=null?` (MAE mit ${x.mae_ist.toFixed(2)}, ohne ${x.mae_ohne.toFixed(2)})`:'')).join(' · '):'';
   const hw=L.hinweise||[];
   document.getElementById('laugeHw').innerHTML= hw.length?
     '<thead><tr><th>Tag</th><th style="text-align:left">Hinweis</th><th>Größe</th><th>MAE mit</th><th>MAE ohne</th><th>Wirkung</th></tr></thead><tbody>'+
