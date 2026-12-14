@@ -150,6 +150,13 @@ def lade_beobachtung(cid):
                 continue
             if v > -998:
                 werte[tag][g] = v
+        # Schneehöhe (cm) für die Ausgangslage im Lauge-MOS, keine Verifikationsgröße
+        try:
+            sh = float(r.get("SHK_TAG", "-999"))
+            if sh > -998:
+                werte[tag]["schnee"] = sh
+        except ValueError:
+            pass
     return cid, werte
 
 
@@ -454,6 +461,12 @@ def main():
             except Exception as e:  # noqa
                 print(f"{lauge_mos.NAME}: Update-Abruf fehlgeschlagen:", e)
                 update = False
+        # Ausgangslage: heutige Messungen (10-Minuten-Werte) und die der Vortage (Stundenwerte)
+        try:
+            import sammle_ist
+            sammle_ist.aktualisiere(sorted(zuordnung))
+        except Exception as e:  # noqa
+            print("Ausgangslage nicht verfügbar:", e)
         for L in VORLAEUFE:
             lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L)
             # Lauge-MOS = reines MOS (ohne Johnnys Hinweise und Eingriffe), Lauge-MOS⁺ = mit ihnen.
@@ -660,7 +673,7 @@ def lauge_bilanz(ablage, beob):
             json.dumps(eingriffe, ensure_ascii=False, indent=1), encoding="utf-8")
     return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"), "eingriffe": eingriffe,
             "wetterlage": info.get("wetterlage_genutzt", {}),
-            "stroemung": info.get("stroemung_genutzt", {}), "stroemung_check": info.get("stroemung_check", {}),
+            "stroemung": info.get("stroemung_genutzt", {}), "ist": info.get("ist_genutzt", {}), "stroemung_check": info.get("stroemung_check", {}),
             "hinweise": bilanz}
 
 
