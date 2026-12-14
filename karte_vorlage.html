@@ -136,6 +136,8 @@ details.mehr{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
 #egKurve .ber{fill:var(--c1);fill-opacity:.10}
 #egKurve .ber.aktiv{fill-opacity:.22}
 #egKurve .wahl{fill:var(--c4);fill-opacity:.18}
+#egKurve .fest{fill:var(--fg2);fill-opacity:.10}
+#egKurve .festt{font-size:10px;fill:var(--fg2)}
 #egKurve .zeiger{stroke:var(--fg);stroke-width:1;opacity:.5}
 #egKurve .pt{fill:var(--bg);stroke:var(--c1);stroke-width:1.2;cursor:pointer}
 #egKurve .pt.eb{fill:var(--c1)}
@@ -318,7 +320,7 @@ th,td{padding:5px 4px}
       <div id="egKurveBox" style="display:none;margin-top:10px">
         <svg id="egKurve" viewBox="0 0 640 250" role="img" aria-label="Temperaturkurve der Fläche zum Hoch- und Runterziehen"></svg>
         <div class="regelzeile"><span id="egKurveInfo"></span></div>
-        <div class="note" id="egKurveHilfe">Jede Stunde hat einen Punkt: Punkt 1 und dann Punkt 2 anklicken wählt den Abschnitt dazwischen, einen einzelnen Punkt hoch- oder runterziehen ändert nur diese Stunde. Waagerecht ziehen markiert ebenfalls Stunden, auch innerhalb eines vorhandenen Bereichs (die Änderungen addieren sich). Senkrecht ziehen verschiebt den gewählten Bereich, sonst den kürzesten unter dem Zeiger; ein Klick wählt einen Bereich aus. Die Ränder laufen über 3 Stunden weich aus. Die Kurve beginnt um 01 Uhr (00 UTC) des nächsten Tages, weil die Prognose für den laufenden Tag schon am Vorabend festgeschrieben wird. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
+        <div class="note" id="egKurveHilfe">Jede Stunde hat einen Punkt: Punkt 1 und dann Punkt 2 anklicken wählt den Abschnitt dazwischen, einen einzelnen Punkt hoch- oder runterziehen ändert nur diese Stunde. Waagerecht ziehen markiert ebenfalls Stunden, auch innerhalb eines vorhandenen Bereichs (die Änderungen addieren sich). Senkrecht ziehen verschiebt den gewählten Bereich, sonst den kürzesten unter dem Zeiger; ein Klick wählt einen Bereich aus. Die Ränder laufen über 3 Stunden weich aus. Grau hinterlegt ist der laufende Tag bis 01 Uhr (00 UTC): Seine Prognose ist schon am Vorabend festgeschrieben, Änderungen dort zeigt nur die Karte (Lauge-MOS⁺), in die Wertung fließt erst ab dem Stichzeitpunkt etwas ein. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
         <div class="egknoepfe"><button class="nav" id="egKurveZurueck">Gewählten Bereich entfernen</button><button class="nav" id="egKurveLeer">Alle Bereiche löschen</button></div>
       </div>
       <div id="egRegler">
@@ -1080,8 +1082,10 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   const hIso=i=>new Date(HK.t0+i*36e5).toISOString().slice(0,13);
   const hIdx=iso=>Math.round((Date.parse(iso.slice(0,13)+':00Z')-HK.t0)/36e5);
   const hTxt=i=>new Date(HK.t0+i*36e5).toLocaleString('de-DE',{timeZone:'Europe/Berlin',weekday:'short',hour:'2-digit'});
-  // Der laufende Tag (UTC) ist schon fest (Prognose vom Vorabend), änderbar sind die Stunden ab 00 UTC morgen
-  const ersteH=()=>{ if(!HK) return 0; const m=new Date(); m.setUTCHours(24,0,0,0); return Math.max(0,Math.ceil((m.getTime()-HK.t0)/36e5)); };
+  // Ab jetzt ziehbar. Der laufende Tag (UTC) ist aber schon fest (Prognose vom Vorabend): Änderungen bis 00 UTC
+  // zeigt nur die Karte, in die Wertung fließt erst ab dem Stichzeitpunkt (00 UTC morgen) etwas ein
+  const ersteH=()=>HK?Math.max(0,Math.ceil((Date.now()-HK.t0)/36e5)):0;
+  const stichH=()=>{ if(!HK) return 0; const m=new Date(); m.setUTCHours(24,0,0,0); return Math.round((m.getTime()-HK.t0)/36e5); };
   function deltaH(){ const n=HK?HK.n:0, d=new Array(n).fill(0);
     bereiche.forEach(b=>{ for(let i=Math.max(0,b.a-RAND);i<=Math.min(n-1,b.b+RAND);i++){
       const ab=i<b.a?b.a-i:i>b.b?i-b.b:0; d[i]+=b.d*(ab===0?1:0.5*(1+Math.cos(Math.PI*ab/(RAND+1)))); } });
@@ -1108,6 +1112,9 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
       if(h===0){ el('line',{x1:X(i),x2:X(i),y1:T,y2:H_-B,class:'tagl'}); }
       if(h===12) el('text',{x:X(i),y:H_-B+28,'text-anchor':'middle'},dt.toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',weekday:'short',day:'2-digit',month:'2-digit'}));
       if(h%6===0) el('text',{x:X(i),y:H_-B+14,'text-anchor':'middle'},String(h).padStart(2,'0')); }
+    // Bis zum Stichzeitpunkt: nur Anzeige, zählt nicht in der Wertung
+    const sH=stichH(); if(sH>i0){ el('rect',{x:L,y:T,width:Math.min(X(sH),W-R)-L,height:H_-T-B,class:'fest'});
+      el('text',{x:L+4,y:H_-B-6,'text-anchor':'start',class:'festt'},'bis 01 Uhr: nur Anzeige'); }
     // Bereiche und laufende Markierung
     bereiche.forEach((b,k)=>el('rect',{x:X(Math.max(b.a,i0))-2,y:T,width:Math.max(4,X(b.b)-X(Math.max(b.a,i0))+4),height:H_-T-B,class:'ber'+(k===aktivB?' aktiv':'')}));
     if(wahl) el('rect',{x:X(Math.min(wahl.a,wahl.b)),y:T,width:Math.abs(X(wahl.b)-X(wahl.a))+1,height:H_-T-B,class:'wahl'});

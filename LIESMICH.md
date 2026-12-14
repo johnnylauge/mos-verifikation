@@ -152,3 +152,5 @@ Johnny: bei der Temperatur nicht zwischen Tx und Tn unterscheiden, sondern die K
 - Übergabe: `{"art": "kurve", "kurve": {"start": "JJJJ-MM-TTTHH" (UTC), "delta": [K je Stunde]}, "bereiche": [...]}`.
 - Rechnung (`kurven_verschiebung`): je Station und Tag (00–23 UTC) mit der Stundenkurve des neuesten MOSMIX-Laufs vor dem Tag: Tx = Maximum der verschobenen Kurve minus altes Maximum, Tn ebenso mit dem Minimum, Tagesmittel = mittlere Verschiebung. Ohne Stundenkurve: Tx nach 11–15 UTC, Tn nach 03–07 UTC.
 - Eingriffskarte zeigt an den Stationen Werte statt Punkte (Temperatur in den Farben der Vorhersagekarte; bei der Kurve zur gezeigten Stunde, geänderte Werte unterstrichen).
+
+- Der laufende Tag (bis 00 UTC morgen) ist im Diagramm grau: dort gezogene Änderungen zeigt nur die Vorhersagekarte (Lauge-MOS⁺ für den heutigen Tagschritt, `anzeige_eingriffe`), die Wertung nutzt die am Vorabend festgeschriebene Prognose.

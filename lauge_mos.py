@@ -707,6 +707,26 @@ def im_polygon(lat, lon, poly):
     return drin
 
 
+def anzeige_eingriffe(tag, ids, cdc, zuordnung):
+    """Johnnys Verschiebungen (Wert hoch/runter, Temperaturkurve) für einen schon festgeschriebenen Tag:
+    nur für die Anzeige der Vorhersagekarte, die Wertung nutzt weiter die feste Prognose. {Größe: (N,) K}."""
+    out = {}
+    for e in lies_eingriffe():
+        if not e["von"] <= tag <= e["bis"] or e["art"] not in ("verschieben", "kurve"):
+            continue
+        sel = np.array([im_polygon(cdc[c]["lat"], cdc[c]["lon"], e["polygon"])
+                        and e["hoehe_min"] <= (cdc[c].get("hoehe") or 0) <= e["hoehe_max"] for c in ids])
+        if not sel.any():
+            continue
+        if e["art"] == "kurve":
+            kv = kurven_verschiebung(e, tag, stunden_temperatur(zuordnung, ids, tag)) or {}
+        else:
+            kv = {g: np.full(len(ids), e["wert"]) for g in e["groessen"]}
+        for g, x in kv.items():
+            out.setdefault(g, np.zeros(len(ids)))[sel] += np.asarray(x)[sel]
+    return out
+
+
 def land_kuerzel(land):
     return LAENDER.get(land, land)
 
@@ -1686,6 +1706,20 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         o = {g: w for g, w in werte_ohne.items() if g != "ut" and w != werte.get(g)}
         return {"ohne": o} if o else {}
 
+    # Eingriffe für den laufenden Tag: nur Anzeige (Lauge-MOS⁺), die Wertung bleibt bei der festen Prognose
+    try:
+        heute_eg = anzeige_eingriffe(heute, ids, cdc, zuordnung)
+    except Exception as e:  # noqa
+        print("Anzeige der heutigen Eingriffe nicht möglich:", e)
+        heute_eg = {}
+
+    def plus_heute(werte):
+        neu = dict(werte)
+        for g, x in heute_eg.items():
+            if g in neu and (x != 0).any():
+                neu[g] = [None if v is None else round(v + float(d), 1) for v, d in zip(neu[g], x)]
+        return neu
+
     schritte = []
     ende_grenze = jetzt + timedelta(hours=72)
     for k in range(0, 4):
@@ -1705,9 +1739,13 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         ende = start + timedelta(hours=12)
         if ende > jetzt and start < ende_grenze:
             werte = tagwerte(hole, tag)
+            rein_w = tagwerte(rein(hole), tag)
+            if tag == heute and heute_eg:
+                werte = plus_heute(werte)
             schritte.append({"art": "tag", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
                              "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte,
-                             **mit_ohne(werte, tagwerte(rein(hole), tag)), **wolken(hole, "tag")})
+                             **({"nur_anzeige": True} if tag == heute and heute_eg else {}),
+                             **mit_ohne(werte, rein_w), **wolken(hole, "tag")})
     for s_ in schritte:
         if all(v is None for v in s_["werte"].get("ut", [])):
             s_["werte"].pop("ut", None)
