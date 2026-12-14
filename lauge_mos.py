@@ -1401,9 +1401,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                     hat = hoch.any(0) & ~(faktor[gi] < 1).any(0) & ~wolk_sel
                     if not hat.any():
                         continue
-                    ziel = np.nanmean(np.where(hoch, Ch[gi], np.nan), 0)
+                    zielwert = np.nanmean(np.where(hoch, Ch[gi], np.nan), 0)
                     d = endg[gi] - ohne_h[gi]
-                    z = ziel - ohne_h[gi]
+                    z = zielwert - ohne_h[gi]
                     gerichtet = np.where(d * z > 0, np.sign(z) * np.minimum(np.abs(d), np.abs(z)), 0.0)
                     endg[gi] = np.where(hat & np.isfinite(z) & np.isfinite(d), ohne_h[gi] + gerichtet, endg[gi])
         # Sonne bei gesetzter Tagesbewölkung: reines MOS mal Anteil freien Himmels (neu / vorher)
