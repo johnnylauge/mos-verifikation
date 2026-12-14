@@ -2,38 +2,38 @@
  "wetterlage_genutzt": {
   "tmax": {
    "tage": 30,
-   "mae_mit": 0.852,
-   "mae_ohne": 0.839,
+   "mae_mit": 0.856,
+   "mae_ohne": 0.844,
    "genutzt": false
   },
   "tmin": {
    "tage": 30,
-   "mae_mit": 1.234,
-   "mae_ohne": 1.212,
+   "mae_mit": 1.26,
+   "mae_ohne": 1.227,
    "genutzt": false
   },
   "tmit": {
    "tage": 30,
-   "mae_mit": 0.608,
-   "mae_ohne": 0.571,
+   "mae_mit": 0.62,
+   "mae_ohne": 0.583,
    "genutzt": false
   },
   "fx": {
    "tage": 30,
-   "mae_mit": 1.329,
-   "mae_ohne": 1.335,
+   "mae_mit": 1.342,
+   "mae_ohne": 1.339,
    "genutzt": false
   },
   "ff": {
    "tage": 30,
-   "mae_mit": 0.573,
-   "mae_ohne": 0.567,
+   "mae_mit": 0.575,
+   "mae_ohne": 0.568,
    "genutzt": false
   },
   "sd": {
    "tage": 28,
-   "mae_mit": 0.962,
-   "mae_ohne": 0.951,
+   "mae_mit": 0.984,
+   "mae_ohne": 0.934,
    "genutzt": false
   }
  },
@@ -162,37 +162,37 @@
   "tmax": {
    "tage": 30,
    "mae_wind": 0.831,
-   "mae_ohne": 0.839,
+   "mae_ohne": 0.844,
    "genutzt": false
   },
   "tmin": {
    "tage": 30,
    "mae_wind": 1.219,
-   "mae_ohne": 1.212,
+   "mae_ohne": 1.227,
    "genutzt": false
   },
   "tmit": {
    "tage": 30,
    "mae_wind": 0.57,
-   "mae_ohne": 0.571,
+   "mae_ohne": 0.583,
    "genutzt": false
   },
   "fx": {
    "tage": 30,
    "mae_wind": 1.33,
-   "mae_ohne": 1.335,
+   "mae_ohne": 1.339,
    "genutzt": false
   },
   "ff": {
    "tage": 30,
    "mae_wind": 0.561,
-   "mae_ohne": 0.567,
+   "mae_ohne": 0.568,
    "genutzt": true
   },
   "sd": {
    "tage": 28,
-   "mae_wind": 0.95,
-   "mae_ohne": 0.951,
+   "mae_wind": 0.949,
+   "mae_ohne": 0.934,
    "genutzt": false
   }
  },
@@ -354,38 +354,38 @@
  "ist_genutzt": {
   "tmax": {
    "tage": 30,
-   "mae_ist": 0.812,
-   "mae_ohne": 0.839,
+   "mae_ist": 0.813,
+   "mae_ohne": 0.844,
    "genutzt": true
   },
   "tmin": {
    "tage": 30,
    "mae_ist": 1.199,
-   "mae_ohne": 1.212,
+   "mae_ohne": 1.227,
    "genutzt": true
   },
   "tmit": {
    "tage": 30,
    "mae_ist": 0.559,
-   "mae_ohne": 0.571,
+   "mae_ohne": 0.583,
    "genutzt": true
   },
   "fx": {
    "tage": 30,
    "mae_ist": 1.338,
-   "mae_ohne": 1.335,
+   "mae_ohne": 1.339,
    "genutzt": false
   },
   "ff": {
    "tage": 30,
    "mae_ist": 0.561,
-   "mae_ohne": 0.567,
+   "mae_ohne": 0.568,
    "genutzt": false
   },
   "sd": {
    "tage": 28,
    "mae_ist": 0.951,
-   "mae_ohne": 0.951,
+   "mae_ohne": 0.934,
    "genutzt": false
   }
  },

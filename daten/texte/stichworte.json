@@ -1,0 +1,41 @@
+{
+"2026-12-14": {
+"0800_SXDL31_DWAV": {
+"frost": 7,
+"glätte": 6,
+"hoch": 4,
+"hochnebel": 1,
+"inversion": 2,
+"kaltfront": 3,
+"kaltluft": 3,
+"nebel": 7,
+"nordwest": 5,
+"regen": 14,
+"rücken": 9,
+"schnee": 16,
+"sturm": 4,
+"südwest": 15,
+"tief": 2,
+"trog": 1,
+"warmfront": 6,
+"warmluft": 3,
+"west": 2
+},
+"1030_SXDL33_DWAV": {
+"frost": 4,
+"glätte": 4,
+"kaltlufttropfen": 13,
+"nebel": 2,
+"nordwest": 10,
+"regen": 7,
+"rücken": 3,
+"schnee": 6,
+"sturm": 4,
+"südwest": 13,
+"tief": 7,
+"trog": 12,
+"warmluft": 2,
+"west": 4
+}
+}
+}
