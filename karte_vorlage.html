@@ -314,7 +314,7 @@ th,td{padding:5px 4px}
       <div id="egKurveBox" style="display:none;margin-top:10px">
         <svg id="egKurve" viewBox="0 0 640 250" role="img" aria-label="Temperaturkurve der Fläche zum Hoch- und Runterziehen"></svg>
         <div class="regelzeile"><span id="egKurveInfo"></span></div>
-        <div class="note" id="egKurveHilfe">Waagerecht ziehen markiert Stunden, auch innerhalb eines vorhandenen Bereichs (die Änderungen addieren sich). Senkrecht ziehen verschiebt den gewählten Bereich, sonst den kürzesten unter dem Zeiger; ein Klick wählt einen Bereich aus. Die Ränder laufen über 3 Stunden weich aus. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
+        <div class="note" id="egKurveHilfe">Waagerecht ziehen markiert Stunden, auch innerhalb eines vorhandenen Bereichs (die Änderungen addieren sich). Senkrecht ziehen verschiebt den gewählten Bereich, sonst den kürzesten unter dem Zeiger; ein Klick wählt einen Bereich aus. Die Ränder laufen über 3 Stunden weich aus. Die Kurve beginnt um 01 Uhr (00 UTC) des nächsten Tages, weil die Prognose für den laufenden Tag schon am Vorabend festgeschrieben wird. Tx, Tn und Tagesmittel ergeben sich je Station aus der verschobenen Kurve.</div>
         <div class="egknoepfe"><button class="nav" id="egKurveZurueck">Gewählten Bereich entfernen</button><button class="nav" id="egKurveLeer">Alle Bereiche löschen</button></div>
       </div>
       <div id="egRegler">
@@ -1071,7 +1071,8 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   const hIso=i=>new Date(HK.t0+i*36e5).toISOString().slice(0,13);
   const hIdx=iso=>Math.round((Date.parse(iso.slice(0,13)+':00Z')-HK.t0)/36e5);
   const hTxt=i=>new Date(HK.t0+i*36e5).toLocaleString('de-DE',{timeZone:'Europe/Berlin',weekday:'short',hour:'2-digit'});
-  const ersteH=()=>HK?Math.max(0,Math.ceil((Date.now()-HK.t0)/36e5)):0;
+  // Der laufende Tag (UTC) ist schon fest (Prognose vom Vorabend), änderbar sind die Stunden ab 00 UTC morgen
+  const ersteH=()=>{ if(!HK) return 0; const m=new Date(); m.setUTCHours(24,0,0,0); return Math.max(0,Math.ceil((m.getTime()-HK.t0)/36e5)); };
   function deltaH(){ const n=HK?HK.n:0, d=new Array(n).fill(0);
     bereiche.forEach(b=>{ for(let i=Math.max(0,b.a-RAND);i<=Math.min(n-1,b.b+RAND);i++){
       const ab=i<b.a?b.a-i:i>b.b?i-b.b:0; d[i]+=b.d*(ab===0?1:0.5*(1+Math.cos(Math.PI*ab/(RAND+1)))); } });
