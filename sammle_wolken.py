@@ -129,9 +129,9 @@ def main():
 
 # ---------------------------------------------------------------- Höhenlage (Johnny, 14.12.)
 # Geopotential 500 hPa und Temperatur 850 hPa (ECMWF-IFS, 12 UTC) auf dem Gitter, um Trog/Rücken und
-# Lagenwechsel zu erkennen: daten/wolken/hoehe.json {"JJJJ-MM-TT": {"1": [[z500 (gpm), t850 (°C)], ...]}}
+# Lagenwechsel zu erkennen, T500 für Kaltlufttropfen: daten/wolken/hoehe.json {"JJJJ-MM-TT": {"1": [[z500 (gpm), t850, t500 (°C)], ...]}}
 HOEHE = ZIEL / "hoehe.json"
-HOEHE_VARS = ["geopotential_height_500hPa", "temperature_850hPa"]
+HOEHE_VARS = ["geopotential_height_500hPa", "temperature_850hPa", "temperature_500hPa"]   # T500: Kaltlufttropfen
 
 
 def _zwoelf(x, tag, endung):
@@ -142,7 +142,7 @@ def _zwoelf(x, tag, endung):
         return None
     i = zeiten.index(t)
     w = [(h.get(v + endung) or [None] * len(zeiten))[i] for v in HOEHE_VARS]
-    return None if any(x_ is None for x_ in w) else [round(w[0]), round(w[1], 1)]
+    return None if any(x_ is None for x_ in w) else [round(w[0]), round(w[1], 1), round(w[2], 1)]
 
 
 def hoehenlage(heute):
