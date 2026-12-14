@@ -114,6 +114,28 @@ tbody tr:hover{background:var(--card)}
 .vleg i{display:inline-block;vertical-align:middle;margin-right:5px}
 #tgWrap{position:relative;margin-top:6px}
 details.mehr{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+#eg{margin:0 20px 10px}
+#eg .eggrid{display:grid;grid-template-columns:minmax(300px,560px) minmax(280px,1fr);gap:20px;margin-top:8px}
+@media (max-width:860px){#eg .eggrid{grid-template-columns:1fr}}
+#egKarte{cursor:crosshair;touch-action:manipulation}
+#egKarte .egpoly{fill:var(--c1);fill-opacity:.12;stroke:var(--c1);stroke-width:2;stroke-linejoin:round}
+#egKarte .egalt{fill:var(--c4);fill-opacity:.10;stroke:var(--c4);stroke-width:1.5;stroke-dasharray:5 4}
+#egKarte .egvx{fill:var(--bg);stroke:var(--c1);stroke-width:2}
+#egKarte .egst{fill:var(--fg2);opacity:.35}
+#egKarte .egst.drin{fill:var(--c1);opacity:1}
+#eg .egform{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+#eg input[type=number]{font:inherit;width:80px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+#eg textarea{font:inherit;width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+#eg input[type=range]{width:100%;accent-color:var(--c1);height:28px}
+#eg .regelzeile{display:flex;justify-content:space-between;font-size:12px;color:var(--fg2)}
+#eg .egknoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#eg button.haupt{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#eg button:disabled{opacity:.45;cursor:default}
+#egBil td,#egBil th{font-size:12px}
+#egBil td:nth-child(2),#egBil th:nth-child(2){text-align:left}
+.urteil{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid var(--line)}
+.urteil.geholfen{border-color:var(--c3);color:var(--c3)}
+.urteil.geschadet{border-color:var(--c2);color:var(--c2)}
 details.mehr>summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0;color:var(--fg)}
 details.mehr>summary:hover{color:var(--fg2)}
 #tgWrap svg{display:block;width:100%;height:260px}
@@ -232,6 +254,42 @@ th,td{padding:5px 4px}
     <div class="note" id="vhNote"></div>
   </div>
 </main>
+<details class="mehr" id="eg">
+  <summary>Eingreifen: deine Einschätzung ins Lauge-MOS geben</summary>
+  <div class="vsub">Klick auf die Karte setzt Eckpunkte einer Fläche, ein Klick auf den ersten Punkt (oder „Fläche fertig“) schließt sie. Dann Größe, Tage und auf Wunsch die Höhenlage wählen und den Mittelwert der Fläche mit dem Regler hoch- oder runterziehen, oder ein Modell stärker oder schwächer gewichten. Das Lauge-MOS rechnet danach mit und ohne deinen Eingriff: In der Verifikation steht das Ergebnis mit Eingriff als Lauge-MOS⁺. Hat der Eingriff geholfen, überträgt das MOS ihn halb so stark auf ähnliche Lagen (gleiches Gebiet, ähnlicher Wind und ähnliche tiefe Wolken laut ECMWF), hat er geschadet, wird er verworfen.</div>
+  <div class="eggrid">
+    <div>
+      <svg id="egKarte" viewBox="0 0 627 820" role="img" aria-label="Karte zum Zeichnen der Eingriffsfläche"></svg>
+      <div class="egknoepfe"><button class="nav" id="egFertig" disabled>Fläche fertig</button><button class="nav" id="egNeu">Fläche löschen</button></div>
+    </div>
+    <div>
+      <div class="egform">
+        <label>Größe<select id="egG"></select></label>
+        <label>Art<select id="egArt">
+          <option value="verschieben">Wert hoch- oder runterziehen</option>
+          <option value="stärker">Modell stärker gewichten</option>
+          <option value="schwächer">Modell schwächer gewichten</option>
+          <option value="nur">nur dieses Modell</option>
+          <option value="ohne">ohne dieses Modell</option>
+        </select></label>
+        <label id="egModL" style="display:none">Modell<select id="egMod"></select></label>
+        <label>Höhe ab (m)<input type="number" id="egHmin" step="50" placeholder="beliebig"></label>
+        <label>Höhe bis (m)<input type="number" id="egHmax" step="50" placeholder="beliebig"></label>
+        <label style="flex-basis:100%">Tage<div class="chips" id="egTage"></div></label>
+      </div>
+      <div class="tiles" id="egTiles"></div>
+      <div id="egRegler">
+        <input type="range" id="egWert" aria-label="Neuer Mittelwert der Fläche">
+        <div class="regelzeile"><span id="egMin"></span><span id="egDelta"></span><span id="egMax"></span></div>
+      </div>
+      <label style="margin-top:12px">Begründung (Pflicht, daraus lernt das MOS die Lage)<textarea id="egBeg" rows="3" placeholder="z. B. Aufklaren über Schnee, Kaltluftsee in den Niederungen"></textarea></label>
+      <div class="egknoepfe"><button class="nav haupt" id="egSenden" disabled>Eingriff abschicken</button><button class="nav" id="egKopie" disabled>Als Text kopieren</button></div>
+      <div class="note" id="egNote">„Abschicken“ öffnet auf GitHub ein fertig ausgefülltes Issue, dort nur noch auf „Create“ klicken. Danach rechnet das Lauge-MOS in wenigen Minuten neu.</div>
+      <h2 style="margin-top:18px">Deine Eingriffe und wie sie ausgegangen sind</h2>
+      <div class="tabwrap"><table id="egBil"><thead><tr><th>Tag</th><th>Eingriff</th><th>Stationen</th><th>MAE ohne / mit</th><th>Urteil</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</details>
 <section id="prognose">
   <h2>Lauge-MOS: Vorhersage für heute und die nächsten 3 Tage</h2>
   <div class="vsub" id="progSub"></div>
@@ -866,6 +924,119 @@ async function vorhersageStart(){
   const jetzt=Date.now(); si=Math.max(0,S.findIndex(s=>Date.parse(s.start.replace('Z',':00Z'))>jetzt)); if(si<0) si=0;
   g=S[si].art==='tag'?'tmax':'tmin';
   fuelle(); zeichne();
+  try{ eingriffStart(V,S,ST,px,BLK,G,zahl,css); }catch(e){ console.error('Eingriff:',e); }
+}
+
+// ---------------------------------------------------------------- Eingreifen (Fläche zeichnen, Mittelwert ziehen)
+function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
+  const REPO='johnnylauge/mos-verifikation', NS='http://www.w3.org/2000/svg';
+  const svg=document.getElementById('egKarte'), selG=document.getElementById('egG'), selArt=document.getElementById('egArt'),
+    selMod=document.getElementById('egMod'), hmin=document.getElementById('egHmin'), hmax=document.getElementById('egHmax'),
+    regler=document.getElementById('egWert'), beg=document.getElementById('egBeg'), bSend=document.getElementById('egSenden'),
+    bKopie=document.getElementById('egKopie'), bFertig=document.getElementById('egFertig'), note=document.getElementById('egNote');
+  const MODELLE=['MOSMIX','ICON-D2','ICON-EU','ECMWF-IFS','ECMWF-AIFS','GFS','UKMO'];
+  MODELLE.forEach(m=>selMod.add(new Option(m,m)));
+  // Größen, die man ziehen kann, mit Schrittweite, Spanne des Reglers und Umrechnung in die Einheit des MOS
+  const EG={tmax:{s:0.5,sp:8,f:1},tmin:{s:0.5,sp:8,f:1},rr:{s:0.5,sp:15,f:1},sd:{s:0.5,sp:6,f:1},fx:{s:1,sp:40,f:1/3.6},ff:{s:1,sp:25,f:1/3.6}};
+  const jetzt=Date.now(), offen=s=>Date.parse(s.start.replace('Z',':00Z'))>jetzt;
+  // Je Größe die wählbaren Tage: Tmin aus den Nachtschritten (Nacht zum Tag), sonst die Tagschritte
+  function tage(g){ const out=[];
+    S.forEach((s,i)=>{ if(!offen(s)||!(g in s.werte)) return; if(g==='tmin'?s.art!=='nacht':s.art!=='tag') return; out.push({datum:s.datum,i}); });
+    return out; }
+  function werteTag(g,t){ const s=S[t.i];
+    if(g!=='rr') return s.werte[g];
+    // Niederschlag 06–06 UTC: Tag plus folgende Nacht
+    const n=S.find(x=>x.art==='nacht'&&x.datum>s.datum&&Date.parse(x.start.replace('Z',':00Z'))===Date.parse(s.start.replace('Z',':00Z'))+12*36e5);
+    return s.werte.rr.map((v,k)=>v==null?null:v+(n&&n.werte.rr[k]!=null?n.werte.rr[k]:0)); }
+  Object.keys(EG).forEach(g=>{ if(tage(g).length) selG.add(new Option(g==='rr'?'Niederschlag 24 h (06–06 UTC)':G[g].titel,g)); });
+  if(!selG.options.length){ document.getElementById('eg').style.display='none'; return; }
+  let poly=[], zu=false, maus=null;
+  const gewaehlt=new Set();
+  // Karte
+  const gBL=document.createElementNS(NS,'g'); BL.forEach(b=>{const p=document.createElementNS(NS,'path'); p.setAttribute('d',b.d); p.setAttribute('class','bl'); gBL.appendChild(p);}); svg.appendChild(gBL);
+  const gAlt=document.createElementNS(NS,'g'), gSt=document.createElementNS(NS,'g'), gPoly=document.createElementNS(NS,'g');
+  svg.appendChild(gAlt); svg.appendChild(gSt); svg.appendChild(gPoly);
+  const XY=ST.map(st=>px(st[3],st[4]));
+  const punkte=XY.map(([x,y])=>{ const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); c.setAttribute('r','2.6'); c.setAttribute('class','egst'); gSt.appendChild(c); return c; });
+  const K=Math.cos(51.2*Math.PI/180), ll=(x,y)=>[55.2-y/100, x/(K*100)+5.5];
+  // Laufende Eingriffe gestrichelt zeigen
+  (V.eingriffe_aktiv||[]).forEach(e=>{ const p=document.createElementNS(NS,'polygon');
+    p.setAttribute('points',e.polygon.map(([a,b])=>px(a,b).map(v=>v.toFixed(1)).join(',')).join(' ')); p.setAttribute('class','egalt');
+    const t=document.createElementNS(NS,'title'); t.textContent=`${e.von}${e.bis&&e.bis!==e.von?' bis '+e.bis:''}: ${e.begruendung||''}`; p.appendChild(t); gAlt.appendChild(p); });
+  function svgPunkt(ev){ const pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x,q.y]; }
+  const innen=(x,y)=>{ let d=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [xi,yi]=poly[i],[xj,yj]=poly[j];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi) d=!d; } return d; };
+  function auswahl(){ const a=hmin.value===''?-1e9:+hmin.value, b=hmax.value===''?1e9:+hmax.value;
+    return ST.map((st,i)=>zu&&innen(...XY[i])&&st[5]>=a&&st[5]<=b); }
+  function zeichnePoly(){ gPoly.innerHTML='';
+    if(!poly.length) return;
+    const p=document.createElementNS(NS,zu?'polygon':'polyline'), pts=poly.concat(!zu&&maus?[maus]:[]);
+    p.setAttribute('points',pts.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')); p.setAttribute('class','egpoly');
+    if(!zu) p.style.fillOpacity='0'; gPoly.appendChild(p);
+    poly.forEach(([x,y],k)=>{ const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',k===0&&!zu?7:4.5); c.setAttribute('class','egvx'); gPoly.appendChild(c); }); }
+  svg.addEventListener('click',ev=>{ if(zu) return; const q=svgPunkt(ev);
+    if(poly.length>=3&&Math.hypot(q[0]-poly[0][0],q[1]-poly[0][1])<12){ zu=true; }
+    else poly.push(q);
+    bFertig.disabled=poly.length<3||zu; zeichnePoly(); rechne(); });
+  svg.addEventListener('mousemove',ev=>{ if(zu||!poly.length) return; maus=svgPunkt(ev); zeichnePoly(); });
+  bFertig.onclick=()=>{ if(poly.length>=3){ zu=true; maus=null; bFertig.disabled=true; zeichnePoly(); rechne(); } };
+  document.getElementById('egNeu').onclick=()=>{ poly=[]; zu=false; maus=null; bFertig.disabled=true; zeichnePoly(); rechne(); };
+  // Tage
+  const tagBox=document.getElementById('egTage');
+  const wt=d=>new Date(d+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+  function fuelleTage(){ const g=selG.value, ts=tage(g);
+    [...gewaehlt].forEach(d=>{ if(!ts.some(t=>t.datum===d)) gewaehlt.delete(d); });
+    if(!gewaehlt.size&&ts.length) gewaehlt.add(ts[0].datum);
+    tagBox.innerHTML=''; ts.forEach(t=>{ const b=document.createElement('button'); b.textContent=(g==='tmin'?'Nacht zum ':'')+wt(t.datum);
+      b.classList.toggle('an',gewaehlt.has(t.datum)); b.onclick=()=>{ gewaehlt.has(t.datum)&&gewaehlt.size>1?gewaehlt.delete(t.datum):gewaehlt.add(t.datum); fuelleTage(); rechne(); };
+      tagBox.appendChild(b); }); }
+  let mittel=null, nSt=0;
+  function rechne(neuerRegler=true){
+    const g=selG.value, m=G[g], eg=EG[g], sel=auswahl(), ts=tage(g).filter(t=>gewaehlt.has(t.datum));
+    punkte.forEach((c,i)=>c.classList.toggle('drin',sel[i]));
+    const vs=[]; ts.forEach(t=>{ const w=werteTag(g,t); sel.forEach((x,i)=>{ if(x&&w[i]!=null) vs.push(w[i]); }); });
+    nSt=sel.filter(Boolean).length; mittel=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
+    const ziehen=selArt.value==='verschieben';
+    document.getElementById('egModL').style.display=ziehen?'none':'';
+    document.getElementById('egRegler').style.display=ziehen?'':'none';
+    const e=g==='rr'?'mm':m.e, d=eg.s<1?1:0;
+    if(mittel!=null&&neuerRegler){ const r0=Math.round(mittel/eg.s)*eg.s;
+      regler.min=(g==='rr'||g==='sd'||g==='fx'||g==='ff')?Math.max(0,r0-eg.sp):r0-eg.sp; regler.max=r0+eg.sp; regler.step=eg.s; regler.value=mittel; }
+    regler.disabled=mittel==null;
+    const neu=mittel==null?null:+regler.value, delta=mittel==null?0:Math.round((neu-mittel)/eg.s)*eg.s;
+    document.getElementById('egMin').textContent=mittel==null?'':zahl(+regler.min,d)+' '+e;
+    document.getElementById('egMax').textContent=mittel==null?'':zahl(+regler.max,d)+' '+e;
+    document.getElementById('egDelta').textContent=mittel==null?'':(delta===0?'unverändert':`Änderung ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`);
+    document.getElementById('egTiles').innerHTML=[['Stationen in der Fläche',zu?String(nSt):'–'],['Mittel Lauge-MOS',mittel==null?'–':zahl(mittel,d)+' '+e],
+      ['Dein Wert',ziehen&&mittel!=null?zahl(neu,d)+' '+e:'–'],['Tage',String(ts.length)]]
+      .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    const ok=zu&&nSt>0&&beg.value.trim().length>2&&(ziehen?delta!==0:true);
+    bSend.disabled=bKopie.disabled=!ok;
+    return {g,ts,delta,e,d}; }
+  selG.onchange=()=>{ fuelleTage(); rechne(); };
+  selArt.onchange=()=>rechne(false); hmin.oninput=hmax.oninput=()=>rechne(); regler.oninput=()=>rechne(false); beg.oninput=()=>rechne(false);
+  function eingriff(){ const {g,ts,delta,e,d}=rechne(false), ziehen=selArt.value==='verschieben', tageS=ts.map(t=>t.datum).sort();
+    const x={von:tageS[0],bis:tageS[tageS.length-1],polygon:poly.map(q=>ll(...q).map(v=>+v.toFixed(3))),groessen:[g],art:selArt.value,
+      begruendung:beg.value.trim()};
+    if(ziehen){ x.wert=+(delta*EG[g].f).toFixed(2); x.mittel_vorher=+mittel.toFixed(2); x.mittel_nachher=+(mittel+delta).toFixed(2); x.einheit=e; }
+    else x.modell=selMod.value;
+    if(hmin.value!=='') x.hoehe_min=+hmin.value; if(hmax.value!=='') x.hoehe_max=+hmax.value;
+    const was=ziehen?`${G[g]?.kurz||g} ${delta>0?'+':'−'}${zahl(Math.abs(delta),d)} ${e==='°C'?'K':e}`:`${G[g]?.kurz||g} ${selMod.value} ${selArt.value}`;
+    const titel=`Eingriff: ${was}, ${tageS.length>1?tageS[0]+' bis '+tageS[tageS.length-1]:tageS[0]} (${nSt} Stationen)`;
+    return {x,titel}; }
+  bSend.onclick=()=>{ const {x,titel}=eingriff();
+    const body='Begründung: '+x.begruendung+'\n\n```json\n'+JSON.stringify(x)+'\n```\n';
+    window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(body)}`,'_blank','noopener');
+    note.textContent='Issue geöffnet. Nach „Create“ übernimmt GitHub den Eingriff und rechnet neu, das Issue wird danach automatisch geschlossen.'; };
+  bKopie.onclick=()=>{ const {x}=eingriff(); navigator.clipboard.writeText(JSON.stringify(x)).then(()=>{ note.textContent='Kopiert. Du kannst den Text auch im Chat schicken.'; }); };
+  // Bilanz der bisherigen Eingriffe
+  const URT={geholfen:'geholfen',geschadet:'geschadet',neutral:'neutral',gemischt:'gemischt',offen:'noch offen'};
+  const bil=(V.eingriffe||[]).slice().sort((a,b)=>b.tag.localeCompare(a.tag)).slice(0,40);
+  document.querySelector('#egBil tbody').innerHTML=bil.length?bil.map(b=>{ const g=(b.groessen||[])[0], m=b[g]||{};
+    const was=b.art==='verschieben'?`${G[g]?.kurz||g} ${b.wert>0?'+':'−'}${zahl(Math.abs(b.wert*(g==='fx'||g==='ff'?3.6:1)),1)}`:`${G[g]?.kurz||g}: ${b.modell} ${b.art}`;
+    return `<tr><td>${b.tag}</td><td>${was}${b.gelernt_aus?' (gelernt)':''}<div class="k" style="color:var(--fg2)">${(b.begruendung||'').replace(/</g,'&lt;')}</div></td><td>${b.stationen}</td><td>${m.n?zahl(m.mae_ohne,2)+' / '+zahl(m.mae_mit,2):'–'}</td><td><span class="urteil ${b.urteil}">${URT[b.urteil]||b.urteil}</span></td></tr>`; }).join('')
+    :'<tr><td colspan="5" style="color:var(--fg2)">Noch keine Eingriffe.</td></tr>';
+  fuelleTage(); rechne();
 }
 
 </script>

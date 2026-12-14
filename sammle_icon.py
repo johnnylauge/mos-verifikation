@@ -41,6 +41,11 @@ SCHRITTE = {
     "TMIN_2M": range(13, 25),   # Stundenminima 18–06 UTC
     "TOT_PREC": [24, 48],       # Summe seit Laufbeginn -> Differenz 06–06 UTC
     "VMAX_10M": range(19, 43),  # Stundenböen 01–24 UTC
+    # Bedeckungsgrad gesamt, tief, mittel, hoch (%), dreistündlich: Nacht 21–06, Tag 09–18 UTC
+    "CLCT": [15, 18, 21, 24, 27, 30, 33, 36],
+    "CLCL": [15, 18, 21, 24, 27, 30, 33, 36],
+    "CLCM": [15, 18, 21, 24, 27, 30, 33, 36],
+    "CLCH": [15, 18, 21, 24, 27, 30, 33, 36],
 }
 
 
@@ -161,7 +166,8 @@ def sammle(modell, lauf, st):
             if w is not None:
                 werte[(p, s)] = w
                 infos.setdefault(p, info)
-    fehlend = len(auftraege) - len(werte)
+    # Wolken sind Zusatz: fehlen sie (z. B. Feld nicht angeboten), wird der Lauf trotzdem gespeichert
+    fehlend = sum(1 for a in auftraege if a not in werte and not a[0].startswith("CLC"))
     print(f"{modell} {name}: {len(werte)} Felder geladen, {fehlend} fehlen; stepRange-Beispiele {infos}")
     if not werte:
         return

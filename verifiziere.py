@@ -217,7 +217,22 @@ def vorhersage_tag(reihe, tag):
     s = serie("SunD1", 1, 24)
     if s:
         erg["sd"] = sum(s) / 3600.0
+    wolken_tag(erg, serie, ("N", "Nl", "Nm", "Nh"))
     return erg
+
+
+def wolken_tag(erg, serie, namen):
+    """Bedeckungsgrad (%) für das Lauge-MOS (keine Zielgröße): gesamt, tief und mittelhoch/hoch
+    (das Maximum aus mittel und hoch), je als Mittel der Nacht 19–06 UTC und des Tages 07–18 UTC."""
+    gesamt, tief, mittel, hoch = namen
+    for zeit, a, b in (("nacht", -5, 6), ("tag", 7, 18)):
+        for k, e in (("n", gesamt), ("nl", tief)):
+            s = serie(e, a, b)
+            if s:
+                erg[f"{k}_{zeit}"] = sum(s) / len(s)
+        m, h = serie(mittel, a, b), serie(hoch, a, b)
+        if m and h and len(m) == len(h):
+            erg[f"nmh_{zeit}"] = sum(max(x, y) for x, y in zip(m, h)) / len(m)
 
 
 # ---------------------------------------------------------------- ICON
@@ -256,6 +271,7 @@ def icon_tag(reihe, tag, hdiff):
     s = serie("VMAX_10M", 1, 24)
     if s:
         erg["fx"] = max(s)
+    wolken_tag(erg, serie, ("CLCT", "CLCL", "CLCM", "CLCH"))
     return erg
 
 
@@ -327,7 +343,8 @@ def lade_duett(paar):
 
 
 # ---------------------------------------------------------------- Hauptteil
-MODELLE_BASIS = ["Lauge-MOS", "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+LAUGE_PLUS = "Lauge-MOS⁺"   # mit Johnnys Hinweisen und Eingriffen
+MODELLE_BASIS = ["Lauge-MOS", LAUGE_PLUS, "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
 VORLAEUFE = [1, 2, 3]  # Tage zwischen Lauf und Zieltag
 
 
@@ -437,9 +454,20 @@ def main():
                 update = False
         for L in VORLAEUFE:
             lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L)
+            # Lauge-MOS = reines MOS (ohne Johnnys Hinweise und Eingriffe), Lauge-MOS⁺ = mit ihnen.
+            # Wo nichts eingegriffen wurde, sind beide gleich; so zeigt der Modellvergleich direkt den Effekt.
+            rein, plus = {}, False
+            for (cid, ds), vh in lauge.items():
+                r = ablage.get((cid, ds)) or {}
+                ohne = {g: float(r[f"ohne_hinweis_{g}"]) for g in vh if r.get(f"ohne_hinweis_{g}") not in (None, "")}
+                plus = plus or bool(ohne)
+                rein[(cid, ds)] = {**vh, **ohne}
             n = sum(paare(mname(lauge_mos.NAME, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
-                    for (cid, ds), vh in lauge.items())
-            print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare")
+                    for (cid, ds), vh in rein.items())
+            if plus:
+                for (cid, ds), vh in lauge.items():
+                    paare(mname(LAUGE_PLUS, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
+            print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare{', mit Lauge-MOS⁺' if plus else ''}")
             if L == 1:
                 lauge_info = lauge_bilanz(ablage, beob)
         if update:
@@ -469,6 +497,14 @@ def main():
         global VORHERSAGE
         VORHERSAGE = lauge_mos.prognose_karte(cdc, zuordnung)
         VORHERSAGE["tabelle"] = lauge_info["prognose"]
+        # Eingriffe für die Vorhersageseite: Bilanz (ohne Stationslisten) und noch laufende Flächen
+        VORHERSAGE["eingriffe"] = [{k: x for k, x in e.items() if k not in ("stationen_ids", "lage")}
+                                   for e in lauge_info.get("eingriffe", [])]
+        heute_iso = datetime.now(timezone.utc).date().isoformat()
+        VORHERSAGE["eingriffe_aktiv"] = [
+            {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "begruendung")}
+            for e in (json.loads(lauge_mos.EINGRIFFE.read_text(encoding="utf-8")) if lauge_mos.EINGRIFFE.exists() else [])
+            if str(e.get("bis") or e.get("von") or "") >= heute_iso]
         marke = lauge_mos.AKTUELL / "stand.txt"
         VORHERSAGE["update"] = marke.read_text().strip() if marke.exists() else None
     except Exception as e:  # noqa
@@ -513,7 +549,50 @@ def lauge_bilanz(ablage, beob):
                 continue
             eintrag[g] = {"n": n, "mae_mit": round(mit / n, 2), "mae_ohne": round(ohne / n, 2)}
         bilanz.append(eintrag)
-    return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"),
+    # Eingriffe per Polygon: je Eingriff und Tag nur die Stationen im Polygon bewerten
+    eingriffe = []
+    wl = {}
+    pw = DATEN / "wetterlage" / "wetterlage.json"
+    if pw.exists():
+        try:
+            wl = json.loads(pw.read_text(encoding="utf-8"))
+        except ValueError:
+            wl = {}
+    for schluessel, e in sorted(info.get("eingriffe", {}).items(), key=lambda kv: kv[1].get("tag", "")):
+        ds = e.get("tag")
+        eintrag = {k: e.get(k) for k in ("id", "tag", "art", "wert", "modell", "begruendung", "groessen",
+                                         "gelernt_aus", "lage_strom")}
+        eintrag["stationen"] = len(e.get("stationen", []))
+        eintrag["stationen_ids"] = e.get("stationen", [])
+        urteil = []
+        for g in e.get("groessen", []):
+            n = mit = ohne = 0
+            for cid in e.get("stationen", []):
+                r = ablage.get((cid, ds), {})
+                o = beob.get(cid, {}).get(ds.replace("-", ""), {}).get(g)
+                if o is None or not r.get(g) or not r.get(f"ohne_hinweis_{g}"):
+                    continue
+                n += 1
+                mit += abs(o - float(r[g]))
+                ohne += abs(o - float(r[f"ohne_hinweis_{g}"]))
+            if n:
+                eintrag[g] = {"n": n, "mae_mit": round(mit / n, 2), "mae_ohne": round(ohne / n, 2)}
+                d = (ohne - mit) / n
+                urteil.append("geholfen" if d > 0.05 else "geschadet" if d < -0.05 else "neutral")
+        eintrag["urteil"] = ("offen" if not urteil else "geholfen" if "geholfen" in urteil and "geschadet" not in urteil
+                             else "geschadet" if "geschadet" in urteil and "geholfen" not in urteil else "gemischt"
+                             if len(set(urteil)) > 1 else urteil[0])
+        lage = wl.get(ds) or {}
+        eintrag["lage"] = {k: lage.get(k) for k in ("t850", "klar_nacht_anteil", "hochnebel_anteil", "inversion_06")
+                           if k in lage}
+        if isinstance(lage.get("jc"), dict):
+            eintrag["lage"]["jc"] = lage["jc"].get("typ")
+        eingriffe.append(eintrag)
+    # Lernbeispiele: bewertete Eingriffe mit Begründung und Wetterlage (erfolgreiche zählen, schlechte verworfen)
+    if eingriffe:
+        (DATEN / "lauge" / "eingriffe_bilanz.json").write_text(
+            json.dumps(eingriffe, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"), "eingriffe": eingriffe,
             "wetterlage": info.get("wetterlage_genutzt", {}),
             "stroemung": info.get("stroemung_genutzt", {}), "stroemung_check": info.get("stroemung_check", {}),
             "hinweise": bilanz}
@@ -544,7 +623,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     try:
         import analyse
         # Lauge-MOS (noch) nicht in den Analysetext, dessen Regeln kennen es nicht
-        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and m != "Lauge-MOS"}, stationen, tage)
+        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS")}, stationen, tage)
     except Exception as e:  # noqa
         print("Analyse fehlgeschlagen:", e)
         daten["analyse"] = {}

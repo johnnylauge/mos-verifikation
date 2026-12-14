@@ -46,6 +46,7 @@ import os
 import re
 import time
 import urllib.request
+import warnings
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -55,9 +56,14 @@ BASIS = Path(__file__).resolve().parent
 DATEN = BASIS / "daten"
 ZIEL = DATEN / "lauge"
 HINWEISE = BASIS / "hinweise.txt"
+EINGRIFFE = BASIS / "eingriffe.json"   # Johnnys Eingriffe per Polygon (Vorhersageseite, Button „Eingreifen“)
 
 NAME = "Lauge-MOS"
 GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
+# Bedeckungsgrad (%) gesamt, tief, mittelhoch/hoch, Nacht 19–06 und Tag 07–18 UTC: nur Merkmal, keine Zielgröße.
+# Johnny: ICON trifft die tiefen Wolken bei winterlichen Inversionen oft gut, mittelhohe/hohe Wolken
+# (Warmfront mit nur Schleierwolken) werden gern überschätzt. Die Lernstufe sieht deshalb jede Schicht getrennt.
+WOLKEN = ["n_nacht", "n_tag", "nl_nacht", "nl_tag", "nmh_nacht", "nmh_tag"]
 EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS",
              "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
@@ -129,7 +135,7 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                 if nur_fehlende and name in fc.get(k, {}):
                     continue
                 setze(r["station"], r["datum"], name,
-                      {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
+                      {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
 
     for kurz, name in OPENMETEO.items():
         om_ordner = DATEN / ("openmeteo" if vorlauf == 1 else f"openmeteo_t{vorlauf}")
@@ -145,7 +151,7 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                 k = (r["station"], r["datum"])
                 if r["station"] in zuordnung and r["modell"] not in fc.get(k, {}):
                     setze(r["station"], r["datum"], r["modell"],
-                          {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
+                          {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
     if aktuell:
         # Neuester MOSMIX-Lauf (MOSMIX_S stündlich oder L) für Tage ab morgen
         pfad = neuester_mosmix_aktuell()
@@ -167,7 +173,7 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                     if (_tag(r["datum"]) - abruf).days == vorlauf and r["datum"] > aktuell.isoformat() \
                             and r["station"] in zuordnung:
                         setze(r["station"], r["datum"], r["modell"],
-                              {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")})
+                              {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
     return fc
 
 
@@ -452,6 +458,132 @@ def regionen(st):
     return r
 
 
+def lies_eingriffe():
+    """Eingriffe aus eingriffe.json: [{"id", "von", "bis", "polygon": [[lat, lon], …], "groessen": [...],
+    "art": "verschieben"|"stärker"|"schwächer"|"nur"|"ohne", "wert" (bei verschieben), "modell", "begruendung"}]."""
+    if not EINGRIFFE.exists():
+        return []
+    try:
+        roh = json.loads(EINGRIFFE.read_text(encoding="utf-8"))
+    except ValueError as e:
+        print("eingriffe.json nicht lesbar:", e)
+        return []
+    out = []
+    modelle = {m.lower(): m for m in EIN}
+    modelle["dwd-mosmix"] = "MOSMIX"
+    for e in roh if isinstance(roh, list) else []:
+        try:
+            von = _tag(e["von"])
+            bis = _tag(e.get("bis") or e["von"])
+            poly = [(float(a), float(b)) for a, b in e["polygon"]]
+            gs = [g for g in e.get("groessen", []) if g in GROESSEN] or list(GROESSEN)
+            art = e["art"]
+            mod = modelle.get(str(e.get("modell", "")).lower())
+            if len(poly) < 3 or art not in ("verschieben", *HINWEIS_FAKTOR) or (art != "verschieben" and not mod):
+                continue
+            hmin = e.get("hoehe_min")
+            hmax = e.get("hoehe_max")
+            out.append({**e, "von": von, "bis": bis, "polygon": poly, "groessen": gs, "modell": mod,
+                        "wert": float(e.get("wert") or 0.0),
+                        "hoehe_min": -1e9 if hmin in (None, "") else float(hmin),
+                        "hoehe_max": 1e9 if hmax in (None, "") else float(hmax)})
+        except (KeyError, TypeError, ValueError) as fehler:
+            print("Eingriff übersprungen:", e.get("id"), fehler)
+    return out
+
+
+LERN_ANTEIL = 0.5      # gelernte Eingriffe wirken nur halb so stark wie das Vorbild
+LERN_WINKEL = 45.0     # Windrichtung im Gebiet darf so weit abweichen (Grad)
+LERN_WOLKEN = 25.0     # tiefe Wolken im Gebiet (%) dürfen so weit abweichen
+LERN_WIND = 3.0        # Windgeschwindigkeit (m/s) darf so weit abweichen
+
+
+def gebietslage(st_roh, sel):
+    """Lage im Gebiet laut ECMWF-Strömung des Zieltags: Windrichtung, -stärke, tiefe Wolken."""
+    if st_roh is None or not np.asarray(sel).any():
+        return None
+    a = np.asarray(st_roh, dtype=float)[np.asarray(sel)]
+    u, v_ = np.nanmean(a[:, 0]), np.nanmean(a[:, 1])
+    if not (np.isfinite(u) and np.isfinite(v_)):
+        return None
+    wolken = np.nanmean(a[:, 3]) if a.shape[1] > 3 and np.isfinite(a[:, 3]).any() else np.nan
+    dd = (math.degrees(math.atan2(-u, -v_)) + 360) % 360   # Herkunftsrichtung
+    return {"dd": round(dd), "ff": round(float(math.hypot(u, v_)), 1),
+            "wolken": None if not np.isfinite(wolken) else round(float(wolken), 2)}
+
+
+def lies_lernbeispiele():
+    """Bewertete Eingriffe (verifiziere.py schreibt daten/lauge/eingriffe_bilanz.json)."""
+    pfad = ZIEL / "eingriffe_bilanz.json"
+    try:
+        return json.loads(pfad.read_text(encoding="utf-8")) if pfad.exists() else []
+    except ValueError:
+        return []
+
+
+def aehnlich(a, b):
+    if not a or not b:
+        return False
+    if abs(a["ff"] - b["ff"]) > LERN_WIND:
+        return False
+    if min(a["ff"], b["ff"]) >= 2 and abs((a["dd"] - b["dd"] + 180) % 360 - 180) > LERN_WINKEL:
+        return False
+    if a.get("wolken") is not None and b.get("wolken") is not None and abs(a["wolken"] - b["wolken"]) > LERN_WOLKEN:
+        return False
+    return True
+
+
+def gelernte_eingriffe(lernbsp, tag, st_roh, ids):
+    """Johnnys erfolgreiche Eingriffe auf ähnliche Lagen übertragen (halb so stark, gleiche Stationen).
+    Nur Bewertungen, deren Messung bis zwei Tage vor dem Zieltag vorliegt (kein Blick in die Zukunft).
+    Ein Vorbild wird verworfen, sobald seine Übertragungen öfter geschadet als geholfen haben."""
+    grenze = (tag - timedelta(days=2)).isoformat()
+    bekannt = [b for b in lernbsp if b.get("tag") and b["tag"] <= grenze]
+    bilanz = {}
+    for b in bekannt:
+        if b.get("gelernt_aus") and b.get("urteil") in ("geholfen", "geschadet"):
+            x = bilanz.setdefault(b["gelernt_aus"], [0, 0])
+            x[b["urteil"] == "geschadet"] += 1
+    pos = {c: i for i, c in enumerate(ids)}
+    out, gesehen = [], set()
+    for b in bekannt:
+        if b.get("gelernt_aus") or b.get("urteil") != "geholfen" or b["id"] in gesehen:
+            continue
+        gut, schlecht = bilanz.get(b["id"], [0, 0])
+        if schlecht > gut:
+            continue
+        stationen = [c for c in b.get("stationen_ids") or [] if c in pos]
+        if not stationen or tag.isoformat() == b["tag"]:
+            continue
+        sel = np.zeros(len(ids), bool)
+        sel[[pos[c] for c in stationen]] = True
+        if not aehnlich(gebietslage(st_roh, sel), b.get("lage_strom")):
+            continue
+        gesehen.add(b["id"])
+        mod = b.get("modell")
+        art = b["art"]
+        if art in ("nur", "ohne"):      # harte Eingriffe nur abgeschwächt übertragen
+            art = "stärker" if art == "nur" else "schwächer"
+        out.append({"id": f"gelernt:{b['id']}", "von": tag, "bis": tag, "stationen": set(stationen),
+                    "groessen": [g for g in b.get("groessen", []) if g in GROESSEN], "art": art,
+                    "wert": LERN_ANTEIL * float(b.get("wert") or 0.0), "modell": mod, "gelernt_aus": b["id"],
+                    "begruendung": f"gelernt aus {b['id']} ({b.get('begruendung') or 'ohne Begründung'})"})
+    return out
+
+
+def im_polygon(lat, lon, poly):
+    """Punkt in Polygon (Strahlverfahren), poly = [(lat, lon), …]."""
+    drin = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        yi, xi = poly[i]
+        yj, xj = poly[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi:
+            drin = not drin
+        j = i
+    return drin
+
+
 def land_kuerzel(land):
     return LAENDER.get(land, land)
 
@@ -553,19 +685,29 @@ LAMBDA_KURZ = 0.75
 SCHRUMPF_KURZ = 3.0
 
 
-def merkmale(S, streu, C, F, stat, kurz=None):
-    """Merkmalsmatrix je Größe: (G, N, K). kurz: Modellmittel mit kurzem Gedächtnis (G, N)."""
+def merkmale(S, streu, C, F, stat, kurz=None, wolken=None):
+    """Merkmalsmatrix je Größe: (G, N, K). kurz: Modellmittel mit kurzem Gedächtnis (G, N).
+    wolken: Bedeckungsgrad (len(WOLKEN), M, N) in %, daraus Modellmittel und DWD-MOSMIX für Nacht und Tag."""
     G, M, N = C.shape
     out = []
     spanne = S[GROESSEN.index("tmax")] - S[GROESSEN.index("tmin")]
     if kurz is None:
         kurz = np.full_like(S, np.nan)
+    if wolken is None:
+        wolken = np.full((len(WOLKEN), M, N), np.nan)
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        n_mittel = np.nanmean(wolken, 1)                       # (W, N)
+        n_icon = np.nanmean(wolken[:, [EIN.index("ICON-D2"), EIN.index("ICON-EU")]], 1)
+    n_mos = wolken[:, EIN.index("MOSMIX")]
+    wcols = [x[k] for x in (n_mittel, n_icon, n_mos) for k in range(len(WOLKEN))]
     for gi in range(G):
         d = kurz[gi] - S[gi]
         cols = [S[gi], streu[gi], np.isfinite(F[gi]).sum(0).astype(float), d, d * streu[gi]]
         cols += [C[gi, m] - S[gi] for m in range(M)]
         cols += [S[k] for k in range(G) if k != gi] + [spanne]
         cols += [stat[:, k] for k in range(stat.shape[1])]
+        cols += wcols
         out.append(np.stack(cols, 1))
     return np.stack(out)
 
@@ -684,6 +826,17 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     T = len(tage)
     ti = {t: i for i, t in enumerate(tage)}
     F = np.full((T, G, M, N), np.nan)
+    NW = np.full((T, len(WOLKEN), M, N), np.nan)   # Bedeckungsgrad (%) je Modell, Nacht und Tag
+    # Wolken von ECMWF, GFS und UKMO (Gitter, sammle_wolken.py) für die Modelle ohne eigene Stationswolken
+    try:
+        import sammle_wolken
+        wolken_gitter = sammle_wolken.fuer_stationen([[cdc[c]["lat"], cdc[c]["lon"]] for c in ids])
+        for t_i, tag in enumerate(tage):
+            for name, a in wolken_gitter(tag, L).items():
+                if name in EIN:
+                    NW[t_i, :, EIN.index(name), :] = a.T[[sammle_wolken.SCHLUESSEL.index(k) for k in WOLKEN]]
+    except Exception as e:  # noqa
+        print("Wolken (Gitter) nicht verfügbar:", e)
     O = np.full((T, G, N), np.nan)
     for (cid, ds), ms in fc.items():
         t = _tag(ds)
@@ -693,6 +846,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             for g, x in werte.items():
                 if g in GROESSEN:
                     F[ti[t], GROESSEN.index(g), EIN.index(m), idx[cid]] = x
+                elif g in WOLKEN:
+                    NW[ti[t], WOLKEN.index(g), EIN.index(m), idx[cid]] = x
     for cid, b in beob.items():
         if cid not in idx:
             continue
@@ -708,6 +863,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     if pfad_wl.exists():
         wl_alle = json.loads(pfad_wl.read_text(encoding="utf-8"))
     hinweise = lies_hinweise()
+    eingriffe = lies_eingriffe()
+    lernbsp = lies_lernbeispiele()
     try:
         import sammle_stroemung
         strom = sammle_stroemung.fuer_stationen([[cdc[c]["lat"], cdc[c]["lon"]] for c in ids])
@@ -760,7 +917,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         if WL_AUSWAHL:
             wl = [wl[WL_NAMEN.index(k)] for k in WL_AUSWAHL]
         WL_all[t_i] = np.array(wl, dtype=float)
-        X_all[t_i] = merkmale(S, streu, C, F[t_i], stat)
+        X_all[t_i] = merkmale(S, streu, C, F[t_i], stat, wolken=NW[t_i])
         st_roh = strom(tag, L)
         ST_all[t_i] = stroemung_merkmale(st_roh, S[GROESSEN.index("tmit")],
                                          strom(tag - timedelta(days=1), L) if L > 0 else None)
@@ -807,11 +964,36 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                     else:
                         faktor[gi, EIN.index(mod), sel] *= HINWEIS_FAKTOR[wirk]
                 hw_text.append(text)
-        betroffen = (faktor != 1).any((0, 1))
+        # Eingriffe per Polygon: Modellgewicht wie ein Hinweis, oder Wert direkt verschieben
+        versch = np.zeros((G, len(ids)))
+        for e in eingriffe + gelernte_eingriffe(lernbsp, tag, st_roh, ids):
+            if not e["von"] <= tag <= e["bis"]:
+                continue
+            sel = (np.array([c in e["stationen"] for c in ids]) if "stationen" in e else
+                   np.array([im_polygon(cdc[c]["lat"], cdc[c]["lon"], e["polygon"])
+                             and e["hoehe_min"] <= (cdc[c].get("hoehe") or 0) <= e["hoehe_max"] for c in ids]))
+            if not sel.any():
+                continue
+            for g in e["groessen"]:
+                gi = GROESSEN.index(g)
+                if e["art"] == "verschieben":
+                    versch[gi, sel] += e["wert"]
+                elif e["art"] == "nur":
+                    faktor[gi][:, sel] = np.minimum(faktor[gi][:, sel], 1e-6)
+                    faktor[gi, EIN.index(e["modell"]), sel] = 1e6
+                else:
+                    faktor[gi, EIN.index(e["modell"]), sel] *= HINWEIS_FAKTOR[e["art"]]
+            hw_text.append(f"Eingriff {e.get('id', '')}: {e.get('text') or e.get('begruendung', '')}".strip())
+            info.setdefault("eingriffe", {})[f"{e.get('id', '')}|{tag.isoformat()}"] = {
+                "id": e.get("id"), "tag": tag.isoformat(), "stationen": [c for c, x in zip(ids, sel) if x],
+                "groessen": e["groessen"], "art": e["art"], "wert": e["wert"], "modell": e["modell"],
+                "begruendung": e.get("begruendung", ""), "gelernt_aus": e.get("gelernt_aus"),
+                "lage_strom": gebietslage(st_roh, sel)}
+        betroffen = (faktor != 1).any((0, 1)) | (versch != 0).any(0)
         mit_hinweis = bool(hw_text)
         if mit_hinweis:
             Ch, Sh, streuh = stufe1(F[t_i], bias, mse, Wn, faktor)
-            Xh = merkmale(Sh, streuh, Ch, F[t_i], stat)
+            Xh = merkmale(Sh, streuh, Ch, F[t_i], stat, wolken=NW[t_i])
 
         def mit_wl(X, k):
             return np.concatenate([X, np.broadcast_to(WL_all[k], (X.shape[0], len(WL_all[k])))], 1)
@@ -900,6 +1082,11 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 continue
             ohne_h[gi] = pv[wahl]
             endg[gi] = pv[wahl + "h"] if mit_hinweis else pv[wahl]
+        # Verschiebungen aus Eingriffen zuletzt (die Variante "ohne_hinweis" bleibt unverschoben)
+        if (versch != 0).any():
+            for gi in range(G):
+                if (versch[gi] != 0).any():
+                    endg[gi] = begrenzen(gi, endg[gi] + versch[gi])
         # Niederschlagswahrscheinlichkeit (>= 0,1 mm, wie RSK) aus denselben Merkmalen gelernt
         gi = GROESSEN.index("rr")
         pop = np.full(N, np.nan)
@@ -987,7 +1174,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         if mit_hinweis:
             info.setdefault("hinweise", {})[ds] = hw_text
             info.setdefault("hinweis_groessen", {})[ds] = sorted(
-                {g for von, bis, gs, *_ in hinweise if von <= tag <= bis for g in gs})
+                {g for von, bis, gs, *_ in hinweise if von <= tag <= bis for g in gs}
+                | {g for e in info.get("eingriffe", {}).values() if e.get("tag") == ds for g in e["groessen"]})
         info["stand"] = ds
         with np.errstate(invalid="ignore", divide="ignore"):
             w = np.where((Wn >= MIN_TAGE)[..., None], 1.0 / mse, 0.0).mean(2)
@@ -1039,7 +1227,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             alt = json.loads(pfad_info.read_text(encoding="utf-8"))
         hw = {**alt.get("hinweise", {}), **info.get("hinweise", {})}
         hg = {**alt.get("hinweis_groessen", {}), **info.get("hinweis_groessen", {})}
-        info = {**alt, **info, "hinweise": hw, "hinweis_groessen": hg}
+        eg = {**alt.get("eingriffe", {}), **info.get("eingriffe", {})}
+        info = {**alt, **info, "hinweise": hw, "hinweis_groessen": hg, "eingriffe": eg}
         # Der Strömungs-Check vom großen Nachrechnen bleibt stehen, bis ein späterer mehr Tage umfasst
         n_ = lambda c: sum(x["n"] for d in (c or {}).values() for x in d.values())  # noqa: E731
         if n_(alt.get("stroemung_check")) > n_(info.get("stroemung_check")):

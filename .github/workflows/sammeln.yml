@@ -10,7 +10,7 @@ on:
     - cron: "33 12,14 * * 5"
   push:
     branches: [main]
-    paths: [hinweise.txt]   # neue Hinweise für Lauge-MOS sofort einrechnen
+    paths: [hinweise.txt, eingriffe.json]   # neue Hinweise und Eingriffe für Lauge-MOS sofort einrechnen
   workflow_dispatch:
     inputs:
       backfill_tage:
@@ -64,6 +64,8 @@ jobs:
         run: MOS_PRODUKT=S MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX_S-Update fehlgeschlagen"
       - name: Strömung (Bodenwind) für das Lauge-MOS
         run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
+      - name: Wolken (ECMWF, GFS, UKMO) für das Lauge-MOS
+        run: python sammle_wolken.py || echo "Wolken fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen
         uses: actions/cache/restore@v4
         with:
@@ -86,7 +88,7 @@ jobs:
       - name: Verifikation nötig?
         id: pruefen
         run: |
-          neu=$(git status --porcelain -uall daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo daten/openmeteo_t2 daten/openmeteo_t3 daten/wetterlage daten/stroemung 'daten/turnier/tipp_*' | wc -l)
+          neu=$(git status --porcelain -uall daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo daten/openmeteo_t2 daten/openmeteo_t3 daten/wetterlage daten/stroemung daten/wolken 'daten/turnier/tipp_*' | wc -l)
           letzte=$(git log -1 --format=%ct -- daten/stand_verifikation.txt 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
