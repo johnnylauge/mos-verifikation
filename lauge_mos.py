@@ -1752,7 +1752,57 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
     # nur Schritte, für die es Werte gibt
     schritte = [s for s in schritte if any(v is not None for v in next(iter(s["werte"].values())))]
     return {"stand": jetzt.strftime("%Y-%m-%d %H:%M UTC"), "stationen": stationen, "schritte": schritte,
-            "stunden": prognose_stunden(stationen, schritte, zuordnung)}
+            "stunden": stunden_mit_kurven(stationen, schritte, zuordnung, ids, cdc)}
+
+
+def stunden_mit_kurven(stationen, schritte, zuordnung, ids, cdc):
+    """Stundenverlauf für die Karte. Bei Johnnys Temperaturkurven (Eingriff "kurve") wird der Verlauf an den
+    Werten ohne Kurve verankert und dann Stunde für Stunde um seine gezogene Verschiebung geändert,
+    sodass er genau die gezogene Kurve zeigt (statt nur über Tmax/Tmin)."""
+    try:
+        kurven = [e for e in lies_eingriffe() if e["art"] == "kurve"]
+    except Exception:  # noqa
+        kurven = []
+    if not kurven:
+        return prognose_stunden(stationen, schritte, zuordnung)
+    anker = [{**st, "werte": {**st["werte"], **{g: list(st["werte"][g]) for g in ("tmax", "tmin") if g in st["werte"]}}}
+             for st in schritte]
+    zusatz = {}   # Stationsindex -> {Stunde (datetime UTC): K}
+    for e in kurven:
+        sel = [i for i, c in enumerate(ids) if im_polygon(cdc[c]["lat"], cdc[c]["lon"], e["polygon"])
+               and e["hoehe_min"] <= (cdc[c].get("hoehe") or 0) <= e["hoehe_max"]]
+        if not sel:
+            continue
+        for k, d in enumerate(e["kurve"]["delta"]):
+            if d:
+                h = e["kurve"]["start"] + timedelta(hours=k)
+                for i in sel:
+                    zusatz.setdefault(i, {})[h] = zusatz.get(i, {}).get(h, 0.0) + d
+        for st in anker:
+            tag = _tag(st["datum"])
+            g = "tmax" if st["art"] == "tag" else "tmin"
+            if not e["von"] <= tag <= e["bis"] or g not in st["werte"]:
+                continue
+            kv = kurven_verschiebung(e, tag, stunden_temperatur(zuordnung, ids, tag))
+            if not kv:
+                continue
+            for i in sel:
+                v = st["werte"][g][i]
+                if v is not None:
+                    st["werte"][g][i] = v - float(kv[g][i])
+    out = prognose_stunden(stationen, anker, zuordnung)
+    if not out or not zusatz:
+        return out
+    t0 = datetime.strptime(out["start"], "%Y-%m-%dT%H")
+    for i, dz in zusatz.items():
+        reihe = out["t"][i] if i < len(out["t"]) else None
+        if not reihe:
+            continue
+        for j in range(len(reihe)):
+            d = dz.get(t0 + timedelta(hours=j))
+            if d and reihe[j] is not None:
+                reihe[j] = round(reihe[j] + d, 1)
+    return out
 
 
 def prognose_stunden(stationen, schritte, zuordnung):
