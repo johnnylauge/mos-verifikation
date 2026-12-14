@@ -10,7 +10,7 @@ DWD-MOSMIX liefern ihre Wolken direkt (sammle_icon.py, sammle_mosmix.py), dieses
 daten/wolken/wolken.json:
   {"JJJJ-MM-TT": {"1": {"ECMWF-IFS": [[n_nacht, n_tag, nl_nacht, nl_tag, nmh_nacht, nmh_tag], ...], ...}, "2": ...}}
 Nacht = 19–06 UTC (vor dem Tag), Tag = 07–18 UTC, Werte in %, nmh = Maximum aus mittel und hoch.
-Kosten: ~450 Einheiten am Tag, einmalig ~2400 für 90 Tage rückwirkend.
+Kosten: ~450 Einheiten am Tag, einmalig ~2400 für 90 Tage rückwirkend. Dazu Höhenlage (14 Felder 950–300 hPa, ECMWF): ~450 am Tag, einmalig ~2400.
 """
 import json
 import time
@@ -83,6 +83,10 @@ def main():
     daten.pop("_gitter", None)
     if stand == heute.isoformat():
         print("Wolken heute schon geladen.")
+        try:
+            hoehenlage(heute)
+        except Exception as e:  # noqa
+            print("Höhenlage fehlgeschlagen:", e)
         return 0
     letzter = heute - timedelta(days=1)
     n = 0
@@ -115,8 +119,81 @@ def main():
            **{k: daten[k] for k in sorted(daten) if k >= grenze}}
     DATEI.write_text(json.dumps(aus, separators=(",", ":")), encoding="utf-8")
     print(f"Wolken: {n} Tag/Vorlauf/Modell-Felder gespeichert, {len(aus) - 2} Tage in der Ablage")
+    try:
+        hoehenlage(heute)
+    except Exception as e:  # noqa
+        print("Höhenlage fehlgeschlagen:", e)
     arome_probe(heute)
     return 0
+
+
+# ---------------------------------------------------------------- Höhenlage (Johnny, 14.12.)
+# Geopotential 500 hPa und Temperatur 850 hPa (ECMWF-IFS, 12 UTC) auf dem Gitter, um Trog/Rücken und
+# Lagenwechsel zu erkennen, dazu T500 (Kaltlufttropfen), Feuchte 950/850/500 hPa und Wind 950/850/500/300 hPa (Jetstream):
+# daten/wolken/hoehe.json {"_felder": HOEHE_VARS, "JJJJ-MM-TT": {"1": [[Werte in der Reihenfolge von HOEHE_VARS], ...]}}
+HOEHE = ZIEL / "hoehe.json"
+# Reihenfolge = Reihenfolge der Werte je Gitterpunkt (steht auch als "_felder" in der Datei)
+HOEHE_VARS = ["geopotential_height_500hPa", "temperature_850hPa", "temperature_500hPa",      # Trog/Rücken, Kaltlufttropfen
+              "relative_humidity_950hPa", "relative_humidity_850hPa", "relative_humidity_500hPa",
+              "wind_speed_950hPa", "wind_direction_950hPa", "wind_speed_850hPa", "wind_direction_850hPa",
+              "wind_speed_500hPa", "wind_direction_500hPa", "wind_speed_300hPa", "wind_direction_300hPa"]   # Jetstream
+
+
+def _zwoelf(x, tag, endung):
+    h = x.get("hourly", {})
+    zeiten = h.get("time", [])
+    t = f"{tag.isoformat()}T12:00"
+    if t not in zeiten:
+        return None
+    i = zeiten.index(t)
+    w = [(h.get(v + endung) or [None] * len(zeiten))[i] for v in HOEHE_VARS]
+    return None if any(x_ is None for x_ in w) else [round(x_, 1) for x_ in w]
+
+
+def hoehenlage(heute):
+    daten = json.loads(HOEHE.read_text(encoding="utf-8")) if HOEHE.exists() else {}
+    if daten.pop("_stand", "") == heute.isoformat():
+        return
+    daten.pop("_gitter", None)
+    if daten.pop("_felder", HOEHE_VARS) != HOEHE_VARS:
+        daten = {}      # Felder geändert: neu sammeln
+    letzter = heute - timedelta(days=1)
+    n = 0
+    for L in (1, 2, 3):
+        vorhanden = sum(1 for k, x in daten.items() if str(L) in x)
+        erster = heute - timedelta(days=RUECKWAERTS if vorhanden < 60 else 5)
+        if not om.buche(om.einheiten(len(GITTER), len(HOEHE_VARS), (letzter - erster).days + 1), "Höhenlage",
+                        om.reserve_updates()):
+            continue
+        url = (f"https://previous-runs-api.open-meteo.com/v1/forecast?latitude={','.join(str(p[0]) for p in GITTER)}"
+               f"&longitude={','.join(str(p[1]) for p in GITTER)}"
+               f"&hourly={','.join(f'{v}_previous_day{L}' for v in HOEHE_VARS)}&models=ecmwf_ifs"
+               f"&start_date={erster.isoformat()}&end_date={letzter.isoformat()}&timezone=UTC")
+        antwort = om.hole_json(url)
+        antwort = antwort if isinstance(antwort, list) else [antwort]
+        tag = erster
+        while tag <= letzter:
+            w = [_zwoelf(x, tag, f"_previous_day{L}") for x in antwort]
+            if all(x is not None for x in w):
+                daten.setdefault(tag.isoformat(), {})[str(L)] = w
+                n += 1
+            tag += timedelta(days=1)
+        time.sleep(70)   # Grenze 600 Einheiten je Minute
+    if om.buche(om.einheiten(len(GITTER), len(HOEHE_VARS), 4), "Höhenlage"):
+        url = (f"https://api.open-meteo.com/v1/forecast?latitude={','.join(str(p[0]) for p in GITTER)}"
+               f"&longitude={','.join(str(p[1]) for p in GITTER)}&hourly={','.join(HOEHE_VARS)}&models=ecmwf_ifs"
+               f"&start_date={heute.isoformat()}&end_date={(heute + timedelta(days=3)).isoformat()}&timezone=UTC")
+        antwort = om.hole_json(url)
+        antwort = antwort if isinstance(antwort, list) else [antwort]
+        for L in (1, 2, 3):
+            tag = heute + timedelta(days=L)
+            w = [_zwoelf(x, tag, "") for x in antwort]
+            if all(x is not None for x in w):
+                daten.setdefault(tag.isoformat(), {})[str(L)] = w
+                n += 1
+    HOEHE.write_text(json.dumps({"_stand": heute.isoformat() if n else "", "_gitter": GITTER, "_felder": HOEHE_VARS,
+                                 **{k: daten[k] for k in sorted(daten)}}, separators=(",", ":")), encoding="utf-8")
+    print(f"Höhenlage (500 hPa, 850 hPa): {n} Tag/Vorlauf-Felder gespeichert")
 
 
 def arome_probe(heute):
