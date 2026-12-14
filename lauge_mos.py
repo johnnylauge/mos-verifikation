@@ -1344,6 +1344,21 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 continue
             ohne_h[gi] = pv[wahl]
             endg[gi] = pv[wahl + "h"] if mit_hinweis else pv[wahl]
+        # Johnny (14.12.): Ein stärker gewichtetes Modell zieht nur in seine Richtung und nicht darüber hinaus.
+        # Ziel = Mittel der bevorzugten Modelle (bias-korrigiert); Abstand Lauge-MOS⁺ zu rein höchstens bis dorthin.
+        if mit_hinweis:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                for gi in range(G):
+                    hoch = faktor[gi] > 1
+                    hat = hoch.any(0) & ~(faktor[gi] < 1).any(0) & ~wolk_sel
+                    if not hat.any():
+                        continue
+                    ziel = np.nanmean(np.where(hoch, Ch[gi], np.nan), 0)
+                    d = endg[gi] - ohne_h[gi]
+                    z = ziel - ohne_h[gi]
+                    gerichtet = np.where(d * z > 0, np.sign(z) * np.minimum(np.abs(d), np.abs(z)), 0.0)
+                    endg[gi] = np.where(hat & np.isfinite(z) & np.isfinite(d), ohne_h[gi] + gerichtet, endg[gi])
         # Sonne bei gesetzter Tagesbewölkung: reines MOS mal Anteil freien Himmels (neu / vorher)
         if (sd_faktor != 1).any():
             gi = GROESSEN.index("sd")
