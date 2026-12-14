@@ -486,17 +486,28 @@ def main(v, zuordnung, cdc, jetzt=None):
         if pruef:
             print(f"Lauge stündlich (Vorlauf {L}), MAE der letzten 3 Wochen: " +
                   ", ".join(f"{m} {x['mae']}" for m, x in sorted(pruef.items(), key=lambda a: a[1]["mae"])))
-        if erg:
-            aktuell[ziel.isoformat()] = erg
+        if erg:   # immer ablegen (für spätere Auswertungen)
             pfad = AUSGABE / f"L{L}" / f"{ziel.isoformat()}.csv.gz"
             zeilen = ["station;" + ";".join(f"h{h:02d}" for h in range(24))]
             zeilen += [s + ";" + ";".join("" if w is None else f"{w:.1f}" for w in ws) for s, ws in sorted(erg.items())]
             _schreibe_gz(pfad, "\n".join(zeilen) + "\n")
+        # Auf der Seite nur zeigen, wenn Lauge stündlich in den letzten 3 Wochen besser war als das beste
+        # Einzelmodell (solange das Stundenarchiv noch kurz ist, kann die Lernstufe schwächer sein)
+        pr = pruef or {}
+        lm = pr.get("Lauge-MOS", {}).get("mae")
+        bestes = min((m for m in EIN if m in pr), key=lambda m: pr[m]["mae"], default=None)
+        zeigen = lm is not None and (bestes is None or lm < pr[bestes]["mae"])
+        info.setdefault("angezeigt", {})[str(L)] = zeigen
+        if erg and not zeigen:
+            print(f"Lauge stündlich (Vorlauf {L}): nicht angezeigt, {bestes} war besser "
+                  f"({pr[bestes]['mae']} gegen {lm})")
+        if erg and zeigen:
+            aktuell[ziel.isoformat()] = erg
         print(f"Lauge stündlich (Vorlauf {L}): {len(erg or {})} Stationen für {ziel}, {time.time() - t0:.0f} s")
     # Heute: die gestern ausgegebene Stundenprognose (Vorlauf 1)
     heute = jetzt.date().isoformat()
     pfad = AUSGABE / "L1" / f"{heute}.csv.gz"
-    if pfad.exists() and heute not in aktuell:
+    if pfad.exists() and heute not in aktuell and info.get("angezeigt", {}).get("1"):
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
             aktuell[heute] = {r["station"]: [None if r[f"h{h:02d}"] == "" else float(r[f"h{h:02d}"]) for h in range(24)]
                               for r in csv.DictReader(f, delimiter=";")}
