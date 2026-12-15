@@ -858,8 +858,9 @@ def wolken_bias(bias, ged_t, ged_k, anteil):
     return np.where(np.isfinite(a) & np.isfinite(neu), neu, bias)
 
 
-def stufe1(F, bias, mse, Wn, faktor=None):
-    """Kombination eines Tages. F (G,M,N). faktor (G,M,N) Hinweis-Gewichte oder None."""
+def stufe1(F, bias, mse, Wn, faktor=None, anteile=False):
+    """Kombination eines Tages. F (G,M,N). faktor (G,M,N) Hinweis-Gewichte oder None.
+    anteile=True: zusätzlich der Anteil jedes Modells an der Mischung (G,M,N)."""
     C = F + bias
     w = 1.0 / mse
     w = np.where((Wn >= MIN_TAGE)[..., None] & np.isfinite(C), w, 0.0)
@@ -875,6 +876,8 @@ def stufe1(F, bias, mse, Wn, faktor=None):
     with np.errstate(invalid="ignore", divide="ignore"):
         S = np.where(sw > 0, (w * np.nan_to_num(C)).sum(1) / sw, np.nan)
         streu = np.sqrt(np.where(sw > 0, (w * np.nan_to_num(C - S[:, None, :]) ** 2).sum(1) / sw, np.nan))
+        if anteile:
+            return C, S, streu, np.where(sw[:, None, :] > 0, w / sw[:, None, :], 0.0)
     return C, S, streu
 
 
@@ -1287,7 +1290,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         if mit_hinweis:
             # gesetzte Wolken wirken auch über den Wolken-Bias (trübe Nacht -> Tmin höher)
             bias_h = wolken_bias(bias, ged_trueb, ged_klar, trueb_anteil(NWh)) if WOLKENBIAS and wolk_sel.any() else bias
-            Ch, Sh, streuh = stufe1(F[t_i], bias_h, mse, Wn, faktor)
+            Ch, Sh, streuh, anteil_h = stufe1(F[t_i], bias_h, mse, Wn, faktor, anteile=True)
+            anteil_r = stufe1(F[t_i], bias_h, mse, Wn, None, anteile=True)[3]
             Xh = merkmale(Sh, streuh, Ch, F[t_i], stat, wolken=NWh)
 
         def mit_wl(X, k):
@@ -1391,21 +1395,24 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 continue
             ohne_h[gi] = pv[wahl]
             endg[gi] = pv[wahl + "h"] if mit_hinweis else pv[wahl]
-        # Johnny (14.12.): Ein stärker gewichtetes Modell zieht nur in seine Richtung und nicht darüber hinaus.
-        # Ziel = Mittel der bevorzugten Modelle (bias-korrigiert); Abstand Lauge-MOS⁺ zu rein höchstens bis dorthin.
+        # Johnny (14.12./15.12.): Ein stärker gewichtetes Modell zieht Lauge-MOS⁺ in seine Richtung, gemessen am
+        # fertigen reinen Lauge-MOS (nicht an der Mischung vor der Lernstufe): plus = rein + Σ Δanteil·(Modellwert − rein)
+        # über die stärker (bzw. nur) gewichteten Modelle; ohne solche über die schwächer gewichteten (weg vom Modell).
         if mit_hinweis:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
                 for gi in range(G):
                     hoch = faktor[gi] > 1
-                    hat = hoch.any(0) & ~(faktor[gi] < 1).any(0) & ~wolk_sel
+                    tief = (faktor[gi] < 1) & ~hoch.any(0)[None, :]
+                    geaendert = hoch | tief
+                    hat = geaendert.any(0) & ~wolk_sel
                     if not hat.any():
                         continue
-                    zielwert = np.nanmean(np.where(hoch, Ch[gi], np.nan), 0)
-                    d = endg[gi] - ohne_h[gi]
-                    z = zielwert - ohne_h[gi]
-                    gerichtet = np.where(d * z > 0, np.sign(z) * np.minimum(np.abs(d), np.abs(z)), 0.0)
-                    endg[gi] = np.where(hat & np.isfinite(z) & np.isfinite(d), ohne_h[gi] + gerichtet, endg[gi])
+                    da = np.where(geaendert, anteil_h[gi] - anteil_r[gi], 0.0)
+                    # Richtung und Ziel: der Wert, den das Modell selbst rechnet (wie in Johnnys Karten), nicht bias-korrigiert
+                    Fm = F[t_i][gi]
+                    schub = np.nansum(np.where(geaendert & np.isfinite(Fm), da * (Fm - ohne_h[gi][None, :]), 0.0), 0)
+                    endg[gi] = np.where(hat & np.isfinite(ohne_h[gi]), begrenzen(gi, ohne_h[gi] + schub), endg[gi])
         # Sonne bei gesetzter Tagesbewölkung: reines MOS mal Anteil freien Himmels (neu / vorher)
         if (sd_faktor != 1).any():
             gi = GROESSEN.index("sd")
