@@ -1,7 +1,7 @@
 name: Eingriff ins Lauge-MOS übernehmen
 
 # Die Vorhersageseite (Button „Eingreifen“) öffnet ein vorausgefülltes Issue mit dem Titel „Eingriff: …“.
-# Nur Issues vom Repo-Eigentümer werden übernommen: der JSON-Block landet in eingriffe.json,
+# Nur Issues vom Repo-Eigentümer werden übernommen: der JSON-Block (ein Eingriff oder {"eingriffe": [...]}) landet in eingriffe.json,
 # danach rechnet „MOSMIX sammeln und verifizieren“ neu, und das Issue wird mit Kommentar geschlossen.
 on:
   issues:
@@ -52,7 +52,9 @@ jobs:
           MELDUNG: ${{ steps.eintrag.outputs.meldung }}
           NUMMER: ${{ github.event.issue.number }}
         run: |
-          gh issue comment "$NUMMER" -R "$GITHUB_REPOSITORY" --body "$MELDUNG Das Lauge-MOS rechnet jetzt neu, die Seite ist in etwa 10 Minuten aktuell."
+          gh issue comment "$NUMMER" -R "$GITHUB_REPOSITORY" --body "$MELDUNG
+
+          Das Lauge-MOS rechnet jetzt neu, die Seite ist in etwa 10 Minuten aktuell."
           gh issue close "$NUMMER" -R "$GITHUB_REPOSITORY"
       - name: Fehler melden
         if: failure()
