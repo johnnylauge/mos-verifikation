@@ -53,8 +53,20 @@ jobs:
           BACKFILL_TAGE: ${{ inputs.backfill_tage || '0' }}
       - name: Großwetterlage (Hintergrund für die Tagesanalyse)
         run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
-      - name: Beobachtung (aktuelle DWD-Stundenmeldungen für Register 1)
+      - name: Beobachtung-Zwischenspeicher holen
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/beob/cache
+          key: beob-${{ github.run_id }}
+          restore-keys: beob-
+      - name: Beobachtung (DWD-Stundenmeldungen und 10-Minuten-Werte für Register 1)
         run: python sammle_beob.py || echo "Beobachtung fehlgeschlagen"
+      - name: Beobachtung-Zwischenspeicher sichern
+        if: hashFiles('daten/beob/cache/*.json.gz') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: daten/beob/cache
+          key: beob-${{ github.run_id }}
       - name: Lauge-Update fällig? (00, 06, 12, 18 UTC)
         id: update
         run: |
