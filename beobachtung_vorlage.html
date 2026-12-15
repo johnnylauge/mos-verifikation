@@ -82,7 +82,7 @@ tbody tr:hover,tbody tr.aktiv{background:var(--card)}
 </header>
 <div class="filter">
   <label>Messgröße<select id="selG"></select></label>
-  <label>Termin<span class="zeit"><button class="nav" id="tZur" title="eine Stunde früher">◀</button><select id="selT"></select><button class="nav" id="tVor" title="eine Stunde später">▶</button></span></label>
+  <label id="lblT">Termin<span class="zeit"><button class="nav" id="tZur" title="eine Stunde früher">◀</button><select id="selT"></select><button class="nav" id="tVor" title="eine Stunde später">▶</button></span></label>
   <label>Darstellung<span class="seg" id="segD"><button data-d="z" class="an">Zahlen</button><button data-d="p">Punkte</button></span></label>
   <label style="flex-basis:100%">Bundesland (eins oder mehrere, wirkt auf Karte und Tabelle)<div class="chips" id="chBL"></div></label>
 </div>
@@ -129,7 +129,7 @@ const WW={1:['wolkenlos','tr'],2:['heiter','tr'],3:['bewölkt','tr'],4:['bedeckt
   26:['Gewitter ohne Niederschlag','gw'],27:['Gewitter','gw'],28:['kräftiges Gewitter','gw'],29:['Gewitter mit Hagel','gw'],30:['kräftiges Gewitter mit Hagel','gw'],31:['Böen','tr']};
 const WWK={tr:['trocken','#b9bfc6'],ne:['Nebel','#e0b84a'],rr:['Regen','#2f80e0'],sr:['Schneeregen, Graupel','#7aa7d9'],sn:['Schnee','#a873d6'],gf:['gefrierender Regen','#e0442f'],gw:['Gewitter','#d7301f']};
 
-// Messgrößen: [Kürzel, Titel, Einheit, Skala, Gruppe, Nachkommastellen, Quelle 'a' (Termin) oder 'v' (Vortag)]
+// Messgrößen: [Kürzel, Titel, Einheit, Skala, Gruppe, Nachkommastellen, Quelle 'a' (Termin), 'z' (Zeitraum, 10-min-Werte) oder 'v' (Vortag)]
 const G=[
   ['t','Temperatur 2 m','°C',TEMP,'Temperatur',1,'a'],
   ['tx12','Höchstwert der letzten 12 h (06 und 18 UTC)','°C',TEMP,'Temperatur',1,'a'],
@@ -138,6 +138,11 @@ const G=[
   ['tn5','Tiefstwert 5 cm, letzte 12 h','°C',TEMP,'Temperatur',1,'a'],
   ['td','Taupunkt','°C',TEMP,'Temperatur',1,'a'],
   ['rf','Relative Feuchte','%',FEUCHTE,'Temperatur',0,'a'],
+  ['z:tx','Höchstwert','°C',TEMP,'Zeitraum 00–06, 06–18, ganzer Tag (UTC)',1,'z'],
+  ['z:tn','Tiefstwert','°C',TEMP,'Zeitraum 00–06, 06–18, ganzer Tag (UTC)',1,'z'],
+  ['z:rr','Niederschlagssumme','mm',RR24,'Zeitraum 00–06, 06–18, ganzer Tag (UTC)',1,'z'],
+  ['z:fx','Spitzenböe','km/h',WIND,'Zeitraum 00–06, 06–18, ganzer Tag (UTC)',0,'z'],
+  ['z:sd','Sonnenstunden','h',SONNE_H,'Zeitraum 00–06, 06–18, ganzer Tag (UTC)',1,'z'],
   ['ff','Wind (10-min-Mittel)','km/h',WIND,'Wind',0,'a'],
   ['fx1','Böen, letzte Stunde','km/h',WIND,'Wind',0,'a'],
   ['fx6','Böen, letzte 6 h','km/h',WIND,'Wind',0,'a'],
@@ -166,7 +171,10 @@ const GM=Object.fromEntries(G.map(g=>[g[0],{k:g[0],titel:g[1],e:g[2],sk:g[3],gr:
 const WICHTIG=new Set(['10381','10147','10513','10637','10865','10738','10488','10469','10763','10224','10338','10170','10961','10578','10453','10908',
   '10046','10501','10400','10554','10361','10729','10852','10776','10675','10162','10393','10184','10020','10015','10200','10803','10685','10427','10708','10282','10609']);
 
-let D=null, g='t', ti=0, darst='z', aktiv=null, sortK='v', sortR=-1;
+// dieselben Orte mit CDC-Kennung (Zeiträume aus den 10-min-Werten), wie auf der Vorhersageseite
+const WICHTIG_CDC=new Set(['00403','01443','01424','02667','02564','01346','05792','00722','01358','05371','05426','02290','02483','01832',
+  '01975','03379','04931','01048','02932','02014','03668','04271','00691','01078','01270','03126','04336','03987']);
+let D=null, g='t', ti=0, zi=0, modus=null, darst='z', aktiv=null, sortK='v', sortR=-1;
 const vBL=new Set();
 const zahl=(v,d)=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
 const himmel=dd=>dd==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(((dd%360)+360)%360/45)%8];
@@ -174,7 +182,19 @@ const zeitText=(iso,lang)=>{const z=new Date(iso);
   const lokal=z.toLocaleString('de-DE',{timeZone:'Europe/Berlin',weekday:lang?'long':'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   return lokal+' Uhr ('+z.toISOString().slice(11,13)+' UTC)';};
 
-function werte(k,t){ const m=GM[k]; if(m.q==='v') return D.vortag.werte[k.slice(2)]||[]; return (D.werte[k]||[])[t]||[]; }
+const ZL=()=>(D.zeitraeume&&D.zeitraeume.liste)||[];
+// Zeiträume kommen aus den 10-min-Werten und haben eine eigene, größere Stationsliste
+const STL=()=>GM[g].q==='z'?((D.zeitraeume||{}).stationen||[]):D.stationen;
+function werte(k,t){ const m=GM[k]; if(m.q==='v') return D.vortag.werte[k.slice(2)]||[];
+  if(m.q==='z') return ((ZL()[zi]||{}).werte||{})[k.slice(2)]||[]; return (D.werte[k]||[])[t]||[]; }
+function zrText(z,kurz){ if(!z) return '–'; const heute=new Date().toISOString().slice(0,10);
+  const tag=new Date(z.tag+'T12:00Z').toLocaleDateString('de-DE',{weekday:kurz?'short':'long',day:'2-digit',month:'2-digit'});
+  const f={'00-06':'00–06 UTC','06-18':'06–18 UTC','00-24':'ganzer Tag'}[z.fenster]||z.fenster;
+  return (z.tag===heute?'heute, ':'')+tag+', '+f+(z.laufend?' (bisher)':''); }
+// Auswahl Termin (Stundenmeldung) oder Zeitraum, je nach Messgröße
+function fuelleT(){ const q=GM[g].q==='z'?'z':'a'; if(q===modus) return; modus=q; aktiv=null; selT.innerHTML='';
+  document.getElementById('lblT').firstChild.textContent=q==='z'?'Zeitraum':'Termin';
+  (q==='z'?ZL().map(z=>zrText(z,true)):D.termine.map(t=>zeitText(t))).forEach((t,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=t; selT.appendChild(o); }); }
 function anzahl(k,t){ return werte(k,t).filter(v=>v!=null).length; }
 function farbe(m,v){ if(v==null) return null; if(m.k==='ww') return (WWK[(WW[v]||[])[1]]||[])[1]||null;
   const s=m.sk; let i=0; while(i<s.k.length&&v>=s.k[i]) i++; return s.f[i]; }
@@ -203,7 +223,9 @@ function start(){
   let gruppe=null, og=null;
   G.forEach(([k,t,,,gr])=>{ if(gr!==gruppe){ og=document.createElement('optgroup'); og.label=gr; selG.appendChild(og); gruppe=gr; }
     const o=document.createElement('option'); o.value=k; o.textContent=t; og.appendChild(o); });
-  D.termine.forEach((t,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=zeitText(t); selT.appendChild(o); });
+  fuelleT();
+  // Zeitraum: zuerst der laufende ganze Tag
+  zi=Math.max(0,ZL().findIndex(z=>z.fenster==='00-24'));
   // Neuester Termin, an dem schon die meisten Stationen gemeldet haben
   const voll=Math.max(...D.termine.map((_,i)=>anzahl('t',i)));
   ti=D.termine.findIndex((_,i)=>anzahl('t',i)>=0.8*voll); if(ti<0) ti=0;
@@ -212,36 +234,41 @@ function start(){
     b.onclick=()=>{ if(!k) vBL.clear(); else vBL.has(k)?vBL.delete(k):vBL.add(k); zeichne(); }; ch.appendChild(b);};
   knopf('','Alle'); const da=new Set(st.map(s=>BLK[s[2]])); Object.values(BLK).filter(k=>da.has(k)).forEach(k=>knopf(k,k));
   selG.onchange=()=>{ g=selG.value; waehleTermin(); zeichne(); };
-  selT.onchange=()=>{ ti=+selT.value; zeichne(); };
-  document.getElementById('tZur').onclick=()=>{ if(ti<D.termine.length-1){ ti++; zeichne(); } };
-  document.getElementById('tVor').onclick=()=>{ if(ti>0){ ti--; zeichne(); } };
+  const zr=()=>GM[g].q==='z', nT=()=>zr()?ZL().length:D.termine.length;
+  selT.onchange=()=>{ if(zr()) zi=+selT.value; else ti=+selT.value; zeichne(); };
+  document.getElementById('tZur').onclick=()=>{ if(zr()){ if(zi<nT()-1) zi++; } else if(ti<nT()-1) ti++; zeichne(); };
+  document.getElementById('tVor').onclick=()=>{ if(zr()){ if(zi>0) zi--; } else if(ti>0) ti--; zeichne(); };
   document.querySelectorAll('#segD button').forEach(b=>b.onclick=()=>{ darst=b.dataset.d; zeichne(); });
   window.neuZeichnen=zeichne;
   zeichne();
 }
 // Manche Größen melden die Stationen nur zu Hauptterminen (z. B. Tmax/Tmin um 06 und 18 UTC, 6-h-Niederschlag alle 6 h):
 // dann auf den nächstälteren Termin springen, an dem genug Stationen gemeldet haben
-function waehleTermin(){ const m=GM[g]; if(m.q==='v') return;
+function waehleTermin(){ const m=GM[g]; if(m.q!=='a') return;
   const voll=Math.max(...D.termine.map((_,i)=>anzahl(g,i)));
   if(anzahl(g,ti)>=0.5*voll) return;
   for(let i=ti;i<D.termine.length;i++) if(anzahl(g,i)>=0.5*voll){ ti=i; return; }
   for(let i=ti;i>=0;i--) if(anzahl(g,i)>=0.5*voll){ ti=i; return; } }
 
 function zeichne(){
-  const m=GM[g], st=D.stationen, w=werte(g,ti), vortag=m.q==='v';
-  selG.value=g; selT.value=ti; selT.disabled=vortag;
-  document.getElementById('tZur').disabled=vortag||ti>=D.termine.length-1; document.getElementById('tVor').disabled=vortag||ti<=0;
+  fuelleT();
+  const m=GM[g], st=STL(), w=werte(g,ti), vortag=m.q==='v', zr=m.q==='z', idx=zr?zi:ti, n_=zr?ZL().length:D.termine.length;
+  selG.value=g; selT.value=idx; selT.disabled=vortag;
+  document.getElementById('tZur').disabled=vortag||idx>=n_-1; document.getElementById('tVor').disabled=vortag||idx<=0;
   document.querySelectorAll('#segD button').forEach(b=>b.classList.toggle('an',b.dataset.d===darst));
   document.querySelectorAll('#chBL button').forEach(b=>b.classList.toggle('an',b.dataset.k===''?vBL.size===0:vBL.has(b.dataset.k)));
   const vd=D.vortag.datum?new Date(D.vortag.datum+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'}):'–';
-  document.getElementById('untertitel').textContent=(vortag?`${m.titel}: ${vd}`:`${m.titel}, ${zeitText(D.termine[ti],true)}`)+
-    `. DWD-Stundenmeldungen, abgerufen ${new Date(D.erstellt).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr.`;
+  document.getElementById('untertitel').textContent=(vortag?`${m.titel}: ${vd}`:zr?`${m.titel}, ${zrText(ZL()[zi])}`:`${m.titel}, ${zeitText(D.termine[ti],true)}`)+
+    `. ${zr?'DWD-10-Minuten-Werte':'DWD-Stundenmeldungen'}, abgerufen ${new Date(D.erstellt).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr.`;
   const reihen=st.map((s,i)=>({i,s,v:w[i]})).filter(r=>r.v!=null&&(!vBL.size||vBL.has(BLK[r.s[2]])));
   karte(m,reihen); kacheln(m,reihen); legende(m); tabelle(m,reihen); verlauf();
   const n=anzahl(g,ti);
-  document.getElementById('hinweis').innerHTML=(vortag?'Vortageswerte melden die Stationen meist um 06 UTC des Folgetags. ':
+  document.getElementById('hinweis').innerHTML=(zr?'Zeiträume aus den 10-Minuten-Werten des DWD (Höchst- und Tiefstwert, Summen, Spitzenböe), '+
+    'bei fehlenden Stunden ergänzt aus der Stundenmeldung derselben Station; für 06–18 UTC zählen auch deren gemeldete 12-h-Extreme. '+
+    'Ein laufender Zeitraum zeigt den Stand bis jetzt. Gezeigt werden nur Stationen, für die mindestens drei Viertel der Werte da sind. ':
+    (vortag?'Vortageswerte melden die Stationen meist um 06 UTC des Folgetags. ':
     (n<0.3*st.length?`Zu diesem Termin haben nur ${n} von ${st.length} Stationen diesen Wert gemeldet. `:''))+
-    'Gezeigt werden alle DWD-Stationen mit Stundenmeldung (rund 24 Stunden zurück). Die Werte sind ungeprüft, wie sie gemeldet wurden. '+
+    'Gezeigt werden alle DWD-Stationen mit Stundenmeldung (rund 24 Stunden zurück). ')+'Die Werte sind ungeprüft, wie sie gemeldet wurden. '+
     (m.k==='ww'?'':'Auf der Karte stehen nur Werte, für die Platz ist; alle Werte stehen in der Tabelle.');
 }
 
@@ -249,7 +276,7 @@ function karte(m,reihen){
   gPt.innerHTML='';
   const dunkel=!hell(css('--bg')||'#ffffff');
   const hash=id=>{let h=0; for(const ch of id) h=(h*131+ch.charCodeAt(0))%1000003; return h;};
-  const haupt=r=>WICHTIG.has(r.s[0])?2:/^\d{5}$/.test(r.s[0])?1:0;
+  const W2=GM[g].q==='z'?WICHTIG_CDC:WICHTIG, haupt=r=>W2.has(r.s[0])?2:/^\d{5}$/.test(r.s[0])?1:0;
   const maus=(el,r)=>{ el.addEventListener('mousemove',e=>tip(e,r.i)); el.addEventListener('mouseleave',()=>tipEl.style.display='none');
     el.addEventListener('click',()=>{ aktiv=aktiv===r.i?null:r.i; zeichne(); }); };
   const wind=(m.k==='ff'||m.k==='fx1'||m.k==='fx6')&&!(m.q==='v'), dd=(D.werte.dd||[])[ti]||[];
@@ -324,7 +351,15 @@ function tabelle(m,reihen){
 }
 
 function tip(e,i){
-  const s=D.stationen[i], W=k=>((D.werte[k]||[])[ti]||[])[i], z=(v,d,e)=>v==null?null:zahl(v,d)+(e?' '+e:'');
+  const z=(v,d,e)=>v==null?null:zahl(v,d)+(e?' '+e:'');
+  if(GM[g].q==='z'){ const s=STL()[i], w=(ZL()[zi]||{}).werte||{};
+    const zeilen=[['Höchstwert',z((w.tx||[])[i],1,'°C')],['Tiefstwert',z((w.tn||[])[i],1,'°C')],['Niederschlag',z((w.rr||[])[i],1,'mm')],
+      ['Spitzenböe',z((w.fx||[])[i],0,'km/h')],['Sonne',z((w.sd||[])[i],1,'h')]];
+    tipEl.innerHTML=`<b>${s[1]}</b><div class="note" style="margin:0 0 4px">${BLK[s[2]]||''}, ${Math.round(s[5])} m · ${zrText(ZL()[zi],true)}</div>`+
+      zeilen.filter(r=>r[1]!=null).map(([k,v])=>`<div class="r"><span>${k}</span><span>${v}</span></div>`).join('');
+    tipEl.style.display='block';
+    tipEl.style.left=Math.min(e.clientX+14,innerWidth-tipEl.offsetWidth-8)+'px'; tipEl.style.top=Math.min(e.clientY+14,innerHeight-tipEl.offsetHeight-8)+'px'; return; }
+  const s=D.stationen[i], W=k=>((D.werte[k]||[])[ti]||[])[i];
   const zeilen=[['Temperatur',z(W('t'),1,'°C')],['Taupunkt',z(W('td'),1,'°C')],['Rel. Feuchte',z(W('rf'),0,'%')],
     ['Wind',W('ff')==null?null:(himmel(W('dd'))+' '+zahl(W('ff'),0)+' km/h')],['Böen (1 h)',z(W('fx1'),0,'km/h')],
     ['Niederschlag (1 h)',z(W('rr1'),1,'mm')],['Sonne (1 h)',z(W('sd1'),0,'min')],['Bewölkung',W('n')==null?null:W('n')>100?'nicht erkennbar':zahl(W('n'),0)+' %'],
@@ -340,7 +375,7 @@ function tip(e,i){
 // Verlauf der gewählten Größe an der angeklickten Station über die letzten 24 Stunden
 function verlauf(){
   const box=document.getElementById('verlauf'), m=GM[g];
-  if(aktiv==null||m.q==='v'||m.k==='ww'){ box.style.display='none'; return; }
+  if(aktiv==null||m.q!=='a'||m.k==='ww'){ box.style.display='none'; return; }
   box.style.display='block';
   const s=D.stationen[aktiv], n=D.termine.length;
   const pts=D.termine.map((t,i)=>({i,t,v:((D.werte[g]||[])[i]||[])[aktiv]})).filter(p=>p.v!=null).reverse();

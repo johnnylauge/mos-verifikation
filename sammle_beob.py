@@ -12,6 +12,7 @@ Ablage: daten/beob/aktuell.json (nicht im Repo, wird bei jedem Lauf neu geholt);
 verifiziere.py legt sie als _site/d/beob.json neben beobachtung.html.
 """
 import csv
+import gzip
 import json
 import math
 import re
@@ -21,10 +22,15 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import sammle_zehn
+
 BASIS = Path(__file__).resolve().parent
 ZIEL = BASIS / "daten" / "beob"
 POI = "https://opendata.dwd.de/weather/weather_reports/poi/"
 STUNDEN = 25          # so viele Termine (volle Stunden) zurück
+SPEICHER = ZIEL / "cache" / "stunden.json.gz"   # Stundenwerte der letzten Tage (GitHub-Actions-Cache, nicht im Repo)
+# Stundenwerte, die sammle_zehn.py als Ersatz braucht, wenn 10-min-Werte fehlen (Kürzel aus AKTUELL)
+MERKEN = ["t", "fx1", "rr1", "sd1", "sh", "tx12", "tn12", "rr6", "rr12"]
 
 # Kürzel -> Spalte der POI-CSV (englische Kopfzeile)
 AKTUELL = {
@@ -178,6 +184,32 @@ def _datei(sid):
     return POI + sid.ljust(5, "_") + "-BEOB.csv"
 
 
+# ---------------------------------------------------------------- Zwischenspeicher der Stundenwerte
+def lade_speicher():
+    try:
+        with gzip.open(SPEICHER, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def schreibe_speicher(sp, jetzt):
+    grenze = (jetzt - timedelta(days=4)).strftime("%Y%m%d%H")
+    sp = {sid: {h: w for h, w in st.items() if h >= grenze} for sid, st in sp.items()}
+    SPEICHER.parent.mkdir(parents=True, exist_ok=True)
+    neu = json.dumps(sp, separators=(",", ":"), sort_keys=True)
+    alt = None
+    try:
+        with gzip.open(SPEICHER, "rt", encoding="utf-8") as f:
+            alt = f.read()
+    except OSError:
+        pass
+    if neu != alt:
+        with gzip.open(SPEICHER, "wt", encoding="utf-8") as f:
+            f.write(neu)
+    return sp
+
+
 def main(jetzt=None):
     jetzt = jetzt or datetime.now(timezone.utc)
     st = stationen()
@@ -225,6 +257,15 @@ def main(jetzt=None):
         for k, (tag, v) in r.items():
             if tag == vt:
                 vortag[k][si] = v
+    # Stundenwerte für die Zeiträume merken (auch was der letzte Lauf noch hatte, die POI-Datei reicht nur 25 h zurück)
+    sp = lade_speicher()
+    for s in st:
+        ziel = sp.setdefault(s["id"], {})
+        for zeit, w in daten[s["id"]]:
+            reihe = [w.get(AKTUELL[k]) for k in MERKEN]
+            if any(v is not None for v in reihe):
+                ziel[zeit.strftime("%Y%m%d%H")] = reihe
+    sp = schreibe_speicher(sp, jetzt)
     # Wolkenuntergrenze in m, Sicht in km, Schnee in cm: so lassen; Wetter (ww) als ganze Zahl
     for ti in range(len(termine)):
         werte["ww"][ti] = [None if v is None else int(v) for v in werte["ww"][ti]]
@@ -236,6 +277,8 @@ def main(jetzt=None):
         # Termine, an denen keine Station die Größe meldet (z. B. Tmax außerhalb 06/18 UTC), als null: spart gut die Hälfte
         "werte": {k: [r if any(v is not None for v in r) else None for r in w] for k, w in werte.items()},
         "vortag": {"datum": vt, "werte": vortag},
+        # Höchst-/Tiefstwerte, Summen und Spitzen für 00–06, 06–18, 00–24 UTC (heute, gestern), aus den 10-min-Werten
+        "zeitraeume": sammle_zehn.main(st, sp, jetzt),
     }
     ZIEL.mkdir(parents=True, exist_ok=True)
     (ZIEL / "aktuell.json").write_text(json.dumps(aus, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
