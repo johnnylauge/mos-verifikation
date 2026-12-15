@@ -1,48 +1,48 @@
 {
  "wetterlage_genutzt": {
   "tmax": {
-   "tage": 13,
-   "mae_mit": 1.102,
-   "mae_ohne": 1.053,
+   "tage": 12,
+   "mae_mit": 1.26,
+   "mae_ohne": 1.155,
    "genutzt": false
   },
   "tmin": {
-   "tage": 13,
-   "mae_mit": 1.669,
-   "mae_ohne": 1.631,
+   "tage": 12,
+   "mae_mit": 1.409,
+   "mae_ohne": 1.433,
    "genutzt": false
   },
   "tmit": {
-   "tage": 13,
-   "mae_mit": 0.958,
-   "mae_ohne": 0.882,
+   "tage": 12,
+   "mae_mit": 0.942,
+   "mae_ohne": 0.876,
    "genutzt": false
   },
   "fx": {
-   "tage": 13,
-   "mae_mit": 2.343,
-   "mae_ohne": 2.306,
+   "tage": 12,
+   "mae_mit": 2.318,
+   "mae_ohne": 2.242,
    "genutzt": false
   },
   "ff": {
-   "tage": 13,
-   "mae_mit": 0.921,
-   "mae_ohne": 0.951,
+   "tage": 12,
+   "mae_mit": 0.992,
+   "mae_ohne": 1.035,
    "genutzt": false
   },
   "sd": {
-   "tage": 13,
-   "mae_mit": 0.969,
-   "mae_ohne": 0.888,
+   "tage": 10,
+   "mae_mit": 0.736,
+   "mae_ohne": 0.715,
    "genutzt": false
   }
  },
- "stand": "2026-12-17",
+ "stand": "2026-12-18",
  "gewichte": {
   "tmax": {
    "ECMWF-IFS": 0.202,
    "ECMWF-AIFS": 0.392,
-   "GFS": 0.139,
+   "GFS": 0.14,
    "UKMO": 0.266
   },
   "tmin": {
@@ -69,7 +69,7 @@
   },
   "ff": {
    "ECMWF-IFS": 0.282,
-   "ECMWF-AIFS": 0.259,
+   "ECMWF-AIFS": 0.258,
    "GFS": 0.203,
    "UKMO": 0.256
   },
@@ -134,39 +134,39 @@
  },
  "stroemung_genutzt": {
   "tmax": {
-   "tage": 13,
-   "mae_wind": 0.994,
-   "mae_ohne": 1.053,
+   "tage": 12,
+   "mae_wind": 1.021,
+   "mae_ohne": 1.155,
    "genutzt": true
   },
   "tmin": {
-   "tage": 13,
-   "mae_wind": 1.493,
-   "mae_ohne": 1.631,
+   "tage": 12,
+   "mae_wind": 1.312,
+   "mae_ohne": 1.433,
    "genutzt": true
   },
   "tmit": {
-   "tage": 13,
-   "mae_wind": 0.853,
-   "mae_ohne": 0.882,
+   "tage": 12,
+   "mae_wind": 0.812,
+   "mae_ohne": 0.876,
    "genutzt": true
   },
   "fx": {
-   "tage": 13,
-   "mae_wind": 2.401,
-   "mae_ohne": 2.306,
+   "tage": 12,
+   "mae_wind": 2.251,
+   "mae_ohne": 2.242,
    "genutzt": false
   },
   "ff": {
-   "tage": 13,
-   "mae_wind": 0.892,
-   "mae_ohne": 0.951,
+   "tage": 12,
+   "mae_wind": 0.943,
+   "mae_ohne": 1.035,
    "genutzt": true
   },
   "sd": {
-   "tage": 13,
-   "mae_wind": 1.073,
-   "mae_ohne": 0.888,
+   "tage": 10,
+   "mae_wind": 0.732,
+   "mae_ohne": 0.715,
    "genutzt": false
   }
  },
