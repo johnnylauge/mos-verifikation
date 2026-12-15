@@ -104,9 +104,9 @@ def reihe(name):
 
 
 def ausgleich(y, n_harm=HARMONISCHE):
-    """Koeffizienten des Jahresgangs (Länge 1 + 2·n_harm) für eine Tagesreihe mit NaN."""
+    """Koeffizienten des Jahresgangs (Länge 1 + 2·n_harm) für eine Tagesreihe mit NaN, die am 1.1.1991 beginnt."""
     ok = ~np.isnan(y)
-    X = basis(DOY[ok])[:, :1 + 2 * n_harm]
+    X = basis(DOY[:len(y)][ok])[:, :1 + 2 * n_harm]
     koeff, *_ = np.linalg.lstsq(X, y[ok].astype(float), rcond=None)
     return [float(c) for c in koeff]
 
