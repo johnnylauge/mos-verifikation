@@ -210,6 +210,40 @@ def schreibe_speicher(sp, jetzt):
     return sp
 
 
+# ---------------------------------------------------------------- Klimamittel 1991–2020
+def klima(st, tage):
+    """{"tage": [...], "tx"/"tn"/"tm": [[je Station] je Tag]} für die Stationsliste st (Dicts mit id, lat, lon, hoehe).
+
+    Zuordnung zu den Klimastationen über die Kennung (CDC) oder den Ort (≤ 3 km, ≤ 100 m Höhenunterschied).
+    """
+    try:
+        import klima_normale
+        klima_normale.main()
+        normale = json.loads(klima_normale.ZIEL.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa
+        print("Klimamittel nicht verfügbar:", e)
+        return None
+    k = math.cos(math.radians(51))
+    zu = []
+    for s in st:
+        n = normale.get(s["id"])
+        if n is None:
+            best = None
+            for nid, c in normale.items():
+                if abs(c["lat"] - s["lat"]) > 0.05 or abs(c["lon"] - s["lon"]) > 0.08:
+                    continue
+                d = 111.2 * math.hypot(c["lat"] - s["lat"], (c["lon"] - s["lon"]) * k)
+                if d <= 3 and abs(c["hoehe"] - s["hoehe"]) <= 100 and (best is None or d < best[0]):
+                    best = (d, nid)
+            n = normale[best[1]] if best else None
+        zu.append(n)
+    aus = {"tage": [t.isoformat() for t in tage]}
+    for g in ("tx", "tn", "tm"):
+        aus[g] = [[round(klima_normale.wert(n[g], t), 1) if n and g in n else None for n in zu] for t in tage]
+    print(f"Klimamittel: {sum(n is not None for n in zu)} von {len(st)} Stationen zugeordnet")
+    return aus
+
+
 def main(jetzt=None):
     jetzt = jetzt or datetime.now(timezone.utc)
     st = stationen()
@@ -280,6 +314,10 @@ def main(jetzt=None):
         # Höchst-/Tiefstwerte, Summen und Spitzen für 00–06, 06–18, 00–24 UTC (heute, gestern), aus den 10-min-Werten
         "zeitraeume": sammle_zehn.main(st, sp, jetzt),
     }
+    tage = [jetzt.date() - timedelta(days=i) for i in range(3)]
+    aus["klima"] = klima(st, tage)
+    zst = aus["zeitraeume"]["stationen"]
+    aus["zeitraeume"]["klima"] = klima([{"id": z[0], "lat": z[3], "lon": z[4], "hoehe": z[5]} for z in zst], tage)
     ZIEL.mkdir(parents=True, exist_ok=True)
     (ZIEL / "aktuell.json").write_text(json.dumps(aus, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     n0 = sum(v is not None for v in werte["t"][0])
