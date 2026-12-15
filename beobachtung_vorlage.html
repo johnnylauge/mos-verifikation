@@ -178,7 +178,7 @@ const WICHTIG=new Set(['10381','10147','10513','10637','10865','10738','10488','
 // dieselben Orte mit CDC-Kennung (Zeiträume aus den 10-min-Werten), wie auf der Vorhersageseite
 const WICHTIG_CDC=new Set(['00403','01443','01424','02667','02564','01346','05792','00722','01358','05371','05426','02290','02483','01832',
   '01975','03379','04931','01048','02932','02014','03668','04271','00691','01078','01270','03126','04336','03987']);
-let klimaAn=false, D=null, g='t', ti=0, zi=0, modus=null, darst='z', aktiv=null, sortK='v', sortR=-1;
+let letzt=null, klimaAn=false, D=null, g='t', ti=0, zi=0, modus=null, darst='z', aktiv=null, sortK='v', sortR=-1;
 const vBL=new Set();
 const zahl=(v,d)=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
 const himmel=dd=>dd==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(((dd%360)+360)%360/45)%8];
@@ -290,6 +290,7 @@ function zeichne(){
   let mz=m;
   if(abw){ mz={...m,sk:ABW,d:1,e:'K',abw:true,titel:m.titel+': Abweichung vom Klimamittel 1991–2020'};
     reihen=reihen.map(r=>{ const kl=klimaWert(m,r.i); return {...r,roh:r.v,kl,v:kl==null?null:Math.round((r.v-kl)*10)/10}; }).filter(r=>r.v!=null); }
+  letzt={m:mz,basis:m,abw};
   karte(mz,reihen); kacheln(mz,reihen); legende(mz); tabelle(mz,reihen); verlauf();
   const n=anzahl(g,ti);
   document.getElementById('hinweis').innerHTML=(zr?'Zeiträume aus den 10-Minuten-Werten des DWD (Höchst- und Tiefstwert, Summen, Spitzenböe), '+
@@ -335,7 +336,7 @@ function karte(m,reihen){
     for(const [ox,oy] of wege){ const cx=x+ox, cy=y+oy, box=[cx-bw/2-1,cy-HH/2-1,cx+bw/2+1,cy+HH/2+1];
       if(!frei(...box)) continue; belegt.push(box);
       const te=document.createElementNS(NS,'text'); te.setAttribute('x',cx.toFixed(1)); te.setAttribute('y',(cy+4).toFixed(1));
-      te.setAttribute('fill',umfaerben(f,dunkel)); te.setAttribute('class','zl '+(dunkel?'zh':'zw')+(r.i===aktiv?' aktiv':'')); te.textContent=t;
+      te.setAttribute('fill',umfaerben(f,dunkel)); te.dataset.f=f; te.setAttribute('class','zl '+(dunkel?'zh':'zw')+(r.i===aktiv?' aktiv':'')); te.textContent=t;
       maus(te,r); gPt.appendChild(te); break; } }
 }
 
@@ -448,6 +449,29 @@ function verlauf(){
     pts.forEach(p=>{ h+=`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="2.6" fill="${farbe(m,p.v)||css('--c1')}"/>`; }); }
   sv.innerHTML=h;
 }
+
+// ---------------------------------------------------------------- Angaben für den Kartendownload (kartenexport.js)
+// Liefert Titel, Zeilen, Legende, Dateiname und Quellen passend zur aktuellen Auswahl
+window.BEOB_EXPORT=()=>{
+  if(!D||!letzt) return {titel:'Beobachtung'};
+  const {m,basis,abw}=letzt, s=m.sk, zr=basis.q==='z', vt=basis.q==='v';
+  const datum=iso=>new Date(iso).toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',day:'numeric',month:'long',year:'numeric'});
+  let wann, datei;
+  if(zr){ const z=ZL()[zi]||{}; wann=`${datum(z.tag+'T12:00Z')} · ${{'00-06':'00–06 UTC','06-18':'06–18 UTC','00-24':'ganzer Tag'}[z.fenster]||''}${z.laufend?' (bisher)':''}`; datei=`${z.tag}_${z.fenster}`; }
+  else if(vt){ wann=datum(D.vortag.datum+'T12:00Z'); datei=D.vortag.datum; }
+  else { const t=D.termine[ti]; wann=zeitText(t,true); datei=t.slice(0,13).replace('T','_')+'UTC'; }
+  const farben=m.k==='ww'?Object.values(WWK).map(x=>x[1]):s.f.map(x=>x||'#e3e3e3');
+  const marken=m.k==='ww'?[]:s.k.map((v,i)=>[i+1,(m.abw&&v>0?'+':'')+zahl(v,Number.isInteger(v)?0:1)]);
+  const quelle=['Datenquelle: Deutscher Wetterdienst (DWD) · https://opendata.dwd.de/',
+    (zr?'10-Minuten-Werte der Stationen':vt?'Stundenmeldungen der Stationen (Vortageswerte)':'Stundenmeldungen der Stationen')+
+    (abw?' · Klimamittel 1991–2020 aus DWD-Tageswerten (eigene Berechnung)':zr?' · eigene Berechnung':''),'Visualisierung: JohnnyLauge.bsky.social'];
+  return {titel:abw?basis.titel.replace(/,.*$/,'')+': Abweichung vom Klimamittel':basis.titel.replace(/ \(.*\)$/,''),
+    zeile2:`Deutschland | ${wann} | DWD-Messwerte`+(vBL.size?' | '+[...vBL].join(', '):''),
+    zeile3:abw?'Messung minus Klimamittel 1991–2020 · blau kälter, rot wärmer':`${basis.gr}${m.e?' · in '+m.e:''}`,
+    legende:{titel:abw?'Abweichung [K]':(m.k==='ww'?'Wetter':basis.titel.replace(/,.*$/,'')+(m.e?` [${m.e}]`:'')),farben,marken},
+    datei:`beobachtung_${basis.k.replace(':','-')}${abw?'_abw':''}_${datei}`, quelle,
+    anpassen:k=>k.querySelectorAll('text[data-f]').forEach(t=>{ t.style.fill=umfaerben(t.dataset.f,false); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; })};
+};
 
 // ---------------------------------------------------------------- Hell/Dunkel
 (function(){

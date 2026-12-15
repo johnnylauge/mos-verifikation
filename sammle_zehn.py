@@ -288,7 +288,7 @@ def archiviere(erg, stationen, jetzt):
                     w = {g: v for g, v in w.items() if anteil.get(g, 0) >= 0.5}
                     if w:
                         inhalt.setdefault(cid, {})[fenster] = w
-        if not inhalt:
+        if len(inhalt) < 50:   # Anfang der Sammlung oder Ausfall: so ein Tag lohnt keine Datei
             continue
         pfad = ARCHIV / str(tag.year) / f"{tag.isoformat()}.json.gz"
         zahl = lambda d: sum(len(w) for f in d.values() for w in f.values())  # noqa: E731
