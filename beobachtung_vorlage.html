@@ -122,7 +122,7 @@ const SICHT={k:[1,5,10,20,40],f:['#7b3fa0','#a27cc9','#b9c2cc','#94a3b1','#71818
 const BASIS={k:[100,300,600,1000,2000],f:['#7b3fa0','#a27cc9','#b9c2cc','#94a3b1','#71818f','#53606c']};
 // Abweichung vom Klimamittel: blau = kälter, rot = wärmer als 1991–2020, je dunkler, desto größer; Stufen 4 K (Johnny),
 // grau = innerhalb ±2 K
-const ABW={k:[-18,-14,-10,-6,-2,2,6,10,14,18],f:['#0b3a7e','#1757ac','#3478d1','#6aa3e6','#a9cbf2','#c9c9c9','#f6c0b3','#f08a78','#e0553f','#b8281d','#7f1010']};
+const ABW={k:[-18,-14,-10,-6,-4,-2,-1,1,2,4,6,10,14,18],f:['#08306b','#0b3a7e','#1757ac','#2b6cc4','#4a8bd8','#79aee6','#b3d0f2','#c9c9c9','#f8c9bc','#f3a08e','#ec7762','#e0553f','#c63a28','#a31f17','#7f1010']};
 const DRUCK={k:[990,1000,1005,1010,1015,1020,1025,1030,1035],f:['#5b2a86','#1f4fa8','#3d7fd9','#8ec5f2','#9ccf5a','#f2d43a','#f29a2e','#e0442f','#9e1a1a','#6b0f0f']};
 
 // DWD-Wetterzustand der Stundenmeldung (present_weather, Schlüssel 1–31)
@@ -241,8 +241,8 @@ function start(){
   selG.onchange=()=>{ g=selG.value; waehleTermin(); zeichne(); };
   const zr=()=>GM[g].q==='z', nT=()=>zr()?ZL().length:D.termine.length;
   selT.onchange=()=>{ if(zr()) zi=+selT.value; else ti=+selT.value; zeichne(); };
-  document.getElementById('tZur').onclick=()=>{ if(zr()){ if(zi<nT()-1) zi++; } else if(ti<nT()-1) ti++; zeichne(); };
-  document.getElementById('tVor').onclick=()=>{ if(zr()){ if(zi>0) zi--; } else if(ti>0) ti--; zeichne(); };
+  document.getElementById('tZur').onclick=()=>{ if(zr()){ if(zi<nT()-1) zi++; } else { const j=naechsterT(ti,1); if(j!=null) ti=j; } zeichne(); };
+  document.getElementById('tVor').onclick=()=>{ if(zr()){ if(zi>0) zi--; } else { const j=naechsterT(ti,-1); if(j!=null) ti=j; } zeichne(); };
   document.querySelectorAll('#segD button').forEach(b=>b.onclick=()=>{ darst=b.dataset.d; zeichne(); });
   document.querySelectorAll('#segK button').forEach(b=>b.onclick=()=>{ klimaAn=b.dataset.k==='1'; zeichne(); });
   window.neuZeichnen=zeichne;
@@ -250,7 +250,12 @@ function start(){
 }
 // Manche Größen melden die Stationen nur zu Hauptterminen (z. B. Tmax/Tmin um 06 und 18 UTC, 6-h-Niederschlag alle 6 h):
 // dann auf den nächstälteren Termin springen, an dem genug Stationen gemeldet haben
+// Höchst-/Tiefstwerte der letzten 12 h: nur die Haupttermine 06 und 18 UTC anspringen
+const HAUPT={tx12:[6,18],tn12:[6,18],tn5:[6,18]};
+function terminOk(i){ const h=HAUPT[g]; return !h||h.includes(+D.termine[i].slice(11,13)); }
+function naechsterT(i,r){ for(let j=i+r;j>=0&&j<D.termine.length;j+=r) if(terminOk(j)) return j; return null; }
 function waehleTermin(){ const m=GM[g]; if(m.q!=='a') return;
+  if(HAUPT[g]){ if(!terminOk(ti)){ const j=naechsterT(ti,1); ti=j!=null?j:(naechsterT(ti,-1)??ti); } return; }
   const voll=Math.max(...D.termine.map((_,i)=>anzahl(g,i)));
   if(anzahl(g,ti)>=0.5*voll) return;
   for(let i=ti;i<D.termine.length;i++) if(anzahl(g,i)>=0.5*voll){ ti=i; return; }
@@ -275,7 +280,8 @@ function zeichne(){
   fuelleT();
   const m=GM[g], st=STL(), w=werte(g,ti), vortag=m.q==='v', zr=m.q==='z', idx=zr?zi:ti, n_=zr?ZL().length:D.termine.length;
   selG.value=g; selT.value=idx; selT.disabled=vortag;
-  document.getElementById('tZur').disabled=vortag||idx>=n_-1; document.getElementById('tVor').disabled=vortag||idx<=0;
+  if(!zr&&!vortag) [...selT.options].forEach((o,i)=>{ o.hidden=!terminOk(i); });
+  document.getElementById('tZur').disabled=vortag||(zr?idx>=n_-1:naechsterT(ti,1)==null); document.getElementById('tVor').disabled=vortag||(zr?idx<=0:naechsterT(ti,-1)==null);
   document.querySelectorAll('#segD button').forEach(b=>b.classList.toggle('an',b.dataset.d===darst));
   document.querySelectorAll('#chBL button').forEach(b=>b.classList.toggle('an',b.dataset.k===''?vBL.size===0:vBL.has(b.dataset.k)));
   const vd=D.vortag.datum?new Date(D.vortag.datum+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'}):'–';
