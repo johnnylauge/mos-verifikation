@@ -762,6 +762,9 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     beob = DATEN / "beob" / "aktuell.json"   # sammle_beob.py, im selben Lauf geholt
     if beob.exists():
         (site / "d" / "beob.json").write_text(beob.read_text(encoding="utf-8"), encoding="utf-8")
+    # Logo für den Browser-Tab
+    if (BASIS / "favicon.svg").exists():
+        (site / "favicon.svg").write_text((BASIS / "favicon.svg").read_text(encoding="utf-8"), encoding="utf-8")
     (site / ".nojekyll").write_text("")
     for seite in site.glob("*.html"):  # Download-Knopf (PNG/PDF) an allen Deutschlandkarten
         seite.write_text(mit_export(seite.read_text(encoding="utf-8")), encoding="utf-8")
