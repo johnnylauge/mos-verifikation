@@ -46,16 +46,16 @@
    "UKMO": 0.26
   },
   "tmin": {
-   "MOSMIX": 0.32,
-   "ECMWF-IFS": 0.182,
-   "ECMWF-AIFS": 0.196,
-   "GFS": 0.145,
-   "UKMO": 0.158
+   "MOSMIX": 0.324,
+   "ECMWF-IFS": 0.18,
+   "ECMWF-AIFS": 0.195,
+   "GFS": 0.144,
+   "UKMO": 0.157
   },
   "tmit": {
    "ECMWF-IFS": 0.248,
-   "ECMWF-AIFS": 0.363,
-   "GFS": 0.144,
+   "ECMWF-AIFS": 0.364,
+   "GFS": 0.143,
    "UKMO": 0.245
   },
   "rr": {
@@ -82,23 +82,23 @@
  },
  "bias": {
   "tmax": {
-   "ECMWF-IFS": 0.3,
+   "ECMWF-IFS": 0.31,
    "ECMWF-AIFS": 1.18,
-   "GFS": -0.35,
-   "UKMO": 0.38
+   "GFS": -0.34,
+   "UKMO": 0.39
   },
   "tmin": {
    "MOSMIX": -0.69,
-   "ECMWF-IFS": -0.41,
-   "ECMWF-AIFS": -0.97,
-   "GFS": -1.05,
-   "UKMO": -0.89
+   "ECMWF-IFS": -0.4,
+   "ECMWF-AIFS": -0.96,
+   "GFS": -1.03,
+   "UKMO": -0.87
   },
   "tmit": {
-   "ECMWF-IFS": 0.17,
-   "ECMWF-AIFS": 0.14,
-   "GFS": -0.33,
-   "UKMO": -0.14
+   "ECMWF-IFS": 0.19,
+   "ECMWF-AIFS": 0.15,
+   "GFS": -0.31,
+   "UKMO": -0.13
   },
   "rr": {
    "ECMWF-IFS": 0.0,
@@ -107,19 +107,19 @@
    "UKMO": 0.0
   },
   "fx": {
-   "GFS": -0.41,
-   "UKMO": 1.0
+   "GFS": -0.34,
+   "UKMO": 1.05
   },
   "ff": {
-   "ECMWF-IFS": 0.25,
-   "ECMWF-AIFS": 0.34,
-   "GFS": 0.06,
-   "UKMO": 0.32
+   "ECMWF-IFS": 0.28,
+   "ECMWF-AIFS": 0.37,
+   "GFS": 0.1,
+   "UKMO": 0.36
   },
   "sd": {
    "ECMWF-IFS": -2.1,
    "ECMWF-AIFS": -1.75,
-   "GFS": -3.97
+   "GFS": -3.96
   }
  },
  "hinweise": {

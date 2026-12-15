@@ -50,24 +50,24 @@
    "AROME": 0.06
   },
   "tmin": {
-   "MOSMIX": 0.174,
-   "ICON-D2": 0.165,
-   "ICON-EU": 0.149,
-   "ECMWF-IFS": 0.108,
+   "MOSMIX": 0.176,
+   "ICON-D2": 0.166,
+   "ICON-EU": 0.15,
+   "ECMWF-IFS": 0.107,
    "ECMWF-AIFS": 0.113,
-   "GFS": 0.09,
-   "UKMO": 0.098,
-   "AROME": 0.103
+   "GFS": 0.089,
+   "UKMO": 0.097,
+   "AROME": 0.102
   },
   "tmit": {
-   "MOSMIX": 0.255,
-   "ICON-D2": 0.19,
-   "ICON-EU": 0.188,
-   "ECMWF-IFS": 0.081,
-   "ECMWF-AIFS": 0.106,
-   "GFS": 0.047,
-   "UKMO": 0.082,
-   "AROME": 0.051
+   "MOSMIX": 0.256,
+   "ICON-D2": 0.194,
+   "ICON-EU": 0.19,
+   "ECMWF-IFS": 0.08,
+   "ECMWF-AIFS": 0.104,
+   "GFS": 0.046,
+   "UKMO": 0.081,
+   "AROME": 0.049
   },
   "rr": {
    "MOSMIX": 0.089,
@@ -75,12 +75,12 @@
    "ICON-EU": 0.064,
    "ECMWF-IFS": 0.173,
    "ECMWF-AIFS": 0.173,
-   "GFS": 0.122,
+   "GFS": 0.123,
    "UKMO": 0.156,
-   "AROME": 0.162
+   "AROME": 0.161
   },
   "fx": {
-   "MOSMIX": 0.267,
+   "MOSMIX": 0.268,
    "ICON-D2": 0.157,
    "ICON-EU": 0.128,
    "GFS": 0.077,
@@ -96,44 +96,44 @@
    "AROME": 0.117
   },
   "sd": {
-   "MOSMIX": 0.698,
-   "ECMWF-IFS": 0.063,
+   "MOSMIX": 0.696,
+   "ECMWF-IFS": 0.064,
    "ECMWF-AIFS": 0.061,
    "GFS": 0.042,
-   "UKMO": 0.085,
-   "AROME": 0.05
+   "UKMO": 0.086,
+   "AROME": 0.051
   }
  },
  "bias": {
   "tmax": {
    "MOSMIX": 0.74,
    "ICON-D2": 1.12,
-   "ICON-EU": 1.08,
-   "ECMWF-IFS": 0.41,
+   "ICON-EU": 1.07,
+   "ECMWF-IFS": 0.42,
    "ECMWF-AIFS": 1.17,
-   "GFS": -0.3,
-   "UKMO": 0.43,
-   "AROME": -0.1
+   "GFS": -0.29,
+   "UKMO": 0.44,
+   "AROME": -0.07
   },
   "tmin": {
    "MOSMIX": -0.44,
-   "ICON-D2": -0.21,
+   "ICON-D2": -0.2,
    "ICON-EU": -0.37,
-   "ECMWF-IFS": -0.52,
-   "ECMWF-AIFS": -0.93,
-   "GFS": -1.09,
-   "UKMO": -0.94,
-   "AROME": -0.52
+   "ECMWF-IFS": -0.5,
+   "ECMWF-AIFS": -0.91,
+   "GFS": -1.07,
+   "UKMO": -0.92,
+   "AROME": -0.51
   },
   "tmit": {
    "MOSMIX": -0.02,
    "ICON-D2": 0.25,
-   "ICON-EU": 0.17,
-   "ECMWF-IFS": 0.18,
-   "ECMWF-AIFS": 0.16,
-   "GFS": -0.33,
-   "UKMO": -0.15,
-   "AROME": -0.2
+   "ICON-EU": 0.16,
+   "ECMWF-IFS": 0.19,
+   "ECMWF-AIFS": 0.17,
+   "GFS": -0.31,
+   "UKMO": -0.14,
+   "AROME": -0.18
   },
   "rr": {
    "MOSMIX": 0.0,
@@ -147,27 +147,27 @@
   },
   "fx": {
    "MOSMIX": 1.74,
-   "ICON-D2": 1.19,
-   "ICON-EU": 0.3,
-   "GFS": -0.36,
-   "UKMO": 0.96,
-   "AROME": 0.26
+   "ICON-D2": 1.16,
+   "ICON-EU": 0.32,
+   "GFS": -0.29,
+   "UKMO": 1.01,
+   "AROME": 0.3
   },
   "ff": {
-   "MOSMIX": -0.03,
-   "ECMWF-IFS": 0.23,
-   "ECMWF-AIFS": 0.33,
-   "GFS": 0.02,
-   "UKMO": 0.32,
-   "AROME": 0.07
+   "MOSMIX": -0.04,
+   "ECMWF-IFS": 0.26,
+   "ECMWF-AIFS": 0.36,
+   "GFS": 0.06,
+   "UKMO": 0.35,
+   "AROME": 0.11
   },
   "sd": {
    "MOSMIX": 0.18,
    "ECMWF-IFS": -2.04,
-   "ECMWF-AIFS": -1.79,
+   "ECMWF-AIFS": -1.78,
    "GFS": -3.91,
    "UKMO": -1.11,
-   "AROME": -2.21
+   "AROME": -2.2
   }
  },
  "hinweise": {
