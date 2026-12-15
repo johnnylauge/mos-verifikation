@@ -214,33 +214,47 @@ def schreibe_speicher(sp, jetzt):
 def klima(st, tage):
     """{"tage": [...], "tx"/"tn"/"tm": [[je Station] je Tag]} für die Stationsliste st (Dicts mit id, lat, lon, hoehe).
 
-    Zuordnung zu den Klimastationen über die Kennung (CDC) oder den Ort (≤ 3 km, ≤ 100 m Höhenunterschied).
+    Zuordnung zu den Klimastationen: über die Kennung (CDC) oder den Ort (≤ 3 km, ≤ 100 m Höhenunterschied);
+    sonst die nächste Klimastation bis 20 km (≤ 300 m Höhenunterschied), umgerechnet mit 0,65 K je 100 m.
     """
     try:
         import klima_normale
         klima_normale.main()
         normale = json.loads(klima_normale.ZIEL.read_text(encoding="utf-8"))
+        normale = normale.get("stationen", normale)
     except Exception as e:  # noqa
         print("Klimamittel nicht verfügbar:", e)
         return None
     k = math.cos(math.radians(51))
-    zu = []
+    zu, n_ort, n_nah = [], 0, 0
     for s in st:
-        n = normale.get(s["id"])
+        n, dh = normale.get(s["id"]), 0.0
         if n is None:
-            best = None
+            nah = None
             for nid, c in normale.items():
-                if abs(c["lat"] - s["lat"]) > 0.05 or abs(c["lon"] - s["lon"]) > 0.08:
+                if abs(c["lat"] - s["lat"]) > 0.2 or abs(c["lon"] - s["lon"]) > 0.3:
                     continue
                 d = 111.2 * math.hypot(c["lat"] - s["lat"], (c["lon"] - s["lon"]) * k)
-                if d <= 3 and abs(c["hoehe"] - s["hoehe"]) <= 100 and (best is None or d < best[0]):
-                    best = (d, nid)
-            n = normale[best[1]] if best else None
-        zu.append(n)
+                h = abs(c["hoehe"] - s["hoehe"])
+                if d <= 20 and h <= 300:
+                    # gleicher Ort zuerst, sonst nach Abstand plus Höhenunterschied (100 m zählen wie 5 km)
+                    rang = (0 if d <= 3 and h <= 100 else 1, d + h / 20)
+                    if nah is None or rang < nah[0]:
+                        nah = (rang, nid)
+            if nah:
+                n = normale[nah[1]]
+                if nah[0][0]:
+                    dh = (n["hoehe"] - s["hoehe"]) * 0.0065   # tiefer gelegen = wärmer
+                    n_nah += 1
+                else:
+                    n_ort += 1
+        zu.append((n, dh))
     aus = {"tage": [t.isoformat() for t in tage]}
     for g in ("tx", "tn", "tm"):
-        aus[g] = [[round(klima_normale.wert(n[g], t), 1) if n and g in n else None for n in zu] for t in tage]
-    print(f"Klimamittel: {sum(n is not None for n in zu)} von {len(st)} Stationen zugeordnet")
+        aus[g] = [[round(klima_normale.wert(n[g], t) + dh, 1) if n and g in n else None for n, dh in zu] for t in tage]
+    n_id = sum(n is not None for n, _ in zu) - n_ort - n_nah
+    print(f"Klimamittel: {n_id + n_ort + n_nah} von {len(st)} Stationen ({n_id} über die Kennung, {n_ort} am selben Ort, "
+          f"{n_nah} über die nächste Klimastation mit Höhenkorrektur)")
     return aus
 
 
