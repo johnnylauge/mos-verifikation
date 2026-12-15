@@ -226,9 +226,10 @@ def klima(st, tage):
         print("Klimamittel nicht verfügbar:", e)
         return None
     k = math.cos(math.radians(51))
-    zu, n_ort, n_nah = [], 0, 0
+    zu, n_ort, n_nah, cdc = [], 0, 0, []
     for s in st:
         n, dh = normale.get(s["id"]), 0.0
+        cdc.append(s["id"] if n is not None else None)
         if n is None:
             nah = None
             for nid, c in normale.items():
@@ -248,13 +249,86 @@ def klima(st, tage):
                     n_nah += 1
                 else:
                     n_ort += 1
+                    cdc[-1] = nah[1]   # Klimastation am selben Ort: ihre Tageswerte gehen in den 28-Tage-Verlauf
         zu.append((n, dh))
     aus = {"tage": [t.isoformat() for t in tage]}
     for g in ("tx", "tn", "tm"):
         aus[g] = [[round(klima_normale.wert(n[g], t) + dh, 1) if n and g in n else None for n, dh in zu] for t in tage]
+    aus["cdc"] = cdc
     n_id = sum(n is not None for n, _ in zu) - n_ort - n_nah
     print(f"Klimamittel: {n_id + n_ort + n_nah} von {len(st)} Stationen ({n_id} über die Kennung, {n_ort} am selben Ort, "
           f"{n_nah} über die nächste Klimastation mit Höhenkorrektur)")
+    return aus
+
+
+# ---------------------------------------------------------------- Abweichung vom Klimamittel, letzte 28 Tage
+KL_RECENT = "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/recent/"
+VERLAUF = ZIEL / "cache" / "verlauf.json.gz"
+VERLAUF_TAGE = 28
+
+
+def verlauf(cids, jetzt):
+    """{"tage": [28 Daten bis gestern], "st": {cdc: {"tx"/"tn"/"tm": [Abweichung in K oder None]}}}.
+
+    Quelle: DWD-Tageswerte KL (recent), Abweichung vom Klimamittel 1991–2020 derselben Station.
+    Wird einmal je Tag neu geholt (sobald gestern in KL steht), sonst aus dem Zwischenspeicher.
+    """
+    import io
+    import zipfile
+    import klima_normale
+    gestern = (jetzt.date() - timedelta(days=1)).isoformat()
+    try:
+        with gzip.open(VERLAUF, "rt", encoding="utf-8") as f:
+            alt = json.load(f)
+    except (OSError, ValueError):
+        alt = None
+    if alt and len(set(cids) - set(alt.get("gefragt", []))) <= 20 and (
+            alt.get("letzter", "") >= gestern or jetzt.timestamp() - alt.get("geholt", 0) < 3 * 3600):
+        return {"tage": alt["tage"], "st": {c: alt["st"][c] for c in cids if c in alt["st"]}}
+    normale = json.loads(klima_normale.ZIEL.read_text(encoding="utf-8"))
+    normale = normale.get("stationen", normale)
+    tage = [jetzt.date() - timedelta(days=i) for i in range(VERLAUF_TAGE, 0, -1)]
+    ab = tage[0].strftime("%Y%m%d")
+
+    def eins(cid):
+        try:
+            roh = hole(KL_RECENT + f"tageswerte_KL_{cid}_akt.zip")
+        except Exception as e:  # noqa
+            print("  KL", cid, e)
+            return cid, None
+        if not roh:
+            return cid, None
+        zf = zipfile.ZipFile(io.BytesIO(roh))
+        name = [n for n in zf.namelist() if n.startswith("produkt_klima_tag")][0]
+        kopf, w = None, {}
+        for z in zf.read(name).decode("latin-1").splitlines():
+            t = [x.strip() for x in z.split(";")]
+            if kopf is None:
+                kopf = t
+                continue
+            if len(t) < len(kopf) or t[1] < ab:
+                continue
+            d = dict(zip(kopf, t))
+            w[t[1]] = {g: (None if d.get(sp) in (None, "", "-999") else float(d[sp]))
+                       for g, sp in (("tx", "TXK"), ("tn", "TNK"), ("tm", "TMK"))}
+        return cid, w
+
+    with ThreadPoolExecutor(16) as ex:
+        roh = dict(ex.map(eins, sorted(set(cids))))
+    st = {}
+    for cid, w in roh.items():
+        if not w or cid not in normale:
+            continue
+        n = normale[cid]
+        st[cid] = {g: [None if (w.get(t.strftime("%Y%m%d")) or {}).get(g) is None or g not in n
+                       else round(w[t.strftime("%Y%m%d")][g] - klima_normale.wert(n[g], t), 1) for t in tage]
+                   for g in ("tx", "tn", "tm")}
+    letzter = max((t for t in tage if any(v["tm"][tage.index(t)] is not None for v in st.values())), default=tage[-1])
+    aus = {"tage": [t.isoformat() for t in tage], "st": st}
+    print(f"Verlauf Klimaabweichung: {len(st)} von {len(set(cids))} Stationen, letzter Tag {letzter}")
+    VERLAUF.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(VERLAUF, "wt", encoding="utf-8") as f:
+        json.dump({**aus, "letzter": letzter.isoformat(), "gefragt": sorted(set(cids)), "geholt": jetzt.timestamp()}, f, separators=(",", ":"))
     return aus
 
 
@@ -332,6 +406,11 @@ def main(jetzt=None):
     aus["klima"] = klima(st, tage)
     zst = aus["zeitraeume"]["stationen"]
     aus["zeitraeume"]["klima"] = klima([{"id": z[0], "lat": z[3], "lon": z[4], "hoehe": z[5]} for z in zst], tage)
+    try:
+        cids = [c for kl in (aus["klima"], aus["zeitraeume"]["klima"]) if kl for c in kl["cdc"] if c]
+        aus["verlauf"] = verlauf(cids, jetzt)
+    except Exception as e:  # noqa
+        print("Verlauf Klimaabweichung fehlgeschlagen:", e)
     ZIEL.mkdir(parents=True, exist_ok=True)
     (ZIEL / "aktuell.json").write_text(json.dumps(aus, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     n0 = sum(v is not None for v in werte["t"][0])

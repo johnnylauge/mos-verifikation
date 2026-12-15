@@ -406,8 +406,33 @@ function tabelle(m,reihen){
     tr.onmousemove=e=>tip(e,i); tr.onmouseleave=()=>tipEl.style.display='none'; });
 }
 
+// Abweichung vom Klimamittel an einer Station über die letzten 28 Tage (DWD-Tageswerte KL), als kleines Säulendiagramm
+function klimaChart(m,i){
+  const V=D.verlauf, kl=m.q==='z'?(D.zeitraeume||{}).klima:D.klima; if(!V||!kl||!kl.cdc) return '';
+  const gr=m.k.endsWith('tm')?'tm':/tn/.test(m.k)?'tn':'tx', r=((V.st[kl.cdc[i]]||{})[gr])||[];
+  if(r.filter(v=>v!=null).length<5) return '';
+  const W=250,H=96,o=10,u=16,lk=22, mx=Math.max(4,...r.filter(v=>v!=null).map(Math.abs)), y=v=>o+(H-o-u)/2*(1-v/mx), b=(W-lk)/r.length;
+  const tg=d=>new Date(d+'T12:00Z').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:6px">`;
+  [mx,0,-mx].forEach(v=>{ svg+=`<line x1="${lk}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v?0.15:0.45}"/>`+
+    `<text x="${lk-3}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity=".6">${v>0?'+':''}${zahl(v,0)}</text>`; });
+  r.forEach((v,j)=>{ if(v==null) return; const y0=y(0), y1=y(v);
+    svg+=`<rect x="${(lk+j*b+0.6).toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${(b-1.2).toFixed(1)}" height="${Math.max(0.8,Math.abs(y1-y0)).toFixed(1)}" fill="${farbe({sk:ABW},v)}"/>`; });
+  svg+=`<text x="${lk}" y="${H-3}" font-size="9" fill="currentColor" fill-opacity=".6">${tg(V.tage[0])}</text>`+
+    `<text x="${W}" y="${H-3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity=".6">${tg(V.tage[V.tage.length-1])}</text></svg>`;
+  const name={tx:'Höchstwert',tn:'Tiefstwert',tm:'Tagesmittel'}[gr];
+  return `<div class="note" style="margin:8px 0 0">${name}: Abweichung der letzten ${r.length} Tage (K)</div>`+svg;
+}
 function tip(e,i){
   const z=(v,d,e)=>v==null?null:zahl(v,d)+(e?' '+e:'');
+  if(letzt&&letzt.abw){ const m=GM[g], s=STL()[i], v=werte(g,ti)[i], kl=klimaWert(m,i);
+    const wann=m.q==='v'?'Vortag':m.q==='z'?zrText(ZL()[zi],true):zeitText(D.termine[ti],true);
+    const a=v==null||kl==null?null:Math.round((v-kl)*10)/10;
+    tipEl.innerHTML=`<b>${s[1]}</b><div class="note" style="margin:0 0 4px">${BLK[s[2]]||''}, ${Math.round(s[5])} m · ${wann}</div>`+
+      [['Abweichung',a==null?null:(a>0?'+':'')+zahl(a,1)+' K'],['Temperatur',z(v,1,'°C')],['Klimamittel',z(kl,1,'°C')]]
+        .filter(r=>r[1]!=null).map(([k,v])=>`<div class="r"><span>${k}</span><span>${v}</span></div>`).join('')+klimaChart(m,i);
+    tipEl.style.display='block';
+    tipEl.style.left=Math.min(e.clientX+14,innerWidth-tipEl.offsetWidth-8)+'px'; tipEl.style.top=Math.min(e.clientY+14,innerHeight-tipEl.offsetHeight-8)+'px'; return; }
   if(GM[g].q==='z'){ const s=STL()[i], w=(ZL()[zi]||{}).werte||{};
     const zeilen=[['Höchstwert',z((w.tx||[])[i],1,'°C')],['Tiefstwert',z((w.tn||[])[i],1,'°C')],['Niederschlag',z((w.rr||[])[i],1,'mm')],
       ['Spitzenböe',z((w.fx||[])[i],0,'km/h')],['Sonne',z((w.sd||[])[i],1,'h')]];
