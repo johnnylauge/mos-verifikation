@@ -77,6 +77,18 @@
 "trog": 7,
 "warmfront": 4,
 "warmluft": 1
+},
+"1030_SXDL33_DWAV": {
+"kaltlufttropfen": 1,
+"nordwest": 3,
+"regen": 5,
+"schnee": 2,
+"sturm": 3,
+"südwest": 3,
+"tief": 5,
+"trog": 8,
+"warmluft": 2,
+"west": 2
 }
 }
 }
