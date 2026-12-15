@@ -11,7 +11,8 @@
                                                        // 0,5 = Mitte des ersten Felds (für Kategorien); schrift: Größe der Marken in pt (Standard 11)
        quelle: ['Datenquelle: …', '…', 'Visualisierung: JohnnyLauge.bsky.social'],  // optional, sonst DWD-Standard
        datei: 'tmin_2026-12-16',                       // Dateiname ohne Endung
-       anpassen: svg => {}                             // optional: Kopie der Karte vor dem Zeichnen ändern
+       anpassen: svg => {}                             // optional: Kopie der Karte vor dem Zeichnen ändern (nur im hellen Modus)
+   Im Dunkelmodus der Seite bleibt das Land im Grauton der Seite, im hellen Modus wird es #e3e3e3.
      }));
    Der Knopf „⤓“ erscheint oben rechts an der Karte und bietet PNG und PDF an. */
 (function(){
@@ -32,7 +33,11 @@
   document.head.appendChild(stil);
 
   // Karte (SVG) in ein Bild umwandeln: Bundesländer hellgrau mit schwarzen Grenzen 1 pt, Punkte mit schwarzem Rand 0,4 pt
+  // Seite im Dunkelmodus? Dann bleibt das Land im Grauton der Seite und die Zahlen behalten ihre Bildschirmfarben (Johnnys Wunsch)
+  function seiteDunkel(){ const m=(getComputedStyle(document.body).backgroundColor||'').match(/[\d.]+/g); if(!m) return false;
+    const [r,g,b]=m.slice(0,3).map(Number); return 0.299*r+0.587*g+0.114*b<128; }
   function svgBild(svg, anpassen){
+    const dunkel=seiteDunkel();
     // Ausschnitt = Umriss der Bundesländer (+ kleiner Rand), damit Deutschland die Kartenfläche füllt
     let vb=(svg.getAttribute('viewBox')||'0 0 627 820').split(/[\s,]+/).map(Number);
     const bl=[...svg.querySelectorAll('.bl')];
@@ -54,10 +59,10 @@
         c.style.setProperty(p, cs.getPropertyValue(p));
       c.removeAttribute('class'); });
     orig.forEach((o,i)=>{ const c=kop[i]; if(!c.isConnected&&c.parentNode===null) return;
-      if(o.classList&&o.classList.contains('bl')){ c.style.fill=FARBE.land; c.style.stroke=FARBE.grenze; c.style.strokeWidth=(1*PT/s).toFixed(3); }
+      if(o.classList&&o.classList.contains('bl')){ if(!dunkel) c.style.fill=FARBE.land; c.style.stroke=FARBE.grenze; c.style.strokeWidth=(1*PT/s).toFixed(3); }
       else if(o.tagName==='circle'&&o.classList.contains('pt')){ c.setAttribute('r',(Math.sqrt(80)*PT/2/s).toFixed(2)); c.style.stroke='#000'; c.style.strokeWidth=(0.4*PT/s).toFixed(3); }
       else if(o.tagName==='text'){ c.style.fontFamily=SCHRIFT; } });
-    if(anpassen) anpassen(k, s);
+    if(anpassen&&!dunkel) anpassen(k, s);   // Umfärben fürs helle Land nur im hellen Modus
     const txt=new XMLSerializer().serializeToString(k);
     return new Promise((ok,nein)=>{ const img=new Image(); img.onload=()=>ok({img,w:vb[2]*s,h:vb[3]*s}); img.onerror=()=>nein(new Error('Karte ließ sich nicht umwandeln'));
       img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt); });
