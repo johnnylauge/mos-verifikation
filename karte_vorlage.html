@@ -358,6 +358,7 @@ th,td{padding:5px 4px}
 </section>
 </div>
 <div id="tip"></div>
+<!--KARTENEXPORT-->
 <script>
 let D = /*DATEN*/null;
 const BL = /*BL*/null;
@@ -538,6 +539,22 @@ document.getElementById('nach').onclick=()=>schritt(1);
 selM.onchange=()=>{fuelleG();zeichne()};
 selV.onchange=()=>{ladeModelle(modelleV()); untertitel(); fuelleM();fuelleG();zeichne()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',zeichne);
+// Download der Karte als PNG/PDF im einheitlichen Kartendesign (kartenexport.js)
+const datumLang=t=>new Date(t+'T12:00Z').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+if(window.KartenExport) KartenExport.anbinden(svg,()=>{
+  const g=selG.value, a=selA.value, m=D.groessen[g], s=m.klasse, u=m.einheit, mod=anzeige(selM.value), vl=vorlauf(selM.value);
+  const t0=D.tage[0], t1=D.tage[D.tage.length-1];
+  const zeit=a==='tag'?datumLang(selT.value):`${datumLang(t0)} bis ${datumLang(t1)}`;
+  const om=!/^(DWD-MOSMIX|ICON)/.test(mod);
+  const legende=a==='mae'
+    ? {titel:`Mittlerer absoluter Fehler [${u}]`, farben:SEQ.map(css), marken:[[0,'0'],...[0.5,1,1.5,2,3].map((x,k)=>[k+1,fmtU(x*s,1).replace('.',',')])]}
+    : {titel:`Messung minus Vorhersage [${u}]`, farben:DIV.map(css), marken:[-2.5,-1.5,-0.5,0.5,1.5,2.5].map((x,k)=>[k+1,fmt(x*s,1).replace('.',',')]),
+       links:'kälter / weniger', rechts:'wärmer / mehr'};
+  return {titel:m.titel, zeile2:`Deutschland | ${zeit} | ${mod}`,
+    zeile3:(a==='tag'?'Abweichung':a==='mae'?'Mittlerer absoluter Fehler':'Mittlere Abweichung (Bias)')+` der Vorhersage mit ${vl} Tag${vl>1?'en':''} Vorlauf`+(vBL.size?' · '+[...vBL].join(', '):''),
+    legende, datei:`verifikation_${g}_${mod}_${a==='tag'?selT.value:a}`,
+    quelle:['Datenquelle: Deutscher Wetterdienst (DWD) · https://opendata.dwd.de/'+(om?' · Open-Meteo.com':''), 'Stationsmessungen · eigene Berechnung', 'Visualisierung: JohnnyLauge.bsky.social']};
+});
 // ---------------------------------------------------------------- Verlauf
 let vTage=28; const vBL=new Set(); function blOk(i){return !vBL.size||vBL.has(blk(i))}
 const BLL=Object.values(BLK);
@@ -872,6 +889,25 @@ async function vorhersageStart(){
       return {k:K.slice(i0,i1), farbe:v=>F[idx(v)], leer:()=>false, farben:F.slice(i0,i1+1)}; }
     const k=m.k, n=k.length, off=6-n;
     return {k, farbe:v=>{let i=0; while(i<n&&v>=k[i]) i++; return i===0?null:css(SEQ[off+i-1]);}, leer:v=>v<k[0], farben:SEQ.slice(off).map(css)}; }
+  const umfaerbenH=(hex,dk)=>{const h=hex.replace('#',''); let [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255);
+    const mx=Math.max(r,g_,b), mn=Math.min(r,g_,b), l=(mx+mn)/2, dd=mx-mn; let hu=0, sa=0;
+    if(dd){ sa=dd/(1-Math.abs(2*l-1)); hu=mx===r?((g_-b)/dd)%6:mx===g_?(b-r)/dd+2:(r-g_)/dd+4; hu*=60; if(hu<0) hu+=360; }
+    const l2=dk?0.62+0.3*l:0.22+0.36*l, c=(1-Math.abs(2*l2-1))*sa, x_=c*(1-Math.abs((hu/60)%2-1)), m_=l2-c/2;
+    const [r2,g2,b2]=hu<60?[c,x_,0]:hu<120?[x_,c,0]:hu<180?[0,c,x_]:hu<240?[0,x_,c]:hu<300?[x_,0,c]:[c,0,x_];
+    return '#'+[r2,g2,b2].map(v=>Math.round((v+m_)*255).toString(16).padStart(2,'0')).join('');};
+  // Download der Karte als PNG/PDF im einheitlichen Kartendesign (kartenexport.js); Zahlen dunkel mit weißem Rand aufs helle Land
+  if(window.KartenExport) KartenExport.anbinden(svg,()=>{
+    const s=S[si], m=G[g], sk=skala(), n=sk.farben.length, zf=x=>zahl(x,Number.isInteger(x)?0:1);
+    const marken=m.art==='temp'?sk.k.map((x,i)=>[i+1,zf(x)]):sk.k.map((x,i)=>[i,zf(x)]);
+    const variante=s.wRein?(plus?'Lauge-MOS⁺':'Lauge-MOS'):'Lauge-MOS';
+    const tag=new Date(s.datum+'T12:00Z').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+    return {titel:m.titel.replace(/ \d.*UTC$/,''), zeile2:`Deutschland | ${tag} | ${variante}`,
+      zeile3:`${nameLang(s)} · ${s.vorlauf} Tag${s.vorlauf>1?'e':''} Vorlauf · Stand ${V.stand}`+(vhBL.size?' · '+[...vhBL].join(', '):''),
+      legende:{titel:`${m.titel.replace(/ \d.*UTC$/,'')} [${m.e}]`, farben:sk.farben, marken},
+      datei:`vorhersage_${g}_${s.datum}_${variante.replace('⁺','plus')}`,
+      quelle:['Datenquelle: Deutscher Wetterdienst (DWD) · https://opendata.dwd.de/ · Open-Meteo.com','Modelldaten · Lauge-MOS (eigene Berechnung)','Visualisierung: JohnnyLauge.bsky.social'],
+      anpassen:k=>k.querySelectorAll('text[data-f]').forEach(t=>{ t.style.fill=umfaerbenH(t.dataset.f,false); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; })};
+  });
   function zeichne(){
     // Beide Knöpfe immer da; Lauge-MOS⁺ nur wählbar, wenn in diesem Zeitschritt etwas angepasst ist
     const hatPlus=!!S[si].wRein;
@@ -909,14 +945,9 @@ async function vorhersageStart(){
     // Stationen ohne Platz für ihre Zahl (und ohne Niederschlag) werden nicht gezeichnet; alle Werte stehen in der Tabelle
     const dunkel=!hell(css('--bg')||'#ffffff');
     // Farbton behalten, Helligkeit stauchen: hell → dunkle Schrift mit weißem Rand, dunkel → helle Schrift mit dunklem Rand
-    const umfaerben=hex=>{const h=hex.replace('#',''); let [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255);
-      const mx=Math.max(r,g_,b), mn=Math.min(r,g_,b), l=(mx+mn)/2, dd=mx-mn; let hu=0, sa=0;
-      if(dd){ sa=dd/(1-Math.abs(2*l-1)); hu=mx===r?((g_-b)/dd)%6:mx===g_?(b-r)/dd+2:(r-g_)/dd+4; hu*=60; if(hu<0) hu+=360; }
-      const l2=dunkel?0.62+0.3*l:0.22+0.36*l, c=(1-Math.abs(2*l2-1))*sa, x_=c*(1-Math.abs((hu/60)%2-1)), m_=l2-c/2;
-      const [r2,g2,b2]=hu<60?[c,x_,0]:hu<120?[x_,c,0]:hu<180?[0,c,x_]:hu<240?[0,x_,c]:hu<300?[x_,0,c]:[c,0,x_];
-      return '#'+[r2,g2,b2].map(v=>Math.round((v+m_)*255).toString(16).padStart(2,'0')).join('');};
+    const umfaerben=hex=>umfaerbenH(hex,dunkel);
     for(const [r,x,y,f,t,w] of labels){ const te=document.createElementNS(NS,'text');
-      te.setAttribute('x',x.toFixed(1)); te.setAttribute('y',(y+4).toFixed(1)); te.setAttribute('fill',umfaerben(f));
+      te.setAttribute('x',x.toFixed(1)); te.setAttribute('y',(y+4).toFixed(1)); te.setAttribute('fill',umfaerben(f)); te.dataset.f=f;
       // Einheitliche Kontur: im dunklen Modus dunkel, im hellen weiß
       te.dataset.id=r.st[0]; te.setAttribute('class','zl '+(dunkel?'zh':'zw')); te.textContent=t; maus(te,r); gPt.appendChild(te); }
     // Kacheln

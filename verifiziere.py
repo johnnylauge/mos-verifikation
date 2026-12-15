@@ -679,6 +679,14 @@ def lauge_bilanz(ablage, beob):
             "hinweise": bilanz}
 
 
+def mit_export(html):
+    """Setzt kartenexport.js (Download der Karten als PNG/PDF im einheitlichen Design) an die Stelle <!--KARTENEXPORT-->."""
+    js = BASIS / "kartenexport.js"
+    if "<!--KARTENEXPORT-->" not in html or not js.exists():
+        return html
+    return html.replace("<!--KARTENEXPORT-->", "<script>\n" + js.read_text(encoding="utf-8") + "\n</script>", 1)
+
+
 def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     if not zeilen:
         print("Noch keine Paare, Karte wird nicht neu geschrieben.")
@@ -713,7 +721,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     kompakt = dict(separators=(",", ":"), ensure_ascii=False)
     # 1) karte.html für den lokalen Gebrauch: alle Daten eingebettet
     html = vorlage.replace("/*DATEN*/null", json.dumps(daten, **kompakt)).replace("/*BL*/null", bl)
-    (BASIS / "karte.html").write_text(html, encoding="utf-8")
+    (BASIS / "karte.html").write_text(mit_export(html), encoding="utf-8")
     # 2) Webseite (_site/): Seite lädt die Daten getrennt nach, je Modell eine Datei
     site = BASIS / "_site"
     (site / "d").mkdir(parents=True, exist_ok=True)
@@ -748,6 +756,8 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
         if stunden:  # Stundenverlauf je Station, lädt die Seite erst beim ersten Darüberfahren
             (site / "d" / "stunden.json").write_text(json.dumps(stunden, **kompakt), encoding="utf-8")
     (site / ".nojekyll").write_text("")
+    for seite in site.glob("*.html"):  # Download-Knopf (PNG/PDF) an allen Deutschlandkarten
+        seite.write_text(mit_export(seite.read_text(encoding="utf-8")), encoding="utf-8")
     groesse = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
     print(f"Webseite in _site/ ({groesse / 1e6:.1f} MB)")
 
