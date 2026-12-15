@@ -7,7 +7,8 @@
        zeile2: 'Deutschland | 16. Dezember 2026 | DWD', // Zeile 2 (fett)
        zeile3: 'Lauge-MOS, 1 Tag Vorlauf',              // Zeile 3 (normal)
        legende: {titel: 'Temperatur [°C]', farben: ['#..', ...], marken: [[1,'−5'], [2,'0'], ...]},
-                                                       // marken: [Kante, Text], Kante 0 = linker Rand … farben.length = rechter Rand
+                                                       // marken: [Kante, Text], Kante 0 = linker Rand … farben.length = rechter Rand,
+                                                       // 0,5 = Mitte des ersten Felds (für Kategorien); schrift: Größe der Marken in pt (Standard 11)
        quelle: ['Datenquelle: …', '…', 'Visualisierung: JohnnyLauge.bsky.social'],  // optional, sonst DWD-Standard
        datei: 'tmin_2026-12-16',                       // Dateiname ohne Endung
        anpassen: svg => {}                             // optional: Kopie der Karte vor dem Zeichnen ändern
@@ -84,7 +85,7 @@
       ctx.strokeStyle=FARBE.rahmen; ctx.lineWidth=1.5; ctx.strokeRect(bx, by, bw, bh);
       ctx.beginPath(); for(let i=1;i<n;i++){ ctx.moveTo(bx+i*zw,by+bh); ctx.lineTo(bx+i*zw,by+bh+6); } ctx.stroke();
       ctx.fillStyle=FARBE.text; ctx.textAlign='center';
-      ctx.font=`400 ${11*PT}px ${SCHRIFT}`; ctx.textBaseline='top';
+      ctx.font=`400 ${(L.schrift||11)*PT}px ${SCHRIFT}`; ctx.textBaseline='top';
       (L.marken||[]).forEach(([kante,t])=>ctx.fillText(String(t), bx+kante*zw, by+bh+8));
       if(L.titel){ passend(ctx,L.titel,12*PT,700,B-80); ctx.textBaseline='bottom'; ctx.fillText(L.titel, B/2, by-10); }
       if(L.links||L.rechts){ ctx.font=`400 ${9*PT}px ${SCHRIFT}`; ctx.fillStyle=FARBE.quelle; ctx.textBaseline='middle';
