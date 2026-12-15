@@ -747,6 +747,10 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
         (site / "d" / "vorhersage.json").write_text(json.dumps(VORHERSAGE, **kompakt), encoding="utf-8")
         if stunden:  # Stundenverlauf je Station, lädt die Seite erst beim ersten Darüberfahren
             (site / "d" / "stunden.json").write_text(json.dumps(stunden, **kompakt), encoding="utf-8")
+    # Register 1 der Synoptik-Mappe: Beobachtung (eigene Vorlage, Inhalte folgen)
+    beob_vorlage = BASIS / "beobachtung_vorlage.html"
+    if beob_vorlage.exists():
+        (site / "beobachtung.html").write_text(beob_vorlage.read_text(encoding="utf-8").replace("/*BL*/null", bl), encoding="utf-8")
     (site / ".nojekyll").write_text("")
     groesse = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
     print(f"Webseite in _site/ ({groesse / 1e6:.1f} MB)")
