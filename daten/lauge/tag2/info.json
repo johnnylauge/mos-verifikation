@@ -2,14 +2,14 @@
  "wetterlage_genutzt": {
   "tmax": {
    "tage": 12,
-   "mae_mit": 1.303,
-   "mae_ohne": 1.184,
+   "mae_mit": 1.161,
+   "mae_ohne": 1.105,
    "genutzt": false
   },
   "tmin": {
    "tage": 14,
-   "mae_mit": 1.421,
-   "mae_ohne": 1.432,
+   "mae_mit": 1.391,
+   "mae_ohne": 1.503,
    "genutzt": false
   },
   "tmit": {
@@ -40,17 +40,17 @@
  "stand": "2026-12-17",
  "gewichte": {
   "tmax": {
-   "ECMWF-IFS": 0.213,
-   "ECMWF-AIFS": 0.405,
-   "GFS": 0.122,
-   "UKMO": 0.26
+   "ECMWF-IFS": 0.226,
+   "ECMWF-AIFS": 0.378,
+   "GFS": 0.124,
+   "UKMO": 0.272
   },
   "tmin": {
-   "MOSMIX": 0.324,
-   "ECMWF-IFS": 0.18,
-   "ECMWF-AIFS": 0.195,
-   "GFS": 0.144,
-   "UKMO": 0.157
+   "MOSMIX": 0.416,
+   "ECMWF-IFS": 0.161,
+   "ECMWF-AIFS": 0.19,
+   "GFS": 0.102,
+   "UKMO": 0.132
   },
   "tmit": {
    "ECMWF-IFS": 0.248,
@@ -82,17 +82,17 @@
  },
  "bias": {
   "tmax": {
-   "ECMWF-IFS": 0.31,
-   "ECMWF-AIFS": 1.18,
-   "GFS": -0.34,
-   "UKMO": 0.39
+   "ECMWF-IFS": -0.01,
+   "ECMWF-AIFS": 0.87,
+   "GFS": -0.65,
+   "UKMO": 0.07
   },
   "tmin": {
-   "MOSMIX": -0.69,
-   "ECMWF-IFS": -0.4,
-   "ECMWF-AIFS": -0.96,
-   "GFS": -1.03,
-   "UKMO": -0.87
+   "MOSMIX": -0.34,
+   "ECMWF-IFS": 0.17,
+   "ECMWF-AIFS": -0.4,
+   "GFS": -0.46,
+   "UKMO": -0.31
   },
   "tmit": {
    "ECMWF-IFS": 0.19,
@@ -146,14 +146,14 @@
  "stroemung_genutzt": {
   "tmax": {
    "tage": 11,
-   "mae_wind": 1.046,
-   "mae_ohne": 1.192,
+   "mae_wind": 0.973,
+   "mae_ohne": 1.051,
    "genutzt": true
   },
   "tmin": {
    "tage": 13,
-   "mae_wind": 1.312,
-   "mae_ohne": 1.366,
+   "mae_wind": 1.322,
+   "mae_ohne": 1.436,
    "genutzt": false
   },
   "tmit": {
@@ -1439,14 +1439,14 @@
  "ist_genutzt": {
   "tmax": {
    "tage": 12,
-   "mae_ist": 1.167,
-   "mae_ohne": 1.184,
+   "mae_ist": 1.055,
+   "mae_ohne": 1.105,
    "genutzt": false
   },
   "tmin": {
    "tage": 14,
-   "mae_ist": 1.333,
-   "mae_ohne": 1.432,
+   "mae_ist": 1.329,
+   "mae_ohne": 1.503,
    "genutzt": true
   },
   "tmit": {
