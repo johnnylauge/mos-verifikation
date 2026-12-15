@@ -1,0 +1,248 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-15 08:36 UTC
+
+SXEU31 DWAV 150810
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Dienstag, den 15.12.2026 um 08 UTC
+
+Schlagzeile:
+Meist ruhige Hochdruckrandlage. Im Nordseeumfeld zeitweise steife Böen, in den 
+Hochlagen einiger Mittelgebirge stürmische Böen, exponiert Sturmböen, ansonsten 
+vor allem im Süden die übliche Grenzschichtproblematik (Frost, Glätte, Nebel).
+
+GWL und markante Wettererscheinungen:
+SWa
+
+Synoptische Entwicklung bis Dienstag 24 UTC
+--------------------------------------------------------------
+
+Dienstag, den 15.12.2026
+
+Synoptische Entwicklung:
+Am Dienstag liegt Deutschland unter einem breiten Höhenrücken mit ungewöhnlich 
+warmer Luft in der mittleren Troposphäre (T500 hPa um -15 Grad). Flankiert wird 
+dieser von Langwellentrögen über Osteuropa und dem Nordostatlantik. Die massive 
+WLA stützt am Boden ein umfangreiches, von Südwest- über das südliche 
+Mitteleuropa bis nach Südosteuropa reichendes Hochdruckgebiet mit mehreren 
+Schwerpunkten, unter anderem über dem Alpenraum. An dessen Nordflanke hat die 
+Warmfront des zentralsteuernden Tiefs "EVELIN" bei Island inzwischen den 
+Nordosten Deutschlands erreicht und verlagert sich innerhalb der langsam von 
+West auf Westsüdwest drehenden Höhenströmung in den kommenden Stunden rasch 
+ostwärts. Die nachfolgende wellende Kaltfront erstreckt sich von der Nordsee 
+über die Britischen Inseln bis in den Azorenraum und wird uns mangels 
+Schubkomponente vorerst nicht erreichen.
+Mit Abzug der Warmfront klingen die Niederschläge im Osten und Nordosten bis zum
+Abend/eingangs der Nacht allmählich ab. Auch dort setzt sich mit südwestlicher 
+Strömung maritime Subtropikluft durch (T850 hPa 4 bis 8 Grad), sodass eine 
+deutliche Milderung eintritt und Glätte bzw. Glatteis kein Thema mehr ist. 
+Ansonsten dominiert vor allem im Süden großräumiges Absinken, dort wird die 
+Inversion entsprechend auf nahe 900 hPa gedrückt, so dass sich bis in mittlere 
+Höhenlagen, also nicht nur im Hochschwarzwald, sondern auch im höheren 
+Alpenvorland) mehr und mehr die Sonne durchsetzt (nach anfangs noch letzten 
+Niederschlägen am östlichen Alpenrand und im Bayerwald) und selbst in tiefen 
+Lagen die Wolkendecke hier und da größere Lücken bekommt. Ansonsten erweist sich
+die feuchte Grundschicht als noch zu mächtig für größere Wolkenlücken, lediglich
+im Westen, vor allem im Eifel- und Hunsrücklee, könnte es ebenfalls für größere 
+Lücken reichen, während es nach Norden zu auch nach Warmfrontpassage aus der 
+mehrschichtigen Bewölkung und dort hochreichend noch feuchten Luftmasse hier und
+da etwas nieseln kann. Während der Wind im Süden bei auffächerndem 
+Druckgradienten nachlässt, weht er im Norden und in der Mitte zeitweise mäßig 
+aus Südwest. In den Kamm- und Gipfellagen der Mittelgebirge gibt es steife Böen,
+auf exponierten Gipfeln stürmische Böen, auf dem Brocken Sturmböen. Mit 
+Annäherung der Kaltfront verschärft sich der Gradient im Bereich der Deutschen 
+Bucht zum Abend hin etwas, so dass es im Nordseeumfeld dann ebenfalls steife 
+Böen aus Südwest geben kann. Insgesamt steht ein milder Tag ins Haus. Selbst im 
+Nordosten steigen die Temperaturen bis zum Abend auf deutlich über 5 Grad. Sonst
+liegen die Höchstwerte meist zwischen 6 Grad an den ostbayerischen 
+Mittelgebirgen und 12, vielleicht sogar 13 Grad in der Westhälfte.
+In der Nacht zum Mittwoch schwenkt der breite Rücken langsam über das 
+Vorhersagegebiet hinweg ostwärts, so dass die Höhenströmung vorderseitig des 
+breiten Rückens mehr und mehr auf Südwest dreht, aber deutlich antizyklonal 
+konturiert bleibt. Die Kaltfront schleift somit mangels Schubkomponente unter 
+mehrfacher Wellenbildung weiterhin über der Nordsee, England sowie dem Seegebiet
+knapp westlich der Biskaya, während sich an Lage und Ausrichtung der 
+Hochdruckzone weiter südlich kaum etwas ändert. Somit kann sich der Gradient 
+über Norddeutschland noch etwas verschärfen, so dass es auf dem Brocken 
+weiterhin Sturmböen gibt und im Nordseeumfeld nun verbreiteter steife Böen aus 
+Südwest auftreten, auf Helgoland und Sylt eventuell auch stürmische Böen.
+Ansonsten verläuft die Nacht wettertechnisch ruhig, aber überwiegend trüb. Die 
+Absinkinversion wird mit Annäherung der Kaltfront im Norden und in der Mitte 
+sogar noch etwas angehoben (gut erkennbar am Rückgang der 850 hPa-Temperaturen) 
+und befindet sich auf etwa 800 hPa, so dass es wohl nicht für Auflockerungen 
+reicht (vielleicht am ehesten noch im Harzlee in Teilen von Sachsen-Anhalt) und 
+hier und da sogar etwas Nieselregen fällt. Anders im Süden: Die Inversion ist 
+nach wie vor nur recht flach; nicht nur in den mittleren Höhenlagen sondern auch
+im höheren Alpenvorland bleibt es vielerorts gering bewölkt oder klar, in 
+tieferen Lagen kann sich derweil dichter Nebel ausbreiten. Somit ist dort, vor 
+allem, wo es noch länger klar bleibt, mit leichtem, in einigen Alpentälern auch 
+mit mäßigem Frost zu rechnen. Ansonsten bleibt es frostfrei und im Westen und 
+Norden mit Minima zwischen 10 und 5 Grad auch ziemlich mild.
+
+Potentielle Warnelemente:
+WIND: In exponierten Gipfellagen zeitweise stürmische Böen (Bft 8), auf 
+exponierten Gipfeln (Brocken) Sturmböen (Bft 9) aus Südwest. In der Nacht zum 
+Mittwoch an der Nordsee auffrischender Südwestwind mit steifen Böen (Bft 7), 
+Helgoland eventuell auch stürmische Böen (Bft 8).
+FROST: In der Nacht zum Mittwoch im Süden gebietsweise leichter Frost.
+
+NEBEL: In der Nacht zum Mittwoch im Süden stellenweise dichter Nebel mit 
+Sichtweiten unter 150 m. 
+
+Modellvergleich:
+Hinsichtlich der großräumigen Strukturen sind sich die Modelle recht einig.
+
+Konsistenz:
+Unauffällig. 
+
+
+Mittwoch, den 16.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch steilt die nach wie vor antizyklonal konturierte südwestliche 
+Höhenströmung mit Annäherung des breiten Höhentroges an die Britischen Inseln 
+über dem Vorhersagegebiet etwas auf. Auf dessen Vorderseite kommt die 
+langgestreckte, wellende Kaltfront mit Passage einer flachen Frontalwelle von 
+Südwest nach Nordost über die mittlere Nordsee nach wie vor kaum weiter nach 
+Osten voran. Das Bodenhoch zieht sich derweil ebenfalls nur langsam nach 
+Südosten zurück. Deutschland verbleibt somit im Warmsektor mit 
+niedertroposphärisch sehr milder Luft, wobei die Absinkinversion nun auch in der
+Mitte und im Westen deutlich nach unten gedrückt wird (auf teilweise unter 900 
+hPa), während sie sich im Nordosten nach wie vor bei etwa 800 hPa befindet. Dort
+dürfte sich somit ganztägig kompakter Stratus bzw. Stratocumulus halten, aus dem
+es auch gebietsweise etwas nieseln kann. 
+Ansonsten sind die Chancen auf sonnige Abschnitte etwas größer, insbesondere im 
+Lee, also an den Nord- bzw. Nordosthängen der Mittelgebirge kann sich die Sonne 
+durch die Bewölkung kämpfen. In mittleren und höheren Lagen sowie im südlichen 
+Alpenvorland scheint sogar überwiegend die Sonne. Dagegen bleibt e3s in einigen 
+Niederungen dennoch trüb, vor allem in den Niederungen Ostbayerns hält sich 
+unterhalb der dort nur sehr flachen Inversion gebietsweise auch noch längere 
+Zeit dichter Nebel. An der Windsituation ändert sich, außer, dass er etwas mehr 
+auf Südwest rückdreht, nur wenig. Im Nordseeumfeld sind, mit abnehmender Tendenz
+am Nachmittag, weiterhin steife Böen möglich, in einigen Mittelgebirgskammlagen 
+ebenfalls, exponiert auch stürmische Böen, auf dem Brocken muss mit Sturmböen 
+gerechnet werden.
+Mit Höchstwerten zwischen 6 und 12 Grad bleibt es mild, lediglich bei 
+anhaltendem Nebel in Bayern ist es etwas kühler, vor allem dort, wo es die Nacht
+davor Frost gab, werden die 0 Grad bei Dauernebel kaum überschritten.
+In der Nacht zum Donnerstag greift der Höhentrog auf die Britischen Inseln bzw. 
+auf die Iberische Halbinsel über, wird aber durch den nach wie vor umfangreichen
+Höhenrücken blockiert bzw. durch zunehmende WLA vorderseitig des nächsten Troges
+in seinem Nordteil (über GB) mehr und mehr zugeschüttet. Die südwestliche 
+Höhenströmung über dem Vorhersagegebiet kann sich vorübergehend etwas 
+verschärfen, die sich abschwächende Kaltfront kommt nach Passage der oben 
+genannten Frontalwelle nun etwas rascher nach Osten voran und erreicht morgens 
+die Deutsche Bucht bzw. Benelux. Präfrontal kann es dann im Nordwesten etwas 
+regnen.
+Vor allem aber verschärft sich der Gradient ein wenig und in den Kamm- bzw. 
+Gipfellagen der Mittelgebirge nimmt der Wind zu. Somit steigt dort die 
+Wahrscheinlichkeit für stürmische Böen bzw. Sturmböen in exponierten Lagen - 
+auch getriggert durch lokale Low Level Jets - etwas an, auf dem Brocken reicht 
+es eventuell auch für schwere Sturmböen aus Südwest. Im Nordseeumfeld nimmt die 
+Wahrscheinlichkeit für steife Böen wieder etwas zu, wobei der Wind morgens mit 
+Passage der Kaltfront von Südwest auf Nordwest dreht.
+Ansonsten ändert sich aber kaum etwas. Mit Annäherung der Front ziehen im 
+Nordwesten über dem Stratus bzw. Stratocumulus mehrschichtige Wolken auf, auch 
+im Südwesten und Süden zeigen sich hohe, eventuell mittelhohe Wolkenfelder. In 
+den Niederungen können sich dagegen wieder Nebel- und Hochnebelfelder 
+ausbreiten. Vor allem im Süden muss erneut mit Frost und stellenweise Glätte 
+durch Überfrieren gerechnet werden, bei länger aufgelockerter Bewölkung auch in 
+den mittleren Landesteilen, im Westen und Norden bleibt es aber frostfrei.
+
+Potentielle Warnelemente:
+WIND: im Nordseeumfeld zeitweise steife, exponiert eventuell auch stürmische 
+Böen. In einigen Gipfellagen vor allem in der Nacht zum Donnerstag stürmische 
+Böen, auf dem Brocken (nachts eventuell schwere) Sturmböen.
+FROST: In der Nacht zum Donnerstag vor allem im Süden, bei aufgelockerter 
+Bewölkung eventuell auch in der Mitte leichter Frost.
+NEBEL: Am Mittwoch in den Niederungen Süddeutschlands gebietsweise zäher Nebel. 
+In der Nacht zum Donnerstag insbesondere im Südosten erneute Nebelbildung, 
+örtlich dichter Nebel möglich.
+
+Modellvergleich:
+Die Modelle simulieren die synoptischen Entwicklungen und das daraus 
+resultierende Wetter sehr ähnlich.
+
+
+Konsistenz:
+Gut.
+
+
+Donnerstag, den 17.12.2026
+
+
+Synoptische Entwicklung:
+Am Donnerstag ziehen die Reste des ehemaligen Troges über die Nordsee hinweg 
+rasch nordostwärts, während dessen Südteil über der Iberischen Halbinsel robust 
+bleibt und bis zum Abend die Balearen erreicht. Derweil erreicht zum Abend hin 
+ein weiterer markanter Höhentrog das Seegebiet westlich von Irland. Die 
+südwestliche Höhenströmung bekommt nach Passage des Trogresiduums über dem 
+Vorhersagegebiet erneut eine mehr und mehr antizyklonale Kontur.
+Im Bodenfeld hat sich das Hoch derweil weit nach Südost- bzw. Osteuropa 
+zurückgezogen. Die Kaltfront greift noch auf Nordwestdeutschland über, zeigt in 
+einem insgesamt frontolytischen Umfeld aber deutliche Auflösungstendenzen und 
+wird zudem noch durch eine Zyklogenese über dem westlichen Mittelmeerraum 
+zurückgehalten bzw. geht in die Warmfront des Tiefs dort über. Sie erreicht 
+somit grade noch die westlichen und mittleren Landesteile sowie den Nordosten, 
+wo es stellenweise leicht regnen kann. Insgesamt, vor allem nach Frontpassage, 
+fächert der Gradient auf, so dass der Wind abnimmt, vor allem auf dem Brocken 
+reicht es aber wohl noch bis zum Nachmittag für Sturmböen. An den Alpen kommt 
+dagegen mit Aufsteilen der Höhenströmung vorderseitig des Balearentroges Föhn 
+auf, was warntechnisch eventuell zum Abend hin zu Buche schlagen kann mit 
+Sturmböen aus Süd in den Gipfellagen.
+Insgesamt zeigt sich nun auch außerhalb der zähen Nebel- und Hochnebelfelder, 
+die sich vor allem in den Niederungen Süddeutschlands gebietsweise wieder 
+ganztägig halten können, nur gebietsweise länger die Sonne, am ehesten noch im 
+Schwarzwald, an den Alpen sowie an den ostbayerischen Mittelgebirgen und im 
+Erzgebirgslee bis zur Lausitz. Bei der postfrontal nach Nordwestdeutschland 
+einströmenden Luftmasse handelt es sich um erwärmte Subpolarluft, so dass es 
+landesweit mild bleibt mit Maxima zwischen 6 und 11 Grad, im Lee der 
+südwestdeutschen Mittelgebirge können bis zu 13 Grad erreicht werden. Lediglich 
+in den Niederungen Süd- und Ostbayerns bleibt es bei zähem Nebel deutlich 
+kälter.
+In der Nacht zum Freitag greift der Höhentrog über Westeuropa auf die Britischen
+Inseln und die Biskaya über. Die Höhenströmung steilt auf dessen Vorderseite 
+über dem Vorhersagegebiet weiter auf und dreht auf Südsüdwest, so dass sich an 
+den Alpen der Föhn noch etwas verstärkt und die Tendenz zu Sturmböen in den 
+Gipfellagen zunimmt, eventuell reicht es auch in einigen Tälern für steife bis 
+stürmische Böen aus Süd bis Südost.
+Auch sonst lebt der südliche Wind in den Höhenlagen wieder etwas auf, für 
+warnrelevante Böen dürfte es aber kaum reichen.
+Reste der sich auflösenden Kaltfront befinden sich noch über der Westhälfte und 
+dem Nordwesten, so dass es dort meist stark bewölkt bis bedeckt bleibt und 
+gebietsweise auch etwas Regen fällt. Sonst ändert sich kaum etwas an der 
+Gemengelage: Frost kann es am ehesten im Süden und Südosten geben, dort kann 
+sich gebietsweise auch wieder dichter Nebel ausbreiten. Im Westen und Norden 
+sowie in weiten Teilen der Mitte bleibt es dagegen bei vielfach dichter 
+Bewölkung frostfrei.
+
+Potentielle Warnelemente:
+
+WIND: Anfangs auf einigen Mittelgebirgsgipfeln stürmische Böen, auf dem Brocken 
+Sturmböen aus Südwest, alsbald abnehmend. In der Nacht zum Freitag an den Alpen 
+aufkommender Föhn, in den Gipfellagen dann Sturmböen aus Süd, in einigen Tälern 
+steife bis stürmische Böen aus Süd bis Südost nicht ausgeschlossen.
+
+NEBEL: Nachts vor allem bei Auflockerungen im Süden und Teilen der Mitte Nebel, 
+teils mit Sichten unter 150 m.
+
+FROST/GLÄTTE: Im Südosten bei leichtem Frost gebietsweise Glätte durch 
+Überfrieren möglich.
+
+Modellvergleich:
+Die Modelle simulieren alle sehr ähnlich, warn- und prognoserelevante 
+Unterschiede sind nicht auszumachen.    
+
+Konsistenz:
+Die Konsistenz passt.
+
+___________________________
+
+Fazit:
+Überwiegend ruhige Hochdruckrandlage; markante Wettererscheinungen beschränken 
+sich auf stürmische Böen in einigen Hochlagen (Brocken: Sturmböen).
+
+	
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Jens Winninghoff

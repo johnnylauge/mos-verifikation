@@ -56,5 +56,27 @@
 "warmfront": 4,
 "warmluft": 3
 }
+},
+"2026-12-15": {
+"0800_SXDL31_DWAV": {
+"blockierung": 1,
+"frost": 14,
+"glätte": 6,
+"hoch": 5,
+"hochnebel": 2,
+"inversion": 5,
+"kaltfront": 9,
+"kaltluft": 1,
+"nebel": 16,
+"nordwest": 6,
+"regen": 2,
+"rücken": 4,
+"sturm": 14,
+"südwest": 20,
+"tief": 2,
+"trog": 7,
+"warmfront": 4,
+"warmluft": 1
+}
 }
 }

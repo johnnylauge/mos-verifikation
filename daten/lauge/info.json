@@ -198,19 +198,19 @@
    "tage": 29,
    "mae_wind": 0.832,
    "mae_ohne": 0.846,
-   "genutzt": true
+   "genutzt": false
   },
   "tmin": {
    "tage": 29,
    "mae_wind": 1.208,
    "mae_ohne": 1.223,
-   "genutzt": true
+   "genutzt": false
   },
   "tmit": {
    "tage": 29,
    "mae_wind": 0.564,
    "mae_ohne": 0.576,
-   "genutzt": true
+   "genutzt": false
   },
   "fx": {
    "tage": 29,
@@ -2105,7 +2105,44 @@
   }
  },
  "vorschlaege": {},
- "ist_genutzt": {},
+ "ist_genutzt": {
+  "tmax": {
+   "tage": 29,
+   "mae_ist": 0.811,
+   "mae_ohne": 0.846,
+   "genutzt": true
+  },
+  "tmin": {
+   "tage": 29,
+   "mae_ist": 1.191,
+   "mae_ohne": 1.223,
+   "genutzt": true
+  },
+  "tmit": {
+   "tage": 29,
+   "mae_ist": 0.554,
+   "mae_ohne": 0.576,
+   "genutzt": true
+  },
+  "fx": {
+   "tage": 29,
+   "mae_ist": 1.341,
+   "mae_ohne": 1.341,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 29,
+   "mae_ist": 0.564,
+   "mae_ohne": 0.571,
+   "genutzt": false
+  },
+  "sd": {
+   "tage": 27,
+   "mae_ist": 0.909,
+   "mae_ohne": 0.892,
+   "genutzt": false
+  }
+ },
  "stroemung_check_region": {
   "tmax": {
    "sonst_kalt": {

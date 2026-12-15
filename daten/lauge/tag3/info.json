@@ -123,10 +123,18 @@
  "hinweise": {
   "2026-12-17": [
    "Eingriff 2026-12-15-44: Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat."
+  ],
+  "2026-12-14": [
+   "Eingriff 2026-12-14-36: Wird nicht mehr so kalt, denke ich"
   ]
  },
  "hinweis_groessen": {
   "2026-12-17": [
+   "tmax",
+   "tmin",
+   "tmit"
+  ],
+  "2026-12-14": [
    "tmax",
    "tmin",
    "tmit"
@@ -137,7 +145,7 @@
    "tage": 12,
    "mae_wind": 1.021,
    "mae_ohne": 1.155,
-   "genutzt": true
+   "genutzt": false
   },
   "tmin": {
    "tage": 12,
@@ -149,7 +157,7 @@
    "tage": 12,
    "mae_wind": 0.812,
    "mae_ohne": 0.876,
-   "genutzt": true
+   "genutzt": false
   },
   "fx": {
    "tage": 12,
@@ -161,7 +169,7 @@
    "tage": 12,
    "mae_wind": 0.943,
    "mae_ohne": 1.035,
-   "genutzt": true
+   "genutzt": false
   },
   "sd": {
    "tage": 10,
@@ -760,39 +768,39 @@
  "vorschlaege": {},
  "ist_genutzt": {
   "tmax": {
-   "tage": 7,
-   "mae_ist": 1.024,
-   "mae_ohne": 1.176,
-   "genutzt": false
+   "tage": 10,
+   "mae_ist": 1.007,
+   "mae_ohne": 1.198,
+   "genutzt": true
   },
   "tmin": {
-   "tage": 7,
-   "mae_ist": 1.254,
-   "mae_ohne": 1.388,
+   "tage": 10,
+   "mae_ist": 1.212,
+   "mae_ohne": 1.318,
    "genutzt": false
   },
   "tmit": {
-   "tage": 7,
-   "mae_ist": 0.79,
-   "mae_ohne": 0.922,
-   "genutzt": false
+   "tage": 10,
+   "mae_ist": 0.726,
+   "mae_ohne": 0.848,
+   "genutzt": true
   },
   "fx": {
-   "tage": 7,
-   "mae_ist": 2.249,
-   "mae_ohne": 2.19,
+   "tage": 10,
+   "mae_ist": 2.067,
+   "mae_ohne": 2.073,
    "genutzt": false
   },
   "ff": {
-   "tage": 7,
-   "mae_ist": 0.87,
-   "mae_ohne": 0.996,
-   "genutzt": false
+   "tage": 10,
+   "mae_ist": 0.845,
+   "mae_ohne": 0.962,
+   "genutzt": true
   },
   "sd": {
-   "tage": 7,
-   "mae_ist": 0.576,
-   "mae_ohne": 0.558,
+   "tage": 8,
+   "mae_ist": 0.631,
+   "mae_ohne": 0.618,
    "genutzt": false
   }
  },
