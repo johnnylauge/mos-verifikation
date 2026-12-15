@@ -233,7 +233,8 @@ def main(jetzt=None):
         "erstellt": jetzt.strftime("%Y-%m-%dT%H:%MZ"),
         "stationen": [[s["id"], s["name"], s["land"], round(s["lat"], 3), round(s["lon"], 3), s["hoehe"]] for s in st],
         "termine": [t.strftime("%Y-%m-%dT%H:%MZ") for t in termine],
-        "werte": werte,
+        # Termine, an denen keine Station die Größe meldet (z. B. Tmax außerhalb 06/18 UTC), als null: spart gut die Hälfte
+        "werte": {k: [r if any(v is not None for v in r) else None for r in w] for k, w in werte.items()},
         "vortag": {"datum": vt, "werte": vortag},
     }
     ZIEL.mkdir(parents=True, exist_ok=True)
