@@ -38,8 +38,12 @@ VORLAUF_TAGE = 1
 
 # Größen: Schlüssel -> (Titel, Einheit, Klassenbreite für die Kartenfarben, Spalte in KL-Daten)
 GROESSEN = {
-    "tmax": ("Höchsttemperatur", "°C", 1.0, "TXK"),
-    "tmin": ("Tiefsttemperatur", "°C", 1.0, "TNK"),
+    "tmax": ("Höchsttemperatur (Tageswert)", "°C", 1.0, "TXK"),
+    "tmin": ("Tiefsttemperatur (Tageswert)", "°C", 1.0, "TNK"),
+    # Messung im selben Fenster wie die Vorhersage (sammle_txtn.py, 10-Minuten-Extreme);
+    # verglichen wird mit derselben Vorhersage wie bei tmax/tmin
+    "tx12": ("Höchsttemperatur 06–18 UTC", "°C", 1.0, None),
+    "tn12": ("Tiefsttemperatur 18–06 UTC", "°C", 1.0, None),
     "tmit": ("Tagesmitteltemperatur", "°C", 1.0, "TMK"),
     "rr":   ("Niederschlag (06–06 UTC)", "mm", 2.0, "RSK"),
     "fx":   ("Max. Windböe", "m/s", 2.0, "FX"),
@@ -396,7 +400,22 @@ def main():
     except Exception as e:  # noqa
         print("DUETT nicht verfügbar, nutze SDK:", e)
 
+    # Tx 06–18 UTC und Tn 18–06 UTC aus den 10-Minuten-Extremwerten
+    try:
+        import sammle_txtn
+        sammle_txtn.aktualisiere(sorted(zuordnung))
+        n12 = 0
+        for cid, tage in sammle_txtn.lade().items():
+            if cid in beob:
+                for tag_s, d in tage.items():
+                    beob[cid].setdefault(tag_s, {}).update(d)
+                    n12 += len(d)
+        print(f"Tx/Tn 12 h: {n12} Messwerte")
+    except Exception as e:  # noqa
+        print("Tx/Tn 12 h nicht verfügbar:", e)
+
     zeilen = []
+    FENSTER = {"tx12": "tmax", "tn12": "tmin"}  # Fenstergröße -> Vorhersagegröße
 
     def paare(modell, lauf, tag, cid, sid, vh):
         obs = beob.get(cid, {}).get(tag.strftime("%Y%m%d"))
@@ -404,8 +423,9 @@ def main():
             return 0
         n = 0
         for g in GROESSEN:
-            if g in vh and g in obs:
-                zeilen.append((modell, tag.isoformat(), lauf, cid, sid, g, round(vh[g], 2), obs[g]))
+            q = FENSTER.get(g, g)
+            if q in vh and g in obs:
+                zeilen.append((modell, tag.isoformat(), lauf, cid, sid, g, round(vh[q], 2), obs[g]))
                 n += 1
         return n
 
