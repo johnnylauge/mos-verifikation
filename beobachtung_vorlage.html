@@ -30,6 +30,7 @@ select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6
 .seg button{font:inherit;font-size:13px;padding:5px 11px;border:0;background:var(--bg);color:var(--fg);cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button.an{background:var(--fg);color:var(--bg)}
+.seg button:disabled{opacity:.35;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer}
 .chips button.an{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -84,6 +85,7 @@ tbody tr:hover,tbody tr.aktiv{background:var(--card)}
   <label>Messgröße<select id="selG"></select></label>
   <label id="lblT">Termin<span class="zeit"><button class="nav" id="tZur" title="eine Stunde früher">◀</button><select id="selT"></select><button class="nav" id="tVor" title="eine Stunde später">▶</button></span></label>
   <label>Darstellung<span class="seg" id="segD"><button data-d="z" class="an">Zahlen</button><button data-d="p">Punkte</button></span></label>
+  <label>Vergleich<span class="seg" id="segK"><button data-k="0" class="an">Messwert</button><button data-k="1">Abweichung vom Klimamittel 1991–2020</button></span></label>
   <label style="flex-basis:100%">Bundesland (eins oder mehrere, wirkt auf Karte und Tabelle)<div class="chips" id="chBL"></div></label>
 </div>
 <main>
@@ -118,6 +120,8 @@ const FEUCHTE={k:[40,50,60,70,80,90,97],f:['#b5651d','#d39445','#e3c26d','#c9d98
 const WOLKEN={k:[1,26,51,76,95,101],f:['#f2c94c','#e3d48a','#c3cbd2','#9aa5b1','#76818c','#56606a','#8a6fb0']};
 const SICHT={k:[1,5,10,20,40],f:['#7b3fa0','#a27cc9','#b9c2cc','#94a3b1','#71818f','#53606c']};
 const BASIS={k:[100,300,600,1000,2000],f:['#7b3fa0','#a27cc9','#b9c2cc','#94a3b1','#71818f','#53606c']};
+// Abweichung vom Klimamittel: blau = kälter, rot = wärmer als 1991–2020, je dunkler, desto größer
+const ABW={k:[-8,-6,-4,-2,-1,1,2,4,6,8],f:['#0b3a7e','#1757ac','#3478d1','#6aa3e6','#a9cbf2','#c9c9c9','#f6c0b3','#f08a78','#e0553f','#b8281d','#7f1010']};
 const DRUCK={k:[990,1000,1005,1010,1015,1020,1025,1030,1035],f:['#5b2a86','#1f4fa8','#3d7fd9','#8ec5f2','#9ccf5a','#f2d43a','#f29a2e','#e0442f','#9e1a1a','#6b0f0f']};
 
 // DWD-Wetterzustand der Stundenmeldung (present_weather, Schlüssel 1–31)
@@ -174,7 +178,7 @@ const WICHTIG=new Set(['10381','10147','10513','10637','10865','10738','10488','
 // dieselben Orte mit CDC-Kennung (Zeiträume aus den 10-min-Werten), wie auf der Vorhersageseite
 const WICHTIG_CDC=new Set(['00403','01443','01424','02667','02564','01346','05792','00722','01358','05371','05426','02290','02483','01832',
   '01975','03379','04931','01048','02932','02014','03668','04271','00691','01078','01270','03126','04336','03987']);
-let D=null, g='t', ti=0, zi=0, modus=null, darst='z', aktiv=null, sortK='v', sortR=-1;
+let letzt=null, klimaAn=false, D=null, g='t', ti=0, zi=0, modus=null, darst='z', aktiv=null, sortK='v', sortR=-1;
 const vBL=new Set();
 const zahl=(v,d)=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
 const himmel=dd=>dd==null?'':['N','NO','O','SO','S','SW','W','NW'][Math.round(((dd%360)+360)%360/45)%8];
@@ -239,6 +243,7 @@ function start(){
   document.getElementById('tZur').onclick=()=>{ if(zr()){ if(zi<nT()-1) zi++; } else if(ti<nT()-1) ti++; zeichne(); };
   document.getElementById('tVor').onclick=()=>{ if(zr()){ if(zi>0) zi--; } else if(ti>0) ti--; zeichne(); };
   document.querySelectorAll('#segD button').forEach(b=>b.onclick=()=>{ darst=b.dataset.d; zeichne(); });
+  document.querySelectorAll('#segK button').forEach(b=>b.onclick=()=>{ klimaAn=b.dataset.k==='1'; zeichne(); });
   window.neuZeichnen=zeichne;
   zeichne();
 }
@@ -250,6 +255,25 @@ function waehleTermin(){ const m=GM[g]; if(m.q!=='a') return;
   for(let i=ti;i<D.termine.length;i++) if(anzahl(g,i)>=0.5*voll){ ti=i; return; }
   for(let i=ti;i>=0;i--) if(anzahl(g,i)>=0.5*voll){ ti=i; return; } }
 
+// Klimamittel 1991–2020 der Station i zur aktuellen Auswahl (null, wo kein sinnvoller Vergleich geht)
+function klimaWert(m,i){
+  const KL=m.q==='z'?(D.zeitraeume||{}).klima:D.klima; if(!KL) return null;
+  const am=(gr,tag)=>{ const j=KL.tage.indexOf(tag); return j<0?null:((KL[gr]||[])[j]||[])[i]??null; };
+  if(m.q==='v') return am(m.k.slice(2),D.vortag.datum);
+  if(m.q==='z'){ const z=ZL()[zi]; if(!z) return null;
+    if(m.k==='z:tn') return am('tn',z.tag);
+    if(m.k==='z:tx'&&z.fenster!=='00-06') return am('tx',z.tag); return null; }
+  const t=D.termine[ti], tag=t.slice(0,10), h=+t.slice(11,13);
+  if(m.k==='tx12') return h===18?am('tx',tag):null;
+  if(m.k==='tn12') return h===6?am('tn',tag):null;
+  if(m.k==='t'){ const tx=am('tx',tag), tn=am('tn',tag); if(tx==null||tn==null) return null;
+    // Tagesgang als Näherung: tiefster Wert um 06 UTC, höchster um 13 UTC
+    const f=h>=6&&h<=13?(1-Math.cos(Math.PI*(h-6)/7))/2:(1+Math.cos(Math.PI*((h-13+24)%24)/17))/2;
+    return tn+(tx-tn)*f; }
+  return null;
+}
+function klimaMoeglich(m){ const n=STL().length; for(let i=0;i<n;i++) if(klimaWert(m,i)!=null) return true; return false; }
+
 function zeichne(){
   fuelleT();
   const m=GM[g], st=STL(), w=werte(g,ti), vortag=m.q==='v', zr=m.q==='z', idx=zr?zi:ti, n_=zr?ZL().length:D.termine.length;
@@ -260,8 +284,14 @@ function zeichne(){
   const vd=D.vortag.datum?new Date(D.vortag.datum+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'}):'–';
   document.getElementById('untertitel').textContent=(vortag?`${m.titel}: ${vd}`:zr?`${m.titel}, ${zrText(ZL()[zi])}`:`${m.titel}, ${zeitText(D.termine[ti],true)}`)+
     `. ${zr?'DWD-10-Minuten-Werte':'DWD-Stundenmeldungen'}, abgerufen ${new Date(D.erstellt).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr.`;
-  const reihen=st.map((s,i)=>({i,s,v:w[i]})).filter(r=>r.v!=null&&(!vBL.size||vBL.has(BLK[r.s[2]])));
-  karte(m,reihen); kacheln(m,reihen); legende(m); tabelle(m,reihen); verlauf();
+  const kOk=klimaMoeglich(m), abw=klimaAn&&kOk;
+  document.querySelectorAll('#segK button').forEach(b=>{ b.classList.toggle('an',(b.dataset.k==='1')===abw); if(b.dataset.k==='1') b.disabled=!kOk; });
+  let reihen=st.map((s,i)=>({i,s,v:w[i]})).filter(r=>r.v!=null&&(!vBL.size||vBL.has(BLK[r.s[2]])));
+  let mz=m;
+  if(abw){ mz={...m,sk:ABW,d:1,e:'K',abw:true,titel:m.titel+': Abweichung vom Klimamittel 1991–2020'};
+    reihen=reihen.map(r=>{ const kl=klimaWert(m,r.i); return {...r,roh:r.v,kl,v:kl==null?null:Math.round((r.v-kl)*10)/10}; }).filter(r=>r.v!=null); }
+  letzt={m:mz,basis:m,abw};
+  karte(mz,reihen); kacheln(mz,reihen); legende(mz); tabelle(mz,reihen); verlauf();
   const n=anzahl(g,ti);
   document.getElementById('hinweis').innerHTML=(zr?'Zeiträume aus den 10-Minuten-Werten des DWD (Höchst- und Tiefstwert, Summen, Spitzenböe), '+
     'bei fehlenden Stunden ergänzt aus der Stundenmeldung derselben Station; für 06–18 UTC zählen auch deren gemeldete 12-h-Extreme. '+
@@ -269,7 +299,11 @@ function zeichne(){
     (vortag?'Vortageswerte melden die Stationen meist um 06 UTC des Folgetags. ':
     (n<0.3*st.length?`Zu diesem Termin haben nur ${n} von ${st.length} Stationen diesen Wert gemeldet. `:''))+
     'Gezeigt werden alle DWD-Stationen mit Stundenmeldung (rund 24 Stunden zurück). ')+'Die Werte sind ungeprüft, wie sie gemeldet wurden. '+
-    (m.k==='ww'?'':'Auf der Karte stehen nur Werte, für die Platz ist; alle Werte stehen in der Tabelle.');
+    (m.k==='ww'?'':'Auf der Karte stehen nur Werte, für die Platz ist; alle Werte stehen in der Tabelle. ')+
+    (abw?'Klimamittel 1991–2020 aus den DWD-Tageswerten der Station (glatter Jahresgang, mindestens 20 Jahre Daten). '+
+      (m.k==='t'?'Für die Temperatur zum Termin ist das Klimamittel eine Näherung aus Tiefst- und Höchstwert mit einem Tagesgang (Minimum um 06, Maximum um 13 UTC). ':''):
+      (kOk?'':'Ein Vergleich mit dem Klimamittel geht bei Höchst- und Tiefstwerten, dem Tagesmittel und der Temperatur zum Termin (Tmax 12 h um 18 UTC, Tmin 12 h um 06 UTC). '))+
+    ((m.k==='ff'||m.k==='fx1'||m.k==='fx6')&&darst==='p'?'Windpfeile: Schaft zeigt, woher der Wind weht; kurze Fieder 5 kn, lange Fieder 10 kn, Wimpel 50 kn (1 kn = 1,852 km/h); Kreis = Windstille. ':'');
 }
 
 function karte(m,reihen){
@@ -283,11 +317,7 @@ function karte(m,reihen){
   if(darst==='p'||m.k==='ww'){
     // Punkte (bei Wind: Pfeile in Zugrichtung), kleine Werte zuerst, damit große oben liegen
     reihen.slice().sort((a,b)=>m.k==='ww'?0:a.v-b.v).forEach(r=>{ const f=farbe(m,r.v), [x,y]=px(r.s[3],r.s[4]);
-      if(wind&&dd[r.i]!=null&&r.v>0){ const a=(dd[r.i]+180)*Math.PI/180, L=7+Math.min(r.v,100)/7, dx=Math.sin(a)*L, dy=-Math.cos(a)*L;
-        const p=document.createElementNS(NS,'path'), hx=x+dx/2, hy=y+dy/2, q=Math.atan2(dy,dx);
-        p.setAttribute('d',`M${(x-dx/2).toFixed(1)} ${(y-dy/2).toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}M${(hx-5*Math.cos(q-0.5)).toFixed(1)} ${(hy-5*Math.sin(q-0.5)).toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}L${(hx-5*Math.cos(q+0.5)).toFixed(1)} ${(hy-5*Math.sin(q+0.5)).toFixed(1)}`);
-        p.setAttribute('stroke',f||css('--fg2')); p.setAttribute('stroke-width',r.i===aktiv?3.4:2.2); p.setAttribute('fill','none'); p.setAttribute('stroke-linecap','round');
-        p.setAttribute('class','pfeil'); maus(p,r); gPt.appendChild(p); return; }
+      if(wind&&dd[r.i]!=null){ const el=windpfeil(x,y,dd[r.i],r.v,f||css('--fg2'),r.i===aktiv); maus(el,r); gPt.appendChild(el); return; }
       const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1));
       c.setAttribute('r',f?5:3); c.setAttribute('fill',f||css('--land')); c.setAttribute('class','pt'+(r.i===aktiv?' aktiv':''));
       if(!f) c.setAttribute('stroke',css('--fg2')); maus(c,r); gPt.appendChild(c); });
@@ -298,13 +328,35 @@ function karte(m,reihen){
   const folge=reihen.slice().sort((a,b)=>(b.i===aktiv)-(a.i===aktiv)||((haupt(b)===2)-(haupt(a)===2))||(extrem.has(b.i)-extrem.has(a.i))||(haupt(b)-haupt(a))||(hash(a.s[0])-hash(b.s[0])));
   const belegt=[], HH=13, frei=(x0,y0,x1,y1)=>belegt.every(([a0,b0,a1,b1])=>x1<a0||x0>a1||y1<b0||y0>b1);
   for(const r of folge){ const f=farbe(m,r.v); if(!f) continue;
-    const [x,y]=px(r.s[3],r.s[4]), t=m.d?zahl(r.v,m.d):zahl(Math.round(r.v)+0,0), bw=t.length*7+2, dx=bw/2+6;
+    // ganze Zahlen, damit die Zahl näher am Ort stehen kann; nur kleine Niederschlags- und Sonnenwerte mit Nachkomma
+    const klein=(m.sk===RR||m.sk===RR24||m.sk===SONNE_H)&&Math.abs(r.v)<1;
+    const t=(m.abw&&Math.round(r.v)>0?'+':'')+(klein?zahl(r.v,1):zahl(Math.round(r.v)+0,0));
+    const [x,y]=px(r.s[3],r.s[4]), bw=t.length*7+2, dx=bw/2+6;
     const wege=[[0,0],[0,-10],[0,10],[-dx,0],[dx,0]].concat(haupt(r)===2?[[-dx,-10],[dx,-10],[-dx,10],[dx,10]]:[]);
     for(const [ox,oy] of wege){ const cx=x+ox, cy=y+oy, box=[cx-bw/2-1,cy-HH/2-1,cx+bw/2+1,cy+HH/2+1];
       if(!frei(...box)) continue; belegt.push(box);
       const te=document.createElementNS(NS,'text'); te.setAttribute('x',cx.toFixed(1)); te.setAttribute('y',(cy+4).toFixed(1));
-      te.setAttribute('fill',umfaerben(f,dunkel)); te.setAttribute('class','zl '+(dunkel?'zh':'zw')+(r.i===aktiv?' aktiv':'')); te.textContent=t;
+      te.setAttribute('fill',umfaerben(f,dunkel)); te.dataset.f=f; te.setAttribute('class','zl '+(dunkel?'zh':'zw')+(r.i===aktiv?' aktiv':'')); te.textContent=t;
       maus(te,r); gPt.appendChild(te); break; } }
+}
+
+// Meteorologischer Windpfeil: Schaft vom Ort in die Richtung, aus der der Wind kommt; Fiedern auf der rechten Seite
+// (Nordhalbkugel), kurze Fieder 5 kn, lange 10 kn, Wimpel 50 kn; unter 3 kn ein Kreis (Windstille)
+function windpfeil(x,y,dd,kmh,farbe,an){
+  const kn=Math.round(kmh/1.852/5)*5, gr=document.createElementNS(NS,'g'); gr.setAttribute('class','pfeil');
+  const sw=an?2.4:1.5, el=(tag,at)=>{ const e=document.createElementNS(NS,tag); for(const k in at) e.setAttribute(k,at[k]); gr.appendChild(e); return e; };
+  if(kn<5){ el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:3.2,fill:'none',stroke:farbe,'stroke-width':sw}); return gr; }
+  const a=dd*Math.PI/180, ux=Math.sin(a), uy=-Math.cos(a), rx=-uy, ry=ux, L=24, F=9, ab=3.6;
+  const P=t=>[x+ux*t, y+uy*t], f1=v=>v.toFixed(1);
+  let d=`M${f1(x)} ${f1(y)}L${f1(P(L)[0])} ${f1(P(L)[1])}`, t=L, rest=kn, wimpel='';
+  while(rest>=50){ const [ax,ay]=P(t), [bx,by]=P(t-4); wimpel+=`M${f1(ax)} ${f1(ay)}L${f1(ax+rx*F)} ${f1(ay+ry*F)}L${f1(bx)} ${f1(by)}Z`; t-=5.5; rest-=50; }
+  let erste=true;
+  while(rest>=10){ const [ax,ay]=P(t); d+=`M${f1(ax)} ${f1(ay)}L${f1(ax+rx*F+ux*F*0.4)} ${f1(ay+ry*F+uy*F*0.4)}`; t-=ab; rest-=10; erste=false; }
+  if(rest>=5){ if(erste&&kn<10) t-=ab; const [ax,ay]=P(t); d+=`M${f1(ax)} ${f1(ay)}L${f1(ax+rx*F*0.5+ux*F*0.2)} ${f1(ay+ry*F*0.5+uy*F*0.2)}`; }
+  el('path',{d,stroke:farbe,'stroke-width':sw,fill:'none','stroke-linecap':'round'});
+  if(wimpel) el('path',{d:wimpel,fill:farbe,stroke:farbe,'stroke-width':1,'stroke-linejoin':'round'});
+  el('circle',{cx:f1(x),cy:f1(y),r:1.8,fill:farbe});
+  return gr;
 }
 
 function kacheln(m,reihen){
@@ -315,7 +367,7 @@ function kacheln(m,reihen){
   if(!reihen.length){ el.innerHTML='<div class="tile"><div class="k">Stationen</div><div class="v">0</div></div>'; return; }
   const vs=reihen.map(r=>r.v), mit=vs.reduce((a,b)=>a+b,0)/vs.length;
   const mx=reihen.reduce((a,b)=>b.v>a.v?b:a), mn=reihen.reduce((a,b)=>b.v<a.v?b:a);
-  const z=v=>zahl(v,m.d);
+  const z=v=>(m.abw&&v>0?'+':'')+zahl(v,m.d);
   const kac=[['Mittel',z(mit)+e,''],['Höchster Wert',z(mx.v)+e,mx.s[1]],['Tiefster Wert',z(mn.v)+e,mn.s[1]],['Stationen',reihen.length,'']];
   if(m.sk===RR||m.sk===RR24||m.sk===SCHNEE||m.sk===NEUSCHNEE) kac[2]=['Mit Niederschlag',vs.filter(v=>v>=0.1).length,'≥ 0,1'+e];
   if(m.sk===SCHNEE||m.sk===NEUSCHNEE) kac[2]=['Mit Schnee',vs.filter(v=>v>=1).length,'≥ 1 cm'];
@@ -335,15 +387,16 @@ function legende(m){
 function tabelle(m,reihen){
   const tab=document.getElementById('tab'), wd=(D.werte.dd||[])[ti]||[];
   const wind=(m.k==='ff'||m.k==='fx1'||m.k==='fx6');
-  const sp=[['name','Station'],['bl','BL'],['h','Höhe (m)'],['v',m.k==='ww'?'Wetter':'Wert'+(m.e?' ('+m.e+')':'')]].concat(wind?[['dd','Richtung']]:[]);
+  const sp=[['name','Station'],['bl','BL'],['h','Höhe (m)']].concat(m.abw?[['roh','Messung (°C)'],['kl','Klima (°C)'],['v','Abw. (K)']]:
+    [['v',m.k==='ww'?'Wetter':'Wert'+(m.e?' ('+m.e+')':'')]]).concat(wind?[['dd','Richtung']]:[]);
   tab.querySelector('thead').innerHTML='<tr>'+sp.map(([k,t])=>`<th data-k="${k}">${t}${sortK===k?(sortR<0?' ▾':' ▴'):''}</th>`).join('')+'</tr>';
   tab.querySelectorAll('th').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(sortK===k) sortR=-sortR; else { sortK=k; sortR=(k==='name'||k==='bl')?1:-1; } zeichne(); });
-  const schl={name:r=>r.s[1],bl:r=>BLK[r.s[2]]||'',h:r=>r.s[5],v:r=>r.v,dd:r=>wd[r.i]??-1};
+  const schl={name:r=>r.s[1],bl:r=>BLK[r.s[2]]||'',h:r=>r.s[5],v:r=>r.v,dd:r=>wd[r.i]??-1,roh:r=>r.roh??r.v,kl:r=>r.kl??0};
   const f=schl[sortK]||schl.v;
   const z=reihen.slice().sort((a,b)=>{const x=f(a),y=f(b); return (typeof x==='string'?x.localeCompare(y,'de'):x-y)*sortR;});
   const tb=tab.querySelector('tbody');
   tb.innerHTML=z.map(r=>{ const fa=farbe(m,r.v)||css('--land');
-    const v=m.k==='ww'?(WW[r.v]||['Schlüssel '+r.v])[0]:zahl(r.v,m.d);
+    const v=m.k==='ww'?(WW[r.v]||['Schlüssel '+r.v])[0]:m.abw?`${zahl(r.roh,1)}</td><td>${zahl(r.kl,1)}</td><td>${r.v>0?'+':''}${zahl(r.v,1)}`:zahl(r.v,m.d);
     return `<tr data-i="${r.i}"${r.i===aktiv?' class="aktiv"':''}><td><span class="sw" style="background:${fa}"></span>${r.s[1]}</td><td>${BLK[r.s[2]]||'–'}</td><td>${Math.round(r.s[5])}</td><td>${v}</td>`+
       (wind?`<td>${wd[r.i]!=null?himmel(wd[r.i])+' ('+wd[r.i]+'°)':'–'}</td>`:'')+'</tr>'; }).join('');
   tb.querySelectorAll('tr').forEach(tr=>{ const i=+tr.dataset.i; tr.onclick=()=>{ aktiv=aktiv===i?null:i; zeichne(); };
@@ -396,6 +449,29 @@ function verlauf(){
     pts.forEach(p=>{ h+=`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="2.6" fill="${farbe(m,p.v)||css('--c1')}"/>`; }); }
   sv.innerHTML=h;
 }
+
+// ---------------------------------------------------------------- Angaben für den Kartendownload (kartenexport.js)
+// Liefert Titel, Zeilen, Legende, Dateiname und Quellen passend zur aktuellen Auswahl
+window.BEOB_EXPORT=()=>{
+  if(!D||!letzt) return {titel:'Beobachtung'};
+  const {m,basis,abw}=letzt, s=m.sk, zr=basis.q==='z', vt=basis.q==='v';
+  const datum=iso=>new Date(iso).toLocaleDateString('de-DE',{timeZone:'Europe/Berlin',day:'numeric',month:'long',year:'numeric'});
+  let wann, datei;
+  if(zr){ const z=ZL()[zi]||{}; wann=`${datum(z.tag+'T12:00Z')} · ${{'00-06':'00–06 UTC','06-18':'06–18 UTC','00-24':'ganzer Tag'}[z.fenster]||''}${z.laufend?' (bisher)':''}`; datei=`${z.tag}_${z.fenster}`; }
+  else if(vt){ wann=datum(D.vortag.datum+'T12:00Z'); datei=D.vortag.datum; }
+  else { const t=D.termine[ti]; wann=zeitText(t,true); datei=t.slice(0,13).replace('T','_')+'UTC'; }
+  const farben=m.k==='ww'?Object.values(WWK).map(x=>x[1]):s.f.map(x=>x||'#e3e3e3');
+  const marken=m.k==='ww'?[]:s.k.map((v,i)=>[i+1,(m.abw&&v>0?'+':'')+zahl(v,Number.isInteger(v)?0:1)]);
+  const quelle=['Datenquelle: Deutscher Wetterdienst (DWD) · https://opendata.dwd.de/',
+    (zr?'10-Minuten-Werte der Stationen':vt?'Stundenmeldungen der Stationen (Vortageswerte)':'Stundenmeldungen der Stationen')+
+    (abw?' · Klimamittel 1991–2020 aus DWD-Tageswerten (eigene Berechnung)':zr?' · eigene Berechnung':''),'Visualisierung: JohnnyLauge.bsky.social'];
+  return {titel:abw?basis.titel.replace(/,.*$/,'')+': Abweichung vom Klimamittel':basis.titel.replace(/ \(.*\)$/,''),
+    zeile2:`Deutschland | ${wann} | DWD-Messwerte`+(vBL.size?' | '+[...vBL].join(', '):''),
+    zeile3:abw?'Messung minus Klimamittel 1991–2020 · blau kälter, rot wärmer':`${basis.gr}${m.e?' · in '+m.e:''}`,
+    legende:{titel:abw?'Abweichung [K]':(m.k==='ww'?'Wetter':basis.titel.replace(/,.*$/,'')+(m.e?` [${m.e}]`:'')),farben,marken},
+    datei:`beobachtung_${basis.k.replace(':','-')}${abw?'_abw':''}_${datei}`, quelle,
+    anpassen:k=>k.querySelectorAll('text[data-f]').forEach(t=>{ t.style.fill=umfaerben(t.dataset.f,false); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; })};
+};
 
 // ---------------------------------------------------------------- Hell/Dunkel
 (function(){
