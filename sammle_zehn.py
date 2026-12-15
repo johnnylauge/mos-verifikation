@@ -329,6 +329,8 @@ def main(poi, poi_sp, jetzt):
     liste = []
     for tag in (heute, heute - timedelta(days=1)):
         for name, a, b in FENSTER:
+            if tag != heute and name != "00-24":   # Johnny: für vergangene Tage reichen die Tageswerte
+                continue
             werte = erg.get((tag, name))
             if not werte:
                 continue
