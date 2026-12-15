@@ -200,7 +200,7 @@ def partner(stationen, poi):
     return out
 
 
-def zeitraum(sp, cid, poi_std, tag, a, b, jetzt):
+def zeitraum(sp, cid, poi_std, tag, a, b, jetzt, mit_anteil=False):
     """{größe: wert} für eine Station, tag von a bis b UTC (laufend: bis jetzt).
 
     poi_std: Stundenwerte der Stundenmeldung derselben Station (sammle_beob.MERKEN) oder {}.
@@ -209,7 +209,7 @@ def zeitraum(sp, cid, poi_std, tag, a, b, jetzt):
     vergangen = int((jetzt - t0).total_seconds() // 600) - 3   # 10-min-Intervalle, die schon da sein können
     soll = min(b * 6, vergangen) - a * 6
     if soll <= 0:
-        return {}
+        return ({}, {}) if mit_anteil else {}
     letzte = min(b, a + math.ceil(soll / 6))
     stunden = [(t0 + timedelta(hours=h)).strftime("%Y%m%d%H") for h in range(a + 1, letzte + 1)]
     from sammle_beob import MERKEN
@@ -218,14 +218,14 @@ def zeitraum(sp, cid, poi_std, tag, a, b, jetzt):
         x = poi_std.get(h)
         return None if x is None else x[MERKEN.index(k)]
 
-    out = {}
+    out, anteil = {}, {}
     for g in GROESSEN:
         reihe = (sp.get(g) or {}).get(cid, {})
-        werte, n = [], 0
+        werte, n, n10 = [], 0, 0
         for h in stunden:
             w = reihe.get(h)
             if w and w[1] >= 5:
-                werte.append(w[0]); n += w[1]
+                werte.append(w[0]); n += w[1]; n10 += w[1]
                 continue
             # Ersatz aus der Stundenmeldung, falls die 10-min-Werte dieser Stunde fehlen
             k = {"tx": "t", "tn": "t", "rr": "rr1", "fx": "fx1", "sd": "sd1"}[g]
@@ -233,7 +233,7 @@ def zeitraum(sp, cid, poi_std, tag, a, b, jetzt):
             if v is not None:
                 werte.append(v / 60 if g == "sd" else v); n += 6
             elif w:
-                werte.append(w[0]); n += w[1]
+                werte.append(w[0]); n += w[1]; n10 += w[1]
         if not werte or n < 0.75 * soll:
             continue
         if g == "tx":
@@ -251,6 +251,9 @@ def zeitraum(sp, cid, poi_std, tag, a, b, jetzt):
             if x is not None:
                 v = max(v, x) if g == "tx" else min(v, x)
         out[g] = round(v) if g == "fx" else round(v, 1)
+        anteil[g] = n10 / soll
+    if mit_anteil:
+        return out, anteil
     return out
 
 
@@ -261,9 +264,9 @@ def berechne(sp, stationen, partner_, poi_sp, jetzt, tage):
         for name, a, b in FENSTER:
             erg = {}
             for cid in stationen:
-                z = zeitraum(sp, cid, poi_sp.get(partner_.get(cid), {}), tag, a, b, jetzt)
+                z, anteil = zeitraum(sp, cid, poi_sp.get(partner_.get(cid), {}), tag, a, b, jetzt, mit_anteil=True)
                 if z:
-                    erg[cid] = z
+                    erg[cid] = (z, anteil)
             if erg:
                 out[(tag, name)] = erg
     return out
@@ -280,8 +283,13 @@ def archiviere(erg, stationen, jetzt):
         inhalt = {}
         for (t, fenster), werte in erg.items():
             if t == tag:
-                for cid, w in werte.items():
-                    inhalt.setdefault(cid, {})[fenster] = w
+                # ins Archiv nur, was überwiegend aus 10-min-Werten stammt (nicht nur aus dem Stundenersatz)
+                for cid, (w, anteil) in werte.items():
+                    w = {g: v for g, v in w.items() if anteil.get(g, 0) >= 0.5}
+                    if w:
+                        inhalt.setdefault(cid, {})[fenster] = w
+        if not inhalt:
+            continue
         pfad = ARCHIV / str(tag.year) / f"{tag.isoformat()}.json.gz"
         zahl = lambda d: sum(len(w) for f in d.values() for w in f.values())  # noqa: E731
         if pfad.exists():
@@ -325,7 +333,7 @@ def main(poi, poi_sp, jetzt):
             if not werte:
                 continue
             spalten = {g: [None] * len(ids) for g in GROESSEN}
-            for cid, w in werte.items():
+            for cid, (w, _) in werte.items():
                 for g, v in w.items():
                     spalten[g][pos[cid]] = v
             ende = datetime(tag.year, tag.month, tag.day, tzinfo=timezone.utc) + timedelta(hours=b)
