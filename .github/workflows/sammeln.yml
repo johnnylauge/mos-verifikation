@@ -53,6 +53,8 @@ jobs:
           BACKFILL_TAGE: ${{ inputs.backfill_tage || '0' }}
       - name: Großwetterlage (Hintergrund für die Tagesanalyse)
         run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
+      - name: Beobachtung (aktuelle DWD-Stundenmeldungen für Register 1)
+        run: python sammle_beob.py || echo "Beobachtung fehlgeschlagen"
       - name: Lauge-Update fällig? (00, 06, 12, 18 UTC)
         id: update
         run: |

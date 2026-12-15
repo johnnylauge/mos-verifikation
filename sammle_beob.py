@@ -1,0 +1,248 @@
+"""Register 1 der Synoptik-Mappe: Was messen die DWD-Stationen gerade?
+
+Quelle: DWD-Stundenmeldungen ("POI", frei, opendata.dwd.de/weather/weather_reports/poi/),
+eine CSV je Station mit den letzten rund 24 Stunden: Temperatur, Taupunkt, Feuchte, Wind, Böen,
+Niederschlag (1/3/6/12/24 h), Tmax/Tmin über 12 h, Schnee, Sonne, Bewölkung, Sicht, Druck,
+aktuelles Wetter sowie die Werte des Vortags (Tmax, Tmin, Böe, Sonne).
+
+Genommen werden alle MOSMIX-Stationen (daten/mosmix_stationen.csv), die in einem deutschen
+Bundesland liegen (Punkt-in-Fläche mit bl_paths.json, so kommt auch das BL-Kürzel zustande).
+
+Ablage: daten/beob/aktuell.json (nicht im Repo, wird bei jedem Lauf neu geholt);
+verifiziere.py legt sie als _site/d/beob.json neben beobachtung.html.
+"""
+import csv
+import json
+import math
+import re
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+BASIS = Path(__file__).resolve().parent
+ZIEL = BASIS / "daten" / "beob"
+POI = "https://opendata.dwd.de/weather/weather_reports/poi/"
+STUNDEN = 25          # so viele Termine (volle Stunden) zurück
+
+# Kürzel -> Spalte der POI-CSV (englische Kopfzeile)
+AKTUELL = {
+    "t": "dry_bulb_temperature_at_2_meter_above_ground",
+    "td": "dew_point_temperature_at_2_meter_above_ground",
+    "rf": "relative_humidity",
+    "t5": "temperature_at_5_cm_above_ground",
+    "tx12": "maximum_temperature_last_12_hours_2_meters_above_ground",
+    "tn12": "minimum_temperature_last_12_hours_2_meters_above_ground",
+    "tn5": "minimum_temperature_last_12_hours_5_cm_above_ground",
+    "ff": "mean_wind_speed_during last_10_min_at_10_meters_above_ground",
+    "dd": "mean_wind_direction_during_last_10 min_at_10_meters_above_ground",
+    "fx1": "maximum_wind_speed_last_hour",
+    "fx6": "maximum_wind_speed_during_last_6_hours",
+    "rr1": "precipitation_amount_last_hour",
+    "rr3": "precipitation_amount_last_3_hours",
+    "rr6": "precipitation_amount_last_6_hours",
+    "rr12": "precipitation_last_12_hours",
+    "rr24": "precipitation_amount_last_24_hours",
+    "sh": "total_snow_depth",
+    "nsh": "depth_of_new_snow",
+    "sd1": "total_time_of_sunshine_during_last_hour",
+    "n": "cloud_cover_total",
+    "vv": "horizontal_visibility",
+    "wb": "height_of_base_of_lowest_cloud_above_station",
+    "p": "pressure_reduced_to_mean_sea_level",
+    "ww": "present_weather",
+}
+VORTAG = {
+    "tx": "maximum_of_temperature_for_previous_day",
+    "tn": "minimum_of_temperature_for_previous_day",
+    "tn5": "minimum_of_temperature_at_5_cm_above_ground_for_previous_day",
+    "tm": "daily_mean_of_temperature_previous_day",
+    "fx": "maximum_wind_speed_for_previous_day",
+    "sd": "total_time_of_sunshine_past_day",
+}
+
+
+# ---------------------------------------------------------------- Bundesländer
+def _flaechen():
+    """[(Name, [Ring, ...])] aus bl_paths.json (SVG-Pfade, nur M/L/Z, Kartenkoordinaten)."""
+    out = []
+    for b in json.loads((BASIS / "bl_paths.json").read_text(encoding="utf-8")):
+        ringe = []
+        for teil in re.split(r"(?=M)", b["d"]):
+            pts = [(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", teil)]
+            if len(pts) >= 3:
+                ringe.append(pts)
+        out.append((b["n"], ringe))
+    return out
+
+
+def _px(lat, lon):
+    """Gleiche Projektion wie auf der Seite."""
+    k = math.cos(math.radians(51.2))
+    return (lon - 5.5) * k * 100, (55.2 - lat) * 100
+
+
+def _drin(x, y, ring):
+    innen = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            innen = not innen
+        j = i
+    return innen
+
+
+def bundesland(lat, lon, flaechen):
+    x, y = _px(lat, lon)
+    for name, ringe in flaechen:
+        if sum(_drin(x, y, r) for r in ringe) % 2:
+            return name
+    # Küste/Grenze: knapp daneben (bis ~2 km) noch dem nächsten Land zuordnen
+    best = None
+    for name, ringe in flaechen:
+        for r in ringe:
+            for px_, py_ in r[::3]:
+                d = (px_ - x) ** 2 + (py_ - y) ** 2
+                if best is None or d < best[0]:
+                    best = (d, name)
+    return best[1] if best and best[0] <= 2.0 ** 2 else None
+
+
+# ---------------------------------------------------------------- Laden
+def hole(url, versuche=3):
+    for i in range(versuche):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "mos-verifikation/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except Exception as e:  # noqa
+            if getattr(e, "code", None) == 404:
+                return None
+            if i == versuche - 1:
+                raise
+            time.sleep(3)
+
+
+def _zahl(s):
+    s = s.strip()
+    if not s or s.startswith("---"):
+        return None
+    try:
+        return float(s.replace(",", "."))
+    except ValueError:
+        return None
+
+
+def lies_poi(text):
+    """[(datetime UTC, {spalte: wert})] neueste zuerst."""
+    zeilen = text.splitlines()
+    if len(zeilen) < 4:
+        return []
+    kopf = [k.strip() for k in zeilen[0].split(";")]
+    out = []
+    for z in zeilen[3:]:
+        p = z.split(";")
+        if len(p) < len(kopf):
+            continue
+        try:
+            zeit = datetime.strptime(p[0] + " " + p[1], "%d.%m.%y %H:%M").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        out.append((zeit, {k: _zahl(v) for k, v in zip(kopf[2:], p[2:])}))
+    return out
+
+
+def stationen():
+    """Alle MOSMIX-Stationen in Deutschland, die eine POI-Datei haben."""
+    liste = hole(POI).decode("utf-8", "replace")
+    vorhanden = {m.rstrip("_") for m in re.findall(r'href="([A-Z0-9_]+)-BEOB\.csv"', liste)}
+    fl = _flaechen()
+    out = []
+    with open(BASIS / "daten" / "mosmix_stationen.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            if r["station"] not in vorhanden:
+                continue
+            lat, lon = float(r["lat"]), float(r["lon"])
+            land = bundesland(lat, lon, fl)
+            if land:
+                out.append({"id": r["station"], "name": r["name"].title(), "land": land,
+                            "lat": lat, "lon": lon, "hoehe": float(r["hoehe"])})
+    return out
+
+
+def _datei(sid):
+    # Kurze MOSMIX-Kennungen (z. B. A191) stehen mit Unterstrich auf 5 Zeichen aufgefüllt da
+    return POI + sid.ljust(5, "_") + "-BEOB.csv"
+
+
+def main(jetzt=None):
+    jetzt = jetzt or datetime.now(timezone.utc)
+    st = stationen()
+    print(f"Beobachtung: {len(st)} Stationen in Deutschland mit Stundenmeldung")
+
+    def eins(s):
+        try:
+            roh = hole(_datei(s["id"]))
+        except Exception as e:  # noqa
+            print("  ", s["id"], e)
+            return s["id"], []
+        return s["id"], lies_poi(roh.decode("latin-1")) if roh else []
+
+    with ThreadPoolExecutor(8) as ex:
+        daten = dict(ex.map(eins, st))
+
+    st = [s for s in st if daten.get(s["id"])]
+    neueste = max((z[0][0] for z in daten.values() if z), default=None)
+    if not neueste:
+        print("Beobachtung: keine Meldungen")
+        return 1
+    termine = [neueste - timedelta(hours=h) for h in range(STUNDEN)]
+    werte = {k: [[None] * len(st) for _ in termine] for k in AKTUELL}
+    tpos = {t: i for i, t in enumerate(termine)}
+    vortag = {k: [None] * len(st) for k in VORTAG}
+    roh_vt = [{} for _ in st]           # je Station: {kürzel: (tag, wert)} aus der neuesten Meldung damit
+    zaehler = {}
+    for si, s in enumerate(st):
+        for zeit, w in daten[s["id"]]:
+            ti = tpos.get(zeit)
+            if ti is not None:
+                for k, spalte in AKTUELL.items():
+                    v = w.get(spalte)
+                    if v is not None:
+                        werte[k][ti][si] = round(v, 1)
+            for k, spalte in VORTAG.items():
+                v = w.get(spalte)
+                if v is not None and k not in roh_vt[si]:
+                    tag = (zeit - timedelta(days=1)).date().isoformat()
+                    roh_vt[si][k] = (tag, round(v, 1))
+                    zaehler[tag] = zaehler.get(tag, 0) + 1
+    # Vortag = das Datum, für das die meisten Stationen gemeldet haben; ältere Einzelwerte fallen weg
+    vt = max(zaehler, key=zaehler.get) if zaehler else None
+    for si, r in enumerate(roh_vt):
+        for k, (tag, v) in r.items():
+            if tag == vt:
+                vortag[k][si] = v
+    # Wolkenuntergrenze in m, Sicht in km, Schnee in cm: so lassen; Wetter (ww) als ganze Zahl
+    for ti in range(len(termine)):
+        werte["ww"][ti] = [None if v is None else int(v) for v in werte["ww"][ti]]
+        werte["dd"][ti] = [None if v is None else int(v) for v in werte["dd"][ti]]
+    aus = {
+        "erstellt": jetzt.strftime("%Y-%m-%dT%H:%MZ"),
+        "stationen": [[s["id"], s["name"], s["land"], round(s["lat"], 3), round(s["lon"], 3), s["hoehe"]] for s in st],
+        "termine": [t.strftime("%Y-%m-%dT%H:%MZ") for t in termine],
+        # Termine, an denen keine Station die Größe meldet (z. B. Tmax außerhalb 06/18 UTC), als null: spart gut die Hälfte
+        "werte": {k: [r if any(v is not None for v in r) else None for r in w] for k, w in werte.items()},
+        "vortag": {"datum": vt, "werte": vortag},
+    }
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    (ZIEL / "aktuell.json").write_text(json.dumps(aus, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    n0 = sum(v is not None for v in werte["t"][0])
+    print(f"Beobachtung: neuester Termin {aus['termine'][0]} ({n0} Stationen mit Temperatur), Vortag {vt}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
