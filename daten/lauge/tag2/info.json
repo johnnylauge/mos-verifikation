@@ -75,9 +75,9 @@
    "UKMO": 0.262
   },
   "sd": {
-   "ECMWF-IFS": 0.357,
-   "ECMWF-AIFS": 0.379,
-   "GFS": 0.264
+   "ECMWF-IFS": 0.363,
+   "ECMWF-AIFS": 0.38,
+   "GFS": 0.257
   }
  },
  "bias": {
@@ -117,9 +117,9 @@
    "UKMO": 0.34
   },
   "sd": {
-   "ECMWF-IFS": -2.21,
-   "ECMWF-AIFS": -1.94,
-   "GFS": -4.11
+   "ECMWF-IFS": -2.1,
+   "ECMWF-AIFS": -1.75,
+   "GFS": -3.97
   }
  },
  "hinweise": {

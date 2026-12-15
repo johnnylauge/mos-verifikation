@@ -31,9 +31,9 @@
    "genutzt": false
   },
   "sd": {
-   "tage": 10,
-   "mae_mit": 0.736,
-   "mae_ohne": 0.715,
+   "tage": 12,
+   "mae_mit": 0.716,
+   "mae_ohne": 0.694,
    "genutzt": false
   }
  },
@@ -74,8 +74,8 @@
    "UKMO": 0.256
   },
   "sd": {
-   "ECMWF-IFS": 0.366,
-   "ECMWF-AIFS": 0.359,
+   "ECMWF-IFS": 0.364,
+   "ECMWF-AIFS": 0.361,
    "GFS": 0.275
   }
  },
@@ -115,9 +115,9 @@
    "UKMO": 0.36
   },
   "sd": {
-   "ECMWF-IFS": -2.3,
-   "ECMWF-AIFS": -1.96,
-   "GFS": -4.3
+   "ECMWF-IFS": -2.19,
+   "ECMWF-AIFS": -1.81,
+   "GFS": -4.21
   }
  },
  "hinweise": {
@@ -172,9 +172,9 @@
    "genutzt": false
   },
   "sd": {
-   "tage": 10,
-   "mae_wind": 0.732,
-   "mae_ohne": 0.715,
+   "tage": 12,
+   "mae_wind": 0.697,
+   "mae_ohne": 0.694,
    "genutzt": false
   }
  },
@@ -798,9 +798,9 @@
    "genutzt": true
   },
   "sd": {
-   "tage": 8,
-   "mae_ist": 0.631,
-   "mae_ohne": 0.618,
+   "tage": 10,
+   "mae_ist": 0.608,
+   "mae_ohne": 0.611,
    "genutzt": false
   }
  },
