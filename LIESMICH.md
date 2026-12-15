@@ -188,3 +188,9 @@ Johnny: auf freien Gipfeln bestimmt nachts die Luftmasse die Temperatur, Lauge k
 lauge_mos.py, ohne Tal- und Muldenlagen) schrumpfen Bias und MSE zum Gipfelwert statt zum bundesweiten.
 Stufe-1-Test 1.10.–10.12., nur Gipfel: Tmin 1,723 -> 1,679, Tmax 1,345 -> 1,329, Tmit 1,034 -> 1,101,
 Wind 1,641 -> 1,519, Böe 2,703 -> 2,351 m/s; übrige Stationen unverändert. Abschalten: LAUGE_GIPFEL=0.
+
+### Tmax/Tmin im Fenster 06–18 / 18–06 UTC (15.12.)
+Johnny entschied, dass das Lauge-MOS Tmax und Tmin auf die Fenster lernt, die auch MOSMIX, Karte und Turnier
+meinen (Messung: sammle_txtn.py, tx12/tn12; wo sie fehlt, der Tageswert). Stufe-1-Test 15.10.–10.12.
+gegen die Fenster: Tn 1,396 -> 1,122 K (Bias +0,89 -> +0,11), Tx 0,918 -> 0,898 K. Abschalten: LAUGE_FENSTER=0.
+Schon feste Tage bleiben, wie sie sind; die Umstellung wirkt ab den nächsten gerechneten Tagen.
