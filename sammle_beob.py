@@ -179,6 +179,56 @@ def stationen():
     return out
 
 
+def _ascii(t):
+    t = t.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    return t
+
+
+# Umlaut-Namen, die in keiner aktiven DWD-Klimastation vorkommen
+NAMEN_EXTRA = {"Luedge": "Lügde", "Hoellgraben": "Höllgraben"}
+
+
+def dwd_namen(st):
+    """MOSMIX schreibt Namen in Großbuchstaben ohne Umlaute (BAD DUERKHEIM). Ersetzt sie durch den
+    Namen der DWD-Klimastation am selben Ort (≤ 3 km, ≤ 100 m), wenn das erste Wort passt; sonst
+    werden nur Wörter umgeschrieben, die es in den DWD-Stationsnamen mit Umlaut gibt (Kues und Uelzen bleiben)."""
+    try:
+        import verifiziere
+        cdc = list(verifiziere.lade_cdc_stationen().values())
+    except Exception as e:  # noqa
+        print("DWD-Stationsnamen nicht verfügbar:", e)
+        return
+    woerter = {}
+    for c in cdc:
+        for w in re.findall(r"[^\W\d_]+", c["name"]):
+            if re.search("[äöüßÄÖÜ]", w):
+                woerter.setdefault(_ascii(w), w)
+    erstes = lambda t: (re.findall(r"[a-z]+", _ascii(t)) or [""])[0]
+    k = math.cos(math.radians(51))
+    n_ort = n_wort = 0
+    for s in st:
+        best = None
+        for c in cdc:
+            if abs(c["lat"] - s["lat"]) > 0.05 or abs(c["lon"] - s["lon"]) > 0.08:
+                continue
+            d = 111.2 * math.hypot(c["lat"] - s["lat"], (c["lon"] - s["lon"]) * k)
+            if d <= 3 and abs(c["hoehe"] - s["hoehe"]) <= 100 and erstes(c["name"]) == erstes(s["name"]) \
+                    and (best is None or d < best[0]):
+                best = (d, c["name"])
+        if best:
+            n_ort += best[1] != s["name"]
+            s["name"] = best[1]
+            continue
+        neu = re.sub(r"[^\W\d_]+", lambda m: (lambda u: u[0].upper() + u[1:] if m.group(0)[0].isupper() else u)(
+            woerter[m.group(0).lower()]) if m.group(0).lower() in woerter else m.group(0), s["name"])
+        neu = NAMEN_EXTRA.get(neu, neu)
+        n_wort += neu != s["name"]
+        s["name"] = neu
+    print(f"Stationsnamen: {n_ort} über die DWD-Station am selben Ort, {n_wort} über Umlaut-Wörter korrigiert")
+
+
 def _datei(sid):
     # Kurze MOSMIX-Kennungen (z. B. A191) stehen mit Unterstrich auf 5 Zeichen aufgefüllt da
     return POI + sid.ljust(5, "_") + "-BEOB.csv"
@@ -335,6 +385,7 @@ def verlauf(cids, jetzt):
 def main(jetzt=None):
     jetzt = jetzt or datetime.now(timezone.utc)
     st = stationen()
+    dwd_namen(st)
     print(f"Beobachtung: {len(st)} Stationen in Deutschland mit Stundenmeldung")
 
     def eins(s):
