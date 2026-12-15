@@ -93,9 +93,13 @@ Alle Open-Meteo-Abrufe buchen ihre Einheiten vorher in `daten/openmeteo_einheite
 Auf der Vorhersageseite unter „Eingreifen“: Fläche auf der Karte zeichnen, Größe, Tage und
 optional die Höhenlage (ab/bis m) wählen, dann den Mittelwert der Fläche per Regler hoch- oder
 runterziehen oder ein Modell stärker/schwächer/nur/ohne nehmen, Begründung eintragen.
-„Abschicken“ öffnet ein vorausgefülltes Issue („Eingriff: …“). Der Workflow `eingriff.yml`
-übernimmt nur Issues des Repo-Eigentümers, trägt den JSON-Block in `eingriffe.json` ein
-(`eingriff_uebernehmen.py`), startet die Neuberechnung und schließt das Issue.
+„Anpassung übernehmen“ legt die Anpassung in eine Sammlung (bleibt im Browser gespeichert), die Seite
+fragt dann „Weitere Anpassung?“. Erst bei „Nein“ öffnet sie ein einziges vorausgefülltes Issue
+(„Eingriff: …“ bzw. „Eingriffe: n Anpassungen“ mit `{"eingriffe": [...]}`). Auch Beenden, Annehmen und
+Verwerfen aus dem Register landen in der Sammlung. Ist der Text für die Adresse zu lang, liegt er in der
+Zwischenablage. Der Workflow `eingriff.yml` übernimmt nur Issues des Repo-Eigentümers, trägt alle
+Eingriffe ganz oder gar nicht in `eingriffe.json` ein (`eingriff_uebernehmen.py`, IDs `{von}-{issue}-{k}`),
+startet einmal die Neuberechnung und schließt das Issue.
 Das Lauge-MOS rechnet mit und ohne Eingriffe/Hinweise: In der Verifikation heißt das reine MOS
 „Lauge-MOS“, das mit Johnnys Eingriffen und Hinweisen „Lauge-MOS⁺“. `daten/lauge/eingriffe_bilanz.json`
 bewertet jeden Eingriff je Tag (geholfen/geschadet/neutral). Lernen: Ein Eingriff, der geholfen hat,

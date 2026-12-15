@@ -148,6 +148,9 @@ details.mehr{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
 #eg input[type=range]{width:100%;accent-color:var(--c1);height:28px}
 #eg .regelzeile{display:flex;justify-content:space-between;font-size:12px;color:var(--fg2)}
 #eg .egknoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#egKorb{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#egKorb ol{margin:6px 0 0 18px;padding:0}#egKorb li{margin:3px 0}#egKorb li button{margin-left:8px;font-size:11px;padding:1px 6px}
+#egFrage{margin-top:8px;font-weight:600}
 #eg button.haupt{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #eg button:disabled{opacity:.45;cursor:default}
 #egBil td,#egBil th,#egRegTab td,#egRegTab th{font-size:12px}
@@ -329,8 +332,14 @@ th,td{padding:5px 4px}
         <div class="regelzeile"><span id="egMin"></span><span id="egDelta"></span><span id="egMax"></span></div>
       </div>
       <label style="margin-top:12px">Begründung (Pflicht, daraus lernt das MOS die Lage)<textarea id="egBeg" rows="3" placeholder="z. B. Aufklaren über Schnee, Kaltluftsee in den Niederungen"></textarea></label>
-      <div class="egknoepfe"><button class="nav haupt" id="egSenden" disabled>Eingriff abschicken</button><button class="nav" id="egKopie" disabled>Als Text kopieren</button></div>
-      <div class="note" id="egNote">„Abschicken“ öffnet auf GitHub ein fertig ausgefülltes Issue, dort nur noch auf „Create“ klicken. Danach rechnet das Lauge-MOS in wenigen Minuten neu.</div>
+      <div class="egknoepfe"><button class="nav haupt" id="egSenden" disabled>Anpassung übernehmen</button><button class="nav" id="egKopie" disabled>Als Text kopieren</button></div>
+      <div class="note" id="egNote">„Anpassung übernehmen“ legt sie in die Sammlung. Danach fragt die Seite, ob weitere folgen, erst bei „Nein“ öffnet sich GitHub einmal mit allen zusammen.</div>
+      <div id="egKorb" hidden>
+        <div class="k">Gesammelte Anpassungen, noch nicht hochgeladen</div>
+        <ol id="egKorbListe"></ol>
+        <div id="egFrage" hidden>Weitere Anpassung?</div>
+        <div class="egknoepfe"><button class="nav" id="egJa" hidden>Ja, weitere</button><button class="nav haupt" id="egNein">Nein, alle hochladen</button><button class="nav" id="egKorbLeer">Sammlung verwerfen</button></div>
+      </div>
       <h2 style="margin-top:18px">Deine Eingriffe und wie sie ausgegangen sind</h2>
       <div class="tabwrap"><table id="egBil"><thead><tr><th>Tag</th><th>Eingriff</th><th>Stationen</th><th>MAE ohne / mit</th><th>Urteil</th></tr></thead><tbody></tbody></table></div>
     </div>
@@ -1245,7 +1254,7 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     const ok=fertig.length>0&&nSt>0&&beg.value.trim().length>2&&(km?(bereiche.some(b=>b.d!==0)||Object.keys(einzel).length>0):ziehen?delta!==0:true);
     bSend.disabled=bKopie.disabled=!ok;
     if(!bearbeite) note.textContent=doppelt?`Achtung: ${doppelt} Station${doppelt>1?'en stecken':' steckt'} schon in einem anderen laufenden Eingriff für dieselbe Größe und dieselben Tage, die Änderungen addieren sich dort.`:
-      '„Abschicken“ öffnet auf GitHub ein fertig ausgefülltes Issue, dort nur noch auf „Create“ klicken. Danach rechnet das Lauge-MOS in wenigen Minuten neu.';
+      '„Anpassung übernehmen“ legt sie in die Sammlung. Danach fragt die Seite, ob weitere folgen, erst bei „Nein“ öffnet sich GitHub einmal mit allen zusammen.';
     return {g,ts,delta,e,d}; }
   selG.onchange=()=>{ fuelleTage(); rechne(); };
   selArt.onchange=()=>{ fuelleTage(); rechne(); }; selSchicht.onchange=()=>rechne(); selZeit.onchange=()=>{ fuelleTage(); rechne(); }; hmin.oninput=hmax.oninput=()=>rechne(); regler.oninput=()=>rechne(false); beg.oninput=()=>rechne(false);
@@ -1269,10 +1278,41 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     if(bearbeite){ x.aktion='aendern'; x.id=bearbeite; }
     const titel=`Eingriff${bearbeite?' ändern ('+bearbeite+')':''}: ${was}${x.art==='kurve'?'':', '+(tageS.length>1?tageS[0]+' bis '+tageS[tageS.length-1]:tageS[0])} (${nSt} Stationen)`;
     return {x,titel}; }
-  bSend.onclick=()=>{ const {x,titel}=eingriff();
-    const body='Begründung: '+x.begruendung+'\n\n```json\n'+JSON.stringify(x)+'\n```\n';
-    window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(body)}`,'_blank','noopener');
-    note.textContent='Issue geöffnet. Nach „Create“ übernimmt GitHub den Eingriff und rechnet neu, das Issue wird danach automatisch geschlossen.'; };
+  // ---- Sammlung: Anpassungen erst sammeln, nach jeder „Weitere?“ fragen, bei „Nein“ ein einziges Issue mit allen
+  const korbBox=document.getElementById('egKorb'), korbListe=document.getElementById('egKorbListe'), frage=document.getElementById('egFrage'),
+    bJa=document.getElementById('egJa'), bNein=document.getElementById('egNein');
+  let korb=[]; try{ korb=JSON.parse(localStorage.getItem('egKorb')||'[]'); }catch(_){ korb=[]; }
+  const korbSichern=()=>localStorage.setItem('egKorb',JSON.stringify(korb));
+  function zeigeKorb(fragen){ korbBox.hidden=!korb.length; frage.hidden=bJa.hidden=!fragen;
+    bNein.textContent=korb.length>1?`Nein, alle ${korb.length} hochladen`:'Nein, hochladen';
+    korbListe.innerHTML=korb.map((k,i)=>`<li>${k.titel.replace(/</g,'&lt;')}<button class="nav" data-i="${i}">entfernen</button></li>`).join('');
+    korbListe.querySelectorAll('button').forEach(b=>b.onclick=()=>{ korb.splice(+b.dataset.i,1); korbSichern(); zeigeKorb(false); }); }
+  function inKorb(x,titel){ korb.push({x,titel}); korbSichern(); zeigeKorb(true);
+    note.textContent=`${korb.length===1?'Eine Anpassung':korb.length+' Anpassungen'} gesammelt. Folgt noch eine?`;
+    korbBox.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  function hochladen(){ if(!korb.length) return;
+    const einzeln=korb.length===1, titel=einzeln?korb[0].titel:`Eingriffe: ${korb.length} Anpassungen`;
+    const json=einzeln?korb[0].x:{eingriffe:korb.map(k=>k.x)};
+    const body=(einzeln?(korb[0].x.begruendung?'Begründung: '+korb[0].x.begruendung+'\n\n':'')
+        :korb.map((k,i)=>`${i+1}. ${k.titel}${k.x.begruendung?'\n   Begründung: '+k.x.begruendung:''}`).join('\n')+'\n\n')
+      +'```json\n'+JSON.stringify(json)+'\n```\n';
+    let url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(body)}`;
+    if(url.length>7500){ // GitHub kürzt sehr lange Adressen: Text über die Zwischenablage
+      navigator.clipboard.writeText(body).catch(()=>{});
+      url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent('(Text ist in der Zwischenablage: hier alles markieren und mit Strg+V einfügen)')}`; }
+    window.open(url,'_blank','noopener');
+    note.textContent=(url.includes('Zwischenablage')?'Der Text war zu lang für die Adresse und liegt in der Zwischenablage, im Issue mit Strg+V einfügen. ':'')
+      +`Issue mit ${einzeln?'einer Anpassung':korb.length+' Anpassungen'} geöffnet. Nach „Create“ übernimmt GitHub alles auf einmal, rechnet neu und schließt das Issue.`;
+    korb=[]; korbSichern(); zeigeKorb(false); }
+  bSend.onclick=()=>{ const {x,titel}=eingriff(); inKorb(x,titel);
+    // Maske für die nächste Anpassung frei machen: Flächen bleiben stehen, Wert, Kurve und Begründung zurück
+    if(bearbeite){ bearbeite=null; bSend.textContent='Anpassung übernehmen'; }
+    const kl=document.getElementById('egKurveLeer'); if(kurveModus()&&kl) kl.click();
+    beg.value=''; rechne(); note.textContent=`${korb.length===1?'Eine Anpassung':korb.length+' Anpassungen'} gesammelt. Folgt noch eine?`; };
+  bJa.onclick=()=>{ zeigeKorb(false); note.textContent='Gut, nächste Anpassung einstellen und wieder „Anpassung übernehmen“ drücken. Die Flächen sind stehen geblieben, „Alle Flächen löschen“ fängt neu an.'; };
+  bNein.onclick=hochladen;
+  document.getElementById('egKorbLeer').onclick=()=>{ korb=[]; korbSichern(); zeigeKorb(false); note.textContent='Sammlung verworfen.'; };
+  zeigeKorb(false);
   bKopie.onclick=()=>{ const {x}=eingriff(); navigator.clipboard.writeText(JSON.stringify(x)).then(()=>{ note.textContent='Kopiert. Du kannst den Text auch im Chat schicken.'; }); };
   // Bilanz der bisherigen Eingriffe
   const URT={geholfen:'geholfen',geschadet:'geschadet',neutral:'neutral',gemischt:'gemischt',offen:'noch offen'};
@@ -1287,7 +1327,6 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   const gZeig=document.createElementNS(NS,'g'); svg.insertBefore(gZeig,gPoly);
   const zeigeFlaeche=e_=>{ gZeig.innerHTML=''; if(!e_) return; flaechenVon(e_).forEach(pg=>{ const p=document.createElementNS(NS,'polygon');
     p.setAttribute('points',pg.map(([a,b])=>px(a,b).map(v=>v.toFixed(1)).join(',')).join(' ')); p.setAttribute('class','egzeig'); gZeig.appendChild(p); }); };
-  const issue=(titel,x)=>window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent('```json\n'+JSON.stringify(x)+'\n```\n')}`,'_blank','noopener');
   const SCH={nl:'tief',nmh:'mittelhoch'};
   const beschreibe=e=>{ const g=(e.groessen||[])[0];
     if(e.art==='kurve') return 'Temperaturkurve '+(e.bereiche||[]).map(q=>`${new Date(q.von+':00Z').toLocaleString('de-DE',{timeZone:'Europe/Berlin',weekday:'short',hour:'2-digit'})}–${new Date(q.bis+':00Z').toLocaleString('de-DE',{timeZone:'Europe/Berlin',weekday:'short',hour:'2-digit'})} ${q.d>0?'+':'−'}${zahl(Math.abs(q.d),1)} K`).join(', ');
@@ -1305,8 +1344,8 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     const e=tr.dataset.a!=null?aktiv[+tr.dataset.a]:vor[+tr.dataset.v];
     tr.addEventListener('mouseenter',()=>zeigeFlaeche(e.polygon?e:null)); tr.addEventListener('mouseleave',()=>zeigeFlaeche(null));
     tr.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const t=b.dataset.t;
-      if(t==='beenden') issue(`Eingriff beenden: ${e.id}`,{aktion:'beenden',id:e.id});
-      else if(t==='annehmen'||t==='verwerfen') issue(`Eingriff-Vorschlag ${t}: ${e.id} am ${e.tag}`,{aktion:t,vorschlag:e.id,tag:e.tag});
+      if(t==='beenden') inKorb({aktion:'beenden',id:e.id},`Eingriff beenden: ${e.id} (${beschreibe(e)})`);
+      else if(t==='annehmen'||t==='verwerfen') inKorb({aktion:t,vorschlag:e.id,tag:e.tag},`Vorschlag ${t}: ${beschreibe(e)} am ${e.tag}`);
       else laden(e); }); });
   // Eingriff zum Ändern in die Maske laden
   function laden(e){
@@ -1324,9 +1363,9 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     else if(e.art==='verschieben'&&mittel!=null){ const g=aktG(); regler.value=mittel+e.wert/(EG[g]?.f||1); }
     rechne(false);
     tb.querySelectorAll('tr').forEach(tr=>tr.classList.toggle('gewaehlt',tr.dataset.a!=null&&aktiv[+tr.dataset.a]===e));
-    bSend.textContent='Änderung abschicken'; note.textContent=`Du änderst Eingriff ${e.id}. „Alle Flächen löschen“ bricht ab.`;
+    bSend.textContent='Änderung übernehmen'; note.textContent=`Du änderst Eingriff ${e.id}. „Alle Flächen löschen“ bricht ab.`;
     svg.scrollIntoView({behavior:'smooth',block:'start'}); }
-  document.getElementById('egNeu').addEventListener('click',()=>{ bearbeite=null; bSend.textContent='Eingriff abschicken';
+  document.getElementById('egNeu').addEventListener('click',()=>{ bearbeite=null; bSend.textContent='Anpassung übernehmen';
     tb.querySelectorAll('tr').forEach(tr=>tr.classList.remove('gewaehlt')); });
 
   // ---- Passwortsperre: Hash aus dem GitHub-Secret, Prüfung im Browser (PBKDF2-SHA256)
