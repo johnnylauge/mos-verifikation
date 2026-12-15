@@ -241,8 +241,8 @@ function start(){
   selG.onchange=()=>{ g=selG.value; waehleTermin(); zeichne(); };
   const zr=()=>GM[g].q==='z', nT=()=>zr()?ZL().length:D.termine.length;
   selT.onchange=()=>{ if(zr()) zi=+selT.value; else ti=+selT.value; zeichne(); };
-  document.getElementById('tZur').onclick=()=>{ if(zr()){ if(zi<nT()-1) zi++; } else if(ti<nT()-1) ti++; zeichne(); };
-  document.getElementById('tVor').onclick=()=>{ if(zr()){ if(zi>0) zi--; } else if(ti>0) ti--; zeichne(); };
+  document.getElementById('tZur').onclick=()=>{ if(zr()){ if(zi<nT()-1) zi++; } else { const j=naechsterT(ti,1); if(j!=null) ti=j; } zeichne(); };
+  document.getElementById('tVor').onclick=()=>{ if(zr()){ if(zi>0) zi--; } else { const j=naechsterT(ti,-1); if(j!=null) ti=j; } zeichne(); };
   document.querySelectorAll('#segD button').forEach(b=>b.onclick=()=>{ darst=b.dataset.d; zeichne(); });
   document.querySelectorAll('#segK button').forEach(b=>b.onclick=()=>{ klimaAn=b.dataset.k==='1'; zeichne(); });
   window.neuZeichnen=zeichne;
@@ -250,7 +250,12 @@ function start(){
 }
 // Manche Größen melden die Stationen nur zu Hauptterminen (z. B. Tmax/Tmin um 06 und 18 UTC, 6-h-Niederschlag alle 6 h):
 // dann auf den nächstälteren Termin springen, an dem genug Stationen gemeldet haben
+// Höchst-/Tiefstwerte der letzten 12 h: nur die Haupttermine 06 und 18 UTC anspringen
+const HAUPT={tx12:[6,18],tn12:[6,18],tn5:[6,18]};
+function terminOk(i){ const h=HAUPT[g]; return !h||h.includes(+D.termine[i].slice(11,13)); }
+function naechsterT(i,r){ for(let j=i+r;j>=0&&j<D.termine.length;j+=r) if(terminOk(j)) return j; return null; }
 function waehleTermin(){ const m=GM[g]; if(m.q!=='a') return;
+  if(HAUPT[g]){ if(!terminOk(ti)){ const j=naechsterT(ti,1); ti=j!=null?j:(naechsterT(ti,-1)??ti); } return; }
   const voll=Math.max(...D.termine.map((_,i)=>anzahl(g,i)));
   if(anzahl(g,ti)>=0.5*voll) return;
   for(let i=ti;i<D.termine.length;i++) if(anzahl(g,i)>=0.5*voll){ ti=i; return; }
@@ -275,7 +280,8 @@ function zeichne(){
   fuelleT();
   const m=GM[g], st=STL(), w=werte(g,ti), vortag=m.q==='v', zr=m.q==='z', idx=zr?zi:ti, n_=zr?ZL().length:D.termine.length;
   selG.value=g; selT.value=idx; selT.disabled=vortag;
-  document.getElementById('tZur').disabled=vortag||idx>=n_-1; document.getElementById('tVor').disabled=vortag||idx<=0;
+  if(!zr&&!vortag) [...selT.options].forEach((o,i)=>{ o.hidden=!terminOk(i); });
+  document.getElementById('tZur').disabled=vortag||(zr?idx>=n_-1:naechsterT(ti,1)==null); document.getElementById('tVor').disabled=vortag||(zr?idx<=0:naechsterT(ti,-1)==null);
   document.querySelectorAll('#segD button').forEach(b=>b.classList.toggle('an',b.dataset.d===darst));
   document.querySelectorAll('#chBL button').forEach(b=>b.classList.toggle('an',b.dataset.k===''?vBL.size===0:vBL.has(b.dataset.k)));
   const vd=D.vortag.datum?new Date(D.vortag.datum+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'}):'–';
