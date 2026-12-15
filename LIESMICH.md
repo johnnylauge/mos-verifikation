@@ -174,3 +174,17 @@ Auf der Eingriffskarte können mehrere Flächen gezeichnet und mehrere Modelle g
 ### Wolken-Bias (Test, noch aus)
 
 Johnny (14.12., Frankfurt): unter geschlossener tiefer Wolkendecke strahlt es nachts kaum aus. `LAUGE_WOLKENBIAS=1` lernt den Bias je Modell getrennt für trübe und klare Nächte (Tage) und mischt ihn nach der vorhergesagten Bewölkung. Test 1.10.–10.12. (Stufe 1, Vorlauf 1): Tmin 1,484 → 1,496, Tmax 0,920 → 0,921, Tagesmittel 0,641 → 0,629. Tiefe Wolken gibt es rückwirkend erst seit Dezember, davor nur die Gesamtbedeckung, die fast jede Nacht „trüb“ nennt. Befund: In trüben Nächten liegt Tmin im Mittel 0,35 K zu kalt (klare Nächte −0,04 K). Neuer Test, sobald zwei bis drei Wochen tiefe Wolken vorliegen.
+
+### Läufe auf der Vorhersagekarte (15.12.)
+Das Update (00/06/12/18 UTC) schreibt `daten/lauge/aktuell/laeufe.json` (MOSMIX-Lauf, ICON-Lauf, Zeit des
+Open-Meteo-Abrufs). Stundenverlauf und 12-h-Aufteilung nehmen genau diesen MOSMIX-Lauf; die Update-Läufe in
+`daten/mosmix_aktuell/` liegen im Actions-Cache (vorher fehlten sie zwischen den Updates, dann wurde der
+L-09-Lauf vom Vortag genommen). Die Seite nennt die Läufe unter der Karte und im Mouseover.
+Die feste (verifizierte) Prognose für Tag D nutzt weiter MOSMIX_L 09 UTC von D-1, wie die MOSMIX-Verifikation.
+
+### Gipfelgruppe (15.12.)
+Johnny: auf freien Gipfeln bestimmt nachts die Luftmasse die Temperatur, Lauge kühlte dort zu stark aus
+(Nov.–10.12.: Tmin +0,5 K, Tmax +0,8 K Messung minus Lauge). 15 Gipfel-/Kammstationen (`GIPFEL` in
+lauge_mos.py, ohne Tal- und Muldenlagen) schrumpfen Bias und MSE zum Gipfelwert statt zum bundesweiten.
+Stufe-1-Test 1.10.–10.12., nur Gipfel: Tmin 1,723 -> 1,679, Tmax 1,345 -> 1,329, Tmit 1,034 -> 1,101,
+Wind 1,641 -> 1,519, Böe 2,703 -> 2,351 m/s; übrige Stationen unverändert. Abschalten: LAUGE_GIPFEL=0.

@@ -962,7 +962,7 @@ async function vorhersageStart(){
     const ticks=sk.k.map(x=>zahl(x,Number.isInteger(x)?0:1));
     document.getElementById('vhLeg').innerHTML=`<div class="bar">${sk.farben.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`+
       `<div class="ticks"><span></span>${(m.art==='temp'?ticks:ticks.slice(1)).map(t=>`<span>${t}</span>`).join('')}<span></span></div><div class="ends"><span>${m.art==='temp'?'kälter':'ab '+ticks[0]+' '+m.e}</span><span>${m.e}</span><span>${m.art==='temp'?'wärmer':'mehr'}</span></div>`;
-    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. ${s.wRein?(plus?'Lauge-MOS⁺ (mit deinen Anpassungen)':'Lauge-MOS ohne deine Anpassungen'):'Lauge-MOS'} mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}${V.update?`, mit den neuesten Modellläufen (Update ${V.update.slice(11,13)} UTC vom ${V.update.slice(8,10)}.${V.update.slice(5,7)}.)`:''}.`;
+    document.getElementById('untertitel').textContent=`${nameLang(s)}: ${m.titel}. ${s.wRein?(plus?'Lauge-MOS⁺ (mit deinen Anpassungen)':'Lauge-MOS ohne deine Anpassungen'):'Lauge-MOS'} mit ${s.vorlauf} Tag${s.vorlauf>1?'en':''} Vorlauf, Stand ${V.stand}${V.update?`, mit den neuesten Modellläufen (Update ${V.update.slice(11,13)} UTC vom ${V.update.slice(8,10)}.${V.update.slice(5,7)}.)`:''}.${laufTxt(V.laeufe)}`;
     // Tabelle
     const tab=document.getElementById('vhTab'), andere=Object.keys(s.werte).filter(k=>k!==g);
     const spalten=[['name','Station'],['bl','BL'],['hoehe','Höhe'],[g,m.kurz],...andere.map(k=>[k,G[k].kurz])];
@@ -976,8 +976,13 @@ async function vorhersageStart(){
       if(k===sk_) vhDir=-vhDir; else { vhSort=k; vhDir=(k==='name'||k==='bl')?1:-1; } zeichne();});
     tab.tBodies[0].innerHTML=sortiert.map(r=>`<tr data-i="${r.i}"><td><span class="sw" style="background:${sk.farbe(r.v)||'transparent'};border:${sk.farbe(r.v)?'0':'1px solid var(--fg2)'}"></span>${r.st[1]}</td><td>${BLK[r.st[2]]||r.st[2]}</td><td>${Math.round(r.st[5])} m</td><td><b>${zahl(r.v,d)}</b></td>${andere.map(k=>`<td>${zahl(s.werte[k][r.i],G[k].d??1)}</td>`).join('')}</tr>`).join('');
     tab.tBodies[0].querySelectorAll('tr').forEach(tr=>{ const i=+tr.dataset.i; tr.addEventListener('mousemove',e=>tip(e,i)); tr.addEventListener('mouseleave',()=>{tipEl.style.display='none'; letzt=null;}); });
-    document.getElementById('vhNote').textContent= s.art==='tag'?'Niederschlag 12 h: Lauge-MOS-Tagessumme (06–06 UTC), nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht aufgeteilt. Wahrscheinlichkeit, Böe, Wind und Sonne gelten für den ganzen Tag.':'Tiefstwert der Nacht 18–06 UTC. Niederschlag 12 h: Lauge-MOS-Tagessumme, nach dem DWD-MOSMIX-Verlauf aufgeteilt.';
+    document.getElementById('vhNote').textContent= s.art==='tag'?'Niederschlag 12 h: Lauge-MOS-Tagessumme (06–06 UTC), nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht aufgeteilt. Wahrscheinlichkeit, Böe und Wind gelten für 06–18 UTC, Sonne für den ganzen Tag.':'Tiefstwert der Nacht 18–06 UTC. Niederschlag 12 h: Lauge-MOS-Tagessumme, nach dem DWD-MOSMIX-Verlauf aufgeteilt.';
   }
+  // Welche Läufe stecken im Update (Johnny 15.12.: Lauge-MOS und MOSMIX sollen denselben Startpunkt haben)
+  function mmLauf(n){ const m=/MOSMIX_([LS])_(\d{4})(\d\d)(\d\d)(\d\d)/.exec(n||''); return m?`DWD-MOSMIX_${m[1]} ${m[5]} UTC vom ${m[4]}.${m[3]}.`:''; }
+  function laufTxt(l){ if(!l||!l.mosmix) return '';
+    const ic=l.icon?` ICON-D2/EU ${l.icon.slice(8,10)} UTC,`:'', ab=l.abruf?` ECMWF, AIFS, GFS und UKMO neueste Läufe bei Open-Meteo um ${l.abruf.slice(11,16)} UTC.`:'';
+    return ` Darin: ${mmLauf(l.mosmix)},${ic}${ab} Stundenverlauf und 12-h-Aufteilung nehmen denselben MOSMIX-Lauf.`; }
   // Stundenverlauf (DWD-MOSMIX-Kurve, an Lauge-MOS angepasst), wird beim ersten Darüberfahren geladen
   let H=null, Hladen=false, letzt=null;
   const HV={tmax:['t','Temperatur','°C','linie'],tmin:['t','Temperatur','°C','linie'],rr:['rr','Niederschlag je Stunde','mm','balken'],
@@ -1016,7 +1021,7 @@ async function vorhersageStart(){
     o+='</svg>';
     const legRR=schnee?`<div class="vkleg">${regen||misch?`<span><i style="background:${css('--s3')};height:8px"></i>Regen</span>`:''}<span><i style="background:${css('--c5')};height:8px"></i>Schnee</span>${misch?'<span>gemischt = Schneeregen</span>':''}</div>`:'';
     const leg=ym?`<div class="vkleg"><span><i style="background:${css('--d5')}"></i>${th?'Lauge-MOS stündlich':'Lauge-MOS'}</span><span><i style="border-top:1.5px dashed var(--fg2);height:0"></i>DWD-MOSMIX</span></div>`:'';
-    return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC</div>${o}${leg}${legRR}</div>`;
+    return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC${H.lauf?', '+mmLauf(H.lauf.startsWith('MOSMIX')?H.lauf:'MOSMIX_L_'+H.lauf):''}</div>${o}${leg}${legRR}</div>`;
   }
   function tip(e,i){ const s=S[si], st=ST[i]; letzt=[e,i];
     tipEl.innerHTML=`<b>${st[1]}</b><div class="r"><span>${BLK[st[2]]||st[2]}, ${Math.round(st[5])} m</span><span></span></div>`+

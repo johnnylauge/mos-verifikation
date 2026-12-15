@@ -285,6 +285,41 @@ def update_slot(jetzt=None):
     return f"{jetzt.date().isoformat()}T{h:02d}"
 
 
+LAEUFE = AKTUELL / "laeufe.json"
+
+
+def schreibe_laeufe(slot, jetzt=None):
+    """Welche Läufe im Update stecken (Johnny 15.12.: Lauge-MOS und DWD-MOSMIX auf der Karte und im
+    Stundenverlauf sollen denselben Startpunkt haben). Die Stundenkurve nimmt genau diesen MOSMIX-Lauf."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    mm = neuester_mosmix_aktuell()
+    icon = sorted((DATEN / "icon-eu").glob("ICON-EU_*.csv.gz"))
+    daten = {"slot": slot, "abruf": jetzt.strftime("%Y-%m-%dT%H:%MZ"),
+             "mosmix": mm.name[:-7] if mm else None,
+             "icon": icon[-1].name[8:18] if icon else None}
+    LAEUFE.write_text(json.dumps(daten, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{NAME}: Update {slot} mit {daten['mosmix']}, ICON {daten['icon']}, Open-Meteo-Abruf {daten['abruf']}")
+
+
+def lies_laeufe():
+    try:
+        return json.loads(LAEUFE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def mosmix_fuer_karte():
+    """MOSMIX-Lauf für Stundenverlauf und 12-h-Aufteilung: der Lauf des letzten Updates, sonst der neueste."""
+    dateien = mosmix_dateien_nach_lauf()
+    name = (lies_laeufe() or {}).get("mosmix")
+    if name:
+        for p in dateien:
+            if p.name.startswith(name + "."):
+                return p
+        print(f"{NAME}: MOSMIX-Lauf des Updates ({name}) nicht im Zwischenspeicher, nehme den neuesten")
+    return dateien[-1] if dateien else None
+
+
 def update_faellig(jetzt=None):
     marke = AKTUELL / "stand.txt"
     return not (marke.exists() and marke.read_text().strip() == update_slot(jetzt))
@@ -786,10 +821,11 @@ def lies_hinweise():
 class Gedaechtnis:
     """Exponentiell gewichtete Fehlerstatistik je Modell, Größe, Station."""
 
-    def __init__(self, n_st, lam=LAMBDA, schrumpf=SCHRUMPF):
+    def __init__(self, n_st, lam=LAMBDA, schrumpf=SCHRUMPF, gruppe=None):
         shape = (len(GROESSEN), len(EIN), n_st)
         self.W, self.S1, self.S2 = np.zeros(shape), np.zeros(shape), np.zeros(shape)
         self.lam, self.schrumpf = lam, schrumpf
+        self.gruppe = gruppe    # (N,) Gruppennummer: Schrumpfen zum Gruppenwert statt zum bundesweiten
 
     def altern(self):
         for a in (self.W, self.S1, self.S2):
@@ -813,15 +849,44 @@ class Gedaechtnis:
             mn = self.S2.sum(2) / Wn - bn ** 2
             mn_roh = self.S2.sum(2) / Wn
             k = self.schrumpf
-            bias = (self.S1 + k * bn[..., None]) / (self.W + k)
+            bz, mz, mrz = bn[..., None], mn[..., None], mn_roh[..., None]
+            if self.gruppe is not None:
+                bz, mz, mrz = (np.broadcast_to(x, self.W.shape).copy() for x in (bz, mz, mrz))
+                for gr in np.unique(self.gruppe):
+                    sel = self.gruppe == gr
+                    if gr == 0 or not sel.any():
+                        continue
+                    Wg = self.W[..., sel].sum(2)
+                    bg = self.S1[..., sel].sum(2) / Wg
+                    mrg = self.S2[..., sel].sum(2) / Wg
+                    ok = Wg > 0
+                    bz[..., sel] = np.where(ok, bg, bn)[..., None]
+                    mz[..., sel] = np.where(ok, mrg - bg ** 2, mn)[..., None]
+                    mrz[..., sel] = np.where(ok, mrg, mn_roh)[..., None]
+            bias = (self.S1 + k * bz) / (self.W + k)
             var_st = np.where(self.W > 0, self.S2 - self.S1 ** 2 / np.maximum(self.W, 1e-9), 0.0)
-            mse = (var_st + k * mn[..., None]) / (self.W + k)
-            mse_roh = (self.S2 + k * mn_roh[..., None]) / (self.W + k)
+            mse = (var_st + k * mz) / (self.W + k)
+            mse_roh = (self.S2 + k * mrz) / (self.W + k)
         # Niederschlag: keine additive Korrektur (sonst Regen aus dem Nichts), MSE roh
         i = GROESSEN.index("rr")
         bias[i] = 0.0
         mse[i] = mse_roh[i]
         return bias, np.maximum(mse, 0.05), Wn
+
+
+# Johnny (15.12.): auf freien Gipfeln und Kämmen bestimmt nachts die Luftmasse die Temperatur, das Lauge-MOS
+# ließ dort zu viel Auskühlung zu. Der Bias dieser Stationen schrumpft deshalb zum Wert der Gipfelgruppe statt
+# zum bundesweiten (dort sind die Modelle ganz anders daneben, ECMWF Tmin z. B. +1,4 K statt −0,6 K).
+# Tal- und Muldenlagen (Oberstdorf, Garmisch, Carlsfeld, Zinnwald …) gehören bewusst nicht dazu.
+GIPFEL = {"05792": "Zugspitze", "01346": "Feldberg/Schwarzwald", "01832": "Großer Arber", "00722": "Brocken",
+          "02349": "Hornisgrinde", "01358": "Fichtelberg", "05371": "Wasserkuppe", "02483": "Kahler Asten",
+          "02638": "Klippeneck", "02290": "Hohenpeißenberg", "05426": "Weinbiet", "02601": "Kleiner Feldberg/Taunus",
+          "04501": "Schmücke", "02618": "Kleiner Inselsberg", "03513": "Neuhaus am Rennweg"}
+GIPFEL_GRUPPE = os.environ.get("LAUGE_GIPFEL", "1") == "1"
+
+
+def gipfel_gruppe(ids):
+    return np.array([1 if c in GIPFEL else 0 for c in ids]) if GIPFEL_GRUPPE else None
 
 
 # Johnny (14.12., Frankfurt-Fall): unter geschlossener tiefer Wolkendecke strahlt es nachts kaum aus, Tmin bleibt höher.
@@ -1103,9 +1168,10 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         strom = lambda tag, L: None  # noqa: E731
 
     ablage = lade_ablage(ziel) if not neu_rechnen else {}
-    ged = Gedaechtnis(N)
-    ged_k = Gedaechtnis(N, LAMBDA_KURZ, SCHRUMPF_KURZ)
-    ged_trueb, ged_klar = Gedaechtnis(N), Gedaechtnis(N)   # Bias nach Bewölkung (WOLKENBIAS)
+    gr = gipfel_gruppe(ids)
+    ged = Gedaechtnis(N, gruppe=gr)
+    ged_k = Gedaechtnis(N, LAMBDA_KURZ, SCHRUMPF_KURZ, gruppe=gr)
+    ged_trueb, ged_klar = Gedaechtnis(N, gruppe=gr), Gedaechtnis(N, gruppe=gr)   # Bias nach Bewölkung (WOLKENBIAS)
     S_all = np.full((T, G, N), np.nan)
     X_all = [None] * T          # Merkmale ohne Wetterlage
     WL_all = [None] * T         # Wetterlage-Vektor des Tages (von D-2)
@@ -1706,12 +1772,12 @@ def prognose_tabelle(cdc, jetzt=None):
 def mosmix_rr_anteile(zuordnung):
     """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 12-h-Fenster
     {(mosmix_id, ende_iso): mm}, Fenster enden um 06 und 18 UTC."""
-    dateien = mosmix_dateien_nach_lauf()
-    if not dateien:
+    pfad = mosmix_fuer_karte()
+    if not pfad:
         return {}
     gesucht = set(zuordnung.values())
     out = {}
-    with gzip.open(dateien[-1], "rt", encoding="utf-8") as f:
+    with gzip.open(pfad, "rt", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter=";"):
             if r["station"] not in gesucht or not r.get("RR1c"):
                 continue
@@ -2013,12 +2079,12 @@ def prognose_stunden(stationen, schritte, zuordnung):
     Temperatur: verschoben, sodass Höchst- (06–18 UTC) und Tiefstwert (18–06 UTC) den Lauge-Werten
     entsprechen (dazwischen linear). Niederschlag je 12 h, Sonne und Wind je Tag auf die Lauge-Summen bzw.
     -Mittel skaliert, Böen so, dass das Tagesmaximum passt. Zusätzlich die unveränderte MOSMIX-Temperatur."""
-    dateien = mosmix_dateien_nach_lauf()
-    if not dateien or not schritte:
+    pfad = mosmix_fuer_karte()
+    if not pfad or not schritte:
         return {}
     gesucht = {zuordnung.get(st[0]) for st in stationen} - {None}
     roh = {}
-    with gzip.open(dateien[-1], "rt", encoding="utf-8") as f:
+    with gzip.open(pfad, "rt", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter=";"):
             if r["station"] in gesucht:
                 roh.setdefault(r["station"], {})[r["zeit"][:13]] = r
@@ -2142,4 +2208,4 @@ def prognose_stunden(stationen, schritte, zuordnung):
                 aus["th"] = th
         except Exception as e:  # noqa
             print("Lauge stündlich: aktuell.json nicht lesbar:", e)
-    return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": dateien[-1].name[9:19], **aus}
+    return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": pfad.name[:-7], **aus}

@@ -490,6 +490,7 @@ def main():
             for L in VORLAEUFE:
                 lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L, aktuell=True)
             (lauge_mos.AKTUELL / "stand.txt").write_text(slot + "\n")
+            lauge_mos.schreibe_laeufe(slot)
             # Lauge stündlich (Temperatur): 90 Tage Stundenwerte nachladen (Etappen, nicht im
             # 06-UTC-Termin, der mit dem großen täglichen Abruf zusammenfällt), dann lernen und rechnen
             try:
@@ -534,6 +535,7 @@ def main():
                                            key=lambda x: (x["tag"], x["id"]))
         marke = lauge_mos.AKTUELL / "stand.txt"
         VORHERSAGE["update"] = marke.read_text().strip() if marke.exists() else None
+        VORHERSAGE["laeufe"] = lauge_mos.lies_laeufe()
     except Exception as e:  # noqa
         import traceback
         traceback.print_exc()

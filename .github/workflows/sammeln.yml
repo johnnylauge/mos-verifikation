@@ -73,9 +73,25 @@ jobs:
           if python -c "import lauge_mos, sys; sys.exit(0 if lauge_mos.update_faellig() else 1)"; then
             echo "faellig=1" >> "$GITHUB_OUTPUT"; echo "Update fällig"
           fi
+      # Die Update-Läufe (MOSMIX_S/L) liegen nicht im Repo; ohne Zwischenspeicher nahmen Läufe zwischen den
+      # Updates für Stundenverlauf und 12-h-Aufteilung den alten L-09-Lauf vom Vortag (Johnny 15.12.)
+      - name: MOSMIX-Update-Läufe holen
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/mosmix_aktuell
+          key: mosmix-aktuell-${{ github.run_id }}
+          restore-keys: mosmix-aktuell-
       - name: Neuester MOSMIX_S-Lauf für das Update
         if: steps.update.outputs.faellig == '1'
-        run: MOS_PRODUKT=S MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX_S-Update fehlgeschlagen"
+        run: |
+          MOS_PRODUKT=S MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX_S-Update fehlgeschlagen"
+          ls -t daten/mosmix_aktuell/*.csv.gz 2>/dev/null | tail -n +5 | xargs -r rm --
+      - name: MOSMIX-Update-Läufe sichern
+        if: steps.update.outputs.faellig == '1' && hashFiles('daten/mosmix_aktuell/*.csv.gz') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: daten/mosmix_aktuell
+          key: mosmix-aktuell-${{ github.run_id }}
       - name: Strömung (Bodenwind) für das Lauge-MOS
         run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
       - name: Wolken (ECMWF, GFS, UKMO) für das Lauge-MOS
