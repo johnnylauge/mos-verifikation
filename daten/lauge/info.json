@@ -178,7 +178,9 @@
   ],
   "2026-12-16": [
    "Eingriff 2026-12-15-44: Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat.",
-   "Eingriff 2026-12-15-46: Im Vergleich zum Großteil der Modelle zu kalt, aus meiner Sicht. nach Süden und Südosten hin passt es hingegen besser."
+   "Eingriff 2026-12-15-46: Im Vergleich zum Großteil der Modelle zu kalt, aus meiner Sicht. nach Süden und Südosten hin passt es hingegen besser.",
+   "Eingriff 2026-12-16-72-1: Hochdruckeinfluss von winterlicher Inversion, daher erhöhte Neigung zu Nebel und Hochnebel und daher weniger Sonne.",
+   "Eingriff 2026-12-16-72-2: Durch Hochdruckwetter und winterlicher Inversion nicht nur erhöhte Neigung zu Nebel und Hochnebel und damit weniger Sonnenschein, sondern auch weniger Tagesgang bei der Temperatur."
   ]
  },
  "hinweis_groessen": {
@@ -188,6 +190,7 @@
    "tmit"
   ],
   "2026-12-16": [
+   "sd",
    "tmax",
    "tmin",
    "tmit"
@@ -2101,6 +2104,150 @@
     "dd": 209,
     "ff": 4.0,
     "wolken": 83.54
+   }
+  },
+  "2026-12-16-72-1|2026-12-16": {
+   "id": "2026-12-16-72-1",
+   "tag": "2026-12-16",
+   "stationen": [
+    "00073",
+    "00151",
+    "00282",
+    "00320",
+    "00983",
+    "01107",
+    "01161",
+    "01262",
+    "01279",
+    "01490",
+    "01886",
+    "02410",
+    "02575",
+    "02600",
+    "02700",
+    "02750",
+    "02773",
+    "03257",
+    "03271",
+    "03366",
+    "03484",
+    "03621",
+    "03667",
+    "03668",
+    "04094",
+    "04104",
+    "04280",
+    "04287",
+    "04559",
+    "04592",
+    "04706",
+    "04880",
+    "04911",
+    "05149",
+    "05397",
+    "05440",
+    "05705",
+    "06096",
+    "06102",
+    "06260",
+    "07075",
+    "07319",
+    "07395",
+    "13676",
+    "13932",
+    "15122"
+   ],
+   "groessen": [
+    "sd"
+   ],
+   "art": "verschieben",
+   "wert": -0.5,
+   "modell": null,
+   "modelle": [],
+   "begruendung": "Hochdruckeinfluss von winterlicher Inversion, daher erhöhte Neigung zu Nebel und Hochnebel und daher weniger Sonne.",
+   "gelernt_aus": null,
+   "wolken": {},
+   "bereiche": null,
+   "lage_strom": {
+    "dd": 190,
+    "ff": 1.6,
+    "wolken": 61.04
+   }
+  },
+  "2026-12-16-72-2|2026-12-16": {
+   "id": "2026-12-16-72-2",
+   "tag": "2026-12-16",
+   "stationen": [
+    "00073",
+    "00151",
+    "00282",
+    "00320",
+    "00983",
+    "01107",
+    "01161",
+    "01262",
+    "01279",
+    "01490",
+    "01886",
+    "02410",
+    "02575",
+    "02600",
+    "02700",
+    "02750",
+    "02773",
+    "03257",
+    "03271",
+    "03366",
+    "03484",
+    "03621",
+    "03667",
+    "03668",
+    "04094",
+    "04104",
+    "04280",
+    "04287",
+    "04559",
+    "04592",
+    "04706",
+    "04880",
+    "04911",
+    "05149",
+    "05397",
+    "05440",
+    "05705",
+    "06096",
+    "06102",
+    "06260",
+    "07075",
+    "07319",
+    "07395",
+    "13676",
+    "13932",
+    "15122"
+   ],
+   "groessen": [
+    "tmax",
+    "tmin",
+    "tmit"
+   ],
+   "art": "kurve",
+   "wert": 0.0,
+   "modell": null,
+   "modelle": [],
+   "begruendung": "Durch Hochdruckwetter und winterlicher Inversion nicht nur erhöhte Neigung zu Nebel und Hochnebel und damit weniger Sonnenschein, sondern auch weniger Tagesgang bei der Temperatur.",
+   "gelernt_aus": null,
+   "wolken": {},
+   "bereiche": [
+    {
+     "von": "2026-12-16T10",
+     "bis": "2026-12-16T17",
+     "d": -0.7
+    }
+   ],
+   "lage_strom": {
+    "dd": 190,
+    "ff": 1.6,
+    "wolken": 61.04
    }
   }
  },
