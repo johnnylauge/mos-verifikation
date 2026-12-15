@@ -885,6 +885,31 @@ GIPFEL = {"05792": "Zugspitze", "01346": "Feldberg/Schwarzwald", "01832": "Groß
 GIPFEL_GRUPPE = os.environ.get("LAUGE_GIPFEL", "1") == "1"
 
 
+# Johnny (15.12.): Tmax und Tmin auf die Fenster 06–18 UTC bzw. 18–06 UTC lernen (wie MOSMIX, Karte, Turnier),
+# statt auf die Extreme des Kalendertags. Messung aus sammle_txtn.py (tx12/tn12), wo sie fehlt, der Tageswert.
+# Stufe-1-Test 15.10.–10.12. gegen die Fenster: Tn 1,396 -> 1,122 K (Bias +0,89 -> +0,11), Tx 0,918 -> 0,898 K.
+FENSTER = os.environ.get("LAUGE_FENSTER", "1") == "1"
+
+
+def fenster_beob(beob):
+    """Kopie der Messungen, in der tmax/tmin durch tx12/tn12 ersetzt sind (falls vorhanden)."""
+    if not FENSTER:
+        return beob
+    aus = {}
+    for c, tage in beob.items():
+        neu = {}
+        for t, w in tage.items():
+            if "tx12" in w or "tn12" in w:
+                w = dict(w)
+                if w.get("tx12") is not None:
+                    w["tmax"] = w["tx12"]
+                if w.get("tn12") is not None:
+                    w["tmin"] = w["tn12"]
+            neu[t] = w
+        aus[c] = neu
+    return aus
+
+
 def gipfel_gruppe(ids):
     return np.array([1 if c in GIPFEL else 0 for c in ids]) if GIPFEL_GRUPPE else None
 

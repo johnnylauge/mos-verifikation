@@ -488,8 +488,9 @@ def main():
             sammle_ist.aktualisiere(sorted(zuordnung))
         except Exception as e:  # noqa
             print("Ausgangslage nicht verfügbar:", e)
+        beob_l = lauge_mos.fenster_beob(beob)   # Tmax/Tmin im Fenster 06–18 / 18–06 UTC (Johnny 15.12.)
         for L in VORLAEUFE:
-            lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L)
+            lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob_l, zuordnung, cdc, vorlauf=L)
             # Lauge-MOS = reines MOS (ohne Johnnys Hinweise und Eingriffe), Lauge-MOS⁺ = mit ihnen.
             # Wo nichts eingegriffen wurde, sind beide gleich; so zeigt der Modellvergleich direkt den Effekt.
             rein, plus = {}, False
@@ -505,10 +506,10 @@ def main():
                     paare(mname(LAUGE_PLUS, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
             print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare{', mit Lauge-MOS⁺' if plus else ''}")
             if L == 1:
-                lauge_info = lauge_bilanz(ablage, beob)
+                lauge_info = lauge_bilanz(ablage, beob_l)
         if update:
             for L in VORLAEUFE:
-                lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L, aktuell=True)
+                lauge_mos.erzeuge(sys.modules[__name__], beob_l, zuordnung, cdc, vorlauf=L, aktuell=True)
             (lauge_mos.AKTUELL / "stand.txt").write_text(slot + "\n")
             lauge_mos.schreibe_laeufe(slot)
             # Lauge stündlich (Temperatur): 90 Tage Stundenwerte nachladen (Etappen, nicht im
