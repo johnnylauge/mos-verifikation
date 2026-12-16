@@ -38,7 +38,8 @@ LAUF_STUNDEN = set(os.environ.get("MOS_LAUF_STUNDEN", "09" if PRODUKT == "L" els
                                   ",".join(f"{h:02d}" for h in range(24))).split(","))
 
 # Nur diese Elemente werden gespeichert (alle weiteren MOSMIX-Größen verworfen)
-ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1", "N", "Neff", "Nl", "Nm", "Nh"]   # Bedeckungsgrad (%) gesamt, effektiv, tief, mittel, hoch
+ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1", "N", "Neff", "Nl", "Nm", "Nh",   # Bedeckungsgrad (%) gesamt, effektiv, tief, mittel, hoch
+            "VV", "wwM"]   # Sichtweite (m) und Nebelwahrscheinlichkeit (%), Johnny 15.12.: Nebel von Hochnebel unterscheiden
 
 # Vorhersagezeitraum, der gespeichert wird (Stunden nach Laufbeginn)
 MAX_STUNDEN = 96  # bis 06 UTC am vierten Tag (Lauge-MOS bis 72 h)
