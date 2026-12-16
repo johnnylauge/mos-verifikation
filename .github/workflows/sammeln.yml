@@ -29,7 +29,7 @@ concurrency:
 jobs:
   sammeln:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     outputs:
       seite: ${{ steps.hochladen.outcome }}
     steps:
@@ -48,10 +48,16 @@ jobs:
           pip -q install numpy eccodes scikit-learn
           python sammle_icon.py
       - name: ECMWF, AIFS, GFS, UKMO (Open-Meteo)
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 20
+        continue-on-error: true
         run: python sammle_openmeteo.py || echo "Open-Meteo fehlgeschlagen"
         env:
           BACKFILL_TAGE: ${{ inputs.backfill_tage || '0' }}
       - name: Großwetterlage (Hintergrund für die Tagesanalyse)
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 8
+        continue-on-error: true
         run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
       - name: Beobachtung-Zwischenspeicher holen
         uses: actions/cache/restore@v4
@@ -93,14 +99,29 @@ jobs:
           path: daten/mosmix_aktuell
           key: mosmix-aktuell-${{ github.run_id }}
       - name: Strömung (Bodenwind) für das Lauge-MOS
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 8
+        continue-on-error: true
         run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
       - name: Wolken (ECMWF, GFS, UKMO) für das Lauge-MOS
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 10
+        continue-on-error: true
         run: python sammle_wolken.py || echo "Wolken fehlgeschlagen"
       - name: DWD-Wettertexte (synoptische Übersicht, Vorhersage Deutschland)
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 5
+        continue-on-error: true
         run: python sammle_texte.py || echo "DWD-Texte fehlgeschlagen"
       - name: AROME (Vorlauf 1) über Open-Meteo
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 10
+        continue-on-error: true
         run: python sammle_arome.py || echo "AROME fehlgeschlagen"
       - name: ALADIN (CHMI, Vorlauf 1) über Open-Meteo
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 10
+        continue-on-error: true
         run: python sammle_aladin.py || echo "ALADIN fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen
         uses: actions/cache/restore@v4

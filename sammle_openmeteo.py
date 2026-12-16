@@ -87,7 +87,7 @@ def hole_json(url, versuche=4):
     for i in range(versuche):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "mos-verifikation/1.0"})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 return json.loads(r.read())
         except Exception as e:  # noqa
             code = getattr(e, "code", None)
