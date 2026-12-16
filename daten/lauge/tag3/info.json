@@ -1,42 +1,5 @@
 {
- "wetterlage_genutzt": {
-  "tmax": {
-   "tage": 13,
-   "mae_mit": 1.075,
-   "mae_ohne": 0.999,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 13,
-   "mae_mit": 1.499,
-   "mae_ohne": 1.568,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 13,
-   "mae_mit": 0.933,
-   "mae_ohne": 0.861,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 13,
-   "mae_mit": 2.323,
-   "mae_ohne": 2.268,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 13,
-   "mae_mit": 0.967,
-   "mae_ohne": 1.006,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 12,
-   "mae_mit": 0.716,
-   "mae_ohne": 0.694,
-   "genutzt": false
-  }
- },
+ "wetterlage_genutzt": {},
  "stand": "2026-12-18",
  "gewichte": {
   "tmax": {
@@ -140,44 +103,7 @@
    "tmit"
   ]
  },
- "stroemung_genutzt": {
-  "tmax": {
-   "tage": 13,
-   "mae_wind": 0.952,
-   "mae_ohne": 0.999,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 13,
-   "mae_wind": 1.364,
-   "mae_ohne": 1.568,
-   "genutzt": true
-  },
-  "tmit": {
-   "tage": 13,
-   "mae_wind": 0.805,
-   "mae_ohne": 0.861,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 13,
-   "mae_wind": 2.286,
-   "mae_ohne": 2.268,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 13,
-   "mae_wind": 0.925,
-   "mae_ohne": 1.006,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 12,
-   "mae_wind": 0.697,
-   "mae_ohne": 0.694,
-   "genutzt": false
-  }
- },
+ "stroemung_genutzt": {},
  "stroemung_check": {
   "tmax": {
    "sw_w_kalt": {
@@ -766,44 +692,7 @@
   }
  },
  "vorschlaege": {},
- "ist_genutzt": {
-  "tmax": {
-   "tage": 11,
-   "mae_ist": 0.909,
-   "mae_ohne": 0.981,
-   "genutzt": true
-  },
-  "tmin": {
-   "tage": 11,
-   "mae_ist": 1.361,
-   "mae_ohne": 1.556,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 11,
-   "mae_ist": 0.724,
-   "mae_ohne": 0.833,
-   "genutzt": true
-  },
-  "fx": {
-   "tage": 11,
-   "mae_ist": 2.122,
-   "mae_ohne": 2.12,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 11,
-   "mae_ist": 0.834,
-   "mae_ohne": 0.934,
-   "genutzt": true
-  },
-  "sd": {
-   "tage": 10,
-   "mae_ist": 0.608,
-   "mae_ohne": 0.611,
-   "genutzt": false
-  }
- },
+ "ist_genutzt": {},
  "stroemung_check_region": {
   "tmax": {
    "sw_w_kalt": {

@@ -172,7 +172,13 @@
    "15813"
   ],
   "urteil": "offen",
-  "lage": {}
+  "lage": {
+   "t850": 5.6,
+   "klar_nacht_anteil": 0.0,
+   "hochnebel_anteil": 0.67,
+   "inversion_06": -2.1,
+   "jc": "AW"
+  }
  },
  {
   "id": "2026-12-15-44",
@@ -522,7 +528,13 @@
    "19856"
   ],
   "urteil": "offen",
-  "lage": {}
+  "lage": {
+   "t850": 5.6,
+   "klar_nacht_anteil": 0.0,
+   "hochnebel_anteil": 0.67,
+   "inversion_06": -2.1,
+   "jc": "AW"
+  }
  },
  {
   "id": "2026-12-15-46",
@@ -933,7 +945,13 @@
    "19172"
   ],
   "urteil": "offen",
-  "lage": {}
+  "lage": {
+   "t850": 5.6,
+   "klar_nacht_anteil": 0.0,
+   "hochnebel_anteil": 0.67,
+   "inversion_06": -2.1,
+   "jc": "AW"
+  }
  },
  {
   "id": "2026-12-15-44",
