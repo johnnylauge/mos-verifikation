@@ -6,6 +6,9 @@ Verwendet wird jeweils der Wert, der 24 h ("previous_day1"), 48 h und 72 h vor d
 Gültigkeitszeitpunkt vorhergesagt wurde (Vorlauf 1, 2, 3 Tage). Open-Meteo archiviert diese Werte,
 deshalb kann auch rückwirkend geladen werden (BACKFILL_TAGE).
 
+Seit 18.12.2026 (Johnny, Kontingent) kommen Vorlauf 1–3 aus dem eigenen festen Eingang des Lauge-MOS
+(daten/lauge/eingang, siehe aus_eingang); die Previous Runs füllen nur noch Lücken und das Nachladen.
+
 Gespeichert werden Tageswerte je Station in daten/openmeteo/<modell>/<JJJJ-MM>.csv.gz
 mit denselben Zeitfenstern wie bei MOSMIX:
   tmax 06–18 UTC, tmin 18–06 UTC, tmit 01–24 UTC, rr 00–00 UTC (bis 20.12.2026 06–06 UTC),
@@ -87,7 +90,10 @@ def reserve_updates():
     # Updates ohne Open-Meteo-Abruf (lauge_mos.OM_AUSLASSEN, Standard 00 und 12 UTC) brauchen keinen Platz
     aus = os.environ.get("LAUGE_OM_AUSLASSEN", "00,12").split(",")
     rest = sum(1 for s, slot in ((8, "06"), (12, "12"), (18, "18")) if s > h and slot not in aus)
-    return rest * 1100 + (0 if normal_heute_geladen() else 3200)
+    # Der normale Abruf nimmt seit 18.12. den eigenen Eingang; Previous Runs nur für Lücken. Bis 21.12.
+    # fehlen dem Eingang noch die Stundenwerte, bis dahin volle Reserve.
+    normal = 3200 if datetime.now(timezone.utc).date() < EINGANG_VOLL else 600
+    return rest * 1100 + (0 if normal_heute_geladen() else normal)
 BLOCK = int(os.environ.get("OM_BLOCK", "25"))  # Stationen pro Anfrage
 
 
@@ -229,13 +235,13 @@ RUECKWAERTS_TAGE = 90     # so weit reichen die Previous Runs zurück
 ETAPPE = 26               # Tage je Nachlade-Etappe für Vorlauf 2/3 (~4200 Einheiten, Limit 5000/h, 10000/Tag)
 
 
-def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
+def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute, zweck=None):
     """Tageswerte aller Modelle für die Tage erster..letzter_tag; {vorlauf: {modell: {(sid, datum): werte}}}."""
     neu = {L: {m: {} for m in MODELLE} for L in vorlaeufe}
     hourly = ",".join(f"{x}_previous_day{L}" for L in vorlaeufe for x in VARS)
     n_vars = len(VARS) * len(MODELLE) * len(vorlaeufe)
     tage = (letzter_tag - erster).days + 3
-    zweck = "Previous Runs" if vorlaeufe == [1, 2, 3] else "Nachladen Vorlauf 2/3"
+    zweck = zweck or ("Previous Runs" if vorlaeufe == [1, 2, 3] else "Nachladen Vorlauf 2/3")
     if not buche(einheiten(len(ids), n_vars, tage), zweck, 0 if zweck == "Previous Runs" else reserve_updates()):
         raise RuntimeError("Kontingent")
     # echte Extreme in einer eigenen, kleinen Anfrage nur für die Modelle, die sie liefern
@@ -293,6 +299,77 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
     return neu
 
 
+# ---------------------------------------------------------------- eigener fester Eingang statt Previous Runs
+# Johnny 17.12.: Die Previous Runs kosten ~3.000 Einheiten am Tag, obwohl das Lauge-MOS dieselben Läufe
+# schon einmal selbst abruft (daten/lauge/eingang/<Abruftag>.csv.gz, 00-UTC-Läufe, abgerufen ab 08 UTC,
+# Tageswerte für Abruftag+1 bis +3, dazu stunden_<Abruftag>.json.gz). Ab 18.12. werden diese Abrufe als
+# Vorlauf 1–3 übernommen (Vorlauf = Tag − Abruftag, wie das Lauge-MOS sie live nutzt). Previous Runs
+# nur noch für Tage/Vorläufe, deren Abruf fehlt oder unvollständig ist.
+EINGANG = BASIS / "daten" / "lauge" / "eingang"
+EINGANG_AB = date(2026, 12, 18)      # früheste Gültigkeitstag aus dem eigenen Eingang
+EINGANG_VOLL = date(2026, 12, 21)    # ab da sind alle Vorläufe 1–3 samt Stundenwerten im Eingang
+EINGANG_ANTEIL = 0.9                 # so viele Stationen müssen alle vier Modelle haben
+
+
+def aus_eingang(ids, erster, letzter_tag, vorlaeufe=(1, 2, 3)):
+    """Tageswerte und Stundentemperaturen aus dem eigenen festen Eingang.
+    Rückgabe (neu {L: {modell: {(sid, datum): werte}}}, fehlend {L: [Tage]}); füllt STUNDEN."""
+    namen = {n: k for k, n in MODELLE.items()}
+    neu = {L: {m: {} for m in MODELLE} for L in vorlaeufe}
+    fehlend = {}
+    ids = set(ids)
+    cache = {}
+    d = erster
+    while d <= letzter_tag:
+        for L in vorlaeufe:
+            abruf = d - timedelta(days=L)
+            if d < EINGANG_AB:
+                fehlend.setdefault(L, []).append(d)
+                continue
+            if abruf not in cache:
+                cache[abruf] = _lies_eingang(abruf)
+            zeilen, stunden = cache[abruf]
+            ds = d.isoformat()
+            werte = {}
+            for (sid, datum, name), w in zeilen.items():
+                if datum == ds and sid in ids and name in namen:
+                    werte[(sid, namen[name])] = w
+            voll = {sid for sid in ids if all((sid, m) in werte for m in MODELLE)}
+            st = stunden.get(ds, {})
+            if len(voll) < EINGANG_ANTEIL * len(ids) or len([s for s in voll if s in st]) < EINGANG_ANTEIL * len(ids):
+                fehlend.setdefault(L, []).append(d)
+                continue
+            for (sid, m), w in werte.items():
+                neu[L][m][(sid, ds)] = w
+            for sid, ms in st.items():
+                if sid not in ids:
+                    continue
+                for name, reihe in ms.items():
+                    for hh, w in enumerate(reihe):
+                        if w is not None:
+                            (STUNDEN.setdefault(L, {}).setdefault(ds, {}).setdefault(sid, {})
+                             .setdefault(hh, {})[name]) = w
+        d += timedelta(days=1)
+    return neu, fehlend
+
+
+def _lies_eingang(abruf):
+    """({(sid, datum, modell): werte}, {datum: {sid: {modell: [24]}}}) eines Abruftags, leer wenn er fehlt."""
+    zeilen, stunden = {}, {}
+    pfad = EINGANG / f"{abruf.isoformat()}.csv.gz"
+    if pfad.exists():
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                w = {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")}
+                if w:
+                    zeilen[(r["station"], r["datum"], r["modell"])] = w
+    pfad = EINGANG / f"stunden_{abruf.isoformat()}.json.gz"
+    if pfad.exists():
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            stunden = json.load(f)
+    return zeilen, stunden
+
+
 STUNDEN = {}   # Stundentemperaturen für Lauge stündlich, {L: {datum: {sid: {stunde: {modell: wert}}}}}
 
 
@@ -329,10 +406,25 @@ def main():
     letzter_tag = heute - timedelta(days=1)  # letzter vollständiger Tag
     if normal:
         print(f"{len(ids)} Stationen, Tage {erster} bis {letzter_tag}, Vorlauf 1–3 Tage, Modelle {', '.join(MODELLE.values())}")
-        try:
-            sichern(lade(cdc, ids, erster, letzter_tag, [1, 2, 3], heute))
-        except RuntimeError:
-            return 0
+        neu, fehlend = aus_eingang(ids, erster, letzter_tag)
+        n = sum(len(w) for ms in neu.values() for w in ms.values())
+        print(f"Aus eigenem Eingang (daten/lauge/eingang): {n} Station-Tage"
+              + (", Previous Runs für " + ", ".join(f"Vorlauf {L}: {min(t)}–{max(t)}" for L, t in sorted(fehlend.items()))
+                 if fehlend else ", keine Previous Runs nötig"))
+        if fehlend:
+            von = min(min(t) for t in fehlend.values())
+            bis = max(max(t) for t in fehlend.values())
+            try:
+                pr = lade(cdc, ids, von, bis, sorted(fehlend), heute, zweck="Previous Runs")
+            except RuntimeError:
+                sichern(neu)          # eigener Eingang schon sichern, Lücken im nächsten Lauf
+                return 0
+            # nur die fehlenden Tage übernehmen, die Stundenwerte sammelt lade() selbst
+            for L, ms in pr.items():
+                tage = {t.isoformat() for t in fehlend[L]}
+                for m, werte in ms.items():
+                    neu[L][m].update({k: w for k, w in werte.items() if k[1] in tage})
+        sichern(neu)
         ZIEL.mkdir(parents=True, exist_ok=True)
         stand.write_text(heute.isoformat())
 
