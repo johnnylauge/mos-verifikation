@@ -39,7 +39,7 @@ SCHRITTE = {
     "T_2M": range(19, 43),      # Stundenwerte 01–24 UTC (Tagesmittel)
     "TMAX_2M": range(25, 37),   # Stundenmaxima 06–18 UTC
     "TMIN_2M": range(13, 25),   # Stundenminima 18–06 UTC
-    "TOT_PREC": [24, 48],       # Summe seit Laufbeginn -> Differenz 06–06 UTC
+    "TOT_PREC": [18, 24, 42, 48],  # Summe seit Laufbeginn -> Differenz 00–00 UTC (bis 20.12.2026: 06–06)
     "VMAX_10M": range(19, 43),  # Stundenböen 01–24 UTC
     # Bedeckungsgrad gesamt, tief, mittel, hoch (%), dreistündlich: Nacht 21–06, Tag 09–18 UTC
     "CLCT": [15, 18, 21, 24, 27, 30, 33, 36],

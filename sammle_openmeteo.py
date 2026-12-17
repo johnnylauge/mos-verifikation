@@ -8,7 +8,7 @@ deshalb kann auch rückwirkend geladen werden (BACKFILL_TAGE).
 
 Gespeichert werden Tageswerte je Station in daten/openmeteo/<modell>/<JJJJ-MM>.csv.gz
 mit denselben Zeitfenstern wie bei MOSMIX:
-  tmax 06–18 UTC, tmin 18–06 UTC, tmit 01–24 UTC, rr 06–06 UTC,
+  tmax 06–18 UTC, tmin 18–06 UTC, tmit 01–24 UTC, rr 00–00 UTC (bis 20.12.2026 06–06 UTC),
   fx/ff 01–24 UTC, sd 01–24 UTC.
 Temperatur: Open-Meteo rechnet auf die übergebene Stationshöhe um.
 
@@ -123,7 +123,7 @@ def tageswerte(zeiten, reihen, tag):
     s = serie("temperature_2m", 1, 24)
     if s:
         erg["tmit"] = sum(s) / len(s)
-    s = serie("precipitation", 7, 30)
+    s = serie("precipitation", *v.rr_stunden(tag))
     if s:
         erg["rr"] = sum(s)
     s = serie("wind_gusts_10m", 1, 24)
@@ -236,7 +236,7 @@ def main():
     heute = datetime.now(timezone.utc).date()
     stand = ZIEL / "stand.txt"
     if datetime.now(timezone.utc).hour < 8 and not BACKFILL:
-        print("Vor 08 UTC: Niederschlag 06–06 UTC des Vortags noch nicht vollständig, später.")
+        print("Vor 08 UTC: Niederschlag des Vortags noch nicht vollständig, später.")
         return 0
     marke = ziel(2) / "rueckwaerts.txt"       # früheste Tag mit Vorlauf 2/3
     marke_tag = ziel(2) / "rueckwaerts_stand.txt"  # an welchem Tag zuletzt nachgeholt
