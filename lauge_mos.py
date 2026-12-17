@@ -325,12 +325,28 @@ def update_faellig(jetzt=None):
     return not (marke.exists() and marke.read_text().strip() == update_slot(jetzt))
 
 
+# Updates ohne eigenen Open-Meteo-Abruf (nur DWD: MOSMIX_S, Messungen); leer = alle Updates holen
+OM_AUSLASSEN = [x for x in os.environ.get("LAUGE_OM_AUSLASSEN", "00,12").split(",") if x]
+
+
 def hole_update(cdc, ids, jetzt=None):
     """Neueste Open-Meteo-Läufe für das Update holen (daten/lauge/aktuell/eingang/<Termin>.csv.gz)."""
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     slot = update_slot(jetzt)
     pfad = AKTUELL / "eingang" / f"{slot}.csv.gz"
+    if not pfad.exists() and slot[-2:] in OM_AUSLASSEN:
+        # Johnny 17.12. (Kontingent): 00- und 12-UTC-Update ohne neuen Open-Meteo-Abruf, die Globalmodelle
+        # bleiben auf dem Stand des vorigen Updates (Datei aus dem Actions-Cache, unter dem neuen Termin)
+        alt = [p for p in sorted((AKTUELL / "eingang").glob("20*.csv.gz"))
+               if jetzt - datetime.strptime(p.name[:13], "%Y-%m-%dT%H").replace(tzinfo=timezone.utc) <= timedelta(hours=13)]
+        if alt:
+            import shutil
+            shutil.copyfile(alt[-1], pfad)
+            st = AKTUELL / "eingang" / f"stunden_{alt[-1].name[:13]}.json.gz"
+            if st.exists():
+                shutil.copyfile(st, AKTUELL / "eingang" / f"stunden_{slot}.json.gz")
+            print(f"{NAME}: Update {slot} UTC ohne Open-Meteo-Abruf, Globalmodelle vom Update {alt[-1].name[:13]}")
     if not pfad.exists():
         zeilen = om_abruf(cdc, ids, heute)
         schreibe_eingang(pfad, zeilen)

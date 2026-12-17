@@ -84,7 +84,9 @@ def normal_heute_geladen():
 def reserve_updates():
     """Platz für die restlichen Lauge-Updates des Tages (je ~1050 Einheiten) und den normalen Abruf."""
     h = datetime.now(timezone.utc).hour
-    rest = sum(1 for s in (8, 12, 18) if s > h)
+    # Updates ohne Open-Meteo-Abruf (lauge_mos.OM_AUSLASSEN, Standard 00 und 12 UTC) brauchen keinen Platz
+    aus = os.environ.get("LAUGE_OM_AUSLASSEN", "00,12").split(",")
+    rest = sum(1 for s, slot in ((8, "06"), (12, "12"), (18, "18")) if s > h and slot not in aus)
     return rest * 1100 + (0 if normal_heute_geladen() else 3200)
 BLOCK = int(os.environ.get("OM_BLOCK", "25"))  # Stationen pro Anfrage
 

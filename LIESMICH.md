@@ -225,3 +225,11 @@ Felder in einer eigenen kleinen Anfrage (bei einem Modell ~530 Einheiten am Tag)
 `tageswerte` bildet daraus `tx_x` (Termine 09/12/15/18 UTC, mit den Stundenwerten) und `tn_x` (21/00/03/06 UTC).
 Die Verifikation der Rohmodelle nimmt sie statt tmax/tmin; das Lauge-MOS rechnet weiter mit tmax/tmin aus Stundenwerten,
 weil auch seine aktuellen Eingänge so gebildet sind. Gilt nur für neu geladene Tage.
+
+## AROME und ALADIN gemeinsam (17.12., Kontingent)
+
+`sammle_arome.py` holt beide Modelle in einer Anfrage (2 Modelle × 5 Größen = 10 = eine Einheit je Station), für gestern und für morgen; spart ~1050 Einheiten am Tag. `sammle_aladin.py` tut nichts mehr. Nur das Nachladen alter Tage (Etappen) läuft je Modell, höchstens eine Etappe je Lauf, bis beide 90 Tage haben. Echte Tx/Tn nehmen die beiden nur mit, wenn das ohne Mehrkosten geht (≤ 10 Größen × Modelle).
+
+## Updates 00 und 12 UTC ohne Open-Meteo (17.12., Kontingent)
+
+`lauge_mos.OM_AUSLASSEN` (Umgebung `LAUGE_OM_AUSLASSEN`, Standard `00,12`): Diese Updates holen keine neuen Open-Meteo-Läufe, sondern übernehmen die Datei des vorigen Updates (höchstens 13 h alt) unter dem neuen Termin. MOSMIX_S und Messungen sind trotzdem frisch. Der Eingang `daten/lauge/aktuell/eingang` liegt dafür im Actions-Cache (`lauge-eingang-*`), was auch den Läufen zwischen den Updates zugutekommt. Gibt es keine passende Datei, wird wie bisher abgerufen. Spart ~2100 Einheiten am Tag.
