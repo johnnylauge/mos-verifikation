@@ -72,6 +72,41 @@ def wert(koeff, tag):
     return float(basis([tag.timetuple().tm_yday])[0] @ np.asarray(koeff))
 
 
+# Johnnys eigene Tagesmittel 1991–2020 (je Kalendertag, ungeglättet; von seinem PC, 326 Stationen).
+# Wo es sie gibt, gelten sie statt der Ausgleichskurve, damit die Seite mit seinen Daten übereinstimmt.
+JOHNNY = BASIS / "daten" / "klima" / "klimamittel_tag_1991-2020.csv.gz"
+_SPALTE = {"tm": "TMK", "tx": "TXK", "tn": "TNK", "rr": "RSK", "sd": "SDK", "sh": "SHK"}
+
+
+def lade():
+    """Normale wie in ZIEL, dazu je Station "tag": {größe: {"MM-TT": wert}} aus Johnnys Datei."""
+    import csv
+    import gzip
+    normale = json.loads(ZIEL.read_text(encoding="utf-8"))
+    normale = normale.get("stationen", normale)
+    try:
+        with gzip.open(JOHNNY, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                n = normale.get(r["station_id"])
+                if n is None:
+                    continue
+                schluessel = f"{int(r['monat']):02d}-{int(r['tag']):02d}"
+                for g, sp in _SPALTE.items():
+                    if r[sp] not in ("", "-999"):
+                        n.setdefault("tag", {}).setdefault(g, {})[schluessel] = float(r[sp])
+    except OSError:
+        pass
+    return normale
+
+
+def wert_n(n, g, tag):
+    """Klimamittel der Größe g für ein Datum: Johnnys Tageswert, sonst die Ausgleichskurve, sonst None."""
+    v = n.get("tag", {}).get(g, {}).get(tag.strftime("%m-%d"))
+    if v is not None:
+        return v
+    return wert(n[g], tag) if g in n else None
+
+
 def reihe(name):
     """{größe: float32-Reihe 1991–2025 (NaN = fehlt)} aus einer historischen KL-Datei."""
     roh = hole(KL + name)
