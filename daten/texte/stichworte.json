@@ -171,6 +171,25 @@
 "warmfront": 2,
 "warmluft": 1,
 "west": 1
+},
+"1800_SXDL31_DWAV": {
+"frost": 3,
+"glätte": 4,
+"hoch": 1,
+"kaltfront": 2,
+"kaltluft": 1,
+"kaltlufttropfen": 2,
+"nebel": 3,
+"nordwest": 1,
+"ost": 2,
+"regen": 4,
+"rücken": 2,
+"sturm": 9,
+"südwest": 4,
+"tief": 2,
+"trog": 9,
+"warmluft": 1,
+"west": 1
 }
 }
 }
