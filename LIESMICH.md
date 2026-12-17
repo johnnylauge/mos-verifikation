@@ -233,3 +233,8 @@ weil auch seine aktuellen Eingänge so gebildet sind. Gilt nur für neu geladene
 ## Updates 00 und 12 UTC ohne Open-Meteo (17.12., Kontingent)
 
 `lauge_mos.OM_AUSLASSEN` (Umgebung `LAUGE_OM_AUSLASSEN`, Standard `00,12`): Diese Updates holen keine neuen Open-Meteo-Läufe, sondern übernehmen die Datei des vorigen Updates (höchstens 13 h alt) unter dem neuen Termin. MOSMIX_S und Messungen sind trotzdem frisch. Der Eingang `daten/lauge/aktuell/eingang` liegt dafür im Actions-Cache (`lauge-eingang-*`), was auch den Läufen zwischen den Updates zugutekommt. Gibt es keine passende Datei, wird wie bisher abgerufen. Spart ~2100 Einheiten am Tag.
+
+## Profile der freien Atmosphäre für die Gipfel (17.12., „Soundings“)
+
+`sammle_profil.py` holt für die 15 Gipfelstationen (`lauge_mos.GIPFEL`) Temperatur und geopotentielle Höhe auf Druckflächen (ECMWF-IFS: 1000/925/850/700/600 hPa, ICON-EU: 1000/975/950/925/900/850/800/700/600 hPa) und interpoliert die Temperatur linear in der Höhe genau auf die Stationshöhe. Daraus entstehen zwei Pseudo-Modelle „ECMWF-Profil“ und „ICON-Profil“ mit Tmax/Tmin/Tagesmittel (Vorlauf 1–3 aus den Previous Runs, einmalig 90 Tage zurück; morgen bis +3 Tage als Eingang `daten/lauge/eingang/*_profil.csv.gz`). Kosten ~180 Einheiten am Tag, einmalig ~950.
+Die Verifikation zeigt sie als eigene Modelle (nur Gipfel), die Tagesanalyse bekommt sie nicht. Ins Lauge-MOS kommen sie erst mit `LAUGE_PROFIL=1`, wenn der Rücktest an den Gipfeln einen Gewinn zeigt.
