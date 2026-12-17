@@ -209,3 +209,9 @@ Johnny (17.12.): Tagesmittel, Niederschlagssumme, Sonnenstunden und Spitzenböe 
 - `sammle_rr24.py` bildet die Messung aus CDC `hourly/precipitation/recent` (R1, Stunde endet zum Zeitstempel), 24 von 24 Stunden nötig, Ablage `daten/rr24/JJJJ-MM.csv.gz` (rr24 und zur Kontrolle rr06). Läuft aus `verifiziere.py` einmal am Tag ab 09 UTC; das Log zeigt die Abweichung der Stundensumme 06–06 gegen RSK.
 - Ab dem Stichtag ersetzt rr24 die RSK in den Messungen; Stationen ohne Stundenwerte fallen beim Niederschlag heraus. Das Lauge-MOS lernt damit ab dem Stichtag auch auf 00–00 UTC.
 - `turnier.py` bleibt bei seiner eigenen Logik.
+
+## Frühe Verifikation nach 06 und 18 UTC (Johnny, 17.12.)
+
+- Der Wecker startet zusätzlich um 06:45 UTC, der Abendtermin liegt jetzt bei 18:45 UTC.
+- `vorlaeufig.py` bildet aus den Zwischenspeichern des Registers Beobachtung (10-min-Werte `now` und Stundenmeldungen) für abgeschlossene Fenster: nach 06 UTC Tn 18–06 (tn12), Niederschlag 00–00 UTC des Vortags (ab dem Stichtag) und Spitzenböe des Vortags, nach 18 UTC Tx 06–18 (tx12). Die Werte füllen nur Lücken; die endgültigen Quellen (KL, 10-min `recent`, Stundenwerte `recent`) ersetzen sie beim nächsten Lauf. Sonne bleibt bei DUETT, Tagesmittel bei KL.
+- Die Seite springt auf den jüngsten Tag mit Werten, wenn der neueste Tag die gewählte Größe noch nicht hat.

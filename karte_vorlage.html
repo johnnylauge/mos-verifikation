@@ -460,6 +460,10 @@ function datensatz(){
 function farbe(r,a,s){ return a==='mae'? css(SEQ[klasseSeq(r.mae,s)]) : css(DIV[klasseDiv(r.d,s)]); }
 
 function zeichne(){
+  // Frühe Verifikation: der neueste Tag hat morgens erst Tn 18–06 (abends auch Tx 06–18). Fehlt die gewählte
+  // Größe dort noch, den jüngsten Tag mit Werten zeigen.
+  if(selT.selectedIndex===0&&!((W()[selG.value]||{})[selT.value]||[]).length){
+    const t=[...D.tage].reverse().find(t=>((W()[selG.value]||{})[t]||[]).length); if(t) selT.value=t; }
   const {g,a,m,rows}=datensatz(); const s=m.klasse, u=m.einheit;
   document.getElementById('lblT').style.display=a==='tag'?'':'none';
   document.getElementById('vor').style.display=document.getElementById('nach').style.display=a==='tag'?'':'none';

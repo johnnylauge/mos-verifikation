@@ -456,6 +456,14 @@ def main():
     except Exception as e:  # noqa
         print("Niederschlag 00–00 UTC nicht verfügbar:", e)
 
+    # Frühe Verifikation (Johnny 17.12.): nach 06 UTC Tn 18–06 und der Vortag 00–00 UTC, nach 18 UTC Tx 06–18,
+    # vorläufig aus den 10-min- und Stundenwerten des Registers Beobachtung; endgültige Werte haben Vorrang
+    try:
+        import vorlaeufig
+        print(f"Vorläufige Messwerte (10-min/Stundenmeldung): {vorlaeufig.ergaenze(beob, rr_ab=RR_STICHTAG)} ergänzt")
+    except Exception as e:  # noqa
+        print("Vorläufige Messwerte nicht verfügbar:", e)
+
     zeilen = []
     FENSTER = {"tx12": "tmax", "tn12": "tmin"}  # Fenstergröße -> Vorhersagegröße
 
