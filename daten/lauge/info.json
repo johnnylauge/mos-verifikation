@@ -1,42 +1,5 @@
 {
- "wetterlage_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_mit": 0.814,
-   "mae_ohne": 0.835,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_mit": 1.471,
-   "mae_ohne": 1.418,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_mit": 0.599,
-   "mae_ohne": 0.567,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 30,
-   "mae_mit": 1.332,
-   "mae_ohne": 1.322,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 30,
-   "mae_mit": 0.564,
-   "mae_ohne": 0.557,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 29,
-   "mae_mit": 0.89,
-   "mae_ohne": 0.851,
-   "genutzt": false
-  }
- },
+ "wetterlage_genutzt": {},
  "stand": "2026-12-17",
  "gewichte": {
   "tmax": {
@@ -216,44 +179,7 @@
    "tmit"
   ]
  },
- "stroemung_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_wind": 0.798,
-   "mae_ohne": 0.835,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_wind": 1.326,
-   "mae_ohne": 1.418,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_wind": 0.558,
-   "mae_ohne": 0.567,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 30,
-   "mae_wind": 1.31,
-   "mae_ohne": 1.322,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 30,
-   "mae_wind": 0.549,
-   "mae_ohne": 0.557,
-   "genutzt": true
-  },
-  "sd": {
-   "tage": 29,
-   "mae_wind": 0.869,
-   "mae_ohne": 0.851,
-   "genutzt": false
-  }
- },
+ "stroemung_genutzt": {},
  "stroemung_check": {
   "tmax": {
    "sonst_kalt": {
@@ -2622,105 +2548,8 @@
    }
   }
  },
- "vorschlaege": {
-  "gelernt:2026-12-15-33|2026-12-17": {
-   "id": "gelernt:2026-12-15-33",
-   "tag": "2026-12-17",
-   "art": "verschieben",
-   "wert": 0.5,
-   "modell": null,
-   "groessen": [
-    "tmin"
-   ],
-   "begruendung": "gelernt aus 2026-12-15-33 (Denke du bist gegenüber den Modellen generell zu tief in der Nacht und ich möchte es hier auch mal testen. Der Südwestwind spricht eher für milde Bedingungen.)",
-   "gelernt_aus": "2026-12-15-33",
-   "stationen": 152,
-   "polygon": [
-    [
-     47.406,
-     10.7
-    ],
-    [
-     48.246,
-     8.43
-    ],
-    [
-     49.578,
-     8.895
-    ],
-    [
-     50.574,
-     8.788
-    ],
-    [
-     51.459,
-     9.503
-    ],
-    [
-     52.612,
-     8.859
-    ],
-    [
-     54.101,
-     7.751
-    ],
-    [
-     54.068,
-     6.215
-    ],
-    [
-     50.765,
-     5.607
-    ],
-    [
-     47.126,
-     6.108
-    ],
-    [
-     47.148,
-     10.628
-    ]
-   ]
-  }
- },
- "ist_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_ist": 0.78,
-   "mae_ohne": 0.835,
-   "genutzt": true
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_ist": 1.302,
-   "mae_ohne": 1.418,
-   "genutzt": true
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_ist": 0.547,
-   "mae_ohne": 0.567,
-   "genutzt": true
-  },
-  "fx": {
-   "tage": 30,
-   "mae_ist": 1.322,
-   "mae_ohne": 1.322,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 30,
-   "mae_ist": 0.55,
-   "mae_ohne": 0.557,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 29,
-   "mae_ist": 0.875,
-   "mae_ohne": 0.851,
-   "genutzt": false
-  }
- },
+ "vorschlaege": {},
+ "ist_genutzt": {},
  "stroemung_check_region": {
   "tmax": {
    "sonst_kalt": {
