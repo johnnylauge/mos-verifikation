@@ -384,8 +384,57 @@ def sichern(neu):
             print(f"{MODELLE[m]} (Vorlauf {L} Tag{'e' if L > 1 else ''}): {len(werte)} Station-Tage gespeichert")
 
 
+LOKAL = {"meteofrance_arome_france": "arome", "chmi_aladin_central_europe_2km": "aladin"}   # nur Vorlauf 1
+
+
+def luecken_aus_eingang(heute):
+    """Johnny 17.12.: In der frühen Verifikation (06/18 UTC) fehlten für den laufenden Tag alle
+    Open-Meteo-Modelle, weil der normale Abruf erst am Folgetag ab 08 UTC kommt. Die Vorhersagen liegen
+    aber längst im eigenen Eingang. Deshalb bei jedem Lauf, ohne Abruf: für heute−4 bis heute jede fehlende
+    Station/Tag übernehmen (Globalmodelle Vorlauf 1–3, AROME/ALADIN Vorlauf 1). Vorhandene Werte bleiben."""
+    namen = {n: k for k, n in MODELLE.items()}
+    n = 0
+    for L in (1, 2, 3):
+        neu = {}
+        for k in range(5):
+            d = heute - timedelta(days=k)
+            abruf = (d - timedelta(days=L)).isoformat()
+            dateien = [(EINGANG / f"{abruf}.csv.gz", None)]
+            if L == 1:
+                dateien += [(EINGANG / f"{abruf}_{e}.csv.gz", kurz) for kurz, e in LOKAL.items()]
+            for pfad, kurz in dateien:
+                if not pfad.exists():
+                    continue
+                with gzip.open(pfad, "rt", encoding="utf-8") as f:
+                    for r in csv.DictReader(f, delimiter=";"):
+                        m = kurz or namen.get(r["modell"])
+                        if not m or r["datum"] != d.isoformat():
+                            continue
+                        w = {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")}
+                        if w:
+                            neu.setdefault(m, {})[(r["station"], r["datum"])] = w
+        for m, werte in neu.items():
+            monate = {}
+            for key in werte:
+                monate.setdefault(key[1][:7], None)
+            da = set()
+            for monat in monate:
+                da |= set(lade_monat(m, monat, L))
+            fehlt = {key: w for key, w in werte.items() if key not in da}
+            if fehlt:
+                speichere(m, fehlt, L)
+                n += len(fehlt)
+    if n:
+        print(f"Aus eigenem Eingang ergänzt (laufender Tag und Lücken, ohne Abruf): {n} Station-Tage")
+    return n
+
+
 def main():
     heute = datetime.now(timezone.utc).date()
+    try:
+        luecken_aus_eingang(heute)
+    except Exception as e:  # noqa
+        print("Lücken aus Eingang nicht ergänzt:", e)
     stand = ZIEL / "stand.txt"
     if datetime.now(timezone.utc).hour < 8 and not BACKFILL:
         print("Vor 08 UTC: Niederschlag des Vortags noch nicht vollständig, später.")

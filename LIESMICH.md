@@ -21,6 +21,9 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
   alle vier Modelle hat, und für das Nachladen. Spart ~3.000 Einheiten am Tag (voll ab 21.12.). Abgleich 12.–16.12.
   Eingang gegen Previous Runs (528 Stationen): mittlere Abweichung Tmax/Tmin meist unter 0,2 K, MAE 0,2–0,5 K
   (andere Laufzeit), beim Niederschlag 0,3–1,4 mm.
+  `luecken_aus_eingang` ergänzt bei jedem Lauf ohne Abruf den laufenden Tag (und Lücken der letzten 4 Tage) aus
+  dem Eingang, auch AROME/ALADIN (`<Abruftag>_arome/_aladin.csv.gz`). So stehen alle Modelle schon in der frühen
+  Verifikation um 06/18 UTC (Johnny 17.12.), nicht erst nach dem Abruf am Folgetag.
   Vorlauf 2 und 3 werden in Etappen von 26 Tagen pro Tag bis 90 Tage zurück nachgeholt (Tageslimit). Rückwirkend: Action
   manuell mit `backfill_tage` starten.
 - `verifiziere.py` holt die DWD-Tageswerte (KL, recent, ca. 500 Tage Archiv), ordnet Stationen über
