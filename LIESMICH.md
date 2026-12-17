@@ -238,3 +238,7 @@ weil auch seine aktuellen Eingänge so gebildet sind. Gilt nur für neu geladene
 
 `sammle_profil.py` holt für die 15 Gipfelstationen (`lauge_mos.GIPFEL`) Temperatur und geopotentielle Höhe auf Druckflächen (ECMWF-IFS: 1000/925/850/700/600 hPa, ICON-EU: 1000/975/950/925/900/850/800/700/600 hPa) und interpoliert die Temperatur linear in der Höhe genau auf die Stationshöhe. Daraus entstehen zwei Pseudo-Modelle „ECMWF-Profil“ und „ICON-Profil“ mit Tmax/Tmin/Tagesmittel (Vorlauf 1–3 aus den Previous Runs, einmalig 90 Tage zurück; morgen bis +3 Tage als Eingang `daten/lauge/eingang/*_profil.csv.gz`). Kosten ~180 Einheiten am Tag, einmalig ~950.
 Die Verifikation zeigt sie als eigene Modelle (nur Gipfel), die Tagesanalyse bekommt sie nicht. Ins Lauge-MOS kommen sie erst mit `LAUGE_PROFIL=1`, wenn der Rücktest an den Gipfeln einen Gewinn zeigt.
+
+## Beobachtungsseite stündlich (17.12.)
+
+Die Beobachtung kam bisher nur mit dem großen Lauf (`sammeln.yml`) auf die Seite, und dessen stündlicher Cron kommt oft stundenlang zu spät. Jetzt startet der Wecker zusätzlich stündlich um hh:20 UTC `beobachtung.yml`: `sammle_beob.py` (nur DWD, kein Open-Meteo), dann die zuletzt hochgeladene Seite (Artefakt `github-pages`) holen, darin nur `d/beob.json` austauschen und veröffentlichen. Beide Veröffentlichungen teilen sich die Gruppe `pages-deploy`. Das Tagesarchiv `daten/beob/tage` wird mit gespeichert.

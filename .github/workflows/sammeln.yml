@@ -221,6 +221,9 @@ jobs:
     needs: sammeln
     if: needs.sammeln.outputs.seite == 'success'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

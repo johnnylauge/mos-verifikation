@@ -5,6 +5,7 @@ name: Wecker für die Lauge-Updates
 # einem Job bis zum nächsten Termin, startet dann sammeln.yml per workflow_dispatch und stellt
 # sich selbst neu. Termine (UTC): 00:25, 06:45 (frühe Verifikation: Tn 18–06 und Vortag 00–00 UTC),
 # 08:25 (der 06-UTC-Termin beginnt erst um 08 UTC), 12:25, 18:45 (auch Tx 06–18 UTC) und freitags für das Wetterturnier zusätzlich 12:05 und 14:05.
+# Dazu stündlich um hh:20 der kleine Beobachtungslauf (beobachtung.yml).
 # Öffentliche Repos haben unbegrenzte Actions-Minuten; der wartende Job kostet also nichts.
 
 on:
@@ -36,22 +37,25 @@ jobs:
           for t in range(0, 3):
               tag = (jetzt + timedelta(days=t)).date()
               for hh, mm in ((0, 25), (6, 45), (8, 25), (12, 25), (18, 45)):
-                  termine.append(datetime(tag.year, tag.month, tag.day, hh, mm, tzinfo=timezone.utc))
+                  termine.append((datetime(tag.year, tag.month, tag.day, hh, mm, tzinfo=timezone.utc), "sammeln.yml"))
               if tag.weekday() == 4:   # Freitag: Turnier-Tipp 12 UTC und Update 14 UTC
                   for hh, mm in ((12, 5), (14, 5)):
-                      termine.append(datetime(tag.year, tag.month, tag.day, hh, mm, tzinfo=timezone.utc))
-          ziel = min(t for t in termine if t > jetzt + timedelta(seconds=60))
-          print(int(ziel.timestamp()))
+                      termine.append((datetime(tag.year, tag.month, tag.day, hh, mm, tzinfo=timezone.utc), "sammeln.yml"))
+              # Johnny 17.12.: Beobachtungsseite stündlich (kleiner Lauf, nur DWD-Daten)
+              for hh in range(24):
+                  termine.append((datetime(tag.year, tag.month, tag.day, hh, 20, tzinfo=timezone.utc), "beobachtung.yml"))
+          ziel, workflow = min(t for t in termine if t[0] > jetzt + timedelta(seconds=60))
+          print(int(ziel.timestamp()), workflow)
           EOF
-          ziel=$(cat ziel.txt); jetzt=$(date -u +%s); warte=$((ziel - jetzt))
+          read ziel workflow < ziel.txt; jetzt=$(date -u +%s); warte=$((ziel - jetzt))
           grenze=19800   # 5,5 h: danach stellt sich der Wecker nur neu, ohne zu sammeln
-          echo "Nächster Termin: $(date -u -d @$ziel '+%Y-%m-%d %H:%M UTC'), warte $((warte / 60)) min"
+          echo "Nächster Termin: $(date -u -d @$ziel '+%Y-%m-%d %H:%M UTC') ($workflow), warte $((warte / 60)) min"
           if [ "$warte" -gt "$grenze" ]; then
             sleep "$grenze"
           else
             sleep "$warte"
-            gh api -X POST "repos/$REPO/actions/workflows/sammeln.yml/dispatches" -f ref=main
-            echo "sammeln.yml gestartet"
+            gh api -X POST "repos/$REPO/actions/workflows/$workflow/dispatches" -f ref=main
+            echo "$workflow gestartet"
           fi
       - name: Wecker neu stellen
         if: success() || failure()   # nicht, wenn ein neuerer Wecker diesen abgelöst hat
