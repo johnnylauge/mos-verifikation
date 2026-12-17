@@ -50,7 +50,7 @@ Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py
 
 ## Seiten
 
-- `index.html`, **Verifikation**: Karte und Tabellen mit Messung minus Vorhersage.
+- `index.html`, **Verifikation**: Karte und Tabellen mit Vorhersage minus Messung (seit 17.12.2026 auf Johnnys Wunsch: rot = Vorhersage zu warm/zu hoch, blau = zu kalt/zu niedrig; die Dateien unter `d/` speichern weiter Vorhersage und Messung, das Vorzeichen dreht erst die Seite). Beide Seiten zeigen neben dem Titel „Letztes Update“ (Verifikation: `erstellt` aus meta.json, Vorhersage: `stand` aus vorhersage.json).
 - `vorhersage.html`, **Vorhersage**:
   - Lauge-MOS-Karte für die nächsten 72 Stunden in 12-Stunden-Schritten. Tagsüber (06–18 UTC) zeigt sie Tmax, Niederschlag, Wahrscheinlichkeit, Sonne, Böe und Wind, nachts (18–06 UTC) Tmin und Niederschlag.
   - Darunter stehen die Vorhersagetabelle für 5 Orte und der Wetterturnier-Tipp.
