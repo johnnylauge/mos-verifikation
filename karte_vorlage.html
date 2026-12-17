@@ -373,9 +373,12 @@ async function ladeDaten(){
   // Messungen einmal als Map je Größe und Tag
   const om={}; for(const g in obs){ om[g]={}; for(const t in obs[g]){ const o=obs[g][t], m=om[g][t]=new Map(); for(let x=0;x<o.length;x+=2) m.set(o[x],o[x+1]); } }
   meta.werte={}; meta.analyse={};
+  // Johnny 17.12.: Böe und Wind auch in der Verifikation in km/h (Daten kommen in m/s)
+  const KMH={fx:3.6,ff:3.6};
+  for(const g in KMH){ const m=meta.groessen[g]; if(m&&m.einheit==='m/s'){ m.einheit='km/h'; if(m.klasse!=null) m.klasse=Math.round(m.klasse*3.6*10)/10; } }
   const einbauen=(m,fc)=>{ const w=meta.werte[m]={};
     for(const g in fc){ w[g]={}; for(const t in fc[g]){ const f=fc[g][t], mo=om[g]&&om[g][t];
-      const out=w[g][t]=[]; if(!mo) continue; for(let x=0;x<f.length;x+=2){const ob=mo.get(f[x]); if(ob!==undefined) out.push([f[x],f[x+1],ob]);} } } };
+      const out=w[g][t]=[], k=KMH[g]||1; if(!mo) continue; for(let x=0;x<f.length;x+=2){const ob=mo.get(f[x]); if(ob!==undefined) out.push([f[x],Math.round(f[x+1]*k*10)/10,ob==null?ob:Math.round(ob*k*10)/10]);} } } };
   // Erst das erste Modell, damit die Seite sofort steht; den Rest im Hintergrund
   einbauen(meta.modelle[0], await j('d/'+meta.modelle[0]+'.json'));
   D=meta;
