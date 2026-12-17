@@ -45,11 +45,13 @@ def abruf(api, cdc, ids, hourly, start, ende, zweck):
 
 
 def vergangen(cdc, ids, von, bis, heute):
-    hourly = [f"{x}_previous_day1" for x in om.VARS]
+    # echte Tx/Tn, falls das Modell sie liefert (7 statt 5 Größen kosten gleich viel)
+    extra = om.EXTREME if KURZ in om.extrem_modelle(cdc, ids) else []
+    hourly = [f"{x}_previous_day1" for x in om.VARS + extra]
     neu = {}
     for sid, h in abruf(om.API, cdc, ids, hourly, von - timedelta(days=1), min(heute, bis + timedelta(days=1)),
                         NAME):
-        reihen = {x: h.get(f"{x}_previous_day1") for x in om.VARS}
+        reihen = {x: h.get(f"{x}_previous_day1") for x in om.VARS + extra}
         d = von
         while d <= bis:
             w = om.tageswerte(h.get("time", []), reihen, d)

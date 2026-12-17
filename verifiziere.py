@@ -513,6 +513,10 @@ def main():
                             continue
                         # Sonne bei Open-Meteo nur aus Strahlung abgeleitet, kein Modellausgabewert -> weglassen
                         vh = {g: float(r[g]) for g in GROESSEN if g != "sd" and r.get(g) not in (None, "")}
+                        # echte Modellextreme, wo Open-Meteo sie liefert (sammle_openmeteo.EXTREME)
+                        for x, g in (("tx_x", "tmax"), ("tn_x", "tmin")):
+                            if r.get(x) not in (None, ""):
+                                vh[g] = float(r[x])
                         tag = datetime.strptime(r["datum"], "%Y-%m-%d").date()
                         n += paare(mname(name, L), "Open-Meteo", tag, r["station"], r["station"], vh)
             if n:
