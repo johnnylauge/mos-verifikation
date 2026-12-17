@@ -9,6 +9,7 @@ Keine KI, nur feste meteorologische Regeln. Die "Warum"-Sätze sind begründete
 Hinweise, keine Gewissheit.
 """
 import json
+import re
 from pathlib import Path
 from statistics import mean
 
@@ -266,6 +267,9 @@ def analysiere(werte, stationen, tage, lage=None):
     if lage is None:
         lage = lade_lage()
     texte = {}
+    # typische Stationszahl je Tag (Median), um unvollständige Tage zu erkennen
+    zahlen = sorted(max((len({i for i, _, _ in werte[mo][g].get(t, [])}) for mo in werte for g in werte[mo]), default=0) for t in tage)
+    n_typisch = zahlen[len(zahlen) // 2] if zahlen else 0
     for tag in tage:
         teile = []
         obs = {}
@@ -275,6 +279,11 @@ def analysiere(werte, stationen, tage, lage=None):
                     obs.setdefault(g, {})[i] = ob
         if not obs:
             continue
+        # Unvollständiger Tag? (DWD liefert die Tageswerte des Vortags nach und nach)
+        n_tag = max(len(v) for v in obs.values())
+        if n_tag < 0.6 * n_typisch:
+            teile.append(f'<p class="note"><b>Vorläufig:</b> Für diesen Tag liegen erst Messungen von {n_tag} Stationen vor '
+                         f'(sonst etwa {n_typisch}). Der DWD liefert die Tageswerte nach und nach, die Analyse wird im Lauf des Tages vervollständigt.</p>')
         m = lage_merkmale(lage.get(tag, {}))
         absatz = lage_absatz(lage.get(tag, {}), m)
         if absatz:
@@ -351,5 +360,6 @@ def analysiere(werte, stationen, tage, lage=None):
         teile.append('<p class="note">Automatisch erzeugt nach festen meteorologischen Regeln. Grundlage sind die '
                      'Verifikationsdaten und im Hintergrund frei verfügbare Analysen (Bodendruck- und Höhenfelder, '
                      'Bewölkung, EUMETSAT-Satellitenstrahlung über Open-Meteo). Die Begründungen sind Hinweise, keine Gewissheit.</p>')
-        texte[tag] = "".join(teile)
+        # Anzeigename: intern heißt das Modell MOSMIX, auf der Seite DWD-MOSMIX
+        texte[tag] = re.sub(r"(?<!DWD-)MOSMIX", "DWD-MOSMIX", "".join(teile))
     return texte
