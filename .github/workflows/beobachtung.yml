@@ -1,0 +1,93 @@
+name: Beobachtung stündlich
+
+# Johnny (17.12.): Die Beobachtungsseite kam sehr unregelmäßig, weil sie nur mit dem großen Lauf
+# (sammeln.yml, 15–50 min) veröffentlicht wurde und GitHub dessen stündlichen Cron oft stundenlang verschiebt.
+# Dieser kleine Lauf holt nur die DWD-Stundenmeldungen und 10-Minuten-Werte (kein Open-Meteo-Kontingent),
+# nimmt die zuletzt veröffentlichte Seite und tauscht darin nur d/beob.json aus. Gestartet wird er stündlich
+# um hh:20 vom Wecker (wecker.yml).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: beobachtung
+  cancel-in-progress: true
+
+jobs:
+  beobachtung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      seite: ${{ steps.hochladen.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Beobachtung-Zwischenspeicher holen
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/beob/cache
+          key: beob-${{ github.run_id }}
+          restore-keys: beob-
+      - name: Beobachtung (DWD-Stundenmeldungen und 10-Minuten-Werte)
+        run: python sammle_beob.py
+      - name: Beobachtung-Zwischenspeicher sichern
+        if: hashFiles('daten/beob/cache/*.json.gz') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: daten/beob/cache
+          key: beob-${{ github.run_id }}
+      - name: Zuletzt veröffentlichte Seite holen und Beobachtung austauschen
+        id: seite
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          url=$(gh api "repos/$REPO/actions/artifacts?name=github-pages&per_page=1" --jq '.artifacts[0] | select(.expired == false) | .archive_download_url')
+          if [ -z "$url" ] || [ ! -f daten/beob/aktuell.json ]; then echo "Keine Seite oder keine Beobachtung, nichts zu tun"; exit 0; fi
+          gh api "$url" > seite.zip
+          mkdir -p _site && unzip -q -o seite.zip -d seite && tar -xf seite/artifact.tar -C _site
+          cp daten/beob/aktuell.json _site/d/beob.json
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+      - name: Webseite hochladen
+        id: hochladen
+        if: steps.seite.outputs.ok == '1'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Tagesarchiv speichern
+        run: |
+          git config user.name "mosmix-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A daten/beob
+          if git diff --cached --quiet; then echo "Nichts Neues"; exit 0; fi
+          git commit -m "Beobachtung $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs && git push && exit 0
+            sleep 10
+          done
+          exit 1
+
+  veroeffentlichen:
+    needs: beobachtung
+    if: needs.beobachtung.outputs.seite == 'success'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Webseite veröffentlichen
+        id: deploy
+        uses: actions/deploy-pages@v4
