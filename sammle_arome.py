@@ -151,6 +151,12 @@ def main_zusammen():
     cdc = v.lade_cdc_stationen()
     ids = sorted(v.ordne_zu(cdc, mos))
     staende = {m: _stand(m) for m in ZUSAMMEN}
+    # Erst die Vorhersage für morgen (Eingang fürs Lauge-MOS), dann die Vergangenheit: reicht das Kontingent
+    # nur für einen Abruf, fehlt sonst ein Modell im Eingang (17.12.: ALADIN fehlte so)
+    try:
+        morgen_zusammen(cdc, ids, heute)
+    except RuntimeError:
+        print("AROME/ALADIN morgen: Open-Meteo-Kontingent reicht gerade nicht, später.")
     try:
         offen = [m for m, (_, st) in staende.items() if st.get("tag") != heute.isoformat()]
         if offen and datetime.now(timezone.utc).hour >= 8:
@@ -169,7 +175,6 @@ def main_zusammen():
                     st["frueheste"] = von.isoformat()
                     st["etappe"] = heute.isoformat()
                     break   # höchstens eine Etappe je Lauf
-        morgen_zusammen(cdc, ids, heute)
     except RuntimeError:
         print("AROME/ALADIN: Open-Meteo-Kontingent reicht gerade nicht, später.")
     for m, (p, st) in staende.items():
