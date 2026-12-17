@@ -204,6 +204,7 @@ Schon feste Tage bleiben, wie sie sind; die Umstellung wirkt ab den nächsten ge
 Für Ortsprognosen (Nebel oder Hochnebel) speichert sammle_mosmix.py zusätzlich `VV` (Sichtweite in m) und `wwM`
 (Nebelwahrscheinlichkeit in %) je Stunde, in daten/mosmix/MOSMIX_L_*.csv.gz und den Update-Läufen (MOSMIX_S).
 Seit 17.12.2026 auch `DD` (Windrichtung in Grad, woher), für die Windrichtung in Ortsprognosen.
+Seit 17.12.2026 auch `Td` (Taupunkt in K), damit das Archiv für eine spätere Lauge-Größe Taupunkt wächst.
 Lauge-MOS gibt die Windrichtung (noch ohne Lernen) in `d/stunden.json` aus: `dd` je Stunde und `dd6` je 6-h-Block (00–06, 06–12, 12–18, 18–24 UTC, `[Grad, Einigkeit 0–1]`, Start `dd6_start`), jeweils als Vektormittel aus MOSMIX `DD` und `wind_direction_10m` von IFS, AIFS, GFS und UKMO (`lauge_mos.om_richtung`, einmal am Tag beim ersten Update mit Open-Meteo, ~530 Einheiten, `daten/lauge/aktuell/eingang/richtung_*.json.gz`). Die Vorhersageseite zeigt sie im Stationsfenster über dem Wind- und Böenverlauf.
 Faustregel: Nebel = VV < 1000 m bzw. wwM hoch; Hochnebel = tiefe Wolken (Nl) fast geschlossen bei VV > 1000 m.
 Ältere Läufe haben die Spalten nicht.
