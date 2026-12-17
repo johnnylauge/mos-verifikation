@@ -2265,10 +2265,10 @@ def prognose_stunden(stationen, schritte, zuordnung):
         aus["fx"].append(rund(FX2))
         aus["sd"].append([None if v is None else round(v) for v in SD2])
     # Lauge-MOS stündlich (eigenes Stundenmodell, falls schon gelernt)
-    pfad = ZIEL / "stunden" / "aktuell.json"
-    if pfad.exists():
+    pfad_h = ZIEL / "stunden" / "aktuell.json"
+    if pfad_h.exists():
         try:
-            st_ = json.loads(pfad.read_text(encoding="utf-8"))
+            st_ = json.loads(pfad_h.read_text(encoding="utf-8"))
             th = []
             for st in stationen:
                 reihe = [(st_.get(h.strftime("%Y-%m-%d"), {}).get(st[0]) or [None] * 24)[h.hour] for h in stunden]
