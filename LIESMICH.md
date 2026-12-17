@@ -201,6 +201,7 @@ Schon feste Tage bleiben, wie sie sind; die Umstellung wirkt ab den nächsten ge
 ### Sicht und Nebel aus MOSMIX (15.12.)
 Für Ortsprognosen (Nebel oder Hochnebel) speichert sammle_mosmix.py zusätzlich `VV` (Sichtweite in m) und `wwM`
 (Nebelwahrscheinlichkeit in %) je Stunde, in daten/mosmix/MOSMIX_L_*.csv.gz und den Update-Läufen (MOSMIX_S).
+Seit 17.12.2026 auch `DD` (Windrichtung in Grad, woher), für die Windrichtung in Ortsprognosen.
 Faustregel: Nebel = VV < 1000 m bzw. wwM hoch; Hochnebel = tiefe Wolken (Nl) fast geschlossen bei VV > 1000 m.
 Ältere Läufe haben die Spalten nicht.
 
