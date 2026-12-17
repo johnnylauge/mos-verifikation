@@ -39,7 +39,8 @@ LAUF_STUNDEN = set(os.environ.get("MOS_LAUF_STUNDEN", "09" if PRODUKT == "L" els
 
 # Nur diese Elemente werden gespeichert (alle weiteren MOSMIX-Größen verworfen)
 ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1", "N", "Neff", "Nl", "Nm", "Nh",   # Bedeckungsgrad (%) gesamt, effektiv, tief, mittel, hoch
-            "VV", "wwM"]   # Sichtweite (m) und Nebelwahrscheinlichkeit (%), Johnny 15.12.: Nebel von Hochnebel unterscheiden
+            "VV", "wwM",   # Sichtweite (m) und Nebelwahrscheinlichkeit (%), Johnny 15.12.: Nebel von Hochnebel unterscheiden
+            "DD"]          # Windrichtung (Grad, woher), Johnny 17.12.: für Ortsprognosen
 
 # Vorhersagezeitraum, der gespeichert wird (Stunden nach Laufbeginn)
 MAX_STUNDEN = 96  # bis 06 UTC am vierten Tag (Lauge-MOS bis 72 h)
@@ -149,6 +150,17 @@ def lese_kmz(daten, mess=None, orte=None):
     return issue, zeiten, stationen, zeilen
 
 
+def orte_vollstaendig(pfad):
+    """Ortsdatei vorhanden und mit allen heutigen Elementen (sonst wird der Lauf noch einmal geholt)."""
+    if not pfad.exists():
+        return False
+    try:
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            return f.readline().strip().split(";")[2:] == ELEMENTE
+    except OSError:
+        return False
+
+
 def speichere_orte(lauf, zeiten, orte):
     """Alle MOSMIX_L-Punkte im Rahmen: daten/mosmix_orte/MOSMIX_L_{lauf}.csv.gz + orte.csv, ältere Läufe weg."""
     ORTE.mkdir(parents=True, exist_ok=True)
@@ -215,7 +227,7 @@ def main():
     # Alle Orte nur beim Hauptlauf (MOSMIX_L ins normale Archiv), nicht bei Update- oder Testläufen
     mit_orte = PRODUKT == "L" and ZIEL == BASIS / "daten" / "mosmix" and os.environ.get("MOS_ORTE", "1") == "1"
     for lauf in gesucht:
-        orte_fehlt = mit_orte and lauf == max(gesucht) and not (ORTE / f"MOSMIX_L_{lauf}.csv.gz").exists()
+        orte_fehlt = mit_orte and lauf == max(gesucht) and not orte_vollstaendig(ORTE / f"MOSMIX_L_{lauf}.csv.gz")
         if (ZIEL / f"MOSMIX_{PRODUKT}_{lauf}.csv.gz").exists() and not orte_fehlt:
             print(f"{lauf}: schon gespeichert")
             continue
