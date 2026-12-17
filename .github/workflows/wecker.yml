@@ -3,8 +3,8 @@ name: Wecker für die Lauge-Updates
 # GitHub startet geplante Läufe (cron) bei Last stark verspätet oder gar nicht: der stündliche
 # Lauf von sammeln.yml kam zuletzt nur etwa alle 12 Stunden. Dieser Wecker wartet deshalb in
 # einem Job bis zum nächsten Termin, startet dann sammeln.yml per workflow_dispatch und stellt
-# sich selbst neu. Termine (UTC): 00:25, 08:25 (der 06-UTC-Termin beginnt erst um 08 UTC),
-# 12:25, 18:25 und freitags für das Wetterturnier zusätzlich 12:05 und 14:05.
+# sich selbst neu. Termine (UTC): 00:25, 06:45 (frühe Verifikation: Tn 18–06 und Vortag 00–00 UTC),
+# 08:25 (der 06-UTC-Termin beginnt erst um 08 UTC), 12:25, 18:45 (auch Tx 06–18 UTC) und freitags für das Wetterturnier zusätzlich 12:05 und 14:05.
 # Öffentliche Repos haben unbegrenzte Actions-Minuten; der wartende Job kostet also nichts.
 
 on:
@@ -35,7 +35,7 @@ jobs:
           termine = []
           for t in range(0, 3):
               tag = (jetzt + timedelta(days=t)).date()
-              for hh, mm in ((0, 25), (8, 25), (12, 25), (18, 25)):
+              for hh, mm in ((0, 25), (6, 45), (8, 25), (12, 25), (18, 45)):
                   termine.append(datetime(tag.year, tag.month, tag.day, hh, mm, tzinfo=timezone.utc))
               if tag.weekday() == 4:   # Freitag: Turnier-Tipp 12 UTC und Update 14 UTC
                   for hh, mm in ((12, 5), (14, 5)):

@@ -460,6 +460,10 @@ function datensatz(){
 function farbe(r,a,s){ return a==='mae'? css(SEQ[klasseSeq(r.mae,s)]) : css(DIV[klasseDiv(r.d,s)]); }
 
 function zeichne(){
+  // Frühe Verifikation: der neueste Tag hat morgens erst Tn 18–06 (abends auch Tx 06–18). Fehlt die gewählte
+  // Größe dort noch, den jüngsten Tag mit Werten zeigen.
+  if(selT.selectedIndex===0&&!((W()[selG.value]||{})[selT.value]||[]).length){
+    const t=[...D.tage].reverse().find(t=>((W()[selG.value]||{})[t]||[]).length); if(t) selT.value=t; }
   const {g,a,m,rows}=datensatz(); const s=m.klasse, u=m.einheit;
   document.getElementById('lblT').style.display=a==='tag'?'':'none';
   document.getElementById('vor').style.display=document.getElementById('nach').style.display=a==='tag'?'':'none';
@@ -508,7 +512,7 @@ function zeichne(){
   document.querySelectorAll('#tab tbody tr[data-i]').forEach(tr=>tr.onclick=()=>{aktiv=+tr.dataset.i===aktiv?null:+tr.dataset.i;zeichne()});
   const lauf=(D.laeufe[selM.value]||{})[selT.value];
   document.getElementById('note').innerHTML = (a==='tag'&&lauf?(lauf==='Open-Meteo'?`${anzeige(selM.value)}: jeweils der Wert, der ${24*vorlauf(selM.value)} h vor dem Termin vorhergesagt wurde (Open-Meteo, Previous Runs API). `:lauf==='täglich'?`Lauge-MOS, ausgegeben ${vorlauf(selM.value)} Tag(e) vor dem Zieltag. `:`Vorhersage aus dem ${anzeige(selM.value)}-Lauf ${lauf.slice(6,8)}.${lauf.slice(4,6)}.${lauf.slice(0,4)} ${lauf.slice(8)} UTC. `):'')+
-   'Alle Modelle mit gleichen Zeitfenstern: Vorhersage Tmax 06–18 UTC und Tmin 18–06 UTC, gemessen einmal als Tageswert (TXK/TNK, ganzer Tag) und einmal im selben Fenster (06–18 bzw. 18–06 UTC, aus den 10-Minuten-Extremwerten), Niederschlag 06–06 UTC gegen RSK, Böe Max. 01–24 UTC gegen FX, Sonne gegen DUETT. ICON: nächster Gitterpunkt, Temperatur höhenkorrigiert (0,65 K/100 m). ECMWF/AIFS/GFS/UKMO (Open-Meteo): Tmax/Tmin aus Stundenwerten (Extreme dadurch leicht abgeschwächt), keine Sonnenscheindauer, bei ECMWF keine Böen. Differenz = Messung minus Vorhersage: negativ/blau = Messung unter der Vorhersage (kälter, trockener, weniger Wind), positiv/rot = Messung darüber.';
+   'Alle Modelle mit gleichen Zeitfenstern: Vorhersage Tmax 06–18 UTC und Tmin 18–06 UTC, gemessen einmal als Tageswert (TXK/TNK, ganzer Tag) und einmal im selben Fenster (06–18 bzw. 18–06 UTC, aus den 10-Minuten-Extremwerten), Niederschlag 00–00 UTC gegen die Summe der DWD-Stundenwerte (bis 20.12.2026: 06–06 UTC gegen RSK), Böe Max. 01–24 UTC gegen FX, Sonne gegen DUETT. ICON: nächster Gitterpunkt, Temperatur höhenkorrigiert (0,65 K/100 m). ECMWF/AIFS/GFS/UKMO (Open-Meteo): Tmax/Tmin aus Stundenwerten (Extreme dadurch leicht abgeschwächt), keine Sonnenscheindauer, bei ECMWF keine Böen. Differenz = Messung minus Vorhersage: negativ/blau = Messung unter der Vorhersage (kälter, trockener, weniger Wind), positiv/rot = Messung darüber.';
 }
 
 function vergleich(g,a,u){
@@ -792,7 +796,7 @@ function zeigePrognose(P){
   const tage=P.orte[0].tage.map(t=>t.datum), heuteTag=(P.orte[0].tage.find(t=>t.heute)||{}).datum;
   const f1=v=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',');
   const rrf=v=>v==null?'–':v<0.1?'0':v<1?v.toFixed(1).replace('.',','):Math.round(v);
-  document.getElementById('progSub').textContent=`Heute: die gestern ausgegebene Prognose (Tmin der vergangenen Nacht, Niederschlag bis morgen 06 UTC). Morgen aus dem Lauge-MOS mit 24 h Vorlauf, übermorgen mit 48 h, danach 72 h. Tmax 06–18 UTC, Tmin 18–06 UTC (Nacht vor dem Tag), Niederschlag 06–06 UTC, Wahrscheinlichkeit für mindestens 0,1 mm. Stand ${P.stand}.`;
+  document.getElementById('progSub').textContent=`Heute: die gestern ausgegebene Prognose (Tmin der vergangenen Nacht). Morgen aus dem Lauge-MOS mit 24 h Vorlauf, übermorgen mit 48 h, danach 72 h. Tmax 06–18 UTC, Tmin 18–06 UTC (Nacht vor dem Tag), Niederschlag 00–00 UTC (bis 20.12. 06–06 UTC), Wahrscheinlichkeit für mindestens 0,1 mm. Stand ${P.stand}.`;
   tab.innerHTML='<thead><tr><th>Ort</th>'+tage.map(t=>`<th>${t===heuteTag?'Heute, ':''}${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</th>`).join('')+'</tr></thead><tbody>'+
     P.orte.map(o=>`<tr><td><b>${o.name}</b></td>`+o.tage.map(t=>t.tmax==null?'<td class="kl">noch keine Daten</td>':
       `<td><div class="sym" title="${t.text}">${WSYM(t.symbol)||t.symbol}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
@@ -979,7 +983,7 @@ async function vorhersageStart(){
       if(k===sk_) vhDir=-vhDir; else { vhSort=k; vhDir=(k==='name'||k==='bl')?1:-1; } zeichne();});
     tab.tBodies[0].innerHTML=sortiert.map(r=>`<tr data-i="${r.i}"><td><span class="sw" style="background:${sk.farbe(r.v)||'transparent'};border:${sk.farbe(r.v)?'0':'1px solid var(--fg2)'}"></span>${r.st[1]}</td><td>${BLK[r.st[2]]||r.st[2]}</td><td>${Math.round(r.st[5])} m</td><td><b>${zahl(r.v,d)}</b></td>${andere.map(k=>`<td>${zahl(s.werte[k][r.i],G[k].d??1)}</td>`).join('')}</tr>`).join('');
     tab.tBodies[0].querySelectorAll('tr').forEach(tr=>{ const i=+tr.dataset.i; tr.addEventListener('mousemove',e=>tip(e,i)); tr.addEventListener('mouseleave',()=>{tipEl.style.display='none'; letzt=null;}); });
-    document.getElementById('vhNote').textContent= s.art==='tag'?'Niederschlag 12 h: Lauge-MOS-Tagessumme (06–06 UTC), nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht aufgeteilt. Wahrscheinlichkeit, Böe und Wind gelten für 06–18 UTC, Sonne für den ganzen Tag.':'Tiefstwert der Nacht 18–06 UTC. Niederschlag 12 h: Lauge-MOS-Tagessumme, nach dem DWD-MOSMIX-Verlauf aufgeteilt.';
+    document.getElementById('vhNote').textContent= s.art==='tag'?'Niederschlag 12 h: Lauge-MOS-Tagessumme (00–00 UTC, bis 20.12. 06–06 UTC), nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht aufgeteilt. Wahrscheinlichkeit, Böe und Wind gelten für 06–18 UTC, Sonne für den ganzen Tag.':'Tiefstwert der Nacht 18–06 UTC. Niederschlag 12 h: aus den Lauge-MOS-Tagessummen, nach dem DWD-MOSMIX-Verlauf aufgeteilt (18–24 UTC vom Vortag, 00–06 UTC vom Tag).';
   }
   // Welche Läufe stecken im Update (Johnny 15.12.: Lauge-MOS und MOSMIX sollen denselben Startpunkt haben)
   function mmLauf(n){ const m=/MOSMIX_([LS])_(\d{4})(\d\d)(\d\d)(\d\d)/.exec(n||''); return m?`DWD-MOSMIX_${m[1]} ${m[5]} UTC vom ${m[4]}.${m[3]}.`:''; }
@@ -1071,12 +1075,13 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
     // Böe, Wind, Wahrscheinlichkeit: eingegriffen wird in den Tageswert (so wird verifiziert), die Karte zeigt 12 h
     if(s.tag24&&g in s.tag24) return s.tag24[g];
     if(g!=='rr') return (s.wRein||s.wPlus||s.werte)[g];
-    // Niederschlag 06–06 UTC: Tag plus folgende Nacht
+    // Niederschlag: ab 21.12.2026 die Tagessumme 00–00 UTC (rr24), davor 06–06 UTC = Tag plus folgende Nacht
+    if(s.rr24) return s.rr24;
     const n=S.find(x=>x.art==='nacht'&&x.datum>s.datum&&Date.parse(x.start.replace('Z',':00Z'))===Date.parse(s.start.replace('Z',':00Z'))+12*36e5);
     const rr=(s.wRein||s.wPlus||s.werte).rr, rn=n&&(n.wRein||n.wPlus||n.werte).rr;
     return rr.map((v,k)=>v==null?null:v+(rn&&rn[k]!=null?rn[k]:0)); }
   Object.keys(EG).forEach(g=>{ if(g==='tmax'||g==='tmin') return;
-    if(tage(g).length) selG.add(new Option(g==='temp'?'Temperatur (Stundenkurve)':g==='rr'?'Niederschlag 24 h (06–06 UTC)':G[g].titel.replace('(12 h)',g==='pop'?'(24 h, 06–06 UTC)':'(ganzer Tag)'),g)); });
+    if(tage(g).length) selG.add(new Option(g==='temp'?'Temperatur (Stundenkurve)':g==='rr'?'Niederschlag 24 h (Tagessumme)':G[g].titel.replace('(12 h)',g==='pop'?'(24 h)':'(ganzer Tag)'),g)); });
   if(!selG.options.length){ document.getElementById('eg').style.display='none'; return; }
   let fertig=[], poly=[], maus=null;   // fertig: geschlossene Flächen, poly: die gerade gezeichnete
   const flaechenVon=e=>((e.polygone&&e.polygone.length)?e.polygone:[e.polygon]).filter(q=>q&&q.length>=3);

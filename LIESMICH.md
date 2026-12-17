@@ -33,7 +33,7 @@ Ein Lauf vom Tag D-1 wird mit den Messungen von Tag D verglichen. Messungen für
 Morgen von D+1 da. Sammeln und Verifikation brauchen nur die Python-Standardbibliothek, ICON zusätzlich numpy/eccodes, Lauge-MOS numpy/scikit-learn.
 
 Definitionen: Tmax = MOSMIX TX (06–18 UTC) gegen TXK; Tmin = TN (18–06 UTC) gegen TNK;
-Tagesmittel = Mittel TTT gegen TMK; Niederschlag = RRdc 06–06 UTC gegen RSK;
+Tagesmittel = Mittel TTT gegen TMK; Niederschlag = RRdc 00–00 UTC gegen die Summe der DWD-Stundenwerte (`sammle_rr24.py`, bis 20.12.2026 06–06 UTC gegen RSK);
 Böe = Max. FX1 gegen FX; Wind = Mittel FF gegen FM; Sonne = Summe SunD1 gegen SDK.
 
 ## Wetterturnier Berlin (turnier.py)
@@ -54,7 +54,7 @@ Probelauf an anderen Tagen: TURNIER_TEST=1 python turnier.py
 - `vorhersage.html`, **Vorhersage**:
   - Lauge-MOS-Karte für die nächsten 72 Stunden in 12-Stunden-Schritten. Tagsüber (06–18 UTC) zeigt sie Tmax, Niederschlag, Wahrscheinlichkeit, Sonne, Böe und Wind, nachts (18–06 UTC) Tmin und Niederschlag.
   - Darunter stehen die Vorhersagetabelle für 5 Orte und der Wetterturnier-Tipp.
-  - Den Niederschlag (06–06 UTC) teilt `lauge_mos.prognose_karte` nach dem Verlauf im neuesten DWD-MOSMIX-Lauf auf Tag und Nacht auf.
+  - Den Tagesniederschlag (00–00 UTC, bis 20.12.2026 06–06 UTC) teilt `lauge_mos.prognose_karte` nach den 6-h-Anteilen im neuesten DWD-MOSMIX-Lauf auf Tag (06–18 UTC) und Nacht (18–06 UTC: 18–24 UTC vom Vortag, 00–06 UTC vom Tag) auf. Die Eingriffskarte zeigt die Tagessumme (`rr24` im Schritt).
   - Daten: `_site/d/vorhersage.json`.
 
 ## Johnnys Wetterregeln (Bodenwind, Front, Inversion)
@@ -161,7 +161,7 @@ Johnny: bei der Temperatur nicht zwischen Tx und Tn unterscheiden, sondern die K
 
 ### Böe, Wind und Wahrscheinlichkeit je 12 h
 
-Auf der Vorhersagekarte stehen Böe, mittlerer Wind und Niederschlagswahrscheinlichkeit wie der Niederschlag je 12 h (Tag 06–18 UTC, Nacht 18–06 UTC). Böe und Wind kommen aus dem an den Lauge-Tageswert angepassten Stundenverlauf (stärkste bzw. mittlere Stunde im Fenster). Die Wahrscheinlichkeit 06–06 UTC wird nach dem Regenverlauf so auf Tag und Nacht aufgeteilt, dass beide zusammen wieder den 24-h-Wert ergeben. Die Sonnenscheindauer bleibt die Summe des ganzen Tages. Verifiziert und in der Eingriffskarte verändert werden weiter die Tageswerte (`tag24`).
+Auf der Vorhersagekarte stehen Böe, mittlerer Wind und Niederschlagswahrscheinlichkeit wie der Niederschlag je 12 h (Tag 06–18 UTC, Nacht 18–06 UTC). Böe und Wind kommen aus dem an den Lauge-Tageswert angepassten Stundenverlauf (stärkste bzw. mittlere Stunde im Fenster). Die 24-h-Wahrscheinlichkeit des Tages wird nach dem Regenverlauf so auf Tag und Nacht aufgeteilt, dass beide zusammen wieder den 24-h-Wert ergeben. Die Sonnenscheindauer bleibt die Summe des ganzen Tages. Verifiziert und in der Eingriffskarte verändert werden weiter die Tageswerte (`tag24`).
 
 ### ALADIN (tschechischer Wetterdienst)
 
@@ -200,3 +200,18 @@ Für Ortsprognosen (Nebel oder Hochnebel) speichert sammle_mosmix.py zusätzlich
 (Nebelwahrscheinlichkeit in %) je Stunde, in daten/mosmix/MOSMIX_L_*.csv.gz und den Update-Läufen (MOSMIX_S).
 Faustregel: Nebel = VV < 1000 m bzw. wwM hoch; Hochnebel = tiefe Wolken (Nl) fast geschlossen bei VV > 1000 m.
 Ältere Läufe haben die Spalten nicht.
+
+## Niederschlag 00–00 UTC (ab 21.12.2026)
+
+Johnny (17.12.): Tagesmittel, Niederschlagssumme, Sonnenstunden und Spitzenböe gelten für 00–00 UTC, Tmax für 06–18 und Tmin für 18–06 UTC. Für den Niederschlag heißt das:
+
+- `verifiziere.RR_STICHTAG` (21.12.2026) und `rr_stunden(tag)`: davor 06–06 UTC wie bisher, ab dann 00–00 UTC. Der Stichtag liegt hinter den schon gespeicherten Tageswerten mit 72 h Vorlauf, damit Vorhersage und Messung nie verschiedene Fenster haben. MOSMIX, ICON (TOT_PREC jetzt auch an Schritt 18/42), Open-Meteo, AROME und ALADIN nehmen alle dieses Fenster.
+- `sammle_rr24.py` bildet die Messung aus CDC `hourly/precipitation/recent` (R1, Stunde endet zum Zeitstempel), 24 von 24 Stunden nötig, Ablage `daten/rr24/JJJJ-MM.csv.gz` (rr24 und zur Kontrolle rr06). Läuft aus `verifiziere.py` einmal am Tag ab 09 UTC; das Log zeigt die Abweichung der Stundensumme 06–06 gegen RSK.
+- Ab dem Stichtag ersetzt rr24 die RSK in den Messungen; Stationen ohne Stundenwerte fallen beim Niederschlag heraus. Das Lauge-MOS lernt damit ab dem Stichtag auch auf 00–00 UTC.
+- `turnier.py` bleibt bei seiner eigenen Logik.
+
+## Frühe Verifikation nach 06 und 18 UTC (Johnny, 17.12.)
+
+- Der Wecker startet zusätzlich um 06:45 UTC, der Abendtermin liegt jetzt bei 18:45 UTC.
+- `vorlaeufig.py` bildet aus den Zwischenspeichern des Registers Beobachtung (10-min-Werte `now` und Stundenmeldungen) für abgeschlossene Fenster: nach 06 UTC Tn 18–06 (tn12), Niederschlag 00–00 UTC des Vortags (ab dem Stichtag) und Spitzenböe des Vortags, nach 18 UTC Tx 06–18 (tx12). Die Werte füllen nur Lücken; die endgültigen Quellen (KL, 10-min `recent`, Stundenwerte `recent`) ersetzen sie beim nächsten Lauf. Sonne bleibt bei DUETT, Tagesmittel bei KL.
+- Die Seite springt auf den jüngsten Tag mit Werten, wenn der neueste Tag die gewählte Größe noch nicht hat.

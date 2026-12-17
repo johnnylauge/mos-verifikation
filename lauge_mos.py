@@ -1795,8 +1795,8 @@ def prognose_tabelle(cdc, jetzt=None):
 
 # ---------------------------------------------------------------- Vorhersagekarte (72 h in 12-h-Schritten)
 def mosmix_rr_anteile(zuordnung):
-    """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 12-h-Fenster
-    {(mosmix_id, ende_iso): mm}, Fenster enden um 06 und 18 UTC."""
+    """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 6-h-Fenster
+    {(mosmix_id, ende_iso): mm}, Fenster enden um 00, 06, 12 und 18 UTC."""
     pfad = mosmix_fuer_karte()
     if not pfad:
         return {}
@@ -1807,8 +1807,8 @@ def mosmix_rr_anteile(zuordnung):
             if r["station"] not in gesucht or not r.get("RR1c"):
                 continue
             t = datetime.strptime(r["zeit"][:13], "%Y-%m-%dT%H")
-            # Stundenwert gilt für die vorangehende Stunde: (t-1h, t] -> Fenster mit Ende 06 bzw. 18 UTC
-            ende = t + timedelta(hours=(6 - t.hour) % 12) if t.hour not in (6, 18) else t
+            # Stundenwert gilt für die vorangehende Stunde: (t-1h, t] -> Fenster mit Ende 00/06/12/18 UTC
+            ende = t + timedelta(hours=(6 - t.hour % 6) % 6)
             k = (r["station"], ende.strftime("%Y-%m-%dT%H"))
             out[k] = out.get(k, 0.0) + float(r["RR1c"])
     return out
@@ -1817,8 +1817,10 @@ def mosmix_rr_anteile(zuordnung):
 def prognose_karte(cdc, zuordnung, jetzt=None):
     """Lauge-MOS-Werte aller Stationen für die nächsten 72 Stunden in 12-h-Schritten:
     Tag (06–18 UTC: Tmax, Sonne, Böe, Wind, Niederschlag 12 h, Wahrscheinlichkeit) und
-    Nacht (18–06 UTC: Tmin, Niederschlag 12 h). Der Niederschlag 06–06 UTC wird nach dem
-    Verlauf im neuesten MOSMIX-Lauf auf Tag und Nacht aufgeteilt (sonst halb und halb)."""
+    Nacht (18–06 UTC: Tmin, Niederschlag 12 h). Die Niederschlagssumme des Tages (00–00 UTC, bis
+    20.12.2026 06–06 UTC) wird nach dem Verlauf im neuesten MOSMIX-Lauf auf die 12-h-Fenster
+    aufgeteilt (ohne MOSMIX gleichmäßig)."""
+    import verifiziere as vf
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ablagen = {L: lade_prognose(L, heute) for L in (1, 2, 3)}
@@ -1839,15 +1841,33 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         except ValueError:
             return None
 
-    def rr_teil(sid, r, tag, teil):
-        """teil 0: 06–18 UTC am Tag, 1: 18–06 UTC in der Nacht danach (aus rr 06–06 des Tages)."""
+    def sechs(mid, tag):
+        """MOSMIX-Anteile der 6-h-Fenster 00–06, 06–12, 12–18, 18–24 UTC am Tag (gleich, wenn unbekannt)."""
+        x = [anteile.get((mid, (datetime(tag.year, tag.month, tag.day) + timedelta(hours=h)).strftime("%Y-%m-%dT%H")))
+             for h in (6, 12, 18, 24)]
+        if any(v is None for v in x) or sum(x) <= 0:
+            return [0.25] * 4
+        return [v / sum(x) for v in x]
+
+    def rr_teil(sid, r, tag, teil, r_folge=None):
+        """teil 0: 06–18 UTC am Tag, 1: 18–06 UTC in der Nacht danach.
+        Ab dem Stichtag ist rr die Summe 00–00 UTC: die Nacht nimmt 18–24 UTC vom Tag und
+        00–06 UTC vom Folgetag (r_folge). Davor ist rr 06–06 UTC und reicht für beide Teile."""
         rr = zahl(r, "rr", 2)
         if rr is None:
             return None
         mid = zuordnung.get(sid)
-        a = anteile.get((mid, f"{tag.isoformat()}T18"))
-        b = anteile.get((mid, f"{(tag + timedelta(days=1)).isoformat()}T06"))
-        if a is None or b is None or a + b <= 0:
+        if tag >= vf.RR_STICHTAG:
+            q = sechs(mid, tag)
+            if teil == 0:
+                return round(rr * (q[1] + q[2]), 1)
+            rf = zahl(r_folge, "rr", 2)
+            if rf is None:
+                return None
+            return round(rr * q[3] + rf * sechs(mid, tag + timedelta(days=1))[0], 1)
+        a = sum(anteile.get((mid, f"{tag.isoformat()}T{h}"), math.nan) for h in ("12", "18"))
+        b = sum(anteile.get((mid, f"{(tag + timedelta(days=1)).isoformat()}T{h}"), math.nan) for h in ("00", "06"))
+        if math.isnan(a) or math.isnan(b) or a + b <= 0:
             anteil = 0.5
         else:
             anteil = a / (a + b)
@@ -1866,8 +1886,8 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             werte["tmin"].append(zahl(r, "tmin"))
             werte["ut"].append(zahl(r, "streu_tmin"))
             rv = hole_v(sid) if vortag >= heute else None
-            werte["rr"].append(rr_teil(sid, rv, vortag, 1) if rv else None)
-            # vorläufig der 24-h-Wert 06–06 UTC des Vortags, auf_12_stunden teilt ihn auf
+            werte["rr"].append(rr_teil(sid, rv, vortag, 1, r) if rv else None)
+            # vorläufig der 24-h-Wert des Vortags, auf_12_stunden teilt ihn auf
             p = zahl(hole_p(sid), "pop", 3) if hole_p else None
             werte["pop"].append(None if p is None else round(p * 100))
         if all(v is None for v in werte["pop"]):
@@ -1941,6 +1961,8 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             schritte.append({"art": "tag", "datum": tag.isoformat(), "start": start.strftime("%Y-%m-%dT%HZ"),
                              "ende": ende.strftime("%Y-%m-%dT%HZ"), "vorlauf": L, "werte": werte,
                              **({"nur_anzeige": True} if tag == heute and heute_eg else {}),
+                             # Tagessumme 00–00 UTC (rein) für die Eingriffskarte, die 12-h-Werte sind aufgeteilt
+                             **({"rr24": [zahl(ohne(hole(sid)), "rr") for sid in ids]} if tag >= vf.RR_STICHTAG else {}),
                              **mit_ohne(werte, rein_w), **wolken(hole, "tag")})
     for s_ in schritte:
         if all(v is None for v in s_["werte"].get("ut", [])):
@@ -1959,7 +1981,7 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
 def auf_12_stunden(schritte, stunden):
     """Johnny (14.12.): Böe, Wind und Niederschlagswahrscheinlichkeit je 12 h statt je Tag; Sonne bleibt Tagessumme.
     Böe = stärkste, Wind = mittlere Stunde des an den Lauge-Tageswert angepassten Stundenverlaufs im Fenster.
-    Wahrscheinlichkeit: der 24-h-Wert (06–06 UTC) wird nach dem Regenverlauf auf Tag und Nacht aufgeteilt,
+    Wahrscheinlichkeit: der 24-h-Wert des Tages wird nach dem Regenverlauf auf Tag und Nacht aufgeteilt,
     sodass 1 − (1 − p_Tag)(1 − p_Nacht) = p_24 bleibt. Die 24-h-Werte bleiben für die Eingriffskarte in tag24."""
     n_st = len(next(iter(schritte[0]["werte"].values()))) if schritte else 0
     leer = [None] * n_st

@@ -45,11 +45,22 @@ GROESSEN = {
     "tx12": ("Höchsttemperatur 06–18 UTC", "°C", 1.0, None),
     "tn12": ("Tiefsttemperatur 18–06 UTC", "°C", 1.0, None),
     "tmit": ("Tagesmitteltemperatur", "°C", 1.0, "TMK"),
-    "rr":   ("Niederschlag (06–06 UTC)", "mm", 2.0, "RSK"),
+    "rr":   ("Niederschlag (00–00 UTC, bis 20.12.2026 06–06 UTC)", "mm", 2.0, "RSK"),
     "fx":   ("Max. Windböe", "m/s", 2.0, "FX"),
     "ff":   ("Mittlere Windgeschwindigkeit", "m/s", 1.0, "FM"),
     "sd":   ("Sonnenscheindauer (DUETT)", "h", 1.0, "SDK"),
 }
+
+
+# Niederschlag: bis 20.12.2026 06–06 UTC (wie KL RSK), ab dem 21.12. 00–00 UTC (Johnny, 17.12.).
+# Der Stichtag liegt hinter den schon gespeicherten Tageswerten mit 72 h Vorlauf (Open-Meteo, Lauge-MOS),
+# damit Vorhersage und Messung immer dasselbe Fenster haben.
+RR_STICHTAG = date(2026, 12, 21)
+
+
+def rr_stunden(tag):
+    """Stunden (relativ zu 00 UTC des Tages, Wert gilt für die Stunde davor) der Niederschlagssumme."""
+    return (1, 24) if tag >= RR_STICHTAG else (7, 30)
 
 
 VORHERSAGE = None  # Lauge-MOS-Vorhersagekarte, von main() gefüllt
@@ -213,10 +224,11 @@ def vorhersage_tag(reihe, tag):
     s = serie("TTT", 1, 24)
     if s:
         erg["tmit"] = sum(s) / len(s) - 273.15
-    # Niederschlag 06 UTC Tag bis 06 UTC Folgetag (wie RSK)
-    v = zahl(reihe.get(t(tag, 30)), "RRdc")
+    # Niederschlag 00–00 UTC (bis 20.12.2026: 06 UTC Tag bis 06 UTC Folgetag, wie RSK)
+    a, b = rr_stunden(tag)
+    v = zahl(reihe.get(t(tag, b)), "RRdc")
     if v is None:
-        s = serie("RR1c", 7, 30)
+        s = serie("RR1c", a, b)
         v = sum(s) if s else None
     if v is not None:
         erg["rr"] = v
@@ -277,7 +289,8 @@ def icon_tag(reihe, tag, hdiff):
     s = serie("T_2M", 1, 24)
     if s:
         erg["tmit"] = sum(s) / len(s) - 273.15 + korr
-    a, b = zahl(reihe.get(t(6)), "TOT_PREC"), zahl(reihe.get(t(30)), "TOT_PREC")
+    a, b = rr_stunden(tag)
+    a, b = zahl(reihe.get(t(a - 1)), "TOT_PREC"), zahl(reihe.get(t(b)), "TOT_PREC")
     if a is not None and b is not None:
         erg["rr"] = max(0.0, b - a)
     s = serie("VMAX_10M", 1, 24)
@@ -413,6 +426,43 @@ def main():
         print(f"Tx/Tn 12 h: {n12} Messwerte")
     except Exception as e:  # noqa
         print("Tx/Tn 12 h nicht verfügbar:", e)
+
+    # Niederschlag 00–00 UTC aus den Stundenwerten; ab dem Stichtag ersetzt er RSK (06–06 UTC)
+    try:
+        import sammle_rr24
+        sammle_rr24.aktualisiere(sorted(zuordnung))
+        rr24 = sammle_rr24.lade()
+        n24, weg, kontrolle = 0, 0, []
+        for cid, b in beob.items():
+            tage = rr24.get(cid, {})
+            for tag_s, d in tage.items():
+                if "rr06" in d and "rr" in b.get(tag_s, {}):
+                    kontrolle.append(abs(d["rr06"] - b[tag_s]["rr"]))
+            for tag_s in set(b) | set(tage):
+                if tag_s < RR_STICHTAG.strftime("%Y%m%d"):
+                    continue
+                if "rr24" in tage.get(tag_s, {}):
+                    b.setdefault(tag_s, {})["rr"] = tage[tag_s]["rr24"]
+                    n24 += 1
+                elif "rr" in b.get(tag_s, {}):
+                    del b[tag_s]["rr"]   # RSK (06–06 UTC) passt ab dem Stichtag nicht mehr
+                    weg += 1
+        if kontrolle:
+            kontrolle.sort()
+            print(f"Niederschlag 00–00 UTC: {n24} Tageswerte ab {RR_STICHTAG}, {weg} ohne Stundenwerte entfallen; "
+                  f"Kontrolle Stundensumme 06–06 gegen RSK: n={len(kontrolle)}, "
+                  f"mittlere Abweichung {sum(kontrolle) / len(kontrolle):.2f} mm, "
+                  f"Median {kontrolle[len(kontrolle) // 2]:.2f} mm")
+    except Exception as e:  # noqa
+        print("Niederschlag 00–00 UTC nicht verfügbar:", e)
+
+    # Frühe Verifikation (Johnny 17.12.): nach 06 UTC Tn 18–06 und der Vortag 00–00 UTC, nach 18 UTC Tx 06–18,
+    # vorläufig aus den 10-min- und Stundenwerten des Registers Beobachtung; endgültige Werte haben Vorrang
+    try:
+        import vorlaeufig
+        print(f"Vorläufige Messwerte (10-min/Stundenmeldung): {vorlaeufig.ergaenze(beob, rr_ab=RR_STICHTAG)} ergänzt")
+    except Exception as e:  # noqa
+        print("Vorläufige Messwerte nicht verfügbar:", e)
 
     zeilen = []
     FENSTER = {"tx12": "tmax", "tn12": "tmin"}  # Fenstergröße -> Vorhersagegröße
