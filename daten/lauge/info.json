@@ -13,21 +13,21 @@
    "genutzt": false
   },
   "tmit": {
-   "tage": 29,
-   "mae_mit": 0.602,
-   "mae_ohne": 0.57,
+   "tage": 30,
+   "mae_mit": 0.605,
+   "mae_ohne": 0.572,
    "genutzt": false
   },
   "fx": {
    "tage": 30,
-   "mae_mit": 1.315,
+   "mae_mit": 1.316,
    "mae_ohne": 1.305,
    "genutzt": false
   },
   "ff": {
-   "tage": 29,
-   "mae_mit": 0.557,
-   "mae_ohne": 0.551,
+   "tage": 30,
+   "mae_mit": 0.553,
+   "mae_ohne": 0.547,
    "genutzt": false
   },
   "sd": {
@@ -41,20 +41,20 @@
  "gewichte": {
   "tmax": {
    "MOSMIX": 0.218,
-   "ICON-D2": 0.16,
+   "ICON-D2": 0.161,
    "ICON-EU": 0.166,
    "ECMWF-IFS": 0.075,
    "ECMWF-AIFS": 0.104,
    "GFS": 0.042,
    "UKMO": 0.088,
    "AROME": 0.068,
-   "ALADIN": 0.079
+   "ALADIN": 0.078
   },
   "tmin": {
    "MOSMIX": 0.196,
    "ICON-D2": 0.178,
    "ICON-EU": 0.158,
-   "ECMWF-IFS": 0.084,
+   "ECMWF-IFS": 0.085,
    "ECMWF-AIFS": 0.096,
    "GFS": 0.05,
    "UKMO": 0.072,
@@ -62,44 +62,44 @@
    "ALADIN": 0.098
   },
   "tmit": {
-   "MOSMIX": 0.226,
-   "ICON-D2": 0.172,
-   "ICON-EU": 0.153,
-   "ECMWF-IFS": 0.079,
-   "ECMWF-AIFS": 0.103,
-   "GFS": 0.044,
-   "UKMO": 0.078,
-   "AROME": 0.058,
-   "ALADIN": 0.087
+   "MOSMIX": 0.233,
+   "ICON-D2": 0.139,
+   "ICON-EU": 0.126,
+   "ECMWF-IFS": 0.085,
+   "ECMWF-AIFS": 0.114,
+   "GFS": 0.048,
+   "UKMO": 0.089,
+   "AROME": 0.065,
+   "ALADIN": 0.1
   },
   "rr": {
-   "MOSMIX": 0.081,
-   "ICON-D2": 0.058,
-   "ICON-EU": 0.06,
-   "ECMWF-IFS": 0.143,
-   "ECMWF-AIFS": 0.144,
-   "GFS": 0.101,
-   "UKMO": 0.129,
+   "MOSMIX": 0.088,
+   "ICON-D2": 0.064,
+   "ICON-EU": 0.067,
+   "ECMWF-IFS": 0.141,
+   "ECMWF-AIFS": 0.141,
+   "GFS": 0.1,
+   "UKMO": 0.127,
    "AROME": 0.115,
-   "ALADIN": 0.17
+   "ALADIN": 0.158
   },
   "fx": {
    "MOSMIX": 0.239,
    "ICON-D2": 0.136,
    "ICON-EU": 0.107,
    "GFS": 0.062,
-   "UKMO": 0.14,
+   "UKMO": 0.141,
    "AROME": 0.135,
    "ALADIN": 0.181
   },
   "ff": {
-   "MOSMIX": 0.42,
+   "MOSMIX": 0.421,
    "ECMWF-IFS": 0.096,
-   "ECMWF-AIFS": 0.089,
+   "ECMWF-AIFS": 0.088,
    "GFS": 0.07,
    "UKMO": 0.094,
    "AROME": 0.097,
-   "ALADIN": 0.135
+   "ALADIN": 0.134
   },
   "sd": {
    "MOSMIX": 0.69,
@@ -117,13 +117,13 @@
    "ICON-EU": 0.62,
    "ECMWF-IFS": 0.19,
    "ECMWF-AIFS": 0.9,
-   "GFS": -0.47,
+   "GFS": -0.46,
    "UKMO": 0.21,
    "AROME": 0.18,
    "ALADIN": 0.19
   },
   "tmin": {
-   "MOSMIX": -0.01,
+   "MOSMIX": -0.02,
    "ICON-D2": 0.19,
    "ICON-EU": 0.04,
    "ECMWF-IFS": 0.14,
@@ -135,13 +135,13 @@
   },
   "tmit": {
    "MOSMIX": 0.07,
-   "ICON-D2": 0.33,
-   "ICON-EU": 0.27,
-   "ECMWF-IFS": 0.22,
-   "ECMWF-AIFS": 0.17,
-   "GFS": -0.24,
-   "UKMO": -0.11,
-   "AROME": 0.14,
+   "ICON-D2": 0.36,
+   "ICON-EU": 0.29,
+   "ECMWF-IFS": 0.25,
+   "ECMWF-AIFS": 0.19,
+   "GFS": -0.22,
+   "UKMO": -0.09,
+   "AROME": 0.18,
    "ALADIN": 0.42
   },
   "rr": {
@@ -156,18 +156,18 @@
    "ALADIN": 0.0
   },
   "fx": {
-   "MOSMIX": 1.68,
+   "MOSMIX": 1.67,
    "ICON-D2": 1.16,
-   "ICON-EU": 0.45,
-   "GFS": -0.33,
+   "ICON-EU": 0.44,
+   "GFS": -0.34,
    "UKMO": 1.04,
-   "AROME": 0.2,
+   "AROME": 0.19,
    "ALADIN": 0.98
   },
   "ff": {
-   "MOSMIX": -0.03,
+   "MOSMIX": -0.04,
    "ECMWF-IFS": 0.26,
-   "ECMWF-AIFS": 0.37,
+   "ECMWF-AIFS": 0.36,
    "GFS": 0.08,
    "UKMO": 0.36,
    "AROME": 0.06,
@@ -219,7 +219,7 @@
  "stroemung_genutzt": {
   "tmax": {
    "tage": 30,
-   "mae_wind": 0.81,
+   "mae_wind": 0.809,
    "mae_ohne": 0.845,
    "genutzt": false
   },
@@ -230,21 +230,21 @@
    "genutzt": false
   },
   "tmit": {
-   "tage": 29,
-   "mae_wind": 0.56,
-   "mae_ohne": 0.57,
+   "tage": 30,
+   "mae_wind": 0.564,
+   "mae_ohne": 0.572,
    "genutzt": false
   },
   "fx": {
    "tage": 30,
-   "mae_wind": 1.29,
+   "mae_wind": 1.291,
    "mae_ohne": 1.305,
    "genutzt": true
   },
   "ff": {
-   "tage": 29,
-   "mae_wind": 0.542,
-   "mae_ohne": 0.551,
+   "tage": 30,
+   "mae_wind": 0.539,
+   "mae_ohne": 0.547,
    "genutzt": true
   },
   "sd": {
@@ -2637,9 +2637,9 @@
    "genutzt": true
   },
   "tmit": {
-   "tage": 29,
-   "mae_ist": 0.545,
-   "mae_ohne": 0.57,
+   "tage": 30,
+   "mae_ist": 0.548,
+   "mae_ohne": 0.572,
    "genutzt": true
   },
   "fx": {
@@ -2649,9 +2649,9 @@
    "genutzt": false
   },
   "ff": {
-   "tage": 29,
-   "mae_ist": 0.543,
-   "mae_ohne": 0.551,
+   "tage": 30,
+   "mae_ist": 0.539,
+   "mae_ohne": 0.547,
    "genutzt": false
   },
   "sd": {

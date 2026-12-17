@@ -1,0 +1,10 @@
+{
+ "geprueft": "2026-12-17",
+ "modelle": [
+  "ecmwf_aifs025_single",
+  "gfs_global",
+  "ukmo_global_deterministic_10km",
+  "meteofrance_arome_france",
+  "chmi_aladin_central_europe_2km"
+ ]
+}

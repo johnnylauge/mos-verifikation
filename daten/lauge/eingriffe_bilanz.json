@@ -533,17 +533,17 @@
    "19856"
   ],
   "tmax": {
-   "n": 276,
-   "mae_mit": 0.74,
+   "n": 277,
+   "mae_mit": 0.73,
    "mae_ohne": 0.72
   },
   "tmin": {
-   "n": 276,
+   "n": 277,
    "mae_mit": 1.09,
-   "mae_ohne": 1.43
+   "mae_ohne": 1.42
   },
   "tmit": {
-   "n": 288,
+   "n": 289,
    "mae_mit": 0.57,
    "mae_ohne": 0.63
   },
@@ -965,17 +965,17 @@
    "19172"
   ],
   "tmax": {
-   "n": 329,
+   "n": 330,
    "mae_mit": 0.38,
    "mae_ohne": 0.4
   },
   "tmin": {
-   "n": 329,
+   "n": 330,
    "mae_mit": 0.78,
    "mae_ohne": 1.08
   },
   "tmit": {
-   "n": 348,
+   "n": 349,
    "mae_mit": 0.49,
    "mae_ohne": 0.59
   },
@@ -1344,6 +1344,11 @@
    "n": 278,
    "mae_mit": 1.17,
    "mae_ohne": 1.28
+  },
+  "tmit": {
+   "n": 290,
+   "mae_mit": 0.78,
+   "mae_ohne": 0.81
   },
   "urteil": "gemischt",
   "lage": {
@@ -1763,14 +1768,19 @@
    "19172"
   ],
   "tmax": {
-   "n": 330,
+   "n": 331,
    "mae_mit": 0.88,
    "mae_ohne": 0.81
   },
   "tmin": {
-   "n": 331,
-   "mae_mit": 0.86,
-   "mae_ohne": 0.92
+   "n": 332,
+   "mae_mit": 0.87,
+   "mae_ohne": 0.93
+  },
+  "tmit": {
+   "n": 349,
+   "mae_mit": 0.41,
+   "mae_ohne": 0.5
   },
   "urteil": "gemischt",
   "lage": {
@@ -1927,14 +1937,19 @@
   "tmax": {
    "n": 36,
    "mae_mit": 1.46,
-   "mae_ohne": 1.01
+   "mae_ohne": 1.02
   },
   "tmin": {
    "n": 36,
    "mae_mit": 1.45,
    "mae_ohne": 1.41
   },
-  "urteil": "geschadet",
+  "tmit": {
+   "n": 39,
+   "mae_mit": 0.7,
+   "mae_ohne": 0.84
+  },
+  "urteil": "gemischt",
   "lage": {
    "t850": 4.8,
    "klar_nacht_anteil": 0.22,
