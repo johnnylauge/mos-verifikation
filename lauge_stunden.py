@@ -424,6 +424,9 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
     ergebnis = {}
     namen = EIN + ["Stufe 1"] + [f"Lauge-MOS ({g})" for g in GRUND]
     fehler = {m: [0.0, 0] for m in namen}
+    # Gepaart mit MOSMIX: nur Stationsstunden, für die es auch MOSMIX gibt (MOSMIX-Archiv ist kürzer,
+    # ungepaart wurde Lauge über mehr und schwierigere Tage gewertet als MOSMIX)
+    gepaart = {m: [0.0, 0] for m in namen}
     # Fehler-Tagesgang: je Modell und UTC-Stunde Summe |Fehler|, Summe (Messung minus Vorhersage), Anzahl
     tagesgang = {m: np.zeros((3, 24)) for m in namen}
     modell, gelernt_an = {g: None for g in GRUND}, -99
@@ -476,16 +479,23 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
                 o = ok & np.isfinite(x)
                 fehler[name][0] += float(np.abs(O[k] - x)[o].sum())
                 fehler[name][1] += int(o.sum())
+                om = o & np.isfinite(F[k, 0])
+                gepaart[name][0] += float(np.abs(O[k] - x)[om].sum())
+                gepaart[name][1] += int(om.sum())
                 dd = np.where(o, O[k] - x, 0.0)
                 tagesgang[name] += [np.abs(dd).sum(0), dd.sum(0), o.sum(0)]
     pruefung = {m: {"mae": round(a / n, 3), "n": n} for m, (a, n) in fehler.items() if n}
+    for m, (a, n) in gepaart.items():
+        if n and m in pruefung:
+            pruefung[m]["mae_mosmix_paar"] = round(a / n, 3)
     for m, x in pruefung.items():
         a, b, n = tagesgang[m]
         x["mae_h"] = [round(float(a[h] / n[h]), 2) if n[h] else None for h in range(24)]
         x["bias_h"] = [round(float(b[h] / n[h]), 2) if n[h] else None for h in range(24)]
     # Beste Grundlage wählen; sie erscheint als "Lauge-MOS" (Seite, Wochenbilanz)
     wahl = min((g for g in GRUND if f"Lauge-MOS ({g})" in pruefung),
-               key=lambda g: pruefung[f"Lauge-MOS ({g})"]["mae"], default="mittel")
+               key=lambda g: pruefung[f"Lauge-MOS ({g})"].get("mae_mosmix_paar", pruefung[f"Lauge-MOS ({g})"]["mae"]),
+               default="mittel")
     if f"Lauge-MOS ({wahl})" in pruefung:
         pruefung["Lauge-MOS"] = {**pruefung[f"Lauge-MOS ({wahl})"], "grundlage": wahl}
     return (ergebnis or {}).get(wahl), ziel, pruefung
@@ -519,7 +529,10 @@ def main(v, zuordnung, cdc, jetzt=None):
         pr = pruef or {}
         lm = pr.get("Lauge-MOS", {}).get("mae")
         bestes = min((m for m in EIN if m in pr), key=lambda m: pr[m]["mae"], default=None)
-        zeigen = lm is not None and (bestes is None or lm < pr[bestes]["mae"])
+        # Vergleich mit MOSMIX gepaart (gleiche Stationsstunden), mit den anderen Modellen über alle
+        lm_p = pr.get("Lauge-MOS", {}).get("mae_mosmix_paar")
+        zeigen = lm is not None and all(
+            (lm_p if m == "MOSMIX" and lm_p is not None else lm) < pr[m]["mae"] for m in EIN if m in pr)
         info.setdefault("angezeigt", {})[str(L)] = zeigen
         if erg and not zeigen:
             print(f"Lauge stündlich (Vorlauf {L}): nicht angezeigt, {bestes} war besser "
