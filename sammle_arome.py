@@ -61,9 +61,14 @@ def vergangen(cdc, ids, von, bis, heute):
     extra = om.EXTREME if KURZ in om.extrem_modelle(cdc, ids) else []
     hourly = [f"{x}_previous_day1" for x in om.VARS + extra]
     neu = {}
+    import lauge_stunden as ls
+    stunden = {}
+    tage = [von + timedelta(days=k) for k in range((bis - von).days + 1)]
     for sid, h in abruf(om.API, cdc, ids, hourly, von - timedelta(days=1), min(heute, bis + timedelta(days=1)),
                         NAME):
         reihen = {x: h.get(f"{x}_previous_day1") for x in om.VARS + extra}
+        for x in om.VARS:
+            ls.sammle_lokal(stunden, h.get("time", []), sid, reihen.get(x), NAME, tage, x)
         d = von
         while d <= bis:
             w = om.tageswerte(h.get("time", []), reihen, d)
@@ -71,6 +76,7 @@ def vergangen(cdc, ids, von, bis, heute):
                 neu[(sid, d.isoformat())] = w
             d += timedelta(days=1)
     om.speichere(KURZ, neu, 1)
+    ls.speichere_lokal(stunden)
     print(f"{NAME}: {len(neu)} Station-Tage {von} bis {bis} gespeichert")
     return len(neu)
 
@@ -103,9 +109,15 @@ def vergangen_zusammen(cdc, ids, von, bis, heute):
     extra = om.EXTREME if ext and (len(om.VARS) + len(om.EXTREME)) * len(modelle) <= 10 else []
     hourly = [f"{x}_previous_day1" for x in om.VARS + extra]
     neu = {m: {} for m in modelle}
+    import lauge_stunden as ls
+    stunden = {}
+    tage = [von + timedelta(days=k) for k in range((bis - von).days + 1)]
     for sid, h in abruf(om.API, cdc, ids, hourly, von - timedelta(days=1), min(heute, bis + timedelta(days=1)),
                         "AROME+ALADIN", modelle):
         for m in modelle:
+            for x in om.VARS:
+                ls.sammle_lokal(stunden, h.get("time", []), sid, _reihe(h, f"{x}_previous_day1", m, modelle),
+                                ZUSAMMEN[m][0], tage, x)
             reihen = {x: _reihe(h, f"{x}_previous_day1", m, modelle) for x in om.VARS + (extra if m in ext else [])}
             d = von
             while d <= bis:
@@ -113,6 +125,7 @@ def vergangen_zusammen(cdc, ids, von, bis, heute):
                 if w:
                     neu[m][(sid, d.isoformat())] = w
                 d += timedelta(days=1)
+    ls.speichere_lokal(stunden)
     for m in modelle:
         om.speichere(m, neu[m], 1)
         print(f"{ZUSAMMEN[m][0]}: {len(neu[m])} Station-Tage {von} bis {bis} gespeichert")
@@ -126,13 +139,18 @@ def morgen_zusammen(cdc, ids, heute):
         return
     tag = heute + timedelta(days=1)
     zeilen = {m: [] for m in modelle}
+    import lauge_stunden as ls
+    stunden = {}
     for sid, h in abruf("https://api.open-meteo.com/v1/forecast", cdc, ids, om.VARS, heute, tag + timedelta(days=1),
                         "AROME+ALADIN morgen", modelle):
         for m in modelle:
+            for x in om.VARS:
+                ls.sammle_lokal(stunden, h.get("time", []), sid, _reihe(h, x, m, modelle), ZUSAMMEN[m][0], [tag], x)
             w = om.tageswerte(h.get("time", []), {x: _reihe(h, x, m, modelle) for x in om.VARS}, tag)
             if w:
                 zeilen[m].append({"station": sid, "datum": tag.isoformat(), "modell": ZUSAMMEN[m][0],
                                   **{g: f"{w[g]:.2f}" for g in w}})
+    ls.speichere_lokal(stunden)
     for m in modelle:
         lauge_mos.schreibe_eingang(pfade[m], zeilen[m])
         print(f"{ZUSAMMEN[m][0]}: Vorhersage für {tag}: {len(zeilen[m])} Stationen")
@@ -175,6 +193,10 @@ def main_zusammen():
                     st["frueheste"] = von.isoformat()
                     st["etappe"] = heute.isoformat()
                     break   # höchstens eine Etappe je Lauf
+            else:
+                # keine Etappe in diesem Lauf: Stundentemperaturen der Lokalmodelle nachladen (Johnny 17.12.)
+                import lauge_stunden
+                lauge_stunden.nachladen_lokal(cdc, ids)
     except RuntimeError:
         print("AROME/ALADIN: Open-Meteo-Kontingent reicht gerade nicht, später.")
     for m, (p, st) in staende.items():

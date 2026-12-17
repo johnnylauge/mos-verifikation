@@ -43,6 +43,13 @@ AUSGABE = DATEN / "lauge" / "stunden"
 
 OM_MODELLE = ["ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
 EIN = ["MOSMIX"] + OM_MODELLE
+# Lokalmodelle (Johnny 17.12.): AROME und ALADIN, nur Vorlauf 1. Stundenwerte fallen beim AROME/ALADIN-Abruf
+# ohnehin an (sammle_arome.py) und liegen in daten/stunden/lokal/L1/. Im Stundenmodell erst nach dem Rücktest:
+# LAUGE_STUNDEN_LOKAL=1 schaltet sie zu.
+LOKAL_MODELLE = ["AROME", "ALADIN"]
+LOKAL_ZIEL = ZIEL / "lokal" / "L1"
+MIT_LOKAL = os.environ.get("LAUGE_STUNDEN_LOKAL", "0") == "1"
+LOKAL_RUECKWAERTS = 42   # Tage Stundenwerte nachladen (je 14 Tage ~530 Einheiten)
 LAMBDA = 0.95
 SCHRUMPF = 8.0
 MIN_LERNTAGE = 10
@@ -152,6 +159,99 @@ def nachladen(cdc, ids, jetzt=None):
     n = st.get("n", 0) + 1 if st.get("tag") == heute.isoformat() else 1
     marke.parent.mkdir(parents=True, exist_ok=True)
     marke.write_text(json.dumps({"frueheste": von.isoformat(), "tag": heute.isoformat(), "n": n}))
+    return True
+
+
+# ---------------------------------------------------------------- Lokalmodelle (AROME, ALADIN), stündlich
+# Open-Meteo-Größe -> Ordner; Temperatur in daten/stunden/lokal/L1, die übrigen in lokal_<kürzel>/L1
+LOKAL_ORDNER = {"temperature_2m": "lokal", "precipitation": "lokal_rr", "wind_speed_10m": "lokal_ff",
+                "wind_gusts_10m": "lokal_fx", "sunshine_duration": "lokal_sd"}
+
+
+def sammle_lokal(stunden, zeiten, sid, reihe, name, tage, groesse="temperature_2m"):
+    """stunden: {größe: {datum: {sid: {stunde: {modell: wert}}}}}; nur Tage aus tage."""
+    if groesse not in LOKAL_ORDNER:
+        return
+    tage = {d.isoformat() for d in tage}
+    for t, w in zip(zeiten, reihe or []):
+        if w is not None and t[:10] in tage:
+            (stunden.setdefault(groesse, {}).setdefault(t[:10], {}).setdefault(sid, {})
+             .setdefault(int(t[11:13]), {})[name]) = w
+
+
+def speichere_lokal(stunden):
+    n = 0
+    for groesse, tage in stunden.items():
+        n += _speichere_lokal(tage, ZIEL / LOKAL_ORDNER[groesse] / "L1")
+    return n
+
+
+def _speichere_lokal(stunden, ordner):
+    n = 0
+    for ds, st in stunden.items():
+        pfad = ordner / f"{ds}.csv.gz"
+        alt = lies_lokal_tag(pfad)
+        for sid, hs in st.items():
+            for hh, ws in hs.items():
+                alt.setdefault(sid, {}).setdefault(hh, {}).update(ws)
+        zeilen = ["station;stunde;" + ";".join(LOKAL_MODELLE)]
+        for sid in sorted(alt):
+            for hh in sorted(alt[sid]):
+                w = alt[sid][hh]
+                zeilen.append(f"{sid};{hh};" + ";".join("" if w.get(m) is None else f"{w[m]:.1f}" for m in LOKAL_MODELLE))
+        n += _schreibe_gz(pfad, "\n".join(zeilen) + "\n")
+    return n
+
+
+def lies_lokal_tag(pfad):
+    out = {}
+    if not pfad.exists():
+        return out
+    with gzip.open(pfad, "rt", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            out.setdefault(r["station"], {})[int(r["stunde"])] = {
+                m: float(r[m]) for m in LOKAL_MODELLE if r.get(m) not in (None, "")}
+    return out
+
+
+def lokal_felder(ids, tage):
+    """(T, 2, N, 24) Stundentemperaturen AROME/ALADIN (Vorlauf 1)."""
+    idx = {s: i for i, s in enumerate(ids)}
+    A = np.full((len(tage), len(LOKAL_MODELLE), len(ids), 24), np.nan)
+    for k, d in enumerate(tage):
+        for sid, hs in lies_lokal_tag(LOKAL_ZIEL / f"{d.isoformat()}.csv.gz").items():
+            if sid in idx:
+                for hh, ws in hs.items():
+                    for mi, m in enumerate(LOKAL_MODELLE):
+                        if m in ws:
+                            A[k, mi, idx[sid], hh] = ws[m]
+    return A
+
+
+def nachladen_lokal(cdc, ids, jetzt=None):
+    """Stundentemperaturen AROME+ALADIN rückwirkend (Previous Runs, Vorlauf 1), 14 Tage je Tag."""
+    import sammle_openmeteo as om
+    import sammle_arome as sa
+    jetzt = jetzt or datetime.now(timezone.utc)
+    heute = jetzt.date()
+    marke = ZIEL / "lokal" / "rueckwaerts.json"
+    st = json.loads(marke.read_text()) if marke.exists() else {}
+    frueheste = date.fromisoformat(st["frueheste"]) if st.get("frueheste") else heute - timedelta(days=1)
+    grenze = heute - timedelta(days=LOKAL_RUECKWAERTS)
+    if frueheste <= grenze or st.get("tag") == heute.isoformat():
+        return False
+    von, bis = max(grenze, frueheste - timedelta(days=14)), frueheste - timedelta(days=1)
+    modelle = list(sa.ZUSAMMEN)
+    stunden = {}
+    tage = [von + timedelta(days=k) for k in range((bis - von).days + 1)]
+    for sid, h in sa.abruf(om.API, cdc, ids, ["temperature_2m_previous_day1"], von, bis,
+                           "Lokal stündlich nachladen", modelle):
+        for m in modelle:
+            sammle_lokal(stunden, h.get("time", []), sid, sa._reihe(h, "temperature_2m_previous_day1", m, modelle),
+                         sa.ZUSAMMEN[m][0], tage)
+    print(f"Lokal stündlich: {von} bis {bis}, {speichere_lokal(stunden)} Tagesdateien geschrieben")
+    marke.parent.mkdir(parents=True, exist_ok=True)
+    marke.write_text(json.dumps({"frueheste": von.isoformat(), "tag": heute.isoformat()}))
     return True
 
 
@@ -392,9 +492,12 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
     ziel = heute + timedelta(days=L)
     tage = [erster + timedelta(days=k) for k in range((ziel - erster).days + 1)]
     T = len(tage)
-    F = np.full((T, len(EIN), N, 24), np.nan)
+    ein = EIN + (LOKAL_MODELLE if MIT_LOKAL and L == 1 else [])
+    F = np.full((T, len(ein), N, 24), np.nan)
     F[:, 0] = mosmix_stunden(v, zuordnung, ids, L, tage)
-    F[:, 1:] = om_felder(ids, L, tage)
+    F[:, 1:len(EIN)] = om_felder(ids, L, tage)
+    if len(ein) > len(EIN):
+        F[:, len(EIN):] = lokal_felder(ids, tage)
     # Für den Zieltag den neuesten DWD-Lauf (MOSMIX_S) statt L 09 vom Vortag
     neu = mosmix_neuester(v, zuordnung, ids, ziel)
     if neu is not None:
@@ -402,7 +505,7 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
     # Für den Zieltag zusätzlich die neuesten Open-Meteo-Läufe, wo das Archiv noch nichts hat
     akt = om_aktuell(ids, heute)
     if ziel.isoformat() in akt:
-        F[-1, 1:] = np.where(np.isfinite(F[-1, 1:]), F[-1, 1:], akt[ziel.isoformat()])
+        F[-1, 1:len(EIN)] = np.where(np.isfinite(F[-1, 1:len(EIN)]), F[-1, 1:len(EIN)], akt[ziel.isoformat()])
     O = np.full((T, N, 24), np.nan)
     for i, sid in enumerate(ids):
         m = mess.get(sid, {})
@@ -414,7 +517,7 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
                     O[k, i, hh] = w
     stat = np.array([[cdc[s]["hoehe"], cdc[s]["lat"], cdc[s]["lon"]] for s in ids])
     lt = lauge_tageswerte(ids, L)
-    ged = Gedaechtnis(len(EIN), N)
+    ged = Gedaechtnis(len(ein), N)
     # Drei Grundlagen für die Lernstufe, im Prüfzeitraum verglichen; die beste liefert die Prognose:
     #   mittel: Stufe 1 mit Gewichten 1/MSE; scharf: 1/MSE³ (das beste Modell zählt viel stärker);
     #   mosmix: der DWD-MOSMIX selbst (wo er fehlt: scharf)
@@ -422,7 +525,7 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
     X_all = {g: [None] * T for g in GRUND}
     y_all = {g: [None] * T for g in GRUND}
     ergebnis = {}
-    namen = EIN + ["Stufe 1"] + [f"Lauge-MOS ({g})" for g in GRUND]
+    namen = ein + ["Stufe 1"] + [f"Lauge-MOS ({g})" for g in GRUND]
     fehler = {m: [0.0, 0] for m in namen}
     # Gepaart mit MOSMIX: nur Stationsstunden, für die es auch MOSMIX gibt (MOSMIX-Archiv ist kürzer,
     # ungepaart wurde Lauge über mehr und schwierigere Tage gewertet als MOSMIX)
@@ -473,7 +576,7 @@ def rechne(v, zuordnung, cdc, mess, L, jetzt=None, auswertung_tage=21):
                         for g in GRUND}
         elif pruef:
             ok = np.isfinite(O[k]) & np.isfinite(P["mittel"])
-            reihen = [(m, F[k, mi]) for mi, m in enumerate(EIN)] + [("Stufe 1", S)] + \
+            reihen = [(m, F[k, mi]) for mi, m in enumerate(ein)] + [("Stufe 1", S)] + \
                      [(f"Lauge-MOS ({g})", P[g]) for g in GRUND]
             for name, x in reihen:
                 o = ok & np.isfinite(x)
