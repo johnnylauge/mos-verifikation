@@ -155,6 +155,22 @@
 "trog": 14,
 "warmluft": 1,
 "west": 1
+},
+"1030_SXDL33_DWAV": {
+"blockierung": 1,
+"frost": 1,
+"hoch": 2,
+"kaltlufttropfen": 1,
+"nordwest": 2,
+"regen": 7,
+"schnee": 10,
+"sturm": 1,
+"südwest": 3,
+"tief": 17,
+"trog": 11,
+"warmfront": 2,
+"warmluft": 1,
+"west": 1
 }
 }
 }
