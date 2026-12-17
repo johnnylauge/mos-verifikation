@@ -220,7 +220,7 @@ Johnny (17.12.): Tagesmittel, Niederschlagssumme, Sonnenstunden und Spitzenböe 
 
 Tx/Tn aus Stundenwerten schwächen die Extreme ab, im Duell ein Nachteil für ECMWF, AIFS, GFS, UKMO, AROME und ALADIN.
 `sammle_openmeteo.extrem_modelle` prüft alle 14 Tage mit 2 Stationen (~4 Einheiten), welche Modelle in den Previous Runs
-`temperature_2m_max/min` liefern (`daten/openmeteo/extreme.json`, Log „Extreme-Probe“). Für diese holt `lade` die beiden
+`temperature_2m_max/min` liefern (`daten/openmeteo/extreme.json`, Log „Extreme-Probe“). Erste Probe 17.12.2026: ja bei AIFS, GFS, UKMO, AROME, ALADIN; nein bei ECMWF-IFS (dort bleibt es bei Stundenwerten). Für diese holt `lade` die beiden
 Felder in einer eigenen kleinen Anfrage (bei einem Modell ~530 Einheiten am Tag), AROME/ALADIN nehmen sie ohne Mehrkosten mit.
 `tageswerte` bildet daraus `tx_x` (Termine 09/12/15/18 UTC, mit den Stundenwerten) und `tn_x` (21/00/03/06 UTC).
 Die Verifikation der Rohmodelle nimmt sie statt tmax/tmin; das Lauge-MOS rechnet weiter mit tmax/tmin aus Stundenwerten,
