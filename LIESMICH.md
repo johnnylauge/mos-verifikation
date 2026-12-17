@@ -215,3 +215,13 @@ Johnny (17.12.): Tagesmittel, Niederschlagssumme, Sonnenstunden und Spitzenböe 
 - Der Wecker startet zusätzlich um 06:45 UTC, der Abendtermin liegt jetzt bei 18:45 UTC.
 - `vorlaeufig.py` bildet aus den Zwischenspeichern des Registers Beobachtung (10-min-Werte `now` und Stundenmeldungen) für abgeschlossene Fenster: nach 06 UTC Tn 18–06 (tn12), Niederschlag 00–00 UTC des Vortags (ab dem Stichtag) und Spitzenböe des Vortags, nach 18 UTC Tx 06–18 (tx12). Die Werte füllen nur Lücken; die endgültigen Quellen (KL, 10-min `recent`, Stundenwerte `recent`) ersetzen sie beim nächsten Lauf. Sonne bleibt bei DUETT, Tagesmittel bei KL.
 - Die Seite springt auf den jüngsten Tag mit Werten, wenn der neueste Tag die gewählte Größe noch nicht hat.
+
+## Echte Tx/Tn der Open-Meteo-Modelle (Johnny, 17.12.)
+
+Tx/Tn aus Stundenwerten schwächen die Extreme ab, im Duell ein Nachteil für ECMWF, AIFS, GFS, UKMO, AROME und ALADIN.
+`sammle_openmeteo.extrem_modelle` prüft alle 14 Tage mit 2 Stationen (~4 Einheiten), welche Modelle in den Previous Runs
+`temperature_2m_max/min` liefern (`daten/openmeteo/extreme.json`, Log „Extreme-Probe“). Für diese holt `lade` die beiden
+Felder in einer eigenen kleinen Anfrage (bei einem Modell ~530 Einheiten am Tag), AROME/ALADIN nehmen sie ohne Mehrkosten mit.
+`tageswerte` bildet daraus `tx_x` (Termine 09/12/15/18 UTC, mit den Stundenwerten) und `tn_x` (21/00/03/06 UTC).
+Die Verifikation der Rohmodelle nimmt sie statt tmax/tmin; das Lauge-MOS rechnet weiter mit tmax/tmin aus Stundenwerten,
+weil auch seine aktuellen Eingänge so gebildet sind. Gilt nur für neu geladene Tage.

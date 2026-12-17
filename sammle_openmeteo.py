@@ -37,7 +37,13 @@ MODELLE = {
     "ukmo_global_deterministic_10km": "UKMO",
 }
 VARS = ["temperature_2m", "precipitation", "wind_gusts_10m", "wind_speed_10m", "sunshine_duration"]
-GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
+GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd", "tx_x", "tn_x"]
+# Echte Modellextreme (Johnny 17.12.: Tx/Tn nur aus Stundenwerten ist im Duell unfair). Open-Meteo liefert
+# temperature_2m_max/min als Extrem der vorangehenden Stunde(n), wo das Modell es ausgibt (sicher ECMWF-IFS).
+# Daraus tx_x (06–18 UTC) und tn_x (18–06 UTC): nur für die Verifikation der Rohmodelle; das Lauge-MOS
+# rechnet weiter mit tmax/tmin aus den Stundenwerten, weil seine aktuellen Eingänge auch so gebildet sind.
+EXTREME = ["temperature_2m_max", "temperature_2m_min"]
+EXTREM_STAND = ZIEL / "extreme.json"
 
 BACKFILL = int(os.environ.get("BACKFILL_TAGE", "0"))
 
@@ -123,6 +129,14 @@ def tageswerte(zeiten, reihen, tag):
     s = serie("temperature_2m", 1, 24)
     if s:
         erg["tmit"] = sum(s) / len(s)
+    # Extreme der vorangehenden 1–3 h: nur Termine, deren 3-h-Fenster ganz im 12-h-Fenster liegt,
+    # dazu die Stundenwerte (falls das Extrem nur für die letzte Stunde gilt, fehlt so nichts)
+    x = [serie("temperature_2m_max", h, h) for h in (9, 12, 15, 18)]
+    if all(x) and "tmax" in erg:
+        erg["tx_x"] = max([erg["tmax"]] + [w[0] for w in x])
+    x = [serie("temperature_2m_min", h, h) for h in (-3, 0, 3, 6)]
+    if all(x) and "tmin" in erg:
+        erg["tn_x"] = min([erg["tmin"]] + [w[0] for w in x])
     s = serie("precipitation", *v.rr_stunden(tag))
     if s:
         erg["rr"] = sum(s)
@@ -169,6 +183,46 @@ def speichere(modell, neu, vorlauf=1):
                 w.writerow(alt[k])
 
 
+ALLE_EXTREM = list(MODELLE) + ["meteofrance_arome_france", "chmi_aladin_central_europe_2km"]
+
+
+def extrem_modelle(cdc, ids):
+    """Welche Modelle liefern temperature_2m_max/min in den Previous Runs? Alle 14 Tage mit 2 Stationen geprüft
+    (~4 Einheiten), Ergebnis in daten/openmeteo/extreme.json."""
+    heute = datetime.now(timezone.utc).date()
+    try:
+        st = json.loads(EXTREM_STAND.read_text())
+        if (heute - date.fromisoformat(st["geprueft"])).days < 14:
+            return st["modelle"]
+    except (OSError, ValueError, KeyError):
+        pass
+    probe = [i for i in ids if i in cdc][:2]
+    if not probe or not buche(einheiten(len(probe), 2 * len(ALLE_EXTREM), 3), "Extreme-Probe"):
+        return []
+    url = (f"{API}?latitude={','.join(str(cdc[i]['lat']) for i in probe)}"
+           f"&longitude={','.join(str(cdc[i]['lon']) for i in probe)}"
+           f"&elevation={','.join(str(cdc[i]['hoehe']) for i in probe)}"
+           f"&hourly={','.join(f'{x}_previous_day1' for x in EXTREME)}&models={','.join(ALLE_EXTREM)}"
+           f"&start_date={(heute - timedelta(days=3)).isoformat()}&end_date={(heute - timedelta(days=1)).isoformat()}"
+           f"&timezone=UTC")
+    try:
+        antwort = hole_json(url)
+    except Exception as e:  # noqa
+        print("Extreme-Probe fehlgeschlagen:", e)
+        return []
+    antwort = antwort if isinstance(antwort, list) else [antwort]
+    gut = []
+    for m in ALLE_EXTREM:
+        if all(any(w is not None for w in (x.get("hourly", {}).get(f"{e}_previous_day1_{m}") or []))
+               for x in antwort for e in EXTREME):
+            gut.append(m)
+    print(f"Extreme-Probe: echte Tx/Tn bei {', '.join(gut) or 'keinem Modell'}; ohne: "
+          f"{', '.join(m for m in ALLE_EXTREM if m not in gut) or '-'}")
+    EXTREM_STAND.parent.mkdir(parents=True, exist_ok=True)
+    EXTREM_STAND.write_text(json.dumps({"geprueft": heute.isoformat(), "modelle": gut}, indent=1))
+    return gut
+
+
 RUECKWAERTS_TAGE = 90     # so weit reichen die Previous Runs zurück
 ETAPPE = 26               # Tage je Nachlade-Etappe für Vorlauf 2/3 (~4200 Einheiten, Limit 5000/h, 10000/Tag)
 
@@ -182,6 +236,12 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
     zweck = "Previous Runs" if vorlaeufe == [1, 2, 3] else "Nachladen Vorlauf 2/3"
     if not buche(einheiten(len(ids), n_vars, tage), zweck, 0 if zweck == "Previous Runs" else reserve_updates()):
         raise RuntimeError("Kontingent")
+    # echte Extreme in einer eigenen, kleinen Anfrage nur für die Modelle, die sie liefern
+    ext_m = [m for m in extrem_modelle(cdc, ids) if m in MODELLE]
+    ext_vars = ",".join(f"{x}_previous_day{L}" for L in vorlaeufe for x in EXTREME)
+    if ext_m and not buche(einheiten(len(ids), len(EXTREME) * len(vorlaeufe) * len(ext_m), tage), zweck + " Extreme",
+                           reserve_updates()):
+        ext_m = []
     for b in range(0, len(ids), BLOCK):
         block = ids[b:b + BLOCK]
         url = (f"{API}?latitude={','.join(str(cdc[i]['lat']) for i in block)}"
@@ -193,6 +253,16 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
                f"&timezone=UTC&wind_speed_unit=ms")
         antwort = hole_json(url)
         antwort = antwort if isinstance(antwort, list) else [antwort]
+        if ext_m:
+            try:
+                ext = hole_json(url.replace(f"&hourly={hourly}&models={','.join(MODELLE)}",
+                                            f"&hourly={ext_vars}&models={','.join(ext_m)}"))
+                ext = ext if isinstance(ext, list) else [ext]
+                for x, y in zip(antwort, ext):
+                    if (x.get("hourly", {}).get("time") or [None])[0] == (y.get("hourly", {}).get("time") or [None])[0]:
+                        x.setdefault("hourly", {}).update({k: w for k, w in y.get("hourly", {}).items() if k != "time"})
+            except Exception as e:  # noqa
+                print("  Extreme nicht geladen:", e)
         for sid, x in zip(block, antwort):
             h = x.get("hourly", {})
             zeiten = h.get("time", [])
@@ -205,6 +275,9 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
             for L in vorlaeufe:
                 for m in MODELLE:
                     reihen = {var: h.get(f"{var}_previous_day{L}_{m}") or h.get(f"{var}_previous_day{L}") for var in VARS}
+                    if m in ext_m:
+                        reihen.update({var: h.get(f"{var}_previous_day{L}_{m}") or (h.get(f"{var}_previous_day{L}")
+                                       if len(ext_m) == 1 else None) for var in EXTREME})
                     d = erster
                     while d <= letzter_tag:
                         w = tageswerte(zeiten, reihen, d)
@@ -213,7 +286,7 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
                         d += timedelta(days=1)
         print(f"  Stationen {b + 1}–{b + len(block)} geladen")
         # Grenze 600 Anfragen-Einheiten pro Minute einhalten
-        gewicht = len(block) * ((n_vars + 9) // 10) * max(1, -(-tage // 14))
+        gewicht = len(block) * ((n_vars + 9) // 10 + (1 if ext_m else 0)) * max(1, -(-tage // 14))
         time.sleep(max(1.0, gewicht / 600 * 60 * 1.1))
     return neu
 
