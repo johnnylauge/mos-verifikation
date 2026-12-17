@@ -13,6 +13,7 @@ Aufruf:  python sammle_mosmix.py
 """
 import gzip
 import csv
+import json
 import io
 import math
 import re
@@ -144,7 +145,7 @@ def lese_kmz(daten, mess=None, orte=None):
                     if an_station:
                         stationen.append((sid, name, lat, lon, hoehe))
                         zeilen.append((sid, werte))
-                    if orte is not None:
+                    if orte is not None and in_deutschland(lat, lon):
                         orte.append((sid, name, lat, lon, hoehe, werte))
                 el.clear()
     return issue, zeiten, stationen, zeilen
@@ -159,6 +160,33 @@ def orte_vollstaendig(pfad):
             return f.readline().strip().split(";")[2:] == ELEMENTE
     except OSError:
         return False
+
+
+_DE = None
+
+
+def in_deutschland(lat, lon):
+    """Punkt in Deutschland? Bundesländer-Umrisse aus bl_paths.json (Kartenprojektion der Seite).
+    Johnny 17.12.: in mosmix_orte nur deutsche Punkte, ohne Nachbarländer (Repo-Größe)."""
+    global _DE
+    if _DE is None:
+        _DE = []
+        pfad = BASIS / "bl_paths.json"
+        if pfad.exists():
+            for bl in json.loads(pfad.read_text(encoding="utf-8")):
+                for teil in re.split(r"(?=M)", bl["d"]):
+                    pts = [tuple(map(float, xy.split(","))) for xy in re.findall(r"-?[\d.]+,-?[\d.]+", teil)]
+                    if len(pts) > 2:
+                        _DE.append(pts)
+    if not _DE:
+        return True
+    x, y = (lon - 5.5) * math.cos(math.radians(51.2)) * 100, (55.2 - lat) * 100
+    drin = False
+    for ring in _DE:
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                drin = not drin
+    return drin
 
 
 def speichere_orte(lauf, zeiten, orte):
