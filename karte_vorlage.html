@@ -41,6 +41,7 @@
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 header{padding:16px 20px 4px}
 h1{font-size:19px;margin:0 0 2px}
+.stand{font-size:13px;font-weight:400;color:var(--fg2);margin-left:12px;white-space:nowrap}
 .sub{color:var(--fg2);font-size:13px}
 .filter{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:12px 20px;border-bottom:1px solid var(--line)}
 label{display:flex;flex-direction:column;font-size:12px;color:var(--fg2);gap:3px}
@@ -174,6 +175,7 @@ main>*{min-width:0}
 @media (max-width:600px){
 header{padding:12px 12px 4px}
 h1{font-size:16px}
+.stand{display:block;margin-left:0;font-size:12px}
 .themebtn{font-size:12px;padding:4px 8px}
 .filter{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;padding:10px 12px}
 .filter label{min-width:0;grid-column:span 2}
@@ -203,7 +205,7 @@ th,td{padding:5px 4px}
 <body>
 <header>
   <nav class="seiten"><a href="beobachtung.html" id="navBeob">Beobachtung</a><a href="vorhersage.html" id="navVh">Vorhersage</a><a href="./" id="navVer">Verifikation</a></nav>
-  <div style="display:flex;gap:12px;align-items:flex-start"><h1 style="flex:1" id="titel">Verifikation MOS und Modelle: Messung minus Vorhersage</h1><button class="nav themebtn" id="thema" title="Hell/Dunkel umschalten"></button></div>
+  <div style="display:flex;gap:12px;align-items:flex-start"><h1 style="flex:1"><span id="titel">Verifikation MOS und Modelle: Vorhersage minus Messung</span><span id="stand" class="stand"></span></h1><button class="nav themebtn" id="thema" title="Hell/Dunkel umschalten"></button></div>
   <div class="sub" id="untertitel"></div>
 </header>
 <div id="seiteVer">
@@ -397,7 +399,16 @@ if(SEITE==='vorhersage'){
   document.getElementById('titel').textContent='Lauge-MOS: Vorhersage für die nächsten 72 Stunden';
   addEventListener('DOMContentLoaded',()=>vorhersageStart());
 } else ladeDaten().then(start).catch(e=>{document.getElementById('untertitel').textContent='Daten konnten nicht geladen werden: '+e.message});
+function zeigeStand(t){ // "YYYY-MM-DD HH:MM UTC" oder ISO
+  const m=String(t||'').match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/); if(!m) return;
+  const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));
+  const wt=d.toLocaleDateString('de-DE',{weekday:'short',timeZone:'UTC'});
+  const lok=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});
+  const el=document.getElementById('stand'); el.textContent=`Letztes Update: ${wt} ${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} UTC (${lok} Uhr dt. Zeit)`;
+  el.title='Zeitpunkt, zu dem die Daten dieser Seite zuletzt berechnet wurden';
+}
 function start(){
+zeigeStand(D.erstellt);
 const K = Math.cos(51.2*Math.PI/180);
 const px = (lat,lon)=>[(lon-5.5)*K*100,(55.2-lat)*100];
 const css = n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -446,11 +457,11 @@ function datensatz(){
   const g=selG.value, a=selA.value, m=D.groessen[g];
   const rows=[];
   if(a==='tag'){
-    ((W()[g]||{})[selT.value]||[]).filter(([i])=>blOk(i)).forEach(([i,vh,ob])=>rows.push({i,vh,ob,d:ob-vh,n:1}));
+    ((W()[g]||{})[selT.value]||[]).filter(([i])=>blOk(i)).forEach(([i,vh,ob])=>rows.push({i,vh,ob,d:vh-ob,n:1}));
   } else {
     const acc={};
     for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[]).filter(([i])=>blOk(i))){
-      const o=acc[i]||(acc[i]={i,s:0,sa:0,n:0,svh:0,sob:0}); o.s+=ob-vh;o.sa+=Math.abs(ob-vh);o.n++;o.svh+=vh;o.sob+=ob; }
+      const o=acc[i]||(acc[i]={i,s:0,sa:0,n:0,svh:0,sob:0}); o.s+=vh-ob;o.sa+=Math.abs(vh-ob);o.n++;o.svh+=vh;o.sob+=ob; }
     Object.values(acc).forEach(o=>rows.push({i:o.i,vh:o.svh/o.n,ob:o.sob/o.n,d:o.s/o.n,mae:o.sa/o.n,n:o.n}));
   }
   return {g,a,m,rows};
@@ -482,7 +493,7 @@ function zeichne(){
   // Kennzahlen (über alle Paare)
   let n=0,sb=0,sa=0,sq=0;
   if(a==='tag') rows.forEach(r=>{n++;sb+=r.d;sa+=Math.abs(r.d);sq+=r.d*r.d});
-  else for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[]).filter(([i])=>blOk(i))){const d=ob-vh;n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
+  else for(const t of D.tage) for(const [i,vh,ob] of ((W()[g]||{})[t]||[]).filter(([i])=>blOk(i))){const d=vh-ob;n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
   vergleich(g,a,u);
   if(typeof zeichneVerlauf==="function"&&vGeo!==undefined) zeichneVerlauf();
   if(typeof zeigeAnalyse==="function"&&typeof anaOffen!=="undefined") zeigeAnalyse();
@@ -497,7 +508,7 @@ function zeichne(){
   } else {
     leg.innerHTML=`<div class="bar">${DIV.map(v=>`<span style="background:${css(v)}"></span>`).join('')}</div>
     <div class="ticks"><span></span>${[-2.5,-1.5,-0.5,0.5,1.5,2.5].map(x=>`<span>${fmt(x*s,1)}</span>`).join('')}<span>${u}</span></div>
-    <div class="ends"><span>◀ Messung unter Vorhersage (z. B. kälter)</span><span>Messung über Vorhersage (z. B. wärmer) ▶</span></div>`;
+    <div class="ends"><span>◀ Vorhersage zu niedrig (z. B. zu kalt)</span><span>Vorhersage zu hoch (z. B. zu warm) ▶</span></div>`;
   }
   // Tabelle
   document.getElementById('tabtitel').textContent = a==='tag'?'Stationen (Klick auf Spaltenkopf sortiert)':'Stationen über alle Tage';
@@ -512,13 +523,13 @@ function zeichne(){
   document.querySelectorAll('#tab tbody tr[data-i]').forEach(tr=>tr.onclick=()=>{aktiv=+tr.dataset.i===aktiv?null:+tr.dataset.i;zeichne()});
   const lauf=(D.laeufe[selM.value]||{})[selT.value];
   document.getElementById('note').innerHTML = (a==='tag'&&lauf?(lauf==='Open-Meteo'?`${anzeige(selM.value)}: jeweils der Wert, der ${24*vorlauf(selM.value)} h vor dem Termin vorhergesagt wurde (Open-Meteo, Previous Runs API). `:lauf==='täglich'?`Lauge-MOS, ausgegeben ${vorlauf(selM.value)} Tag(e) vor dem Zieltag. `:`Vorhersage aus dem ${anzeige(selM.value)}-Lauf ${lauf.slice(6,8)}.${lauf.slice(4,6)}.${lauf.slice(0,4)} ${lauf.slice(8)} UTC. `):'')+
-   'Alle Modelle mit gleichen Zeitfenstern: Vorhersage Tmax 06–18 UTC und Tmin 18–06 UTC, gemessen einmal als Tageswert (TXK/TNK, ganzer Tag) und einmal im selben Fenster (06–18 bzw. 18–06 UTC, aus den 10-Minuten-Extremwerten), Niederschlag 00–00 UTC gegen die Summe der DWD-Stundenwerte (bis 20.12.2026: 06–06 UTC gegen RSK), Böe Max. 01–24 UTC gegen FX, Sonne gegen DUETT. ICON: nächster Gitterpunkt, Temperatur höhenkorrigiert (0,65 K/100 m). ECMWF/AIFS/GFS/UKMO, AROME, ALADIN (Open-Meteo): Tmax/Tmin aus Stundenwerten (Extreme dadurch leicht abgeschwächt), ab 18.12.2026 echte Modellextreme, wo Open-Meteo sie liefert (sicher ECMWF-IFS; AIFS gibt keine aus), keine Sonnenscheindauer, bei ECMWF keine Böen. Differenz = Messung minus Vorhersage: negativ/blau = Messung unter der Vorhersage (kälter, trockener, weniger Wind), positiv/rot = Messung darüber.';
+   'Alle Modelle mit gleichen Zeitfenstern: Vorhersage Tmax 06–18 UTC und Tmin 18–06 UTC, gemessen einmal als Tageswert (TXK/TNK, ganzer Tag) und einmal im selben Fenster (06–18 bzw. 18–06 UTC, aus den 10-Minuten-Extremwerten), Niederschlag 00–00 UTC gegen die Summe der DWD-Stundenwerte (bis 20.12.2026: 06–06 UTC gegen RSK), Böe Max. 01–24 UTC gegen FX, Sonne gegen DUETT. ICON: nächster Gitterpunkt, Temperatur höhenkorrigiert (0,65 K/100 m). ECMWF/AIFS/GFS/UKMO, AROME, ALADIN (Open-Meteo): Tmax/Tmin aus Stundenwerten (Extreme dadurch leicht abgeschwächt), ab 18.12.2026 echte Modellextreme, wo Open-Meteo sie liefert (sicher ECMWF-IFS; AIFS gibt keine aus), keine Sonnenscheindauer, bei ECMWF keine Böen. Differenz = Vorhersage minus Messung: positiv/rot = Vorhersage zu hoch (zu warm, zu nass, zu viel Wind), negativ/blau = Vorhersage zu niedrig (zu kalt, zu trocken, zu wenig Wind).';
 }
 
 function vergleich(g,a,u){
   const tage=a==='tag'?[selT.value]:D.tage;
   const per={}; // modell -> key -> d
-  for(const m of modelleV()){ per[m]={}; for(const t of tage) for(const [i,vh,ob] of (((D.werte[m]||{})[g]||{})[t]||[])) if(blOk(i)) per[m][t+'|'+i]=ob-vh; }
+  for(const m of modelleV()){ per[m]={}; for(const t of tage) for(const [i,vh,ob] of (((D.werte[m]||{})[g]||{})[t]||[])) if(blOk(i)) per[m][t+'|'+i]=vh-ob; }
   const mit=modelleV().filter(m=>Object.keys(per[m]).length);
   let keys=mit.length?Object.keys(per[mit[0]]):[];
   for(const m of mit.slice(1)) keys=keys.filter(k=>k in per[m]);
@@ -556,8 +567,8 @@ if(window.KartenExport) KartenExport.anbinden(svg,()=>{
   const om=!/^(DWD-MOSMIX|ICON)/.test(mod);
   const legende=a==='mae'
     ? {titel:`Mittlerer absoluter Fehler [${u}]`, farben:SEQ.map(css), marken:[[0,'0'],...[0.5,1,1.5,2,3].map((x,k)=>[k+1,fmtU(x*s,1).replace('.',',')])]}
-    : {titel:`Messung minus Vorhersage [${u}]`, farben:DIV.map(css), marken:[-2.5,-1.5,-0.5,0.5,1.5,2.5].map((x,k)=>[k+1,fmt(x*s,1).replace('.',',')]),
-       links:'kälter / weniger', rechts:'wärmer / mehr'};
+    : {titel:`Vorhersage minus Messung [${u}]`, farben:DIV.map(css), marken:[-2.5,-1.5,-0.5,0.5,1.5,2.5].map((x,k)=>[k+1,fmt(x*s,1).replace('.',',')]),
+       links:'zu kalt / zu wenig', rechts:'zu warm / zu viel'};
   return {titel:m.titel, zeile2:`Deutschland | ${zeit} | ${mod}`,
     zeile3:(a==='tag'?'Abweichung':a==='mae'?'Mittlerer absoluter Fehler':'Mittlere Abweichung (Bias)')+` der Vorhersage mit ${vl} Tag${vl>1?'en':''} Vorlauf`+(vBL.size?' · '+[...vBL].join(', '):''),
     legende, datei:`verifikation_${g}_${mod}_${a==='tag'?selT.value:a}`,
@@ -583,9 +594,9 @@ function zeichneVerlauf(){
   const letzter=D.tage.length?new Date(D.tage[D.tage.length-1]+'T12:00Z'):new Date();
   const tage=[]; for(let k=vTage-1;k>=0;k--){const d=new Date(letzter);d.setUTCDate(d.getUTCDate()-k);tage.push(d.toISOString().slice(0,10))}
   const blTxt=vBL.size?[...vBL].join(', '):'alle Bundesländer';
-  document.getElementById('vsub').textContent=`${anzeige(selM.value)}${vorlauf(selM.value)>1?' (Tag '+vorlauf(selM.value)+')':''} · ${m.titel} · Messung minus Vorhersage in ${m.einheit} · ${blTxt}`+(aktiv!=null?` · hervorgehoben: ${ST[aktiv][1]}`:'');
+  document.getElementById('vsub').textContent=`${anzeige(selM.value)}${vorlauf(selM.value)>1?' (Tag '+vorlauf(selM.value)+')':''} · ${m.titel} · Vorhersage minus Messung in ${m.einheit} · ${blTxt}`+(aktiv!=null?` · hervorgehoben: ${ST[aktiv][1]}`:'');
   document.getElementById('vlegst').style.display=aktiv!=null?'':'none';
-  const tagDaten=tage.map(t=>((W()[g]||{})[t]||[]).filter(([i])=>!vBL.size||vBL.has(blk(i))||i===aktiv).map(([i,vh,ob])=>({i,d:ob-vh,ex:!!vBL.size&&!vBL.has(blk(i))})));
+  const tagDaten=tage.map(t=>((W()[g]||{})[t]||[]).filter(([i])=>!vBL.size||vBL.has(blk(i))||i===aktiv).map(([i,vh,ob])=>({i,d:vh-ob,ex:!!vBL.size&&!vBL.has(blk(i))})));
   // Achsen
   const dpr=window.devicePixelRatio||1, W_=cv.clientWidth, H=cv.clientHeight;
   cv.width=W_*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W_,H);
@@ -648,11 +659,11 @@ addEventListener('resize',()=>zeichneVerlauf());
     document.querySelectorAll('#tgArt button').forEach(b=>b.classList.toggle('an',b.dataset.w===art));
     document.querySelectorAll('#tgL button').forEach(b=>b.classList.toggle('an',b.dataset.w===L));
     const pr=P[L]||{}, key=art==='mae'?'mae_h':'bias_h';
-    const reihen=MODS.filter(([m])=>pr[m]&&pr[m][key]).map(([m,c,w])=>({m,c:css(c),w,y:pr[m][key]}));
+    const reihen=MODS.filter(([m])=>pr[m]&&pr[m][key]).map(([m,c,w])=>({m,c:css(c),w,y:art==='bias'?pr[m][key].map(v=>v==null?null:-v):pr[m][key]}));
     const n=(pr['Lauge-MOS']||{}).n;
     document.getElementById('tgSub').textContent=(art==='mae'
       ?'Mittlerer absoluter Fehler der Temperatur je Stunde (UTC) in den letzten drei Wochen, gegen die stündlichen DWD-Messungen. Niedriger ist besser.'
-      :'Mittlere Abweichung je Stunde (UTC), Messung minus Vorhersage: unter null war die Vorhersage zu warm, über null zu kalt.')+
+      :'Mittlere Abweichung je Stunde (UTC), Vorhersage minus Messung: über null war die Vorhersage zu warm, unter null zu kalt.')+
       (n?` Grundlage: ${n.toLocaleString('de-DE')} Stationsstunden.`:'');
     document.getElementById('tgLeg').innerHTML=reihen.map(r=>`<span><i style="width:16px;height:${r.w}px;background:${r.c}"></i>${anzeige(r.m)}</span>`).join('');
     const W=wrap.clientWidth||700, H=260, l=40, rr=12, t=10, b=26;
@@ -833,7 +844,7 @@ async function vorhersageStart(){
   const sub=document.getElementById('untertitel');
   sub.textContent='Lade Vorhersage …';
   let V;
-  try{ const r=await fetch('d/vorhersage.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); V=await r.json(); }
+  try{ const r=await fetch('d/vorhersage.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); V=await r.json(); zeigeStand(V.stand); }
   catch(e){ sub.textContent='Vorhersage konnte nicht geladen werden: '+e.message; return; }
   if(V.tabelle) zeigePrognose(V.tabelle); else document.getElementById('prognose').style.display='none';
   zeigeTurnier();
