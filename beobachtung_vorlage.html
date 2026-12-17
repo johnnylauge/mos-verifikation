@@ -303,7 +303,7 @@ function zeichne(){
     (n<0.3*st.length?`Zu diesem Termin haben nur ${n} von ${st.length} Stationen diesen Wert gemeldet. `:''))+
     'Gezeigt werden alle DWD-Stationen mit Stundenmeldung (rund 24 Stunden zurück). ')+'Die Werte sind ungeprüft, wie sie gemeldet wurden. '+
     (m.k==='ww'?'':'Auf der Karte stehen nur Werte, für die Platz ist; alle Werte stehen in der Tabelle. ')+
-    (abw?'Klimamittel 1991–2020 aus den DWD-Tageswerten (glatter Jahresgang). Stationen mit kürzerer Reihe sind über die nächste lange Station umgerechnet, '+
+    (abw?'Klimamittel 1991–2020: Mittel je Kalendertag aus den DWD-Tageswerten (wo kein Tageswert vorliegt: glatter Jahresgang). Stationen mit kürzerer Reihe sind über die nächste lange Station umgerechnet, '+
       'Stationen ohne eigene Klimareihe übernehmen die nächste Klimastation bis 20 km, korrigiert um 0,65 K je 100 m Höhenunterschied. ':
       (kOk?'':'Ein Vergleich mit dem Klimamittel geht bei Höchst- und Tiefstwert (Tmax 12 h um 18 UTC, Tmin 12 h um 06 UTC, Zeiträume) und beim Tagesmittel des Vortags. '))+
     ((m.k==='ff'||m.k==='fx1'||m.k==='fx6')&&darst==='p'?'Windpfeile: Schaft zeigt, woher der Wind weht; kurze Fieder 5 kn, lange Fieder 10 kn, Wimpel 50 kn (1 kn = 1,852 km/h); Kreis = Windstille. ':'');
