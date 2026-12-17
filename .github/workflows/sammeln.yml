@@ -158,6 +158,15 @@ jobs:
           path: daten/stunden/cache
           key: stunden-${{ github.run_id }}
           restore-keys: stunden-
+      # Open-Meteo-Läufe des letzten Updates: Läufe zwischen den Updates und die Updates ohne eigenen
+      # Abruf (00/12 UTC, Johnny 17.12.) brauchen sie
+      - name: Lauge-Update-Eingang holen
+        if: steps.pruefen.outputs.los == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/lauge/aktuell/eingang
+          key: lauge-eingang-${{ github.run_id }}
+          restore-keys: lauge-eingang-
       - name: Verifikation, Lauge-MOS und Karte
         if: steps.pruefen.outputs.los == '1'
         env:
@@ -165,6 +174,12 @@ jobs:
         run: |
           python verifiziere.py || echo "Verifikation fehlgeschlagen, Sammlung wird trotzdem gespeichert"
           date -u +%Y-%m-%dT%H:%MZ > daten/stand_verifikation.txt
+      - name: Lauge-Update-Eingang sichern
+        if: steps.update.outputs.faellig == '1' && hashFiles('daten/lauge/aktuell/eingang/*.csv.gz') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: daten/lauge/aktuell/eingang
+          key: lauge-eingang-${{ github.run_id }}
       - name: Stundenmessungen neu?
         id: stunden
         if: steps.pruefen.outputs.los == '1'
