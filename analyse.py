@@ -142,8 +142,8 @@ def gruende_lage(g, stat, modelle, best, schlecht, m, sonne):
     schwelle = {"K": 0.7, "mm": 0.8, "m/s": 1.0, "h": 0.8}[e]
     gemeinsam = abs(alle_bias) >= schwelle
     if gemeinsam:
-        richtung = "höher" if alle_bias > 0 else "niedriger"
-        out.append(f"Alle Modelle lagen in dieselbe Richtung daneben (Messung im Mittel {z(alle_bias)} {e}, also {richtung} als vorhergesagt)")
+        richtung = "zu niedrig" if alle_bias > 0 else "zu hoch"
+        out.append(f"Alle Modelle lagen in dieselbe Richtung daneben (Vorhersage minus Messung im Mittel {z(-alle_bias)} {e}, also {richtung})")
 
     if g == "tmin":
         if alle_bias < -0.5 and m.get("klar_nacht"):
@@ -221,7 +221,7 @@ def gruende_modelle(g, stat, rang, m):
     bb, sb = stat[best][0], stat[schlecht][0]
     # Bias-Muster: schwächstes Modell systematisch daneben?
     if abs(sb) >= 0.7 * stat[schlecht][1] and abs(sb) >= {"K": 0.5, "mm": 0.5, "m/s": 0.8, "h": 0.5}[e]:
-        wort = {"K": ("zu kalt", "zu warm"), "mm": ("zu nass", "zu trocken"),
+        wort = {"K": ("zu warm", "zu kalt"), "mm": ("zu nass", "zu trocken"),
                 "m/s": ("zu stürmisch", "zu schwach"), "h": ("zu sonnig", "zu trüb")}[e]
         out.append(f"{schlecht} lag fast überall {wort[0] if sb < 0 else wort[1]}, ein systematischer Fehler und keine Streuung")
     # Auflösung
@@ -323,8 +323,8 @@ def analysiere(werte, stationen, tage, lage=None):
             rang = sorted(modelle, key=lambda x: stat[x][1])
             best, schlecht = rang[0], rang[-1]
             e = EINHEIT[g]
-            satz = (f"<p><b>{NAMEN[g]}:</b> am besten <b>{best}</b> (MAE {u(stat[best][1], 2)} {e}, Bias {z(stat[best][0], 2)}), "
-                    f"am schwächsten {schlecht} (MAE {u(stat[schlecht][1], 2)} {e}, Bias {z(stat[schlecht][0], 2)}). ")
+            satz = (f"<p><b>{NAMEN[g]}:</b> am besten <b>{best}</b> (MAE {u(stat[best][1], 2)} {e}, Bias {z(-stat[best][0], 2)}), "
+                    f"am schwächsten {schlecht} (MAE {u(stat[schlecht][1], 2)} {e}, Bias {z(-stat[schlecht][0], 2)}). ")
             if len(rang) > 2:
                 satz += "Reihenfolge: " + " · ".join(rang) + ". "
             if stat[schlecht][1] - stat[best][1] < 0.1 * max(stat[best][1], 0.05):
@@ -336,8 +336,8 @@ def analysiere(werte, stationen, tage, lage=None):
             if g in ("tmax", "tmin", "tmit") and len(hoch) >= 5 and len(tief) >= 20:
                 dh = mean(mean(fehler[mo][i] for i in hoch) - mean(fehler[mo][i] for i in tief) for mo in modelle)
                 if abs(dh) >= 1.0:
-                    gruende.append(f"Auffälliger Höhenunterschied: An Bergstationen (≥ 800 m) lag die Messung im Mittel {z(dh)} K "
-                                   f"anders als im Flachland. " + (
+                    gruende.append(f"Auffälliger Höhenunterschied: An Bergstationen (≥ 800 m) lag die Vorhersage im Mittel {u(abs(dh))} K "
+                                   f"{'zu kalt' if dh > 0 else 'zu warm'} gegenüber dem Flachland. " + (
                                        ("Das passt zur Inversion: oben milde Luft, in den Niederungen Kaltluft oder Nebel, und diese Schichtung haben die Modelle zu schwach abgebildet"
                                         if m.get("inversion") or not m else "Auf den Bergen war die Luft milder als vorhergesagt, die Modelle hatten die Temperatur in der Höhe zu niedrig")
                                        if dh > 0 else "Die Kaltluft in der Höhe war kräftiger als vorhergesagt"))
@@ -357,6 +357,7 @@ def analysiere(werte, stationen, tage, lage=None):
                 satz += " ".join(x[0].upper() + x[1:].rstrip(".") + "." for x in gruende)
             satz += "</p>"
             teile.append(satz)
+        teile.append('<p class="note">Bias = Vorhersage minus Messung: positiv heißt zu warm, zu nass, zu windig oder zu sonnig vorhergesagt, negativ das Gegenteil.</p>')
         teile.append('<p class="note">Automatisch erzeugt nach festen meteorologischen Regeln. Grundlage sind die '
                      'Verifikationsdaten und im Hintergrund frei verfügbare Analysen (Bodendruck- und Höhenfelder, '
                      'Bewölkung, EUMETSAT-Satellitenstrahlung über Open-Meteo). Die Begründungen sind Hinweise, keine Gewissheit.</p>')
