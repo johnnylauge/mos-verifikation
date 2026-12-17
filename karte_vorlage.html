@@ -33,6 +33,7 @@
 .zl:hover{stroke:var(--fg);stroke-width:3px}
 .vk{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
 .vkt{font-size:12px;color:var(--fg2);margin-bottom:2px}
+.vkq{font-size:11px;color:var(--fg2);margin-bottom:4px}
 .vksvg{width:330px;height:150px}
 .vksvg .ax{font-size:9.5px;fill:var(--fg2);font-variant-numeric:tabular-nums}
 .vkleg{display:flex;gap:14px;font-size:11px;color:var(--fg2)}
@@ -399,6 +400,7 @@ if(SEITE==='vorhersage'){
   document.getElementById('titel').textContent='Lauge-MOS: Vorhersage für die nächsten 72 Stunden';
   addEventListener('DOMContentLoaded',()=>vorhersageStart());
 } else ladeDaten().then(start).catch(e=>{document.getElementById('untertitel').textContent='Daten konnten nicht geladen werden: '+e.message});
+function standTxt(t){ const m=String(t||'').match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/); return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} UTC`:'?'; }
 function zeigeStand(t){ // "YYYY-MM-DD HH:MM UTC" oder ISO
   const m=String(t||'').match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/); if(!m) return;
   const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));
@@ -1009,7 +1011,11 @@ async function vorhersageStart(){
     if(!H){ if(!Hladen){ Hladen=true; fetch('d/stunden.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{H=j||{}; ['ff','fx'].forEach(k=>{ if(H[k]) H[k]=H[k].map(kmh); }); if(letzt) tip(...letzt);}).catch(()=>{H={};}); }
       return '<div class="vk">Stundenverlauf wird geladen …</div>'; }
     if(!H.start) return '';
-    const [k,titel,e,art]=HV[g]||HV.tmax, th=k==='t'&&H.th?H.th[i]:null, ys=th||(H[k]||[])[i], ym=k==='t'?(H.tm||[])[i]:null;
+    const [k,titel,e,art]=HV[g]||HV.tmax, th=k==='t'&&H.th?H.th[i]:null, tt0=(H[k]||[])[i];
+    // Lauge stündlich gibt es nur für die Tage, an denen es zuletzt besser war (meist heute und morgen); danach Lauge-Tageswerte auf der MOSMIX-Kurve
+    const ys=th?th.map((v,j)=>v??(tt0?tt0[j]:null)):tt0, ym=k==='t'?(H.tm||[])[i]:null;
+    let thBis=null; if(th) th.forEach((v,j)=>{ if(v!=null) thBis=j; });
+    const thTeil=th&&thBis!=null&&tt0&&tt0.slice(thBis+1).some(v=>v!=null);
     if(!ys||ys.every(v=>v==null)) return '<div class="vk">Kein Stundenverlauf (keine MOSMIX-Station in der Nähe).</div>';
     const W=330, Hh=150, L=34, R=8, T=10, B=24, n=H.n, t0=Date.parse(H.start+':00Z');
     const alle=[...ys,...(ym||[])].filter(v=>v!=null);
@@ -1038,8 +1044,8 @@ async function vorhersageStart(){
       o+=`<path d="${pfad(ys)}" fill="none" stroke="${css(k==='t'?'--d5':'--s4')}" stroke-width="2"/>`; }
     o+='</svg>';
     const legRR=schnee?`<div class="vkleg">${regen||misch?`<span><i style="background:${css('--s3')};height:8px"></i>Regen</span>`:''}<span><i style="background:${css('--c5')};height:8px"></i>Schnee</span>${misch?'<span>gemischt = Schneeregen</span>':''}</div>`:'';
-    const leg=ym?`<div class="vkleg"><span><i style="background:${css('--d5')}"></i>${th?'Lauge-MOS stündlich':'Lauge-MOS'}</span><span><i style="border-top:1.5px dashed var(--fg2);height:0"></i>DWD-MOSMIX</span></div>`:'';
-    return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC${H.lauf?', '+mmLauf(H.lauf.startsWith('MOSMIX')?H.lauf:'MOSMIX_L_'+H.lauf):''}</div>${o}${leg}${legRR}</div>`;
+    const leg=ym?`<div class="vkleg"><span><i style="background:${css('--d5')}"></i>${th?(thTeil?`Lauge-MOS stündlich bis ${new Date(t0+(thBis+1)*36e5).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',timeZone:'UTC'})} UTC, danach aus den Lauge-Tageswerten`:'Lauge-MOS stündlich'):'Lauge-MOS (aus den Tageswerten)'}</span><span><i style="border-top:1.5px dashed var(--fg2);height:0"></i>DWD-MOSMIX</span></div>`:'';
+    return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC</div><div class="vkq">Lauge-MOS vom ${standTxt(V.stand)}${mmLauf(H.lauf||'')?', Kurvenform aus '+mmLauf(H.lauf):''}</div>${o}${leg}${legRR}</div>`;
   }
   function tip(e,i){ const s=S[si], st=ST[i]; letzt=[e,i];
     tipEl.innerHTML=`<b>${st[1]}</b><div class="r"><span>${BLK[st[2]]||st[2]}, ${Math.round(st[5])} m</span><span></span></div>`+
