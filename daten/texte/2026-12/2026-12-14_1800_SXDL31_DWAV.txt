@@ -1,0 +1,172 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-14 15:52 UTC
+
+SXEU31 DWAV 141810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Montag, den 14.12.2026 um 18 UTC
+
+Schlagzeile:
+Bis in die Dienstagfrüh im NE Frost, Glätte und Glatteis. Im Bergland teils 
+Schnee und Dauerregen. Gipfellagen Sturmböen. Ab Dienstag kaum noch markantes 
+Wetter.
+
+GWL und markante Wettererscheinungen:
+Anfangs NWz, dann Übergang in SWa
+
+Synoptische Entwicklung bis Donnerstag 06 UTC
+--------------------------------------------------------------
+
+Montag, den 14.12.2026
+
+Synoptische Entwicklung:
+Am späten Montagabend liegt Deutschland zwischen einem Langwellentrog über 
+Osteuropa und einem von Westen herannahenden Höhenrücken unter einer leicht 
+antizyklonal konturierten nordwestlichen Höhenströmung. Der Rücken wird von 
+kräftiger Warmluftadvektion überlaufen, wobei die Warmfront eines umfangreichen 
+Sturmtiefs bei Island nur zögerlich ostwärts vorankommt. In der Nacht zum 
+Dienstag halten die durch Warmluftadvektion gestützten Niederschläge zunächst 
+noch verbreitet an, lassen von Westen her aber zunehmend nach. Während die 
+Niederschläge überwiegend als Regen fallen, hält sich zwischen Vorpommern und 
+dem östlichen Brandenburg noch eine bodennahe Kaltluftschicht, sodass dort 
+gebietsweise gefrierender Regen mit entsprechender Glatteisbildung auftritt. Im 
+Laufe der Nacht setzt sich auch dort die Milderung durch. Im Westen und 
+Südwesten nimmt mit Annäherung des Höhenrückens der Hochdruckeinfluss zu. 
+Unterhalb der Absinkinversion in etwa 850 bis 900 hPa hält sich jedoch in der 
+feuchten Grundschicht vielfach dichter Stratus. Der Druckgradient fächert von 
+Südwesten her allmählich auf, in den Hochlagen der Mittelgebirge weht der 
+Südwestwind weiterhin stark böig. 
+
+Potentielle Warnelemente:
+SCHNEE: In den östlichen Mittelgebirgen und an den Alpen oberhalb von 800 bis 
+1000 m Schneefälle, insbesondere in den Staulagen des östlichen Alpenrandes 
+markante Neuschneemengen wahrscheinlich. Sonst geringere Mengen. Ab dem Abend 
+deutlicher Anstieg der Schneefallgrenze auf teils weit über 1500 m. Im Norden 
+und Osten anfangs leichter Schneefall bis in tiefe Lagen, allerdings nur geringe
+Neuschneemengen.
+GLATTEIS: Ab dem Abend mit Übergang der Niederschläge in Regen zunehmende 
+Glatteisgefahr durch gefrierenden Regen. Aufgrund der zuvor gefallenen 
+Schneemengen überwiegend markante Glatteisbildung erwartet. Mit Übergreifen der 
+Regenfälle auf Vorpommern und das östliche Brandenburg in der Nacht zum Dienstag
+lokal auch unwetterartige Glatteisbildung nicht ausgeschlossen.
+DAUERREGEN/TAUWETTER: Unterhalb von 800 m an den Alpen, im Bayerischen Wald und 
+im Harz sowie vom Vogtland und Erzgebirge bis zum Altenburger Land Dauerregen. 
+Mit deutlich ansteigender Schneefallgrenze in den östlichen Mittelgebirgen und 
+an den Alpen einsetzendes Tauwetter mit erhöhtem Abfluss infolge der 
+Schneeschmelze.
+WIND: Im höheren Bergland zeitweise auffrischender West- bis Südwestwind mit 
+steifen bis stürmischen Böen (Bft 7 bis 8), in exponierten Gipfellagen einzelne 
+Sturmböen (Bft 9). 
+
+Modellvergleich:
+Geringe Unterschiede bezüglich der Niederschlagsphase im Osten und Nordosten. 
+Insgesamt recht kongruente Modellergebnisse. 
+
+Konsistenz:
+Die Konsistenz ist gut.
+
+
+
+Dienstag, den 15.12.2026
+
+
+Synoptische Entwicklung:
+Am Dienstag liegt Deutschland unter einem breiten Höhenrücken mit ungewöhnlich 
+warmer Luft in der mittleren Troposphäre. Flankiert wird dieser von 
+Langwellentrögen über Osteuropa und dem Nordostatlantik. Am Boden erstreckt sich
+ein umfangreiches Hochdruckgebiet mit Schwerpunkt über dem Alpenraum. Mit der 
+auf West drehenden Höhenströmung kommt die Warmfront des Tiefs EVELIN bei Island
+zügiger ostwärts voran. Die nachfolgende wellende Kaltfront erstreckt sich von 
+der Nordsee über die Britischen Inseln bis in den Azorenraum. Mit Abzug der 
+Warmfront klingen die Niederschläge im Osten und Nordosten allmählich ab. Auch 
+dort setzt sich mit südwestlicher Strömung maritime Subtropikluft durch, sodass 
+eine deutliche Milderung eintritt. Im Norden fällt im Bereich der wellenden 
+Kaltfront zeitweise noch etwas Regen. Ansonsten dominiert großräumiges Absinken,
+wodurch die Absinkinversion teilweise auf unter 900 hPa absinkt. In der feuchten
+Grundschicht hält sich vielfach dichter Stratus, der nur gebietsweise 
+auflockert. Die besten Chancen auf Sonnenschein bestehen im äußersten Süden. 
+Während der Wind im Süden bei auffächerndem Druckgradienten nachlässt, weht er 
+im Norden und in der Mitte zeitweise mäßig aus Südwest. Die Temperaturen 
+erreichen verbreitet Werte um 10 Grad.
+In der Nacht zum Mittwoch wird die über Südskandinavien liegende Kaltfront im 
+Zuge einer Randtiefentwicklung bei den Britischen Inseln als Warmfront 
+nordostwärts geführt. Damit lassen die Niederschläge im Norden nach. Während 
+sich im Norden und in der Mitte weiterhin vielfach dichte tiefe Bewölkung hält, 
+klart es im Süden gebietsweise auf. Dort kann sich bei stärkerer nächtlicher 
+Auskühlung Nebel bilden. Über der Deutschen Bucht frischt der Südwestwind mit 
+Annäherung des Randtiefs zunehmend auf. 
+
+Potentielle Warnelemente:
+SCHNEE/DAUERREGEN/TAUWETTER: Abklingen der Dauerregen- und Schneefalllage an den
+Alpen und in den östlichen Mittelgebirgen. Die durch die Schneeschmelze 
+bedingten Abflussmengen bleiben voraussichtlich unterhalb der Warnschwellen.
+WIND: In exponierten Gipfellagen zeitweise stürmische Böen (Bft 8) aus Südwest. 
+In der Nacht zum Mittwoch an der Nordsee auffrischender Südwestwind mit steifen 
+Böen (Bft 7).
+FROST: In der Nacht zum Mittwoch im Süden gebietsweise leichter Frost.
+
+NEBEL: In der Nacht zum Mittwoch im Süden stellenweise dichter Nebel mit 
+Sichtweiten unter 150 m. 
+
+Modellvergleich:
+Hinsichtlich der großräumigen Strukturen sind sich die Modelle recht einig.
+
+Konsistenz:
+Unauffällig. 
+
+
+Mittwoch, den 16.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch verlagert sich der Höhenrücken nach Südosten, sodass sich über 
+Deutschland eine antizyklonal konturierte Südwestströmung einstellt. Das 
+korrespondierende Bodenhoch liegt über Südosteuropa, während sich über dem 
+Atlantik ein Langwellentrog von Island bis zu den Azoren erstreckt. Auf dessen 
+Vorderseite kommt ein langgestrecktes, wellendes Frontensystem langsam ostwärts 
+voran. Deutschland verbleibt zunächst in einem breiten Warmsektor mit sehr 
+milder Luft (T850 zwischen 4 und 10 Grad). Unter anhaltendem Hochdruckeinfluss 
+bleibt es weitgehend trocken. In den Niederungen Süddeutschlands halten sich 
+teils zähe Nebel- und Hochnebelfelder. Ansonsten wechseln sich Wolken und 
+sonnige Abschnitte ab, wobei die Chancen auf Sonnenschein im Bergland und in 
+Leelagen am größten sind. Mit Höchstwerten zwischen 6 und 12 Grad bleibt es 
+mild, lediglich bei anhaltendem Nebel in Bayern ist es etwas kühler. An den 
+Küsten und im Bergland frischt der Südwestwind auf.
+In der Nacht zum Donnerstag greift das Frontensystem auf den Nordwesten über und
+bringt dort leichte Regenfälle. Im Südosten bildet sich bei zunächst geringer 
+Bewölkung erneut eine feuchtkalte Grundschicht aus. Mit Abzug einer Frontalwelle
+über Dänemark und nachfolgendem flachem Höhenrücken lässt der Wind an der 
+Nordsee nach, während es im exponierten Bergland weiterhin windig bleibt.  
+
+Potentielle Warnelemente:
+
+WIND: An den Küsten, vor allem an der Nordsee, sowie im exponierten Bergland 
+steife bis stürmische Böen (Bft 7 bis 8) aus Süd bis Südwest, auf dem Brocken 
+Sturmböen (Bft 9). In der Nacht zum Donnerstag an der Nordsee nachlassender 
+Wind, im exponierten Bergland weiterhin entsprechende Böen.
+FROST: In der Nacht zum Donnerstag vor allem im Südosten gebietsweise leichter 
+Frost.
+NEBEL: Am Mittwoch in den Niederungen Süddeutschlands gebietsweise zäher Nebel. 
+In der Nacht zum Donnerstag insbesondere im Südosten erneute Nebelbildung, 
+örtlich dichter Nebel möglich.
+
+Modellvergleich:
+Die Modelle simulieren die synoptischen Entwicklungen und das daraus 
+resultierende Wetter recht ähnlich.
+
+
+Konsistenz:
+Gut.
+
+___________________________
+
+Fazit:
+In der Nacht zum Dienstag im Nordosten und Osten zunächst noch Glatteisgefahr 
+durch gefrierenden Regen. An den Alpen und in den östlichen Mittelgebirgen Ende 
+der Dauerregen- und Schneefalllage bei einsetzendem Tauwetter. Anschließend 
+landesweit sehr mild und unter Hochdruckeinfluss weitgehend trocken, 
+gebietsweise aber zäher Nebel und Hochnebel, im Süden nachts örtlich Frost. Ab 
+Mittwoch an den Küsten und im exponierten Bergland zunehmend windig, in der 
+Nacht zum Donnerstag im Nordwesten aufkommender Regen.
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Marco Manitta 

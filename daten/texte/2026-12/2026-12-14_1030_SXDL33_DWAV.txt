@@ -1,0 +1,232 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-14 11:11 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Montag, den 14.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Unbeständiges, teils windiges und wenig winterliches Wetter, mild bis sehr mild.
+ 
+
+Entwicklung der Großwetterlage:
+Die Wetterlage scheint mittelfristig recht festgefahren zu sein. Über den 
+gesamten Zeitraum dominiert eine südwestliche Grundströmung. Zu Beginn des 
+Zeitraums weist die Mehrheit der Member noch ein a für antizyklonale Südwestlage
+auf. Im Verlauf ist es dann aber eine zyklonal geprägte Strömung, welche durch 
+die Wetterlagen Südwest oder Trog Westeuropa induziert wird.   
+
+Synoptische Entwicklung und Warnkriterien bis Montag, den 21.12.2026
+---------------------------------------------------------
+3. Folgetag (Donnerstag, den 17.12.2026)
+
+Synoptische Entwicklung:
+Am Donnerstag, zum Start des mittelfristigen Zeitraums, gelangt Deutschland nach
+Abzug eines breiten Rückens wieder auf die Vorderseite eines Langwellentroges, 
+der sich von Island über die Britischen Inseln, dem Ostatlantik und Westeuropa 
+hinweg bis nach Nordwestafrika amplifizieren konnte. In die Strömung um den Trog
+herum sind verschiedene Kurzwellentröge eingelagert, die im Verlauf von 
+Südwesteuropa nordostwärts wandern und schließlich auch Deutschland erreichen. 
+Bodennah korreliert das Höhentief bei Nordirland mit einen Bodentief an gleicher
+Stelle, vom dem sich ein okkludierter Frontenzug südwärts anschließt. Zudem 
+steht ein Höhentief über der Barentssee mit einem Tief am Boden in Verbindung. 
+Ausgehend von diesem zieht sich eine Luftmassengrenze über Nordwestrussland und 
+das Baltikum bis nach Nord- und Westdeutschland und weiter nach Westspanien. 
+Während die frontogenetische Hebung anfangs bei nur geringer PVA Unterstützung 
+allenfalls leichten Regen vom Nordosten in den Westen induziert, können sich die
+Niederschläge mit aufziehendem Kurzwellentrog beim IFS im Südwesten etwas 
+intensivieren. Die Temperaturen in 850 hPa bewegen sich dabei zwischen rund +7 
+Grad im Südosten und -1 Grad im Norden und Nordwesten.  
+
+Potentielle Warnelemente:
+WIND: Bei ablandigem Wind allenfalls auf den Nordseeinseln vereinzelte steife 
+Böen (Bft 7), auf dem Brocken zeitweise stürmische Böen (Bft 8).
+
+NEBEL: Nachts vor allem bei Auflockerungen im Süden und Teilen der Mitte Nebel, 
+teils mit Sichten unter 150 m.
+
+FROST/GLÄTTE: Im Südosten bei frostigen Tiefstwerten von +1 bis -3 Grad 
+gebietsweise Glätte durch Überfrieren möglich.
+
+Modellvergleich:
+Auch andere Globalmodelle (ICON, UK10, GFS) simulieren die großskalige 
+Geopotential- und Luftdruckstruktur vergleichbar zum IFS. Im Detail ergeben sich
+jedoch leichte Abweichungen. Demnach ist das UK10 bei nur einer leichten 
+rückseitigen Phasenverschiebung dem IFS auf der Spur. Dagegen machen GFS und 
+ICON gemeinsame Sache, indem diese Lösungen den Trog noch weiter südwärts 
+amplifizieren und resultierend ein eigenständiges Höhentiefs über Spanien im 
+Programm haben. Dies führt dazu, dass das Bodentief etwas westlicher verharrt 
+und der Frontenzug etwas zurückgehalten wird.    
+
+
+Konsistenz:
+Am Donnerstag sorgt ein markanter Kurzwellentrog innerhalb des Langwellentroges 
+über West- und Südwesteuropa, dass die Grundströmung in den neusten beiden IFS 
+Lösungen im Vergleich zum gestrigen 00-UTC-Lauf deutlich steiler ist. 
+Resultierend kann von einer stärkeren Warmluftadvektion aus Südwesteuropa 
+gerechnet werden.
+
+
+Entwicklung von Freitag, 18.12.2026 bis  Montag,21.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Ab Freitag kann sich der Trog über Westeuropa bei etwas abnehmender Wellenlänge 
+weiter südwärts amplifizieren. Daei schiebt sich das Höhentief von Nordirland am
+Freitag nach Nordwestfrankreich, um danach in einen markanten Kurzwellentrog 
+aufzugehen, der wiederum am Samstag auf Deutschland übergreift und das Land als 
+kurzwelliger Anteil nordostwärts überquert. Einhergehend kommen leichte 
+Niederschläge von Westen auf und verlagern sich im Verlauf ostwärts. Dabei fällt
+meist bis in die höchsten Lagen der Mittelgebirge Regen. Gleichzeitig verlagert 
+sich von Freitag an ein neues Höhentief vom Nordatlantik nach Südwestengland 
+(Samstag) und nimmt die Rolle des steuernden Höhentiefs ein. Die Temperaturen in
+850 hPa liegen am Freitag und Samstag bei etwa +8 Grad im Südosten und bis -1 
+Grad im Nordwesten und Westen.  
+Zum und am Sonntag kann sich das Höhentief weiter nach Ostfrankreich 
+verschieben, um am Montag unter Abschwächung in Deutschland einzuziehen. 
+Resultierend liegt Deutschland von Freitag bis Sonntag auf der Vorderseite des 
+Trogs in einer südwestlichen bis südlichen Grundströmung. Montag ist dann der 
+Trog selber Trumpf. Bodennah korreliert das sich auflösende Höhentief bzw. der 
+markante Kurzwellentrog mit einem Tief über Schottland. Ausgehend von diesem 
+erreicht das Land am Freitag ein okkludierter Frontenzug. Der Samstag und 
+Sonntag stehen dann im Zeichen des zum neuen Höhentief korrelierenden Bodentief 
+über Westeuropa, welches einen neuen Frontenzug samt WLA über Deutschland hinweg
+schiebt. Resultierend kommen am Samstag vom Westen teils kräftige Regenfälle 
+auf, die sich unter Abschwächung ostwärts ausdehnen. Östlich der Elbe bleiben 
+voraussichtlich nur noch wenige Tropfen übrig. Die Temperaturen in 850 hPa 
+reichen am Sonntag von +7 Grad im Südosten bis zu 0 Grad im Westen und 
+Nordwesten.   
+Montag dürfte dann Tiefdrucksumpf dominieren und landesweit mehr oder weniger 
+Regen bringen, wobei die genaue räumliche Einordnung der Niederschläge noch 
+nicht möglich ist. Die Temperaturen in 850 hPa liegen dabei landesweit zwischen 
++1 und -3 Grad.   
+
+
+Potentielle Warnelemente:
+WIND/STURM:
+Am Freitag im höheren Bergland sowie auf den Nordseeinseln steife Böen (Bft 7), 
+auf exponierten Gipfeln (Brocken, Feldberg) stürmische Böen oder Sturmböen (Bft 
+8-9)
+Am Samstag und Sonntag im Westen, im Bergland sowie an der See steife Böen (Bft 
+7), in Hochlagen und exponierten Tieflagen Westdeutschlands stürmische Böen (Bft
+8), in Gipfellagen Sturmböen (Bft 9), auf exponierten Gipfeln (Brocken, 
+Feldberg) teils schwere Sturmböen (Bft 10). Am Sonntag im Verlauf spürbar 
+nachlassender Wind.
+Am Montag im südwestdeutschen Bergland steife, exponiert auch stürmische Böen 
+(Bft 7-8).
+
+SCHNEE:
+Am Montag und der Nacht zum Dienstag bei leicht absinkender Schneefallgrenze ab 
+rund 1200 m etwas Neuschnee möglich. 
+
+FROST/GLÄTTE:
+Von Freitag bis Montag vor allem an den Alpen, dem direkten Vorland, 
+Südostbayern und allg. die Hochlagen der Berge leichter Frost um -1 Grad. Dort 
+gebietsweise Glätte durch Gefrieren. 
+  
+
+
+
+Modellvergleich:
+Von Freitag bis Montag zeigen die Globalmodelle alle eine recht konsistente 
+Entwicklung der Geopotential- und Luftdruckmuster. Unterschiede sind bevorzugt 
+bei der Amplitude und der Phase potentieller Kurzwellentröge oder kurzwelliger 
+Anteile zu verzeichnen. Resultierend sind auch Abweichungen bei der genauen 
+räumlichen Einordnung der Niederschlagsfelder festzuhalten.
+
+Konsistenz:
+Am Freitag gleichen sich die Muster wieder an, wenngleich die neusten beiden, 
+sehr konsistenten Läufe den Trog über Westeuropa, der nach Deutschland 
+hereinschwenkt, durch eine geringere Wellenlänge und größerer Amplitude deutlich
+markanter simulieren. Nachfolgend dürften die Hebungsprozesse und schließlich 
+auch die Niederschläge stärker ausfallen. Zudem verlagern die neusten Läufe den 
+Trog etwas langsamer ostwärts.
+Am Samstag wird einerseits die Lage des steuernden Höhentiefs über den 
+Britischen Inseln etwas abweichend gezeigt. Anderseits sind der abziehende 
+Kurzwellentrog sowie der nachfolgende schwache Rücken mit verschiedenen 
+Amplituden versehen und verfügen über eine unterschiedliche Phasenverlagerung. 
+Entsprechend ist das Timing und die räumliche Einordnung die Niederschlagsfelder
+leicht abweichend.
+Am Sonntag liegt Mitteleuropa und somit auch Deutschland innerhalb eines 
+Langwellentroges mit hochreichendem Tief über der Nordsee oder Benelux. Die Lage
+des Tiefs sowie dessen Trogachse weisen die Läufe unterschiedlich aus. 
+Resultierend weichen die Regionen stärkster Hebung voneinander ab.
+Am Montag stellt sich die Frage, ob sich wie nach der neusten Berechnung über 
+Nordwestitalien ein eigeständiges Höhentief festsetzen kann oder ob sich wie bei
+den vorangegangenen Läufen ein weit nach Süden amplifizierter Trog über 
+Deutschland hinweg ostwärts schiebt. Je nach Lösung werden die potentiellen 
+Niederschläge räumlich abweichend abgebildet.  
+
+
+Clusteranalyse:
+Die Rauchfahnen verschiedener Städte in Deutschland weisen von Donnerstag bis 
+einschließlich Samstag einen recht gleichmäßigen Spread bei der Temperatur von 
+rund 6-8 Grad und einem nur langsam steigenden Spread beim Geopotential in 500 
+hPa von 20 bis 30 hPa am Samstag aus. Über den mittelfristigen Zeitraum und die 
+erweiterte Mittelfrist sollen die Temperaturen in 850 hPa im Zick-Zack-Kurs im 
+Mittel allmählich sinken. Die Mehrheit der Member würde demnach am 23. und 24. 
+Dezember zwischen -2 und -4 Grad liegen. Der EPS-Raum wird dabei von allem von 
+Einzellösungen hin zu wärmeren Werten aufgespannt. Bei Geopotential ist 
+insgesamt ein Trend zu höheren Werten zu verzeichnen, wenngleich ab Montag kaum 
+noch ein Bereich größerer Auftrittswahrscheinlichkeiten auszumachen ist. 
+Grundsätzlich zeigen die meisten Member bis Weihnachten einen unbeständigen 
+Wettercharakter. 
+Zusammenfassend kann festgehalten werden, dass bis Sonntag eine recht gute bis 
+mäßige Vorhersagegüte zu verzeichnen ist. Ab Montag nehmen die Unsicherheiten 
+stärker zu, wenngleich der Trend eindeutig scheint. 
+
+Das IFS-EPS kann im Zeitraum +72h bis +96h in insgesamt fünf verschiedene 
+Lösungen eingeordnet werden. Dabei werden alle Cluster über den gesamten 
+Zeitraum dem Schema einer pos. NAO zugeordnet, die für eine Zonalisierung steht.
+Allerdings wird diese von allen Lösungen über dem Atlantik gezeigt und hat damit
+noch keinen direkten Einfluss auf das Wetter hierzulande. Indirekt werden aber 
+wiederholt Tiefs gen Europa verfrachtet, die durchaus auch das Wetter in 
+Deutschland tangieren. Vorher jedoch liegt das Land bei allen Lösungen in einer 
+Südwestströmung, die von den verschiedenen Clustern steiler oder weniger steiler
+und stärker oder schwächer gezeigt wird. Der Kontrolllauf wird dem ersten 
+Cluster zugeordnet. Das kräftigste Höhentief samt Trog weist die zweite Lösung 
+auf. Die stärkste Amplifizierung haben Cluster 4 und 5 im Programm. Vor allem 
+die erste und dritte Lösung weisen für Mitteleuropa vergleichbare Strukturen 
+auf.
+Im Zeitraum von +120h bis +168h werden drei Lösungen benötigt, um alle 
+Unsicherheiten im EPS-Raum zu beschreiben. Dabei starten weiter alle Cluster im 
+Schema einer pos. NAO. Zum Ende wechseln die erste und die dritte Lösung jedoch 
+zum Blocking. Der Kontrolllauf befindet sich weiter im ersten Cluster. Im 
+Vergleich zur dritten Lösung weist Cluster 1 eine geringere südliche 
+Amplifizierung auf. Zudem liegt das weniger kräftige Höhentief etwas nördlicher.
+Resultierend würde Deutschland bei der dritten Lösung schon innerhalb des Troges
+verharren, während bei Cluster 1 westliche bis nordwestliche Winde vorherrschen.
+Die eindeutig mildeste Lösung präsentiert das zweite Cluster, welches mit 
+kräftigen Westwinden Atlantikluft nach Deutschland schickt.
+In der erweiterten Mittelfrist von +192h bis +240h erklären erneut drei Lösungen
+die Unsicherheiten innerhalb des EPS-Raums. Wieder starten allen Lösungen im 
+Schema einer pos. NAO. Während die Cluster 1 und 2 früher oder später zum 
+Blocking wechseln, dominiert in der dritten Lösung im Verlauf der atlantische 
+Rücken. Beim Blick auf die übergeordneten Geopotentialmuster zeigen sich drei 
+grundsätzlich verschiedene Ansätze. Das erste Cluster hat einen breiten 
+Langwellentrog über Europa im Programm, der bodennah über dem Adriaraum und/oder
+Italien ein kräftiges Tief stützen würde. Gleichzeitig könnte sich von Osten das
+Russlandhoch bis in den Norden des Landes schieben. Die Folge wäre eine östliche
+bis südöstliche mäßig kalte bis kalte Strömung mit Schnee, Schneeregen, Regen im
+Süden.
+Das zweite Cluster hat zwar auch über weiten Teilen Europas tiefes Geopotential 
+auf der Agenda, allerdings würde hier das Bodentief wohl eher über Westeuropa 
+liegen, sodass mildere Luft aus Südwest- oder Südeuropa am Zuge wäre. Die dritte
+Lösung steht dagegen für eine zyklonale Nordwestlage mit unbeständigem Wetter 
+und wohl allenfalls im Bergland mit etwas Schnee.  
+_________________________________________________________
+
+Fazit:
+Südwestdüse bringt milde bis sehr milde und teils windige Witterung mit 
+zeitweiligen, regional auch kräftigen Regenfällen. Vor allem in der Westhälfte 
+wird es über das kommende Wochenende nass. Von Winter ist dabei zunächst kein 
+Platz! In der erweiterten Mittelfrist ab dem 22.12. duellieren sich verschiedene
+Lösungen. Von Nordwest zyklonal über Südost antizyklonal bis TrW ist vieles 
+möglich.   
+
+Basis für Mittelfristvorhersage:
+IFS-EPS, ICON-EPS, TT auh MosMix, det. Modelle bedingt nutzbar.
+
+
+VBZ Offenbach / Dipl.  Met. Lars Kirchhübel 
+
+

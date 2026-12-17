@@ -13,6 +13,7 @@ import csv
 import gzip
 import io
 import json
+import os
 import math
 import sys
 import time
@@ -37,8 +38,12 @@ VORLAUF_TAGE = 1
 
 # Größen: Schlüssel -> (Titel, Einheit, Klassenbreite für die Kartenfarben, Spalte in KL-Daten)
 GROESSEN = {
-    "tmax": ("Höchsttemperatur", "°C", 1.0, "TXK"),
-    "tmin": ("Tiefsttemperatur", "°C", 1.0, "TNK"),
+    "tmax": ("Höchsttemperatur (Tageswert)", "°C", 1.0, "TXK"),
+    "tmin": ("Tiefsttemperatur (Tageswert)", "°C", 1.0, "TNK"),
+    # Messung im selben Fenster wie die Vorhersage (sammle_txtn.py, 10-Minuten-Extreme);
+    # verglichen wird mit derselben Vorhersage wie bei tmax/tmin
+    "tx12": ("Höchsttemperatur 06–18 UTC", "°C", 1.0, None),
+    "tn12": ("Tiefsttemperatur 18–06 UTC", "°C", 1.0, None),
     "tmit": ("Tagesmitteltemperatur", "°C", 1.0, "TMK"),
     "rr":   ("Niederschlag (06–06 UTC)", "mm", 2.0, "RSK"),
     "fx":   ("Max. Windböe", "m/s", 2.0, "FX"),
@@ -46,6 +51,8 @@ GROESSEN = {
     "sd":   ("Sonnenscheindauer (DUETT)", "h", 1.0, "SDK"),
 }
 
+
+VORHERSAGE = None  # Lauge-MOS-Vorhersagekarte, von main() gefüllt
 
 def hole(url, versuche=3):
     for i in range(versuche):
@@ -147,6 +154,13 @@ def lade_beobachtung(cid):
                 continue
             if v > -998:
                 werte[tag][g] = v
+        # Schneehöhe (cm) für die Ausgangslage im Lauge-MOS, keine Verifikationsgröße
+        try:
+            sh = float(r.get("SHK_TAG", "-999"))
+            if sh > -998:
+                werte[tag]["schnee"] = sh
+        except ValueError:
+            pass
     return cid, werte
 
 
@@ -215,7 +229,22 @@ def vorhersage_tag(reihe, tag):
     s = serie("SunD1", 1, 24)
     if s:
         erg["sd"] = sum(s) / 3600.0
+    wolken_tag(erg, serie, ("N", "Nl", "Nm", "Nh"))
     return erg
+
+
+def wolken_tag(erg, serie, namen):
+    """Bedeckungsgrad (%) für das Lauge-MOS (keine Zielgröße): gesamt, tief und mittelhoch/hoch
+    (das Maximum aus mittel und hoch), je als Mittel der Nacht 19–06 UTC und des Tages 07–18 UTC."""
+    gesamt, tief, mittel, hoch = namen
+    for zeit, a, b in (("nacht", -5, 6), ("tag", 7, 18)):
+        for k, e in (("n", gesamt), ("nl", tief)):
+            s = serie(e, a, b)
+            if s:
+                erg[f"{k}_{zeit}"] = sum(s) / len(s)
+        m, h = serie(mittel, a, b), serie(hoch, a, b)
+        if m and h and len(m) == len(h):
+            erg[f"nmh_{zeit}"] = sum(max(x, y) for x, y in zip(m, h)) / len(m)
 
 
 # ---------------------------------------------------------------- ICON
@@ -254,6 +283,7 @@ def icon_tag(reihe, tag, hdiff):
     s = serie("VMAX_10M", 1, 24)
     if s:
         erg["fx"] = max(s)
+    wolken_tag(erg, serie, ("CLCT", "CLCL", "CLCM", "CLCH"))
     return erg
 
 
@@ -325,7 +355,8 @@ def lade_duett(paar):
 
 
 # ---------------------------------------------------------------- Hauptteil
-MODELLE_BASIS = ["Lauge-MOS", "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
+LAUGE_PLUS = "Lauge-MOS⁺"   # mit Johnnys Hinweisen und Eingriffen
+MODELLE_BASIS = ["Lauge-MOS", LAUGE_PLUS, "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN"]
 VORLAEUFE = [1, 2, 3]  # Tage zwischen Lauf und Zieltag
 
 
@@ -335,7 +366,9 @@ def mname(modell, vorlauf):
 
 
 MODELLE = [mname(m, L) for L in VORLAEUFE for m in MODELLE_BASIS]
-OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
+OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO",
+             "meteofrance_arome_france": "AROME",   # AROME nur Vorlauf 1 (sammle_arome.py)
+             "chmi_aladin_central_europe_2km": "ALADIN"}   # ALADIN (CHMI) nur Vorlauf 1 (sammle_aladin.py)
 
 
 def main():
@@ -367,7 +400,22 @@ def main():
     except Exception as e:  # noqa
         print("DUETT nicht verfügbar, nutze SDK:", e)
 
+    # Tx 06–18 UTC und Tn 18–06 UTC aus den 10-Minuten-Extremwerten
+    try:
+        import sammle_txtn
+        sammle_txtn.aktualisiere(sorted(zuordnung))
+        n12 = 0
+        for cid, tage in sammle_txtn.lade().items():
+            if cid in beob:
+                for tag_s, d in tage.items():
+                    beob[cid].setdefault(tag_s, {}).update(d)
+                    n12 += len(d)
+        print(f"Tx/Tn 12 h: {n12} Messwerte")
+    except Exception as e:  # noqa
+        print("Tx/Tn 12 h nicht verfügbar:", e)
+
     zeilen = []
+    FENSTER = {"tx12": "tmax", "tn12": "tmin"}  # Fenstergröße -> Vorhersagegröße
 
     def paare(modell, lauf, tag, cid, sid, vh):
         obs = beob.get(cid, {}).get(tag.strftime("%Y%m%d"))
@@ -375,8 +423,9 @@ def main():
             return 0
         n = 0
         for g in GROESSEN:
-            if g in vh and g in obs:
-                zeilen.append((modell, tag.isoformat(), lauf, cid, sid, g, round(vh[g], 2), obs[g]))
+            q = FENSTER.get(g, g)
+            if q in vh and g in obs:
+                zeilen.append((modell, tag.isoformat(), lauf, cid, sid, g, round(vh[q], 2), obs[g]))
                 n += 1
         return n
 
@@ -423,14 +472,91 @@ def main():
     lauge_info = {}
     try:
         import lauge_mos
+        # Update um 00, 06, 12, 18 UTC: neueste Läufe holen (vor der festen Prognose, weil das
+        # 06-UTC-Update zugleich deren Tageseingang liefert)
+        update = lauge_mos.update_faellig()
+        slot = lauge_mos.update_slot()
+        if update:
+            try:
+                lauge_mos.hole_update(cdc, sorted(zuordnung))
+            except Exception as e:  # noqa
+                print(f"{lauge_mos.NAME}: Update-Abruf fehlgeschlagen:", e)
+                update = False
+        # Ausgangslage: heutige Messungen (10-Minuten-Werte) und die der Vortage (Stundenwerte)
+        try:
+            import sammle_ist
+            sammle_ist.aktualisiere(sorted(zuordnung))
+        except Exception as e:  # noqa
+            print("Ausgangslage nicht verfügbar:", e)
+        beob_l = lauge_mos.fenster_beob(beob)   # Tmax/Tmin im Fenster 06–18 / 18–06 UTC (Johnny 15.12.)
         for L in VORLAEUFE:
-            lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob, zuordnung, cdc, vorlauf=L)
+            lauge, ablage = lauge_mos.erzeuge(sys.modules[__name__], beob_l, zuordnung, cdc, vorlauf=L)
+            # Lauge-MOS = reines MOS (ohne Johnnys Hinweise und Eingriffe), Lauge-MOS⁺ = mit ihnen.
+            # Wo nichts eingegriffen wurde, sind beide gleich; so zeigt der Modellvergleich direkt den Effekt.
+            rein, plus = {}, False
+            for (cid, ds), vh in lauge.items():
+                r = ablage.get((cid, ds)) or {}
+                ohne = {g: float(r[f"ohne_hinweis_{g}"]) for g in vh if r.get(f"ohne_hinweis_{g}") not in (None, "")}
+                plus = plus or bool(ohne)
+                rein[(cid, ds)] = {**vh, **ohne}
             n = sum(paare(mname(lauge_mos.NAME, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
-                    for (cid, ds), vh in lauge.items())
-            print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare")
+                    for (cid, ds), vh in rein.items())
+            if plus:
+                for (cid, ds), vh in lauge.items():
+                    paare(mname(LAUGE_PLUS, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
+            print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare{', mit Lauge-MOS⁺' if plus else ''}")
             if L == 1:
-                lauge_info = lauge_bilanz(ablage, beob)
+                lauge_info = lauge_bilanz(ablage, beob_l)
+        if update:
+            for L in VORLAEUFE:
+                lauge_mos.erzeuge(sys.modules[__name__], beob_l, zuordnung, cdc, vorlauf=L, aktuell=True)
+            (lauge_mos.AKTUELL / "stand.txt").write_text(slot + "\n")
+            lauge_mos.schreibe_laeufe(slot)
+            # Lauge stündlich (Temperatur): 90 Tage Stundenwerte nachladen (Etappen, nicht im
+            # 06-UTC-Termin, der mit dem großen täglichen Abruf zusammenfällt), dann lernen und rechnen
+            try:
+                import lauge_stunden
+                if not slot.endswith("T06"):
+                    lauge_stunden.nachladen(cdc, sorted(zuordnung))
+                lauge_stunden.main(sys.modules[__name__], zuordnung, cdc)
+            except Exception as e:  # noqa
+                import traceback
+                traceback.print_exc()
+                print("Lauge stündlich fehlgeschlagen:", e)
         lauge_info["prognose"] = lauge_mos.prognose_tabelle(cdc)
+        # Prüfzahlen des stündlichen Lauge-MOS (Fehler-Tagesgang) für die Verifikationsseite
+        try:
+            import lauge_stunden
+            pfad = lauge_stunden.AUSGABE / "info.json"
+            if pfad.exists():
+                lauge_info["stunden"] = json.loads(pfad.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa
+            print("Lauge stündlich: info.json nicht lesbar:", e)
+        global VORHERSAGE
+        VORHERSAGE = lauge_mos.prognose_karte(cdc, zuordnung)
+        VORHERSAGE["tabelle"] = lauge_info["prognose"]
+        # Eingriffe für die Vorhersageseite: Bilanz (ohne Stationslisten) und noch laufende Flächen
+        VORHERSAGE["eingriffe"] = [{k: x for k, x in e.items() if k not in ("stationen_ids", "lage")}
+                                   for e in lauge_info.get("eingriffe", [])]
+        heute_iso = datetime.now(timezone.utc).date().isoformat()
+        # Register: laufende Eingriffe (abgelaufene und beendete fallen raus) und offene Vorschläge
+        VORHERSAGE["eingriffe_aktiv"] = [
+            {k: e.get(k) for k in ("id", "von", "bis", "polygon", "groessen", "art", "wert", "modell", "wolken",
+                                   "hoehe_min", "hoehe_max", "begruendung", "mittel_vorher", "mittel_nachher", "einheit",
+                                   "kurve", "bereiche", "einzel", "polygone", "modelle")}
+            for e in (json.loads(lauge_mos.EINGRIFFE.read_text(encoding="utf-8")) if lauge_mos.EINGRIFFE.exists() else [])
+            if isinstance(e, dict) and not e.get("vorschlag") and not e.get("aufgehoben")
+            and str(e.get("bis") or e.get("von") or "") >= heute_iso]
+        vorschlaege = {}
+        for L in VORLAEUFE:
+            pi = lauge_mos.ordner(L) / "info.json"
+            if pi.exists():
+                vorschlaege.update(json.loads(pi.read_text(encoding="utf-8")).get("vorschlaege", {}))
+        VORHERSAGE["vorschlaege"] = sorted((x for x in vorschlaege.values() if x.get("tag", "") > heute_iso),
+                                           key=lambda x: (x["tag"], x["id"]))
+        marke = lauge_mos.AKTUELL / "stand.txt"
+        VORHERSAGE["update"] = marke.read_text().strip() if marke.exists() else None
+        VORHERSAGE["laeufe"] = lauge_mos.lies_laeufe()
     except Exception as e:  # noqa
         import traceback
         traceback.print_exc()
@@ -443,9 +569,63 @@ def main():
         for z in zeilen:
             w.writerow(list(z) + [round(z[7] - z[6], 2)])  # Messung minus Vorhersage
 
+    try:
+        tagesbilanz(zeilen, cdc)
+    except Exception as e:  # noqa
+        print("Tagesbilanz fehlgeschlagen:", e)
     baue_karte(zeilen, cdc, zuordnung, lauge_info)
     print(f"Fertig: {len(zeilen)} Paare. Karte: {BASIS / 'karte.html'}")
     return 0
+
+
+def tagesbilanz(zeilen, cdc, tage=14):
+    """Fehler der letzten Tage je Modell, Größe und Region (Vorlauf 1) plus die größten Lauge-Fehler je Tag:
+    daten/lauge/tagesbilanz.json. Für die Wochenbilanz und um schlechte Tage schnell zu verstehen."""
+    import lauge_mos
+    alle_tage = sorted({z[1] for z in zeilen})[-tage:]
+    grenze = set(alle_tage)
+    summe = {}
+    lauge = {}
+    for modell, tag, _lauf, cid, _sid, g, vh, obs in zeilen:
+        if tag not in grenze or " (Tag " in modell or cid not in cdc:
+            continue
+        d = obs - vh
+        for reg in ["Deutschland"] + lauge_mos.regionen(cdc[cid]):
+            x = summe.setdefault(tag, {}).setdefault(g, {}).setdefault(reg, {}).setdefault(modell, [0, 0.0, 0.0])
+            x[0] += 1
+            x[1] += d
+            x[2] += abs(d)
+        if modell in ("Lauge-MOS", "MOSMIX"):
+            lauge.setdefault((tag, g, cid), {})[modell] = vh
+            lauge[(tag, g, cid)]["obs"] = obs
+    aus = {}
+    for tag, gs in summe.items():
+        for g, regs in gs.items():
+            ziel = aus.setdefault(tag, {}).setdefault(g, {})
+            for reg, ms in regs.items():
+                ziel[reg] = {m: {"n": n, "bias": round(b / n, 2), "mae": round(a / n, 2)} for m, (n, b, a) in ms.items() if n}
+            # größte Lauge-Fehler mit MOSMIX zum Vergleich
+            fehler = [(abs(x["obs"] - x["Lauge-MOS"]), cid, x) for (t, g_, cid), x in lauge.items()
+                      if t == tag and g_ == g and "Lauge-MOS" in x]
+            ziel["schlimmste"] = [{"station": cid, "name": cdc[cid]["name"], "hoehe": cdc[cid]["hoehe"],
+                                   "mess": round(x["obs"], 1), "lauge": round(x["Lauge-MOS"], 1),
+                                   "mosmix": None if "MOSMIX" not in x else round(x["MOSMIX"], 1)}
+                                  for _, cid, x in sorted(fehler, reverse=True)[:12]]
+    (DATEN / "lauge" / "tagesbilanz.json").write_text(json.dumps(aus, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def schloss():
+    """Passwortsperre der Eingriffskarte: aus dem GitHub-Secret EINGRIFF_PASSWORT wird ein gesalzener,
+    langsamer Hash (PBKDF2-SHA256); nur der landet auf der Seite, das Passwort nie. Ohne Secret: offen."""
+    import hashlib
+    pw = os.environ.get("EINGRIFF_PASSWORT", "")
+    if not pw:
+        return None
+    # festes Salz, damit der Hash zwischen den Läufen gleich bleibt (der Browser merkt sich das Entsperren)
+    salz = hashlib.sha256(b"mos-verifikation/eingriff").hexdigest()[:32]
+    runden = 300000
+    h = hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), bytes.fromhex(salz), runden).hex()
+    return {"salz": salz, "runden": runden, "hash": h}
 
 
 def lauge_bilanz(ablage, beob):
@@ -473,9 +653,61 @@ def lauge_bilanz(ablage, beob):
                 continue
             eintrag[g] = {"n": n, "mae_mit": round(mit / n, 2), "mae_ohne": round(ohne / n, 2)}
         bilanz.append(eintrag)
-    return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"),
+    # Eingriffe per Polygon: je Eingriff und Tag nur die Stationen im Polygon bewerten
+    eingriffe = []
+    wl = {}
+    pw = DATEN / "wetterlage" / "wetterlage.json"
+    if pw.exists():
+        try:
+            wl = json.loads(pw.read_text(encoding="utf-8"))
+        except ValueError:
+            wl = {}
+    for schluessel, e in sorted(info.get("eingriffe", {}).items(), key=lambda kv: kv[1].get("tag", "")):
+        ds = e.get("tag")
+        eintrag = {k: e.get(k) for k in ("id", "tag", "art", "wert", "modell", "begruendung", "groessen",
+                                         "gelernt_aus", "lage_strom", "wolken")}
+        eintrag["stationen"] = len(e.get("stationen", []))
+        eintrag["stationen_ids"] = e.get("stationen", [])
+        urteil = []
+        for g in e.get("groessen", []):
+            n = mit = ohne = 0
+            for cid in e.get("stationen", []):
+                r = ablage.get((cid, ds), {})
+                o = beob.get(cid, {}).get(ds.replace("-", ""), {}).get(g)
+                if o is None or not r.get(g) or not r.get(f"ohne_hinweis_{g}"):
+                    continue
+                n += 1
+                mit += abs(o - float(r[g]))
+                ohne += abs(o - float(r[f"ohne_hinweis_{g}"]))
+            if n:
+                eintrag[g] = {"n": n, "mae_mit": round(mit / n, 2), "mae_ohne": round(ohne / n, 2)}
+                d = (ohne - mit) / n
+                urteil.append("geholfen" if d > 0.05 else "geschadet" if d < -0.05 else "neutral")
+        eintrag["urteil"] = ("offen" if not urteil else "geholfen" if "geholfen" in urteil and "geschadet" not in urteil
+                             else "geschadet" if "geschadet" in urteil and "geholfen" not in urteil else "gemischt"
+                             if len(set(urteil)) > 1 else urteil[0])
+        lage = wl.get(ds) or {}
+        eintrag["lage"] = {k: lage.get(k) for k in ("t850", "klar_nacht_anteil", "hochnebel_anteil", "inversion_06")
+                           if k in lage}
+        if isinstance(lage.get("jc"), dict):
+            eintrag["lage"]["jc"] = lage["jc"].get("typ")
+        eingriffe.append(eintrag)
+    # Lernbeispiele: bewertete Eingriffe mit Begründung und Wetterlage (erfolgreiche zählen, schlechte verworfen)
+    if eingriffe:
+        (DATEN / "lauge" / "eingriffe_bilanz.json").write_text(
+            json.dumps(eingriffe, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"), "eingriffe": eingriffe,
             "wetterlage": info.get("wetterlage_genutzt", {}),
+            "stroemung": info.get("stroemung_genutzt", {}), "ist": info.get("ist_genutzt", {}), "stroemung_check": info.get("stroemung_check", {}),
             "hinweise": bilanz}
+
+
+def mit_export(html):
+    """Setzt kartenexport.js (Download der Karten als PNG/PDF im einheitlichen Design) an die Stelle <!--KARTENEXPORT-->."""
+    js = BASIS / "kartenexport.js"
+    if "<!--KARTENEXPORT-->" not in html or not js.exists():
+        return html
+    return html.replace("<!--KARTENEXPORT-->", "<script>\n" + js.read_text(encoding="utf-8") + "\n</script>", 1)
 
 
 def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
@@ -503,7 +735,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     try:
         import analyse
         # Lauge-MOS (noch) nicht in den Analysetext, dessen Regeln kennen es nicht
-        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and m != "Lauge-MOS"}, stationen, tage)
+        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS") and m not in ("AROME", "ALADIN")}, stationen, tage)
     except Exception as e:  # noqa
         print("Analyse fehlgeschlagen:", e)
         daten["analyse"] = {}
@@ -512,7 +744,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     kompakt = dict(separators=(",", ":"), ensure_ascii=False)
     # 1) karte.html für den lokalen Gebrauch: alle Daten eingebettet
     html = vorlage.replace("/*DATEN*/null", json.dumps(daten, **kompakt)).replace("/*BL*/null", bl)
-    (BASIS / "karte.html").write_text(html, encoding="utf-8")
+    (BASIS / "karte.html").write_text(mit_export(html), encoding="utf-8")
     # 2) Webseite (_site/): Seite lädt die Daten getrennt nach, je Modell eine Datei
     site = BASIS / "_site"
     (site / "d").mkdir(parents=True, exist_ok=True)
@@ -533,8 +765,32 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     (site / "d" / "obs.json").write_text(json.dumps(obs_flach, **kompakt), encoding="utf-8")
     for modell, inhalt in fc.items():
         (site / "d" / f"{modell}.json").write_text(json.dumps(inhalt, **kompakt), encoding="utf-8")
+    # Wetterturnier-Tipp (turnier.py): neuester Stand
+    tipps = sorted((BASIS / "daten" / "turnier").glob("tipp_*.json"))
+    if tipps:
+        (site / "d" / "turnier.json").write_text(tipps[-1].read_text(encoding="utf-8"), encoding="utf-8")
     (site / "index.html").write_text(vorlage.replace("/*BL*/null", bl), encoding="utf-8")
+    # Unterseite Vorhersage: gleiche Vorlage, eigene Daten (Lauge-MOS-Karte in 12-h-Schritten + Tabelle)
+    (site / "vorhersage.html").write_text(vorlage.replace("/*BL*/null", bl).replace("/*SEITE*/'verifikation'", "'vorhersage'")
+                                          .replace("/*SCHLOSS*/null", json.dumps(schloss())), encoding="utf-8")
+    if VORHERSAGE:
+        stunden = VORHERSAGE.pop("stunden", None)
+        (site / "d" / "vorhersage.json").write_text(json.dumps(VORHERSAGE, **kompakt), encoding="utf-8")
+        if stunden:  # Stundenverlauf je Station, lädt die Seite erst beim ersten Darüberfahren
+            (site / "d" / "stunden.json").write_text(json.dumps(stunden, **kompakt), encoding="utf-8")
+    # Register 1 der Synoptik-Mappe: Beobachtung (eigene Vorlage, Inhalte folgen)
+    beob_vorlage = BASIS / "beobachtung_vorlage.html"
+    if beob_vorlage.exists():
+        (site / "beobachtung.html").write_text(beob_vorlage.read_text(encoding="utf-8").replace("/*BL*/null", bl), encoding="utf-8")
+    beob = DATEN / "beob" / "aktuell.json"   # sammle_beob.py, im selben Lauf geholt
+    if beob.exists():
+        (site / "d" / "beob.json").write_text(beob.read_text(encoding="utf-8"), encoding="utf-8")
+    # Logo für den Browser-Tab
+    if (BASIS / "favicon.svg").exists():
+        (site / "favicon.svg").write_text((BASIS / "favicon.svg").read_text(encoding="utf-8"), encoding="utf-8")
     (site / ".nojekyll").write_text("")
+    for seite in site.glob("*.html"):  # Download-Knopf (PNG/PDF) an allen Deutschlandkarten
+        seite.write_text(mit_export(seite.read_text(encoding="utf-8")), encoding="utf-8")
     groesse = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
     print(f"Webseite in _site/ ({groesse / 1e6:.1f} MB)")
 

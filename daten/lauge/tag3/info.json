@@ -1,102 +1,102 @@
 {
  "wetterlage_genutzt": {
   "tmax": {
-   "genutzt": false,
-   "tage": 6,
-   "mae_mit": 1.425,
-   "mae_ohne": 1.407
+   "tage": 13,
+   "mae_mit": 1.056,
+   "mae_ohne": 0.961,
+   "genutzt": false
   },
   "tmin": {
-   "genutzt": false,
-   "tage": 6,
-   "mae_mit": 1.283,
-   "mae_ohne": 1.129
+   "tage": 13,
+   "mae_mit": 1.484,
+   "mae_ohne": 1.598,
+   "genutzt": false
   },
   "tmit": {
-   "genutzt": false,
-   "tage": 6,
-   "mae_mit": 1.002,
-   "mae_ohne": 0.986
+   "tage": 13,
+   "mae_mit": 0.885,
+   "mae_ohne": 0.824,
+   "genutzt": false
   },
   "fx": {
-   "genutzt": false,
-   "tage": 6,
-   "mae_mit": 1.86,
-   "mae_ohne": 1.701
+   "tage": 13,
+   "mae_mit": 2.177,
+   "mae_ohne": 2.098,
+   "genutzt": false
   },
   "ff": {
-   "genutzt": false,
-   "tage": 6,
-   "mae_mit": 0.872,
-   "mae_ohne": 0.95
+   "tage": 13,
+   "mae_mit": 0.937,
+   "mae_ohne": 0.952,
+   "genutzt": false
   },
   "sd": {
-   "genutzt": false,
-   "tage": 5,
-   "mae_mit": 0.645,
-   "mae_ohne": 0.651
+   "tage": 12,
+   "mae_mit": 0.644,
+   "mae_ohne": 0.598,
+   "genutzt": false
   }
  },
- "stand": "2026-12-16",
+ "stand": "2026-12-19",
  "gewichte": {
   "tmax": {
-   "ECMWF-IFS": 0.193,
-   "ECMWF-AIFS": 0.397,
-   "GFS": 0.142,
-   "UKMO": 0.267
+   "ECMWF-IFS": 0.216,
+   "ECMWF-AIFS": 0.382,
+   "GFS": 0.125,
+   "UKMO": 0.277
   },
   "tmin": {
-   "ECMWF-IFS": 0.28,
-   "ECMWF-AIFS": 0.266,
-   "GFS": 0.221,
-   "UKMO": 0.233
+   "ECMWF-IFS": 0.267,
+   "ECMWF-AIFS": 0.339,
+   "GFS": 0.173,
+   "UKMO": 0.221
   },
   "tmit": {
-   "ECMWF-IFS": 0.23,
-   "ECMWF-AIFS": 0.368,
-   "GFS": 0.159,
-   "UKMO": 0.242
+   "ECMWF-IFS": 0.236,
+   "ECMWF-AIFS": 0.389,
+   "GFS": 0.131,
+   "UKMO": 0.244
   },
   "rr": {
-   "ECMWF-IFS": 0.266,
-   "ECMWF-AIFS": 0.296,
-   "GFS": 0.243,
-   "UKMO": 0.196
+   "ECMWF-IFS": 0.297,
+   "ECMWF-AIFS": 0.308,
+   "GFS": 0.195,
+   "UKMO": 0.2
   },
   "fx": {
-   "GFS": 0.36,
-   "UKMO": 0.64
+   "GFS": 0.349,
+   "UKMO": 0.651
   },
   "ff": {
    "ECMWF-IFS": 0.282,
-   "ECMWF-AIFS": 0.258,
-   "GFS": 0.207,
-   "UKMO": 0.253
+   "ECMWF-AIFS": 0.264,
+   "GFS": 0.195,
+   "UKMO": 0.259
   },
   "sd": {
-   "ECMWF-IFS": 0.367,
-   "ECMWF-AIFS": 0.361,
-   "GFS": 0.272
+   "ECMWF-IFS": 0.365,
+   "ECMWF-AIFS": 0.366,
+   "GFS": 0.268
   }
  },
  "bias": {
   "tmax": {
-   "ECMWF-IFS": 0.2,
-   "ECMWF-AIFS": 1.3,
-   "GFS": -0.62,
-   "UKMO": 0.42
+   "ECMWF-IFS": 0.05,
+   "ECMWF-AIFS": 0.91,
+   "GFS": -0.48,
+   "UKMO": 0.21
   },
   "tmin": {
-   "ECMWF-IFS": -0.4,
-   "ECMWF-AIFS": -1.01,
-   "GFS": -1.18,
-   "UKMO": -0.9
+   "ECMWF-IFS": 0.26,
+   "ECMWF-AIFS": -0.47,
+   "GFS": -0.24,
+   "UKMO": -0.21
   },
   "tmit": {
-   "ECMWF-IFS": 0.23,
-   "ECMWF-AIFS": 0.2,
-   "GFS": -0.42,
-   "UKMO": -0.07
+   "ECMWF-IFS": 0.28,
+   "ECMWF-AIFS": 0.13,
+   "GFS": -0.05,
+   "UKMO": -0.0
   },
   "rr": {
    "ECMWF-IFS": 0.0,
@@ -105,21 +105,1325 @@
    "UKMO": 0.0
   },
   "fx": {
-   "GFS": -0.23,
-   "UKMO": 1.17
+   "GFS": -0.32,
+   "UKMO": 1.06
   },
   "ff": {
    "ECMWF-IFS": 0.29,
-   "ECMWF-AIFS": 0.36,
-   "GFS": 0.14,
+   "ECMWF-AIFS": 0.39,
+   "GFS": 0.21,
    "UKMO": 0.37
   },
   "sd": {
-   "ECMWF-IFS": -2.17,
-   "ECMWF-AIFS": -1.85,
-   "GFS": -4.27
+   "ECMWF-IFS": -2.09,
+   "ECMWF-AIFS": -1.71,
+   "GFS": -4.05
   }
  },
- "hinweise": {},
- "hinweis_groessen": {}
+ "hinweise": {
+  "2026-12-17": [
+   "Eingriff 2026-12-15-44: Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat."
+  ],
+  "2026-12-14": [
+   "Eingriff 2026-12-14-36: Wird nicht mehr so kalt, denke ich"
+  ]
+ },
+ "hinweis_groessen": {
+  "2026-12-17": [
+   "tmax",
+   "tmin",
+   "tmit"
+  ],
+  "2026-12-14": [
+   "tmax",
+   "tmin",
+   "tmit"
+  ]
+ },
+ "stroemung_genutzt": {
+  "tmax": {
+   "tage": 12,
+   "mae_wind": 0.908,
+   "mae_ohne": 0.963,
+   "genutzt": false
+  },
+  "tmin": {
+   "tage": 12,
+   "mae_wind": 1.332,
+   "mae_ohne": 1.526,
+   "genutzt": false
+  },
+  "tmit": {
+   "tage": 12,
+   "mae_wind": 0.782,
+   "mae_ohne": 0.838,
+   "genutzt": false
+  },
+  "fx": {
+   "tage": 12,
+   "mae_wind": 2.162,
+   "mae_ohne": 2.16,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 12,
+   "mae_wind": 0.883,
+   "mae_ohne": 0.973,
+   "genutzt": false
+  },
+  "sd": {
+   "tage": 12,
+   "mae_wind": 0.588,
+   "mae_ohne": 0.598,
+   "genutzt": true
+  }
+ },
+ "stroemung_check": {
+  "tmax": {
+   "sw_w_kalt": {
+    "modelle": 0.38,
+    "n": 1833,
+    "lauge": 0.27
+   },
+   "sw_auflebend": {
+    "modelle": 0.35,
+    "n": 1776,
+    "lauge": 0.18
+   },
+   "sw_druckfall": {
+    "modelle": 0.44,
+    "n": 2913,
+    "lauge": 0.31
+   },
+   "sonst_kalt": {
+    "modelle": -0.52,
+    "n": 4576,
+    "lauge": -0.03
+   },
+   "ost_kalt": {
+    "modelle": -0.43,
+    "n": 2861,
+    "lauge": -0.1
+   }
+  },
+  "tmin": {
+   "sw_w_kalt": {
+    "modelle": 0.21,
+    "n": 1834,
+    "lauge": -0.11
+   },
+   "sw_auflebend": {
+    "modelle": 0.49,
+    "n": 1777,
+    "lauge": 0.12
+   },
+   "sw_druckfall": {
+    "modelle": 0.44,
+    "n": 2914,
+    "lauge": -0.11
+   },
+   "sonst_kalt": {
+    "modelle": 0.11,
+    "n": 4576,
+    "lauge": 0.13
+   },
+   "ost_kalt": {
+    "modelle": 0.34,
+    "n": 2861,
+    "lauge": 0.33
+   }
+  },
+  "tmit": {
+   "sw_w_kalt": {
+    "modelle": -0.12,
+    "n": 1917,
+    "lauge": -0.06
+   },
+   "sw_auflebend": {
+    "modelle": -0.18,
+    "n": 1900,
+    "lauge": -0.06
+   },
+   "sw_druckfall": {
+    "modelle": -0.2,
+    "n": 3061,
+    "lauge": -0.13
+   },
+   "sonst_kalt": {
+    "modelle": -0.18,
+    "n": 4796,
+    "lauge": -0.01
+   },
+   "ost_kalt": {
+    "modelle": 0.0,
+    "n": 3028,
+    "lauge": 0.27
+   }
+  }
+ },
+ "inversion_check": {
+  "sonst": {
+   "ECMWF-IFS": {
+    "mae": 1.35,
+    "n": 17425
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.47,
+    "n": 17425
+   },
+   "GFS": {
+    "mae": 1.53,
+    "n": 17425
+   },
+   "UKMO": {
+    "mae": 1.29,
+    "n": 17425
+   },
+   "Lauge-MOS": {
+    "mae": 1.0,
+    "n": 17425
+   }
+  },
+  "inversion": {
+   "ECMWF-IFS": {
+    "mae": 1.56,
+    "n": 653
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.6,
+    "n": 653
+   },
+   "GFS": {
+    "mae": 2.05,
+    "n": 653
+   },
+   "UKMO": {
+    "mae": 1.38,
+    "n": 653
+   },
+   "Lauge-MOS": {
+    "mae": 1.2,
+    "n": 653
+   }
+  }
+ },
+ "eingriffe": {
+  "2026-12-14-36|2026-12-14": {
+   "id": "2026-12-14-36",
+   "tag": "2026-12-14",
+   "stationen": [
+    "00096",
+    "00131",
+    "00164",
+    "00167",
+    "00183",
+    "00298",
+    "00303",
+    "00314",
+    "00400",
+    "00403",
+    "00420",
+    "00427",
+    "00433",
+    "00880",
+    "00991",
+    "01001",
+    "01048",
+    "01050",
+    "01052",
+    "01605",
+    "01684",
+    "01694",
+    "01757",
+    "01759",
+    "01803",
+    "01869",
+    "02201",
+    "02252",
+    "02315",
+    "02627",
+    "02641",
+    "02794",
+    "02796",
+    "02856",
+    "02985",
+    "03015",
+    "03083",
+    "03158",
+    "03166",
+    "03196",
+    "03234",
+    "03376",
+    "03426",
+    "03509",
+    "03811",
+    "03987",
+    "04024",
+    "04271",
+    "05009",
+    "05097",
+    "05109",
+    "05142",
+    "05349",
+    "05546",
+    "05629",
+    "05643",
+    "05745",
+    "05779",
+    "05825",
+    "06097",
+    "06101",
+    "06106",
+    "06109",
+    "06129",
+    "06170",
+    "06199",
+    "06253",
+    "06265",
+    "06310",
+    "06314",
+    "07343",
+    "07351",
+    "07364",
+    "07389",
+    "07393"
+   ],
+   "groessen": [
+    "tmax",
+    "tmin",
+    "tmit"
+   ],
+   "art": "kurve",
+   "wert": 0.0,
+   "modell": null,
+   "modelle": [],
+   "begruendung": "Wird nicht mehr so kalt, denke ich",
+   "gelernt_aus": null,
+   "wolken": {},
+   "bereiche": [
+    {
+     "von": "2026-12-14T14",
+     "bis": "2026-12-14T17",
+     "d": 0.6
+    }
+   ],
+   "lage_strom": {
+    "dd": 273,
+    "ff": 1.3,
+    "wolken": null
+   }
+  },
+  "2026-12-15-44|2026-12-17": {
+   "id": "2026-12-15-44",
+   "tag": "2026-12-17",
+   "stationen": [
+    "00011",
+    "00073",
+    "00090",
+    "00091",
+    "00125",
+    "00131",
+    "00142",
+    "00150",
+    "00151",
+    "00154",
+    "00161",
+    "00191",
+    "00217",
+    "00222",
+    "00232",
+    "00257",
+    "00259",
+    "00282",
+    "00314",
+    "00320",
+    "00330",
+    "00377",
+    "00379",
+    "00390",
+    "00460",
+    "00535",
+    "00603",
+    "00755",
+    "00757",
+    "00766",
+    "00817",
+    "00840",
+    "00853",
+    "00856",
+    "00896",
+    "00917",
+    "00953",
+    "00983",
+    "00991",
+    "01011",
+    "01013",
+    "01048",
+    "01050",
+    "01072",
+    "01103",
+    "01107",
+    "01161",
+    "01197",
+    "01207",
+    "01214",
+    "01224",
+    "01255",
+    "01262",
+    "01270",
+    "01279",
+    "01297",
+    "01300",
+    "01327",
+    "01332",
+    "01346",
+    "01357",
+    "01358",
+    "01411",
+    "01424",
+    "01443",
+    "01468",
+    "01490",
+    "01504",
+    "01526",
+    "01550",
+    "01572",
+    "01580",
+    "01587",
+    "01602",
+    "01612",
+    "01639",
+    "01645",
+    "01684",
+    "01721",
+    "01735",
+    "01832",
+    "01863",
+    "01886",
+    "01964",
+    "02023",
+    "02074",
+    "02171",
+    "02211",
+    "02252",
+    "02261",
+    "02290",
+    "02319",
+    "02349",
+    "02377",
+    "02385",
+    "02410",
+    "02444",
+    "02480",
+    "02483",
+    "02485",
+    "02486",
+    "02497",
+    "02559",
+    "02573",
+    "02575",
+    "02597",
+    "02600",
+    "02601",
+    "02618",
+    "02638",
+    "02667",
+    "02680",
+    "02700",
+    "02708",
+    "02750",
+    "02773",
+    "02812",
+    "02886",
+    "02897",
+    "02905",
+    "02928",
+    "02947",
+    "02953",
+    "02985",
+    "03034",
+    "03042",
+    "03098",
+    "03137",
+    "03155",
+    "03164",
+    "03166",
+    "03167",
+    "03204",
+    "03231",
+    "03234",
+    "03244",
+    "03257",
+    "03268",
+    "03271",
+    "03278",
+    "03284",
+    "03287",
+    "03307",
+    "03319",
+    "03321",
+    "03340",
+    "03362",
+    "03366",
+    "03379",
+    "03402",
+    "03442",
+    "03484",
+    "03485",
+    "03490",
+    "03513",
+    "03527",
+    "03540",
+    "03545",
+    "03571",
+    "03591",
+    "03603",
+    "03621",
+    "03623",
+    "03660",
+    "03667",
+    "03668",
+    "03679",
+    "03730",
+    "03734",
+    "03739",
+    "03761",
+    "03811",
+    "03821",
+    "03836",
+    "03857",
+    "03875",
+    "03904",
+    "03925",
+    "03927",
+    "03939",
+    "03946",
+    "03975",
+    "04094",
+    "04104",
+    "04127",
+    "04160",
+    "04169",
+    "04175",
+    "04177",
+    "04189",
+    "04279",
+    "04280",
+    "04287",
+    "04300",
+    "04301",
+    "04323",
+    "04336",
+    "04349",
+    "04354",
+    "04377",
+    "04411",
+    "04464",
+    "04480",
+    "04501",
+    "04508",
+    "04559",
+    "04592",
+    "04605",
+    "04703",
+    "04704",
+    "04706",
+    "04709",
+    "04763",
+    "04880",
+    "04887",
+    "04911",
+    "04928",
+    "04931",
+    "04978",
+    "04997",
+    "05017",
+    "05029",
+    "05046",
+    "05099",
+    "05100",
+    "05111",
+    "05149",
+    "05229",
+    "05275",
+    "05300",
+    "05319",
+    "05327",
+    "05335",
+    "05371",
+    "05397",
+    "05404",
+    "05412",
+    "05424",
+    "05426",
+    "05433",
+    "05440",
+    "05538",
+    "05541",
+    "05562",
+    "05664",
+    "05688",
+    "05692",
+    "05705",
+    "05717",
+    "05731",
+    "05779",
+    "05792",
+    "05797",
+    "05800",
+    "05851",
+    "05856",
+    "05871",
+    "05906",
+    "06096",
+    "06099",
+    "06102",
+    "06103",
+    "06107",
+    "06129",
+    "06158",
+    "06196",
+    "06211",
+    "06217",
+    "06243",
+    "06245",
+    "06247",
+    "06258",
+    "06259",
+    "06260",
+    "06262",
+    "06263",
+    "06275",
+    "06305",
+    "06314",
+    "06336",
+    "06344",
+    "06346",
+    "06347",
+    "07075",
+    "07105",
+    "07187",
+    "07319",
+    "07321",
+    "07329",
+    "07331",
+    "07341",
+    "07343",
+    "07368",
+    "07369",
+    "07370",
+    "07392",
+    "07394",
+    "07395",
+    "07396",
+    "07403",
+    "07410",
+    "07412",
+    "07416",
+    "07419",
+    "07420",
+    "07424",
+    "07428",
+    "07431",
+    "10510",
+    "13674",
+    "13676",
+    "13701",
+    "13711",
+    "13713",
+    "13900",
+    "13932",
+    "13965",
+    "15000",
+    "15044",
+    "15122",
+    "15207",
+    "15214",
+    "15444",
+    "15555",
+    "19856"
+   ],
+   "groessen": [
+    "tmax",
+    "tmin",
+    "tmit"
+   ],
+   "art": "stärker",
+   "wert": 0.0,
+   "modell": "ICON-EU",
+   "modelle": [
+    "ICON-EU"
+   ],
+   "begruendung": "Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat.",
+   "gelernt_aus": null,
+   "wolken": {},
+   "bereiche": null,
+   "lage_strom": {
+    "dd": 170,
+    "ff": 1.8,
+    "wolken": 38.35
+   }
+  }
+ },
+ "vorschlaege": {},
+ "ist_genutzt": {
+  "tmax": {
+   "tage": 12,
+   "mae_ist": 0.893,
+   "mae_ohne": 0.977,
+   "genutzt": true
+  },
+  "tmin": {
+   "tage": 12,
+   "mae_ist": 1.344,
+   "mae_ohne": 1.632,
+   "genutzt": true
+  },
+  "tmit": {
+   "tage": 12,
+   "mae_ist": 0.71,
+   "mae_ohne": 0.818,
+   "genutzt": true
+  },
+  "fx": {
+   "tage": 12,
+   "mae_ist": 2.051,
+   "mae_ohne": 2.057,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 12,
+   "mae_ist": 0.815,
+   "mae_ohne": 0.915,
+   "genutzt": true
+  },
+  "sd": {
+   "tage": 11,
+   "mae_ist": 0.569,
+   "mae_ohne": 0.578,
+   "genutzt": false
+  }
+ },
+ "stroemung_check_region": {
+  "tmax": {
+   "sw_w_kalt": {
+    "Ost": {
+     "modelle": 0.78,
+     "n": 467,
+     "lauge": 0.6
+    },
+    "Süd": {
+     "modelle": 0.6,
+     "n": 661,
+     "lauge": 0.25
+    },
+    "West": {
+     "modelle": -0.14,
+     "n": 398,
+     "lauge": -0.19
+    },
+    "Bergland": {
+     "modelle": 0.56,
+     "n": 489,
+     "lauge": 0.11
+    },
+    "Nord": {
+     "modelle": 0.34,
+     "n": 360,
+     "lauge": 0.57
+    },
+    "Niederung": {
+     "modelle": 0.37,
+     "n": 703,
+     "lauge": 0.54
+    }
+   },
+   "sw_auflebend": {
+    "Süd": {
+     "modelle": 0.73,
+     "n": 518,
+     "lauge": 0.18
+    },
+    "West": {
+     "modelle": -0.08,
+     "n": 271,
+     "lauge": -0.22
+    },
+    "Niederung": {
+     "modelle": 0.65,
+     "n": 430,
+     "lauge": 0.52
+    },
+    "Nord": {
+     "modelle": 1.15,
+     "n": 161,
+     "lauge": 1.02
+    },
+    "Ost": {
+     "modelle": 0.68,
+     "n": 193,
+     "lauge": 0.33
+    },
+    "Bergland": {
+     "modelle": 0.48,
+     "n": 245,
+     "lauge": -0.07
+    }
+   },
+   "sw_druckfall": {
+    "Nord": {
+     "modelle": 0.76,
+     "n": 188,
+     "lauge": 0.61
+    },
+    "Ost": {
+     "modelle": 1.07,
+     "n": 378,
+     "lauge": 0.69
+    },
+    "Süd": {
+     "modelle": 0.88,
+     "n": 733,
+     "lauge": 0.37
+    },
+    "West": {
+     "modelle": 0.14,
+     "n": 534,
+     "lauge": -0.08
+    },
+    "Niederung": {
+     "modelle": 0.61,
+     "n": 629,
+     "lauge": 0.43
+    },
+    "Bergland": {
+     "modelle": 0.75,
+     "n": 397,
+     "lauge": 0.25
+    }
+   },
+   "sonst_kalt": {
+    "Nord": {
+     "modelle": -0.08,
+     "n": 595,
+     "lauge": 0.17
+    },
+    "Niederung": {
+     "modelle": -0.26,
+     "n": 1346,
+     "lauge": 0.15
+    },
+    "Ost": {
+     "modelle": -0.09,
+     "n": 743,
+     "lauge": 0.38
+    },
+    "West": {
+     "modelle": -0.32,
+     "n": 935,
+     "lauge": 0.14
+    },
+    "Bergland": {
+     "modelle": -0.38,
+     "n": 1033,
+     "lauge": 0.19
+    },
+    "Süd": {
+     "modelle": -1.0,
+     "n": 1771,
+     "lauge": -0.28
+    }
+   },
+   "ost_kalt": {
+    "Süd": {
+     "modelle": -0.67,
+     "n": 585,
+     "lauge": -0.15
+    },
+    "West": {
+     "modelle": -0.14,
+     "n": 889,
+     "lauge": 0.2
+    },
+    "Niederung": {
+     "modelle": -0.28,
+     "n": 1134,
+     "lauge": 0.04
+    },
+    "Bergland": {
+     "modelle": -0.27,
+     "n": 299,
+     "lauge": 0.12
+    },
+    "Nord": {
+     "modelle": -0.3,
+     "n": 529,
+     "lauge": 0.0
+    },
+    "Ost": {
+     "modelle": -0.52,
+     "n": 345,
+     "lauge": -0.17
+    }
+   }
+  },
+  "tmin": {
+   "sw_w_kalt": {
+    "Ost": {
+     "modelle": 0.58,
+     "n": 467,
+     "lauge": 0.34
+    },
+    "Süd": {
+     "modelle": 0.01,
+     "n": 661,
+     "lauge": -0.44
+    },
+    "West": {
+     "modelle": 0.54,
+     "n": 399,
+     "lauge": 0.18
+    },
+    "Bergland": {
+     "modelle": -0.24,
+     "n": 489,
+     "lauge": -0.5
+    },
+    "Nord": {
+     "modelle": 0.03,
+     "n": 360,
+     "lauge": -0.24
+    },
+    "Niederung": {
+     "modelle": 0.39,
+     "n": 703,
+     "lauge": 0.12
+    }
+   },
+   "sw_auflebend": {
+    "Süd": {
+     "modelle": 0.76,
+     "n": 518,
+     "lauge": 0.24
+    },
+    "West": {
+     "modelle": 1.09,
+     "n": 272,
+     "lauge": 0.65
+    },
+    "Niederung": {
+     "modelle": 1.41,
+     "n": 430,
+     "lauge": 1.26
+    },
+    "Nord": {
+     "modelle": 1.3,
+     "n": 161,
+     "lauge": 1.47
+    },
+    "Ost": {
+     "modelle": 0.87,
+     "n": 193,
+     "lauge": 0.97
+    },
+    "Bergland": {
+     "modelle": 0.15,
+     "n": 245,
+     "lauge": -0.1
+    }
+   },
+   "sw_druckfall": {
+    "Nord": {
+     "modelle": 0.95,
+     "n": 188,
+     "lauge": 0.06
+    },
+    "Ost": {
+     "modelle": 0.61,
+     "n": 378,
+     "lauge": 0.17
+    },
+    "Süd": {
+     "modelle": 1.18,
+     "n": 733,
+     "lauge": 0.32
+    },
+    "West": {
+     "modelle": 0.65,
+     "n": 535,
+     "lauge": -0.08
+    },
+    "Niederung": {
+     "modelle": 0.86,
+     "n": 629,
+     "lauge": 0.04
+    },
+    "Bergland": {
+     "modelle": 0.66,
+     "n": 397,
+     "lauge": 0.06
+    }
+   },
+   "sonst_kalt": {
+    "Nord": {
+     "modelle": -0.42,
+     "n": 595,
+     "lauge": -0.37
+    },
+    "Niederung": {
+     "modelle": 0.04,
+     "n": 1346,
+     "lauge": 0.08
+    },
+    "Ost": {
+     "modelle": 0.15,
+     "n": 743,
+     "lauge": 0.3
+    },
+    "West": {
+     "modelle": 0.07,
+     "n": 935,
+     "lauge": 0.12
+    },
+    "Bergland": {
+     "modelle": 0.22,
+     "n": 1033,
+     "lauge": 0.1
+    },
+    "Süd": {
+     "modelle": 0.27,
+     "n": 1771,
+     "lauge": 0.28
+    }
+   },
+   "ost_kalt": {
+    "Süd": {
+     "modelle": 0.28,
+     "n": 585,
+     "lauge": 0.26
+    },
+    "West": {
+     "modelle": 0.55,
+     "n": 889,
+     "lauge": 0.56
+    },
+    "Niederung": {
+     "modelle": 0.22,
+     "n": 1134,
+     "lauge": 0.26
+    },
+    "Bergland": {
+     "modelle": 0.6,
+     "n": 299,
+     "lauge": 0.49
+    },
+    "Nord": {
+     "modelle": 0.13,
+     "n": 529,
+     "lauge": 0.2
+    },
+    "Ost": {
+     "modelle": 0.15,
+     "n": 345,
+     "lauge": 0.21
+    }
+   }
+  },
+  "tmit": {
+   "sw_w_kalt": {
+    "Ost": {
+     "modelle": 0.13,
+     "n": 475,
+     "lauge": 0.15
+    },
+    "Süd": {
+     "modelle": -0.06,
+     "n": 701,
+     "lauge": -0.0
+    },
+    "West": {
+     "modelle": -0.21,
+     "n": 411,
+     "lauge": -0.11
+    },
+    "Bergland": {
+     "modelle": -0.11,
+     "n": 507,
+     "lauge": -0.1
+    },
+    "Nord": {
+     "modelle": -0.28,
+     "n": 392,
+     "lauge": -0.31
+    },
+    "Niederung": {
+     "modelle": -0.08,
+     "n": 751,
+     "lauge": -0.06
+    }
+   },
+   "sw_auflebend": {
+    "Süd": {
+     "modelle": 0.14,
+     "n": 551,
+     "lauge": 0.24
+    },
+    "West": {
+     "modelle": -0.17,
+     "n": 286,
+     "lauge": -0.01
+    },
+    "Niederung": {
+     "modelle": 0.22,
+     "n": 476,
+     "lauge": 0.27
+    },
+    "Nord": {
+     "modelle": 0.16,
+     "n": 190,
+     "lauge": 0.06
+    },
+    "Ost": {
+     "modelle": 0.22,
+     "n": 196,
+     "lauge": 0.27
+    },
+    "Bergland": {
+     "modelle": -0.14,
+     "n": 259,
+     "lauge": -0.08
+    }
+   },
+   "sw_druckfall": {
+    "Nord": {
+     "modelle": 0.08,
+     "n": 207,
+     "lauge": 0.07
+    },
+    "Ost": {
+     "modelle": 0.13,
+     "n": 383,
+     "lauge": 0.12
+    },
+    "Süd": {
+     "modelle": 0.2,
+     "n": 775,
+     "lauge": 0.24
+    },
+    "West": {
+     "modelle": -0.34,
+     "n": 556,
+     "lauge": -0.21
+    },
+    "Niederung": {
+     "modelle": -0.02,
+     "n": 670,
+     "lauge": 0.09
+    },
+    "Bergland": {
+     "modelle": -0.01,
+     "n": 413,
+     "lauge": -0.04
+    }
+   },
+   "sonst_kalt": {
+    "Nord": {
+     "modelle": -0.18,
+     "n": 663,
+     "lauge": 0.01
+    },
+    "Niederung": {
+     "modelle": -0.09,
+     "n": 1451,
+     "lauge": 0.12
+    },
+    "Ost": {
+     "modelle": 0.05,
+     "n": 750,
+     "lauge": 0.16
+    },
+    "West": {
+     "modelle": -0.22,
+     "n": 972,
+     "lauge": -0.05
+    },
+    "Bergland": {
+     "modelle": -0.08,
+     "n": 1069,
+     "lauge": -0.05
+    },
+    "Süd": {
+     "modelle": -0.32,
+     "n": 1857,
+     "lauge": -0.14
+    }
+   },
+   "ost_kalt": {
+    "Süd": {
+     "modelle": -0.14,
+     "n": 624,
+     "lauge": 0.11
+    },
+    "West": {
+     "modelle": 0.26,
+     "n": 936,
+     "lauge": 0.5
+    },
+    "Niederung": {
+     "modelle": 0.06,
+     "n": 1238,
+     "lauge": 0.39
+    },
+    "Bergland": {
+     "modelle": 0.05,
+     "n": 310,
+     "lauge": 0.07
+    },
+    "Nord": {
+     "modelle": -0.03,
+     "n": 592,
+     "lauge": 0.36
+    },
+    "Ost": {
+     "modelle": -0.07,
+     "n": 350,
+     "lauge": 0.09
+    }
+   }
+  }
+ },
+ "inversion_check_region": {
+  "Nord": {
+   "ECMWF-IFS": {
+    "mae": 1.2,
+    "n": 74
+   },
+   "ECMWF-AIFS": {
+    "mae": 0.99,
+    "n": 74
+   },
+   "GFS": {
+    "mae": 2.92,
+    "n": 74
+   },
+   "UKMO": {
+    "mae": 1.61,
+    "n": 74
+   },
+   "Lauge-MOS": {
+    "mae": 0.95,
+    "n": 74
+   }
+  },
+  "Ost": {
+   "ECMWF-IFS": {
+    "mae": 2.13,
+    "n": 152
+   },
+   "ECMWF-AIFS": {
+    "mae": 2.16,
+    "n": 152
+   },
+   "GFS": {
+    "mae": 2.25,
+    "n": 152
+   },
+   "UKMO": {
+    "mae": 1.77,
+    "n": 152
+   },
+   "Lauge-MOS": {
+    "mae": 1.47,
+    "n": 152
+   }
+  },
+  "West": {
+   "ECMWF-IFS": {
+    "mae": 1.59,
+    "n": 138
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.65,
+    "n": 138
+   },
+   "GFS": {
+    "mae": 1.6,
+    "n": 138
+   },
+   "UKMO": {
+    "mae": 1.43,
+    "n": 138
+   },
+   "Lauge-MOS": {
+    "mae": 1.08,
+    "n": 138
+   }
+  },
+  "Niederung": {
+   "ECMWF-IFS": {
+    "mae": 1.75,
+    "n": 253
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.54,
+    "n": 253
+   },
+   "GFS": {
+    "mae": 2.54,
+    "n": 253
+   },
+   "UKMO": {
+    "mae": 1.53,
+    "n": 253
+   },
+   "Lauge-MOS": {
+    "mae": 1.14,
+    "n": 253
+   }
+  },
+  "Bergland": {
+   "ECMWF-IFS": {
+    "mae": 1.46,
+    "n": 101
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.49,
+    "n": 101
+   },
+   "GFS": {
+    "mae": 1.72,
+    "n": 101
+   },
+   "UKMO": {
+    "mae": 1.36,
+    "n": 101
+   },
+   "Lauge-MOS": {
+    "mae": 1.37,
+    "n": 101
+   }
+  },
+  "Süd": {
+   "ECMWF-IFS": {
+    "mae": 1.43,
+    "n": 184
+   },
+   "ECMWF-AIFS": {
+    "mae": 1.27,
+    "n": 184
+   },
+   "GFS": {
+    "mae": 2.04,
+    "n": 184
+   },
+   "UKMO": {
+    "mae": 1.07,
+    "n": 184
+   },
+   "Lauge-MOS": {
+    "mae": 1.08,
+    "n": 184
+   }
+  }
+ }
 }

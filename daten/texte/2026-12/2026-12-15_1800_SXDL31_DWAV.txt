@@ -1,0 +1,178 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-15 17:43 UTC
+
+SXEU31 DWAV 151810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Dienstag, den 15.12.2026 um 18 UTC
+
+Schlagzeile:
+Ruhige Hochdruckrandlage mit Grenzschichtdynamik. Markante Böen aus Südwest über
+der Deutschen Bucht und im exponierten Bergland. In den Nächten im Süden Nebel 
+und leichter Frost.
+
+GWL und markante Wettererscheinungen:
+SWa
+
+Synoptische Entwicklung bis Freitag 06 UTC
+--------------------------------------------------------------
+
+Dienstag, den 15.12.2026
+
+Synoptische Entwicklung:
+In der Nacht zum Mittwoch sorgt ein umfangreicher Höhenkeil in Deutschland für 
+einen ruhigen Verlauf.
+Bis Mitternacht verlässt die Warmfront des Island-Tiefs EVELIN II den Norden und
+Osten der Republik und bringt dort noch zeitweise etwas Nass. In der Folge 
+verläuft die Nacht meist stark bewölkt oder hochnebelartig bedeckt, bei Minima 
+zwischen 10 und 4 Grad.
+Anders sieht es im Süden und da besonders südlich der Donau aus, wo die Nacht 
+meist klar und trocken über die Bühne geht. Effektive Ausstrahlung bei einer 
+feuchten Grenzschicht sorgen jedoch für teils ausgedehnte und warnrelevante 
+Bodennebelfelder.
+Die Minima liegen hier je nach Aufklaren zwischen +4 und -3 Grad. In Verbindung 
+mit dichtem Bodennebel herrscht lokal Glätte durch überfrierende Nebelnässe.
+Der Wind weht schwach bis mäßig aus Südwest, im Süden schwach aus Südost. Im 
+Umfeld der Deutschen Bucht kommt dieser zunehmend böig daher (Bft 6 bis 7, auf 
+Helgoland und Sylt auch mal die Bft 8). Zeitweise stürmische Böen oder Sturmböen
+sind auch auf exponierten Gipfeln zu erwarten.
+
+Potentielle Warnelemente:
+WIND: In exponierten Gipfellagen zeitweise stürmische Böen (Bft 8), auf 
+exponierten Gipfeln (Brocken) Sturmböen (Bft 9) aus Südwest. In der Nacht zum 
+Mittwoch an der Nordsee auffrischender Südwestwind mit steifen Böen (Bft 7), 
+Helgoland eventuell auch stürmische Böen (Bft 8).
+FROST: In der Nacht zum Mittwoch im Süden gebietsweise leichter Frost.
+NEBEL: In der Nacht zum Mittwoch im Süden und lokal im Nordosten teils dichter 
+Nebel mit Sichtweiten unter 150 m. 
+
+Modellvergleich:
+Hinsichtlich der großräumigen Strukturen sind sich die Modelle recht einig.
+
+Konsistenz:
+Unauffällig. 
+
+
+Mittwoch, den 16.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch wandert der Höhenrücken allmählich nach Osten weiter, er dominiert 
+aber weiterhin das Wetter in Deutschland.
+Im Süden starten wir mit ausgedehnten und dichten/warnrelevanten Nebelfeldern in
+den Tag, die sich besonders von Mittelfranken bis Niederbayern zäh den ganzen 
+Tag über halten können. Dies drückt natürlich die Maxima auf Werte von 1 bis 4 
+Grad.
+Abseits der Nebelgebiete im Südosten ziehen besonders im Norden dichte, sonst 
+lockere Wolkenfelder vorüber und regional gestaltet sich der Tag sonnig und 
+trocken (Schwarzwald und Umfeld sowie weite Bereiche von Sachsen-Anhalt, Sachsen
+und dem südlichen Niedersachsen). Einzig im äußersten Norden kann es hier und da
+den einen oder anderen Tropfen geben.
+Mit Höchstwerten zwischen 6 und 12 Grad bleibt es mild. Der meist schwache 
+Südwind frischt im Umfeld der Deutschen Bucht wiederholt böig auf, mit markanten
+Böen im exponierten Bergland.
+In der Nacht zum Donnerstag greift von Westen ein wellendes Frontensystem auf 
+den Nordwesten von Deutschland über und bringt dort im Nachtverlauf neben 
+dichten Wolken auch zeitweise etwas Regen.
+Sonst verläuft die Nacht teils klar, teils trüb durch Hochnebel oder dichten 
+Bodennebel und das bei Minima von Nordwest nach Südost zwischen +8 und -5 Grad. 
+Der Südwestwind weht im Umfeld der Deutschen Bucht sowie allgemein im höheren 
+Bergland böig aus Südwest, auf dem Brocken auch mit teils schweren Sturmböen.
+
+
+Potentielle Warnelemente:
+WIND: im Nordseeumfeld zeitweise steife, exponiert eventuell auch stürmische 
+Böen. In einigen Gipfellagen vor allem in der Nacht zum Donnerstag stürmische 
+Böen, auf dem Brocken (nachts eventuell schwere) Sturmböen.
+FROST: In der Nacht zum Donnerstag vor allem im Süden, bei aufgelockerter 
+Bewölkung gebietsweise auch in der Mitte leichter Frost.
+NEBEL: Am Mittwoch in den Niederungen Süddeutschlands gebietsweise zäher Nebel. 
+In der Nacht zum Donnerstag insbesondere im Südosten erneute Nebelbildung, 
+örtlich dichter Nebel möglich.
+
+Modellvergleich:
+Die Modelle simulieren die synoptischen Entwicklungen und das daraus 
+resultierende Wetter sehr ähnlich.
+
+
+Konsistenz:
+Gut.
+
+
+Donnerstag, den 17.12.2026
+
+
+Synoptische Entwicklung:
+Den Ausführungen der Frühübersicht ist nichts hinzuzufügen und sind in der Folge
+nachzulesen.
+Am Donnerstag ziehen die Reste des ehemaligen Troges über die Nordsee hinweg 
+rasch nordostwärts, während dessen Südteil über der Iberischen Halbinsel robust 
+bleibt und bis zum Abend die Balearen erreicht. Derweil erreicht zum Abend hin 
+ein weiterer markanter Höhentrog das Seegebiet westlich von Irland. Die 
+südwestliche Höhenströmung bekommt nach Passage des Trogresiduums über dem 
+Vorhersagegebiet erneut eine mehr und mehr antizyklonale Kontur.
+Im Bodenfeld hat sich das Hoch derweil weit nach Südost- bzw. Osteuropa 
+zurückgezogen. Die Kaltfront greift noch auf Nordwestdeutschland über, zeigt in 
+einem insgesamt frontolytischen Umfeld aber deutliche Auflösungstendenzen und 
+wird zudem noch durch eine Zyklogenese über dem westlichen Mittelmeerraum 
+zurückgehalten bzw. geht in die Warmfront des Tiefs dort über. Sie erreicht 
+somit grade noch die westlichen und mittleren Landesteile sowie den Nordosten, 
+wo es stellenweise leicht regnen kann. Insgesamt, vor allem nach Frontpassage, 
+fächert der Gradient auf, so dass der Wind abnimmt, vor allem auf dem Brocken 
+reicht es aber wohl noch bis zum Nachmittag für Sturmböen. An den Alpen kommt 
+dagegen mit Aufsteilen der Höhenströmung vorderseitig des Balearentroges Föhn 
+auf, was warntechnisch eventuell zum Abend hin zu Buche schlagen kann mit 
+Sturmböen aus Süd in den Gipfellagen.
+Insgesamt zeigt sich nun auch außerhalb der zähen Nebel- und Hochnebelfelder, 
+die sich vor allem in den Niederungen Süddeutschlands gebietsweise wieder 
+ganztägig halten können, nur gebietsweise länger die Sonne, am ehesten noch im 
+Schwarzwald, an den Alpen sowie an den ostbayerischen Mittelgebirgen und im 
+Erzgebirgslee bis zur Lausitz. Bei der postfrontal nach Nordwestdeutschland 
+einströmenden Luftmasse handelt es sich um erwärmte Subpolarluft, so dass es 
+landesweit mild bleibt mit Maxima zwischen 6 und 11 Grad, im Lee der 
+südwestdeutschen Mittelgebirge können bis zu 13 Grad erreicht werden. Lediglich 
+in den Niederungen Süd- und Ostbayerns bleibt es bei zähem Nebel deutlich 
+kälter.
+In der Nacht zum Freitag greift der Höhentrog über Westeuropa auf die Britischen
+Inseln und die Biskaya über. Die Höhenströmung steilt auf dessen Vorderseite 
+über dem Vorhersagegebiet weiter auf und dreht auf Südsüdwest, so dass sich an 
+den Alpen der Föhn noch etwas verstärkt und die Tendenz zu Sturmböen in den 
+Gipfellagen zunimmt, eventuell reicht es auch in einigen Tälern für steife bis 
+stürmische Böen aus Süd bis Südost.
+Auch sonst lebt der südliche Wind in den Höhenlagen wieder etwas auf, für 
+warnrelevante Böen dürfte es aber kaum reichen.
+Reste der sich auflösenden Kaltfront befinden sich noch über der Westhälfte und 
+dem Nordwesten, so dass es dort meist stark bewölkt bis bedeckt bleibt und 
+gebietsweise auch etwas Regen fällt. Sonst ändert sich kaum etwas an der 
+Gemengelage: Frost kann es am ehesten im Süden und Südosten geben, dort kann 
+sich gebietsweise auch wieder dichter Nebel ausbreiten. Im Westen und Norden 
+sowie in weiten Teilen der Mitte bleibt es dagegen bei vielfach dichter 
+Bewölkung frostfrei.
+
+Potentielle Warnelemente:
+
+WIND: Anfangs auf einigen Mittelgebirgsgipfeln stürmische Böen, auf dem Brocken 
+Sturmböen aus Südwest, alsbald abnehmend. In der Nacht zum Freitag an den Alpen 
+aufkommender Föhn, in den Gipfellagen dann Sturmböen aus Süd, in einigen Tälern 
+steife bis stürmische Böen aus Süd bis Südost nicht ausgeschlossen.
+NEBEL: Nachts vor allem bei Auflockerungen im Süden und Teilen der Mitte Nebel, 
+teils mit Sichten unter 150 m.
+FROST/GLÄTTE: Im Südosten bei leichtem Frost gebietsweise Glätte durch 
+Überfrieren möglich.
+
+Modellvergleich:
+Die Modelle simulieren alle sehr ähnlich, warn- und prognoserelevante 
+Unterschiede sind nicht auszumachen.    
+
+Konsistenz:
+Die Konsistenz passt.
+
+___________________________
+
+Fazit:
+Hochdruckrandlage mit Grenzschichtdynamik. Im Süden in den Nächten häufig Frost 
+und Bodennebel. Am Donnerstag von Westen etwas wechselhafter. Milde bis sehr 
+milde Witterung. Deutsche Bucht sowie im exponierten Bergland markante Böen aus 
+Südwest, auf dem Brocken zeitweise auch schwere Sturmböen.
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Helge Tuschy 

@@ -1,0 +1,44 @@
+{
+ "2026-12-13": {
+  "Lauge aktuell": 1056,
+  "Nachladen st\u00fcndlich": 2112
+ },
+ "2026-12-14": {
+  "AROME-Probe": 2,
+  "H\u00f6henlage": 1232,
+  "Lauge aktuell": 3168,
+  "Previous Runs": 3168,
+  "Str\u00f6mung": 224,
+  "Wolken": 1680
+ },
+ "2026-12-15": {
+  "AROME": 528,
+  "AROME-Probe": 2,
+  "H\u00f6henlage": 1848,
+  "Lauge aktuell": 2112,
+  "Previous Runs": 3168,
+  "Str\u00f6mung": 224,
+  "Wolken": 1120
+ },
+ "2026-12-16": {
+  "ALADIN": 1056,
+  "ALADIN morgen": 528,
+  "AROME": 1056,
+  "AROME morgen": 528,
+  "AROME-Probe": 2,
+  "H\u00f6henlage": 336,
+  "Lauge aktuell": 2112,
+  "Previous Runs": 3168,
+  "Str\u00f6mung": 224,
+  "Wolken": 448
+ },
+ "2026-12-17": {
+  "ALADIN": 528,
+  "AROME": 528,
+  "AROME-Probe": 2,
+  "H\u00f6henlage": 168,
+  "Lauge aktuell": 1056,
+  "Str\u00f6mung": 224,
+  "Wolken": 448
+ }
+}

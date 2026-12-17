@@ -1,0 +1,65 @@
+name: Eingriff ins Lauge-MOS übernehmen
+
+# Die Vorhersageseite (Button „Eingreifen“) öffnet ein vorausgefülltes Issue mit dem Titel „Eingriff: …“.
+# Nur Issues vom Repo-Eigentümer werden übernommen: der JSON-Block (ein Eingriff oder {"eingriffe": [...]}) landet in eingriffe.json,
+# danach rechnet „MOSMIX sammeln und verifizieren“ neu, und das Issue wird mit Kommentar geschlossen.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: eingriff
+  cancel-in-progress: false
+
+jobs:
+  uebernehmen:
+    if: startsWith(github.event.issue.title, 'Eingriff') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip -q install numpy
+      - name: Eingriff eintragen
+        id: eintrag
+        env:
+          TEXT: ${{ github.event.issue.body }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: python eingriff_uebernehmen.py
+      - name: Speichern
+        run: |
+          git config user.name "mosmix-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eingriffe.json
+          git commit -m "Eingriff aus Issue #${{ github.event.issue.number }}"
+          for i in 1 2 3 4; do
+            git pull --rebase && git push && break
+            sleep 10
+          done
+      - name: Neu rechnen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run sammeln.yml --ref main -R "$GITHUB_REPOSITORY"
+      - name: Issue schließen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MELDUNG: ${{ steps.eintrag.outputs.meldung }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMMER" -R "$GITHUB_REPOSITORY" --body "$MELDUNG
+
+          Das Lauge-MOS rechnet jetzt neu, die Seite ist in etwa 10 Minuten aktuell."
+          gh issue close "$NUMMER" -R "$GITHUB_REPOSITORY"
+      - name: Fehler melden
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMMER" -R "$GITHUB_REPOSITORY" --body "Der Eingriff konnte nicht übernommen werden, Details im Lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

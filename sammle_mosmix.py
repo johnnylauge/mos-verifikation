@@ -1,5 +1,7 @@
 """
 Sammelt MOSMIX_L-Läufe des DWD (opendata.dwd.de) für Stationen in Deutschland.
+Mit MOS_PRODUKT=S stattdessen MOSMIX_S (stündliche Läufe, weniger Elemente, nur als
+Gesamtdatei aller Stationen); das nutzen die Lauge-Updates.
 
 MOSMIX hat kein Archiv: Der DWD hält nur die letzten Läufe vor. Dieses Skript
 muss deshalb täglich laufen. Es lädt jeden Lauf mit einer der in LAUF_STUNDEN
@@ -25,14 +27,19 @@ from pathlib import Path
 
 BASIS = Path(__file__).resolve().parent
 ZIEL = Path(os.environ.get("MOS_ZIEL", BASIS / "daten" / "mosmix"))
-URL = "https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_L/all_stations/kml/"
+PRODUKT = os.environ.get("MOS_PRODUKT", "L").upper()
+URL = f"https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_{PRODUKT}/all_stations/kml/"
+# Dateiname im DWD-Verzeichnis: MOSMIX_L_JJJJMMTTHH.kmz bzw. MOSMIX_S_JJJJMMTTHH_240.kmz
+ENDUNG = "_240" if PRODUKT == "S" else ""
 
 # Annahme: Für die Folgetagsvorhersage zählt der 09-UTC-Lauf des Vortags.
-# Weitere Läufe (03, 15, 21) können hier ergänzt werden.
-LAUF_STUNDEN = set(os.environ.get("MOS_LAUF_STUNDEN", "09").split(","))
+# Weitere Läufe (03, 15, 21) können hier ergänzt werden. MOSMIX_S: jede Stunde.
+LAUF_STUNDEN = set(os.environ.get("MOS_LAUF_STUNDEN", "09" if PRODUKT == "L" else
+                                  ",".join(f"{h:02d}" for h in range(24))).split(","))
 
 # Nur diese Elemente werden gespeichert (alle weiteren MOSMIX-Größen verworfen)
-ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1"]
+ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1", "N", "Neff", "Nl", "Nm", "Nh",   # Bedeckungsgrad (%) gesamt, effektiv, tief, mittel, hoch
+            "VV", "wwM"]   # Sichtweite (m) und Nebelwahrscheinlichkeit (%), Johnny 15.12.: Nebel von Hochnebel unterscheiden
 
 # Vorhersagezeitraum, der gespeichert wird (Stunden nach Laufbeginn)
 MAX_STUNDEN = 96  # bis 06 UTC am vierten Tag (Lauge-MOS bis 72 h)
@@ -59,7 +66,7 @@ def hole(url, versuche=3):
 
 def verfuegbare_laeufe():
     html = hole(URL).decode("utf-8", "replace")
-    namen = sorted(set(re.findall(r"MOSMIX_L_(\d{10})\.kmz", html)))
+    namen = sorted(set(re.findall(rf"MOSMIX_{PRODUKT}_(\d{{10}}){ENDUNG}\.kmz", html)))
     return namen
 
 
@@ -136,7 +143,7 @@ def speichere(lauf, issue, zeiten, stationen, zeilen):
     grenze = t0 + timedelta(hours=MAX_STUNDEN)
     idx = [i for i, t in enumerate(zeiten)
            if datetime.fromisoformat(t.replace("Z", "+00:00")) <= grenze]
-    pfad = ZIEL / f"MOSMIX_L_{lauf}.csv.gz"
+    pfad = ZIEL / f"MOSMIX_{PRODUKT}_{lauf}.csv.gz"
     with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["station", "zeit"] + ELEMENTE)
@@ -147,7 +154,9 @@ def speichere(lauf, issue, zeiten, stationen, zeilen):
                     v = werte.get(e)
                     reihe.append("" if v is None or v[i] == "-" else v[i])
                 w.writerow([sid, zeiten[i][:16]] + reihe)
-    # Stationsliste (wird bei jedem Lauf aktualisiert)
+    # Stationsliste (wird bei jedem L-Lauf aktualisiert)
+    if PRODUKT != "L":
+        return pfad, len(stationen), len(idx)
     with open(ZIEL.parent / "mosmix_stationen.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["station", "name", "lat", "lon", "hoehe"])
@@ -162,21 +171,23 @@ def main():
         print("Keine Läufe im Verzeichnis gefunden:", URL)
         return 1
     gesucht = [l for l in laeufe if l[-2:] in LAUF_STUNDEN]
+    if os.environ.get("MOS_NUR_NEUESTER") == "1":
+        gesucht = sorted(gesucht)[-1:]   # für die Lauge-Updates reicht der neueste Lauf
     if not gesucht:
         print("Kein passender Lauf (", sorted(LAUF_STUNDEN), ") gerade verfügbar. Vorhanden:", laeufe)
     neu = 0
     mess = None
     for lauf in gesucht:
-        if (ZIEL / f"MOSMIX_L_{lauf}.csv.gz").exists():
+        if (ZIEL / f"MOSMIX_{PRODUKT}_{lauf}.csv.gz").exists():
             print(f"{lauf}: schon gespeichert")
             continue
         print(f"{lauf}: lade ...")
         if mess is None:
             mess = messstationen() or []
-        roh = hole(URL + f"MOSMIX_L_{lauf}.kmz")
+        roh = hole(URL + f"MOSMIX_{PRODUKT}_{lauf}{ENDUNG}.kmz")
         issue, zeiten, stationen, zeilen = lese_kmz(roh, mess or None)
         pfad, n_st, n_t = speichere(lauf, issue, zeiten, stationen, zeilen)
-        print(f"{lauf}: {n_st} Stationen, {n_t} Termine -> {pfad.name}")
+        print(f"MOSMIX_{PRODUKT} {lauf}: {n_st} Stationen, {n_t} Termine -> {pfad.name}")
         neu += 1
     print(f"Fertig, {neu} neue Läufe gespeichert.")
     return 0

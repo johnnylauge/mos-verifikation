@@ -40,6 +40,46 @@ VARS = ["temperature_2m", "precipitation", "wind_gusts_10m", "wind_speed_10m", "
 GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
 
 BACKFILL = int(os.environ.get("BACKFILL_TAGE", "0"))
+
+# ---------------------------------------------------------------- Kontingent
+# Open-Meteo erlaubt 10.000 Einheiten am Tag. Alle Abrufe des Repos buchen hier vorher, was sie
+# brauchen (Orte × Größen/10 × Zeitraum/14 Tage, aufgerundet), und lassen den Abruf aus, wenn das
+# Tagesbudget nicht reicht. Mit reserve hält ein weniger wichtiger Abruf Platz für spätere frei.
+BUDGET = 9500
+KONTO = BASIS / "daten" / "openmeteo_einheiten.json"
+
+
+def einheiten(orte, groessen, tage):
+    return orte * -(-groessen // 10) * max(1, -(-tage // 14))
+
+
+def buche(n, zweck, reserve=0):
+    heute = datetime.now(timezone.utc).date().isoformat()
+    konto = json.loads(KONTO.read_text()) if KONTO.exists() else {}
+    tag = konto.get(heute, {})
+    genutzt = sum(tag.values())
+    if genutzt + n + reserve > BUDGET:
+        print(f"Open-Meteo-Kontingent: {zweck} ({n} Einheiten) ausgelassen, heute schon {genutzt} gebucht"
+              + (f", {reserve} freigehalten" if reserve else ""))
+        return False
+    tag[zweck] = tag.get(zweck, 0) + n
+    konto = {k: v for k, v in konto.items() if k >= (datetime.now(timezone.utc).date() - timedelta(days=7)).isoformat()}
+    konto[heute] = tag
+    KONTO.parent.mkdir(parents=True, exist_ok=True)
+    KONTO.write_text(json.dumps(konto, indent=1, sort_keys=True))
+    return True
+
+
+def normal_heute_geladen():
+    stand = ZIEL / "stand.txt"
+    return stand.exists() and stand.read_text().strip() == datetime.now(timezone.utc).date().isoformat()
+
+
+def reserve_updates():
+    """Platz für die restlichen Lauge-Updates des Tages (je ~1050 Einheiten) und den normalen Abruf."""
+    h = datetime.now(timezone.utc).hour
+    rest = sum(1 for s in (8, 12, 18) if s > h)
+    return rest * 1100 + (0 if normal_heute_geladen() else 3200)
 BLOCK = int(os.environ.get("OM_BLOCK", "25"))  # Stationen pro Anfrage
 
 
@@ -47,7 +87,7 @@ def hole_json(url, versuche=4):
     for i in range(versuche):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "mos-verifikation/1.0"})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 return json.loads(r.read())
         except Exception as e:  # noqa
             code = getattr(e, "code", None)
@@ -139,6 +179,9 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
     hourly = ",".join(f"{x}_previous_day{L}" for L in vorlaeufe for x in VARS)
     n_vars = len(VARS) * len(MODELLE) * len(vorlaeufe)
     tage = (letzter_tag - erster).days + 3
+    zweck = "Previous Runs" if vorlaeufe == [1, 2, 3] else "Nachladen Vorlauf 2/3"
+    if not buche(einheiten(len(ids), n_vars, tage), zweck, 0 if zweck == "Previous Runs" else reserve_updates()):
+        raise RuntimeError("Kontingent")
     for b in range(0, len(ids), BLOCK):
         block = ids[b:b + BLOCK]
         url = (f"{API}?latitude={','.join(str(cdc[i]['lat']) for i in block)}"
@@ -153,6 +196,12 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
         for sid, x in zip(block, antwort):
             h = x.get("hourly", {})
             zeiten = h.get("time", [])
+            try:
+                import lauge_stunden
+                lauge_stunden.sammle_om(STUNDEN, zeiten, sid, h, vorlaeufe, MODELLE,
+                                        [erster + timedelta(days=k) for k in range((letzter_tag - erster).days + 1)])
+            except Exception as e:  # noqa
+                print("  Stundenwerte nicht übernommen:", e)
             for L in vorlaeufe:
                 for m in MODELLE:
                     reihen = {var: h.get(f"{var}_previous_day{L}_{m}") or h.get(f"{var}_previous_day{L}") for var in VARS}
@@ -169,7 +218,14 @@ def lade(cdc, ids, erster, letzter_tag, vorlaeufe, heute):
     return neu
 
 
+STUNDEN = {}   # Stundentemperaturen für Lauge stündlich, {L: {datum: {sid: {stunde: {modell: wert}}}}}
+
+
 def sichern(neu):
+    if STUNDEN:
+        import lauge_stunden
+        print(f"Stundentemperaturen: {lauge_stunden.speichere_om(STUNDEN)} Tagesdateien geschrieben")
+        STUNDEN.clear()
     for L, ms in neu.items():
         for m, werte in ms.items():
             speichere(m, werte, L)
@@ -198,7 +254,10 @@ def main():
     letzter_tag = heute - timedelta(days=1)  # letzter vollständiger Tag
     if normal:
         print(f"{len(ids)} Stationen, Tage {erster} bis {letzter_tag}, Vorlauf 1–3 Tage, Modelle {', '.join(MODELLE.values())}")
-        sichern(lade(cdc, ids, erster, letzter_tag, [1, 2, 3], heute))
+        try:
+            sichern(lade(cdc, ids, erster, letzter_tag, [1, 2, 3], heute))
+        except RuntimeError:
+            return 0
         ZIEL.mkdir(parents=True, exist_ok=True)
         stand.write_text(heute.isoformat())
 
@@ -212,7 +271,10 @@ def main():
         von = max(grenze, frueheste - timedelta(days=ETAPPE))
         bis = frueheste - timedelta(days=1)
         print(f"Vorlauf 2/3 nachholen: {von} bis {bis}")
-        sichern(lade(cdc, ids, von, bis, [2, 3], heute))
+        try:
+            sichern(lade(cdc, ids, von, bis, [2, 3], heute))
+        except RuntimeError:
+            return 0
         frueheste = von
         ziel(2).mkdir(parents=True, exist_ok=True)
         marke.write_text(frueheste.isoformat())

@@ -5,9 +5,12 @@ on:
     # GitHub startet geplante Läufe oft mit Stunden Verspätung, deshalb stündlich.
     # Schon gespeicherte Läufe werden übersprungen, das dauert dann nur Sekunden.
     - cron: "23 * * * *"
+    # Wetterturnier: Tipp freitags ab 12 UTC, Update ab 14 UTC (Abgabe 15 UTC)
+    - cron: "3 12,14 * * 5"
+    - cron: "33 12,14 * * 5"
   push:
     branches: [main]
-    paths: [hinweise.txt]   # neue Hinweise für Lauge-MOS sofort einrechnen
+    paths: [hinweise.txt, eingriffe.json]   # neue Hinweise und Eingriffe für Lauge-MOS sofort einrechnen
   workflow_dispatch:
     inputs:
       backfill_tage:
@@ -26,7 +29,7 @@ concurrency:
 jobs:
   sammeln:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     outputs:
       seite: ${{ steps.hochladen.outcome }}
     steps:
@@ -45,30 +48,142 @@ jobs:
           pip -q install numpy eccodes scikit-learn
           python sammle_icon.py
       - name: ECMWF, AIFS, GFS, UKMO (Open-Meteo)
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 20
+        continue-on-error: true
         run: python sammle_openmeteo.py || echo "Open-Meteo fehlgeschlagen"
         env:
           BACKFILL_TAGE: ${{ inputs.backfill_tage || '0' }}
       - name: Großwetterlage (Hintergrund für die Tagesanalyse)
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 8
+        continue-on-error: true
         run: python sammle_wetterlage.py || echo "Wetterlage fehlgeschlagen"
+      - name: Beobachtung-Zwischenspeicher holen
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/beob/cache
+          key: beob-${{ github.run_id }}
+          restore-keys: beob-
+      - name: Beobachtung (DWD-Stundenmeldungen und 10-Minuten-Werte für Register 1)
+        run: python sammle_beob.py || echo "Beobachtung fehlgeschlagen"
+      - name: Beobachtung-Zwischenspeicher sichern
+        if: hashFiles('daten/beob/cache/*.json.gz') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: daten/beob/cache
+          key: beob-${{ github.run_id }}
+      - name: Lauge-Update fällig? (00, 06, 12, 18 UTC)
+        id: update
+        run: |
+          if python -c "import lauge_mos, sys; sys.exit(0 if lauge_mos.update_faellig() else 1)"; then
+            echo "faellig=1" >> "$GITHUB_OUTPUT"; echo "Update fällig"
+          fi
+      # Die Update-Läufe (MOSMIX_S/L) liegen nicht im Repo; ohne Zwischenspeicher nahmen Läufe zwischen den
+      # Updates für Stundenverlauf und 12-h-Aufteilung den alten L-09-Lauf vom Vortag (Johnny 15.12.)
+      - name: MOSMIX-Update-Läufe holen
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/mosmix_aktuell
+          key: mosmix-aktuell-${{ github.run_id }}
+          restore-keys: mosmix-aktuell-
+      - name: Neuester MOSMIX_S-Lauf für das Update
+        if: steps.update.outputs.faellig == '1'
+        run: |
+          MOS_PRODUKT=S MOS_NUR_NEUESTER=1 MOS_ZIEL=daten/mosmix_aktuell python sammle_mosmix.py || echo "MOSMIX_S-Update fehlgeschlagen"
+          ls -t daten/mosmix_aktuell/*.csv.gz 2>/dev/null | tail -n +5 | xargs -r rm --
+      - name: MOSMIX-Update-Läufe sichern
+        if: steps.update.outputs.faellig == '1' && hashFiles('daten/mosmix_aktuell/*.csv.gz') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: daten/mosmix_aktuell
+          key: mosmix-aktuell-${{ github.run_id }}
+      - name: Strömung (Bodenwind) für das Lauge-MOS
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 8
+        continue-on-error: true
+        run: python sammle_stroemung.py || echo "Strömung fehlgeschlagen"
+      - name: Wolken (ECMWF, GFS, UKMO) für das Lauge-MOS
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python sammle_wolken.py || echo "Wolken fehlgeschlagen"
+      - name: DWD-Wettertexte (synoptische Übersicht, Vorhersage Deutschland)
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 5
+        continue-on-error: true
+        run: python sammle_texte.py || echo "DWD-Texte fehlgeschlagen"
+      - name: AROME (Vorlauf 1) über Open-Meteo
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python sammle_arome.py || echo "AROME fehlgeschlagen"
+      - name: ALADIN (CHMI, Vorlauf 1) über Open-Meteo
+        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python sammle_aladin.py || echo "ALADIN fehlgeschlagen"
+      - name: Turnier-Zwischenspeicher holen
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/turnier/cache
+          key: turnier-${{ github.run_id }}
+          restore-keys: turnier-
+      - name: Wetterturnier-Tipp Berlin (Lauge-MOS)
+        id: turnier
+        run: |
+          vorher=$(cat daten/turnier/cache/stand.json 2>/dev/null | sha1sum)
+          python turnier.py || echo "Turnier fehlgeschlagen"
+          nachher=$(cat daten/turnier/cache/stand.json 2>/dev/null | sha1sum)
+          if [ -f daten/turnier/cache/stand.json ] && [ "$vorher" != "$nachher" ]; then echo "neu=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Turnier-Zwischenspeicher sichern
+        if: steps.turnier.outputs.neu == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: daten/turnier/cache
+          key: turnier-${{ github.run_id }}
       - name: Verifikation nötig?
         id: pruefen
         run: |
-          neu=$(git status --porcelain daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo daten/openmeteo_t2 daten/openmeteo_t3 daten/wetterlage | wc -l)
+          neu=$(git status --porcelain -uall daten/mosmix daten/icon-d2 daten/icon-eu daten/openmeteo daten/openmeteo_t2 daten/openmeteo_t3 daten/wetterlage daten/stroemung daten/wolken 'daten/turnier/tipp_*' | wc -l)
           letzte=$(git log -1 --format=%ct -- daten/stand_verifikation.txt 2>/dev/null)
           alter=$(( $(date +%s) - ${letzte:-0} ))
           echo "Neue Dateien: $neu, letzte Verifikation vor $((alter/3600)) h"
           # Vormittags (06-14 UTC) alle 2 h neu rechnen: der DWD liefert die Tageswerte
           # des Vortags nach und nach, frühe Läufe haben oft erst wenige Stationen.
           stunde=$(date -u +%H)
-          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ] \
+          if [ "$neu" -gt 0 ] || [ "$alter" -gt 21600 ] || [ "${{ github.event_name }}" != "schedule" ] || [ "${{ steps.update.outputs.faellig }}" = "1" ] \
              || { [ "$stunde" -ge 6 ] && [ "$stunde" -lt 14 ] && [ "$alter" -gt 7200 ]; }; then
             echo "los=1" >> "$GITHUB_OUTPUT"
           fi
+      - name: Stundenmessungen-Zwischenspeicher holen
+        if: steps.pruefen.outputs.los == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: daten/stunden/cache
+          key: stunden-${{ github.run_id }}
+          restore-keys: stunden-
       - name: Verifikation, Lauge-MOS und Karte
         if: steps.pruefen.outputs.los == '1'
+        env:
+          EINGRIFF_PASSWORT: ${{ secrets.EINGRIFF_PASSWORT }}   # nur als Hash auf der Seite (Eingriffskarte)
         run: |
           python verifiziere.py || echo "Verifikation fehlgeschlagen, Sammlung wird trotzdem gespeichert"
           date -u +%Y-%m-%dT%H:%MZ > daten/stand_verifikation.txt
+      - name: Stundenmessungen neu?
+        id: stunden
+        if: steps.pruefen.outputs.los == '1'
+        run: |
+          f=daten/stunden/cache/messungen.json.gz
+          if [ -f "$f" ] && [ "$(sha1sum < "$f")" != "$(cat daten/stunden/cache/.sha 2>/dev/null)" ]; then
+            sha1sum < "$f" > daten/stunden/cache/.sha; echo "neu=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Stundenmessungen-Zwischenspeicher sichern
+        if: steps.stunden.outputs.neu == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: daten/stunden/cache
+          key: stunden-${{ github.run_id }}
       - name: Webseite hochladen
         id: hochladen
         if: steps.pruefen.outputs.los == '1' && hashFiles('_site/index.html') != ''

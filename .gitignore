@@ -5,3 +5,9 @@ _site/
 karte.html
 docs/
 daten/verifikation.csv
+daten/turnier/cache/
+daten/mosmix_aktuell/
+daten/lauge/aktuell/eingang/
+daten/stunden/cache/
+daten/beob/aktuell.json
+daten/beob/cache/
