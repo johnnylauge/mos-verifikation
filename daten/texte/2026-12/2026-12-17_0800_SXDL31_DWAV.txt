@@ -1,0 +1,211 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-17 08:37 UTC
+
+SXEU31 DWAV 170810
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Donnerstag, den 17.12.2026 um 08 UTC
+
+Schlagzeile:
+Stürmischer Wind im höheren Bergland. Nebel, Frost und lokale Glätte im 
+Südosten. Nacht auf Samstag Glatteis in Teilen Bayern nicht ausgeschlossen. AM 
+Samstag im Westen und an der See Windböen.
+
+GWL und markante Wettererscheinungen:
+SWa, Übergang zu TrW
+
+
+Synoptische Entwicklung bis Donnerstag 24 UTC
+--------------------------------------------------------------
+
+Donnerstag, den 17.12.2026
+
+Synoptische Entwicklung:
+Heute erstreckt sich ein Trog über Westeuropa von den Britischen Inseln bis zur 
+Iberischen Halbinsel. Dessen Achse verlagert sich im Tagesverlauf kaum ostwärts.
+Stattdessen amplifiziert der Trog nach Süden bis in den westlichen 
+Mittelmeerraum. Dadurch dreht die Strömung über Mitteleuropa und Deutschland 
+stärker auf Südwest.
+
+Die Ausläufer eines zum Trog gehörenden Bodentiefs haben noch keinen Einfluss 
+auf Deutschland. Stattdessen erstreckt sich ein Feuchtefeld, ausgehend von einem
+Tief über der Iberischen Halbinsel, über den Nordwesten Deutschlands bis ins 
+Baltikum. Daran gekoppelt sind auch leichte Regenfälle, die sich derzeit vom 
+Niederrhein bis nach Schleswig-Holstein erstrecken und im Tagesverlauf kaum 
+Boden in Richtung Südosten gutmachen können.
+
+Mit der südwestlichen Strömung gibt es im Lee der verschiedenen Mittelgebirge 
+längeren Sonnenschein, beispielsweise in Sachsen und Thüringen bis hin nach 
+Berlin. Auch in höheren Lagen dominiert die Sonne. Dazu ist es mild mit 
+Höchstwerten von bis zu 14 Grad im Südwesten.
+
+In der Nacht auf Freitag verlagert sich das Bodentief von der Iberischen 
+Halbinsel in den westlichen Mittelmeerraum. Dadurch kann das Feuchtefeld über 
+Deutschland etwas weiter landeinwärts bis in die mittleren Landesteile 
+vorankommen. Größere Niederschläge sind damit allerdings nicht verbunden.
+
+
+
+Potentielle Warnelemente:
+In der ruhigen Wetterlage sind die Hauptwarnkriterien der Grenzschicht 
+zuzuordnen. Gerade im Süden und Südosten herrschen antizyklonal beeinflusste und
+schwachgradientige Verhältnisse, sodass sich bereits in der vergangenen Nacht 
+häufiger Nebel ausgebildet hat. Auch in der Nacht auf Freitag wird dies wieder 
+ein Thema sein. Schwerpunktmäßig sind dabei der Bodensee und Bayern zu nennen, 
+wo sich der Nebel entweder erneut verdichten oder neu ausbilden kann.
+
+Bevor sich der Nebel bildet, können die Temperaturen in den angesprochenen 
+Regionen wieder in den Frostbereich fallen. Auch die Belagstemperaturen werden 
+vielerorts wieder negative Werte erreichen, wenngleich das SWS-MOS hier recht 
+zurückhaltend agiert. Damit kann es auch erneut zu Glätte kommen: entweder durch
+die Bildung von Reif in den Randbereichen der Nebelfelder oder durch gefrierende
+Nebelnässe, wenn die Nebelfelder dichter werden. Die Glättegefahr beschränkt 
+sich allerdings auf einzelne Regionen.
+
+Der Wind spielt nur noch in höheren Lagen des Berglandes eine Rolle. Der 
+Gradient im 850-hPa-Feld lässt auf Böen bis in den stürmischen Bereich, 
+exponiert auch bis in den Sturmbereich, schließen.
+
+In der Nacht auf Freitag baut sich in den Alpen allmählich Föhn auf. Grund dafür
+ist, dass die Höhenströmung eine zunehmende Südkomponente bekommt, sodass sich 
+ein Druckgradient zwischen der Alpensüd- und der Alpennordseite aufbauen kann. 
+Auf den Alpengipfeln sind dann Sturmböen aus Süd möglich, in einigen Tälern 
+Windböen. Für eine stärkere Föhnentwicklung ist der Druckgradient allerdings zu 
+schwach.
+
+
+
+Modellvergleich:
+Warn- und prognoserelevante Modelldifferenzen lassen sich keine ausmachen. 
+
+Konsistenz:
+Auch die Modellkonsistenz ist gegeben.
+
+
+Freitag, den 18.12.2026
+
+
+Synoptische Entwicklung:
+Am Freitag verlagert sich die Achse des stark amplifizierten Höhentroges über 
+Westeuropa langsam ostwärts. Zur Mittagszeit erstreckt sich diese noch von den 
+Britischen Inseln, über Frankeich bis in den westlichen Mittelmeerraum. In der 
+Nacht auf Samstag erreicht diese den Westen von Deutschland, verliert aber 
+zunehmend an Kontur. Das liegt auch daran, dass sich das Höhentief knapp 
+westlich der Britischen Inseln neu organisiert und damit die Hauptenergie in 
+diesen Beriech konzentriert wird. Dazu gehört auch ein kräftiges Sturmtief bei 
+Irland, dass sich in der Nacht auf Samstag bis unter 965 hPa vertiefen kann.
+
+Für Deutschland ändert sich am Wettercharakter nur wenig. Durch den sich 
+annähernden Trog und daran gekoppelte Tiefausläufer sind die Regionen mit Sonne 
+und die Andauer des Sonnenscheins im Vergleich zum Vortag deutlich reduziert. 
+Niederschläge in Form von Regen konzentrieren sich auf den Westen des Landes. 
+Zwar kommen diese mit Übergreifen des Troges in der Nacht auf Samstag ostwärts 
+voran, sind aufgrund der Trogabschwächung nur gering.
+
+Der Südosten bleibt weiterhin leicht antizyklonal geprägt.
+
+Potentielle Warnelemente:
+Am Freitag verlagert sich die Achse des stark amplifizierten Höhentroges über 
+Westeuropa langsam ostwärts. Zur Mittagszeit erstreckt sich dieser noch von den 
+Britischen Inseln über Frankreich bis in den westlichen Mittelmeerraum. In der 
+Nacht auf Samstag erreicht die Trogachse den Westen Deutschlands, verliert dabei
+aber zunehmend an Kontur. Das liegt auch daran, dass sich das Höhentief knapp 
+westlich der Britischen Inseln neu organisiert und sich damit die Hauptenergie 
+in diesem Bereich konzentriert. Damit verbunden ist auch ein kräftiges Sturmtief
+bei Irland, das sich in der Nacht auf Samstag bis auf unter 965 hPa vertiefen 
+kann.
+
+Für Deutschland ändert sich am Wettercharakter nur wenig. Durch den sich 
+annähernden Trog und die daran gekoppelten Tiefausläufer nehmen sowohl die 
+Sonnenscheindauer als auch die Regionen mit längerem Sonnenschein im Vergleich 
+zum Vortag deutlich ab. Niederschläge in Form von Regen konzentrieren sich 
+zunächst auf den Westen des Landes. Mit dem Übergreifen des Troges kommen diese 
+in der Nacht auf Samstag zwar ostwärts voran, fallen aufgrund der 
+Trogabschwächung allerdings nur gering aus.
+
+Der Südosten bleibt weiterhin leicht antizyklonal geprägt.
+
+Modellvergleich:
+Allgemein keine relevanten Unterschiede. Zu erwähnen wäre nur, dass externe 
+Modelle, wie das SuperHD und EZ im Vergleich zur ICON-Schiene eher keinen 
+gefrierenden Niederschlag in Bayern sehen.
+
+Konsistenz:
+Gut.
+
+
+Samstag, den 19.12.2026
+
+
+Synoptische Entwicklung:
+Am Samstag ziehen die Reste des Troges ostwärts aus Deutschland ab. Für die 
+Wetterentwicklung im Tagesverlauf ist die Entwicklung über West- und 
+Nordwesteuropa relevanter. Das Höhentief samt achsensenkrechtem Bodentief 
+verlagert seinen Schwerpunkt im Laufe des Tages und in der Nacht auf Sonntag von
+Irland zum Ärmelkanal. Im Vorfeld sorgt kräftige Warmluftadvektion für 
+mehrschichtige Aufgleitbewölkung. Im Laufe des Vormittags setzen im Westen und 
+Südwesten Niederschläge ein. Diese greifen im weiteren Tagesverlauf unter 
+Abschwächung weiter nordostwärts aus. Im äußersten Osten und im Alpenvorland 
+kommt davon allerdings kaum etwas oder gar nichts an.
+
+Durch die erneute Drehung der Strömung auf südliche bis südwestliche Richtungen 
+sorgen Leeeffekte an den Nordrändern von Erzgebirge, Thüringer Wald und Harz für
+sonnige Auflockerungen.
+
+In der Nacht auf Sonntag überquert bereits die nachfolgende Kaltfront 
+Deutschland. Durch den Abtropfprozess des westeuropäischen Troges fehlt dieser 
+allerdings der nötige dynamische Antrieb für eine stärkere Wetterwirksamkeit. 
+Nennenswerte Niederschläge konzentrieren sich daher eher auf den Südwesten des 
+Landes.
+
+
+
+Potentielle Warnelemente:
+
+Von den morgendlichen Grenzschicht- und Glätteproblematiken abgesehen (wurde 
+bereits am Vortag diskutiert), steht als Warnkriterium nur noch der Wind auf dem
+Tableau.
+
+Gerade im Westen nimmt mit Annäherung des Bodentiefs der Gradient vorübergehend 
+etwas zu, sodass häufiger Windböen der Stärke Bft 7 zu erwarten sind. Im höheren
+Bergland sind es stürmische Böen, exponiert und je nach Gipfellage auch 
+Sturmböen bis hin zu schweren Sturmböen. Da der südöstliche Wind an der Nordsee 
+zumeist ablandig unterwegs ist, muss dort allenfalls mit Windböen, über der 
+freien See auch mit stürmischen Böen gerechnet werden.
+
+Bereits in der Nacht lässt der Wind aufgrund des raschen Auffüllens des 
+Bodentiefs wieder nach.
+
+An den Alpen kann der Föhn mit der Drehung der Höhenströmung auf südliche 
+Richtungen vorübergehend noch einmal aufleben, sodass in Gipfellagen Sturmböen 
+und schwere Sturmböen, in Tallagen starke bis vereinzelt stürmische Böen zu 
+erwarten sind. Im Laufe der Nacht lässt der Föhn allerdings bereits wieder nach.
+
+
+Im Südosten und Osten bleibt es weiterhin schwachgradientig. Dort sind als 
+Warnkriterien je nach Aufklaren leichter Nachtfrost, lokale Glätte und 
+Nebelfelder in der Nacht auf Sonntag zu erwarten.
+.
+
+Modellvergleich:
+Grundlegend sind die Modelle weiterhin sehr ähnlich. Die kleineren Differenzen 
+mit der Verlagerung der Kaltfront und den Niederschlägen in der Nacht auf 
+Sonntag, brauchen kaum erwähnt zu werden. 
+
+Konsistenz:
+Weiterhin gut.
+
+___________________________
+
+Fazit:
+Die Kurzfrist gestaltet sich ruhig. Die Grenzschichtproblematik mit Nebel, Frost
+und regionaler Glätte beschränkt sich weitgehend auf Bayern, wo man die ganze 
+Zeit antizyklonal geprägt ist. Dort gibt es ausgangs der Nacht auf Samstag auch 
+das Potential für markantes Glatteis durch leichte Niederschläge. Der Wind 
+beschränkt sich weitgehend auf exponierte Berglagen und Küstenabschnitte. Der 
+Föhn weht auf den Alpengipfeln teil bis in den schweren Sturmbereich. Am Samstag
+sind im Westen etwas häufiger Windböen zu erwarten.
+
+	
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Marcus Beyer

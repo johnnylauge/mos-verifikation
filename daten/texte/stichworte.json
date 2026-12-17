@@ -138,5 +138,23 @@
 "trog": 11,
 "warmfront": 1
 }
+},
+"2026-12-17": {
+"0800_SXDL31_DWAV": {
+"frost": 4,
+"glätte": 8,
+"kaltfront": 2,
+"kaltlufttropfen": 3,
+"nebel": 9,
+"nordwest": 2,
+"ost": 1,
+"regen": 3,
+"sturm": 9,
+"südwest": 6,
+"tief": 3,
+"trog": 14,
+"warmluft": 1,
+"west": 1
+}
 }
 }

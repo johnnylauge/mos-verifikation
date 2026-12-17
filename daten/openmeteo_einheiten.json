@@ -34,10 +34,12 @@
  },
  "2026-12-17": {
   "ALADIN": 528,
-  "AROME": 528,
+  "AROME": 1056,
+  "AROME morgen": 528,
   "AROME-Probe": 2,
   "H\u00f6henlage": 168,
-  "Lauge aktuell": 1056,
+  "Lauge aktuell": 2112,
+  "Previous Runs": 3168,
   "Str\u00f6mung": 224,
   "Wolken": 448
  }
