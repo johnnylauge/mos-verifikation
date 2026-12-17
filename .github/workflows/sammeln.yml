@@ -113,16 +113,11 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: python sammle_texte.py || echo "DWD-Texte fehlgeschlagen"
-      - name: AROME (Vorlauf 1) über Open-Meteo
+      - name: AROME und ALADIN (Vorlauf 1) über Open-Meteo, ein gemeinsamer Abruf
         # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
-        timeout-minutes: 10
+        timeout-minutes: 15
         continue-on-error: true
-        run: python sammle_arome.py || echo "AROME fehlgeschlagen"
-      - name: ALADIN (CHMI, Vorlauf 1) über Open-Meteo
-        # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
-        timeout-minutes: 10
-        continue-on-error: true
-        run: python sammle_aladin.py || echo "ALADIN fehlgeschlagen"
+        run: python sammle_arome.py || echo "AROME/ALADIN fehlgeschlagen"
       - name: Turnier-Zwischenspeicher holen
         uses: actions/cache/restore@v4
         with:

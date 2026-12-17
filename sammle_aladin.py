@@ -18,4 +18,6 @@ basis.ENDUNG = "aladin"
 basis.STAND = basis.om.ZIEL / basis.KURZ / "stand.json"
 
 if __name__ == "__main__":
-    sys.exit(basis.main())
+    # seit 17.12. holt sammle_arome.py AROME und ALADIN zusammen (spart ~1050 Open-Meteo-Einheiten am Tag)
+    print("ALADIN kommt mit sammle_arome.py (gemeinsamer Abruf mit AROME).")
+    sys.exit(0)
