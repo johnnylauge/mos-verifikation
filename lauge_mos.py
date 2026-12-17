@@ -196,16 +196,28 @@ def hole_openmeteo_aktuell(cdc, ids, heute):
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
             if any(r["datum"] == (heute + timedelta(days=3)).isoformat() for r in csv.DictReader(f, delimiter=";")):
                 return
-    zeilen = om_abruf(cdc, ids, heute)
+    zeilen = om_abruf(cdc, ids, heute, fest=True)
     schreibe_eingang(pfad, zeilen)
+    schreibe_fest_stunden(heute)
     print(f"{NAME}: aktuelle Open-Meteo-Läufe für {heute + timedelta(days=1)} bis {heute + timedelta(days=3)}: {len(zeilen)} Werte")
 
 
-def om_abruf(cdc, ids, heute):
-    """IFS/AIFS/GFS/UKMO, neuester Lauf, Tageswerte für heute+1 bis heute+3 (~1050 Einheiten)."""
+def om_abruf(cdc, ids, heute, fest=False):
+    """IFS/AIFS/GFS/UKMO, neuester Lauf, Tageswerte für heute+1 bis heute+3 (~1050 Einheiten).
+    fest: Abruf für den festen Tageseingang. Er ersetzt seit 18.12. die Previous Runs (Johnny 17.12.,
+    spart ~3.000 Einheiten am Tag), deshalb kommen dann auch die echten Tx/Tn (temperature_2m_max/min)
+    der Modelle mit, die sie liefern (tx_x/tn_x für die Verifikation der Rohmodelle, ~530 Einheiten)."""
     import sammle_openmeteo as om
     tage = [heute + timedelta(days=k) for k in (1, 2, 3)]
-    vars_ = om.VARS
+    vars_ = list(om.VARS)
+    ext_m = []
+    if fest:
+        try:
+            ext_m = [m for m in om.extrem_modelle(cdc, ids) if m in OPENMETEO]
+        except Exception as e:  # noqa
+            print(f"{NAME}: Extreme-Probe fehlgeschlagen:", e)
+        if ext_m:
+            vars_ += om.EXTREME
     if not om.buche(om.einheiten(len(ids), len(vars_) * len(OPENMETEO), 5), "Lauge aktuell",
                     0 if om.normal_heute_geladen() else 3200):
         raise RuntimeError("Open-Meteo-Kontingent erschöpft")
@@ -225,7 +237,8 @@ def om_abruf(cdc, ids, heute):
         for sid, x in zip(block, antwort):
             h = x.get("hourly", {})
             for kurz, name in OPENMETEO.items():
-                reihen = {var: h.get(f"{var}_{kurz}") for var in vars_}
+                reihen = {var: h.get(f"{var}_{kurz}") for var in vars_
+                          if var not in om.EXTREME or kurz in ext_m}
                 for tag in tage:
                     w = om.tageswerte(h.get("time", []), reihen, tag)
                     if w:
@@ -246,10 +259,17 @@ def om_abruf(cdc, ids, heute):
 STUNDEN_LETZT = {}   # Stundentemperaturen des letzten om_abruf {datum: {sid: {modell: [24]}}}
 
 
+def schreibe_fest_stunden(heute):
+    """Stundentemperaturen des festen Tageseingangs aufheben (daten/lauge/eingang/stunden_<Tag>.json.gz):
+    sammle_openmeteo.py lernt daraus statt aus den Previous Runs."""
+    with gzip.open(ZIEL / "eingang" / f"stunden_{heute.isoformat()}.json.gz", "wt", encoding="utf-8") as f:
+        json.dump(STUNDEN_LETZT, f, separators=(",", ":"))
+
+
 def schreibe_eingang(pfad, zeilen):
     pfad.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["station", "datum", "modell"] + GROESSEN, delimiter=";")
+        w = csv.DictWriter(f, fieldnames=["station", "datum", "modell"] + GROESSEN + ["tx_x", "tn_x"], delimiter=";")
         w.writeheader()
         w.writerows(zeilen)
 
@@ -353,18 +373,21 @@ def hole_update(cdc, ids, jetzt=None):
             if st.exists():
                 shutil.copyfile(st, AKTUELL / "eingang" / f"stunden_{slot}.json.gz")
             print(f"{NAME}: Update {slot} UTC ohne Open-Meteo-Abruf, Globalmodelle vom Update {alt[-1].name[:13]}")
+    fest = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
     if not pfad.exists():
-        zeilen = om_abruf(cdc, ids, heute)
+        zeilen = om_abruf(cdc, ids, heute, fest=slot.endswith("T06") and not fest.exists())
         schreibe_eingang(pfad, zeilen)
         with gzip.open(AKTUELL / "eingang" / f"stunden_{slot}.json.gz", "wt", encoding="utf-8") as f:
             json.dump(STUNDEN_LETZT, f, separators=(",", ":"))
         print(f"{NAME}: Update {slot} UTC, neueste Open-Meteo-Läufe: {len(zeilen)} Werte")
     # 06-UTC-Termin (ab 08 UTC) dient zugleich als fester Tageseingang, spart einen Abruf
-    fest = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
     if slot.endswith("T06") and not fest.exists():
         import shutil
         fest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pfad, fest)
+        st = AKTUELL / "eingang" / f"stunden_{slot}.json.gz"
+        if st.exists():
+            shutil.copyfile(st, ZIEL / "eingang" / f"stunden_{heute.isoformat()}.json.gz")
     # Windrichtung der Globalmodelle (Johnny 17.12., Ortsprognosen): einmal am Tag, nur bei einem Termin mit Abruf
     if slot[-2:] not in OM_AUSLASSEN and not (AKTUELL / "eingang" / f"richtung_{heute.isoformat()}.json.gz").exists():
         try:

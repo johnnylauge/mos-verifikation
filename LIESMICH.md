@@ -14,6 +14,13 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
 - Sonnenscheindauer wird gegen DUETT (DWD, Satellit + Boden, Pseudo-Stationswerte) geprüft.
 - `sammle_openmeteo.py` lädt ECMWF IFS, ECMWF AIFS (KI), GFS und UKMO über die Open-Meteo Previous Runs API
   (Wert 24, 48 und 72 h vor Gültigkeit, nicht-kommerziell frei) als Tageswerte nach `daten/openmeteo/`, `openmeteo_t2/`, `openmeteo_t3/`.
+  Seit 18.12.2026 (Kontingent, Johnny) übernimmt es Vorlauf 1–3 aus dem eigenen festen Eingang des Lauge-MOS
+  (`daten/lauge/eingang/<Abruftag>.csv.gz` + `stunden_<Abruftag>.json.gz`, 00-UTC-Läufe, abgerufen ab 08 UTC,
+  Vorlauf = Tag − Abruftag, so wie das Lauge-MOS sie live nutzt; echte Tx/Tn der Modelle, die sie liefern, kommen
+  im festen Abruf mit). Previous Runs nur noch für Tage, deren Abruf fehlt oder für weniger als 90 % der Stationen
+  alle vier Modelle hat, und für das Nachladen. Spart ~3.000 Einheiten am Tag (voll ab 21.12.). Abgleich 12.–16.12.
+  Eingang gegen Previous Runs (528 Stationen): mittlere Abweichung Tmax/Tmin meist unter 0,2 K, MAE 0,2–0,5 K
+  (andere Laufzeit), beim Niederschlag 0,3–1,4 mm.
   Vorlauf 2 und 3 werden in Etappen von 26 Tagen pro Tag bis 90 Tage zurück nachgeholt (Tageslimit). Rückwirkend: Action
   manuell mit `backfill_tage` starten.
 - `verifiziere.py` holt die DWD-Tageswerte (KL, recent, ca. 500 Tage Archiv), ordnet Stationen über
