@@ -5,6 +5,9 @@ Webseite: https://johnnylauge.github.io/mos-verifikation/
 - `sammle_mosmix.py` lädt den MOSMIX_L-Lauf von 09 UTC von opendata.dwd.de, nur Punkte im Umkreis
   von 3,5 km um aktive DWD-Klimastationen, 48 h Vorlauf, und speichert ihn in `daten/mosmix/`.
   MOSMIX hat kein Archiv (der DWD hält etwa 2 Tage vor), deshalb läuft das täglich per GitHub Action.
+  Zusätzlich landen alle MOSMIX_L-Punkte im Deutschland-Rahmen (auch Orte ohne Messstation, z. B. Tübingen)
+  in `daten/mosmix_orte/` (`MOSMIX_L_{lauf}.csv.gz`, nur die 3 neuesten Läufe, Punktliste `orte.csv`). Für
+  Ortsprognosen ohne Lauge-MOS ist dieser Punkt erste Wahl (Johnny 17.12.); die Verifikation nutzt ihn nicht.
 - `sammle_icon.py` lädt den 06-UTC-Lauf von ICON-D2 und ICON-EU (opendata.dwd.de/weather/nwp/v1, ca. 24 h
   vorgehalten) und speichert Stundenwerte am nächsten Gitterpunkt jeder DWD-Klimastation in `daten/icon-d2/`
   bzw. `daten/icon-eu/` (benötigt numpy und eccodes). Temperatur wird mit 0,65 K/100 m höhenkorrigiert.

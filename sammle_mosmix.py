@@ -47,6 +47,12 @@ MAX_STUNDEN = 96  # bis 06 UTC am vierten Tag (Lauge-MOS bis 72 h)
 # grober Rahmen um Deutschland (lon_min, lon_max, lat_min, lat_max)
 BOX = (5.5, 15.5, 47.0, 55.2)
 
+# Johnny 17.12.: Für Ortsprognosen ohne Messstation (z. B. Tübingen) ist der MOSMIX-Punkt des Ortes erste Wahl.
+# Deshalb zusätzlich ALLE MOSMIX_L-Punkte im Rahmen in daten/mosmix_orte/ (nur die neuesten Läufe, die
+# Verifikation nutzt weiter nur daten/mosmix/ mit den Punkten an Messstationen).
+ORTE = BASIS / "daten" / "mosmix_orte"
+ORTE_BEHALTEN = 3
+
 NS_KML = "{http://www.opengis.net/kml/2.2}"
 NS_DWD = "{https://opendata.dwd.de/weather/lib/pointforecast_dwd_extension_V1_0.xsd}"
 
@@ -106,7 +112,8 @@ def nahe(lat, lon, stationen, km=3.5):
     return False
 
 
-def lese_kmz(daten, mess=None):
+def lese_kmz(daten, mess=None, orte=None):
+    """orte: Liste, in die (sid, name, lat, lon, hoehe, werte) aller Punkte im Rahmen kommen (ohne Nähe-Filter)."""
     zf = zipfile.ZipFile(io.BytesIO(daten))
     kml_name = [n for n in zf.namelist() if n.lower().endswith(".kml")][0]
     zeiten, ausgabe, issue = None, None, None
@@ -125,16 +132,44 @@ def lese_kmz(daten, mess=None):
                 name = (el.findtext(NS_KML + "description") or "").strip()
                 koord = el.find(NS_KML + "Point/" + NS_KML + "coordinates").text.strip()
                 lon, lat, hoehe = (float(x) for x in koord.split(","))
-                if BOX[0] <= lon <= BOX[1] and BOX[2] <= lat <= BOX[3] and nahe(lat, lon, mess):
+                im_rahmen = BOX[0] <= lon <= BOX[1] and BOX[2] <= lat <= BOX[3]
+                an_station = im_rahmen and nahe(lat, lon, mess)
+                if an_station or (im_rahmen and orte is not None):
                     werte = {}
                     for fc in el.iter(NS_DWD + "Forecast"):
                         e = fc.get(NS_DWD + "elementName")
                         if e in ELEMENTE:
                             werte[e] = fc.findtext(NS_DWD + "value").split()
-                    stationen.append((sid, name, lat, lon, hoehe))
-                    zeilen.append((sid, werte))
+                    if an_station:
+                        stationen.append((sid, name, lat, lon, hoehe))
+                        zeilen.append((sid, werte))
+                    if orte is not None:
+                        orte.append((sid, name, lat, lon, hoehe, werte))
                 el.clear()
     return issue, zeiten, stationen, zeilen
+
+
+def speichere_orte(lauf, zeiten, orte):
+    """Alle MOSMIX_L-Punkte im Rahmen: daten/mosmix_orte/MOSMIX_L_{lauf}.csv.gz + orte.csv, ältere Läufe weg."""
+    ORTE.mkdir(parents=True, exist_ok=True)
+    t0 = datetime.strptime(lauf, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+    grenze = t0 + timedelta(hours=MAX_STUNDEN)
+    idx = [i for i, t in enumerate(zeiten) if datetime.fromisoformat(t.replace("Z", "+00:00")) <= grenze]
+    pfad = ORTE / f"MOSMIX_L_{lauf}.csv.gz"
+    with gzip.open(pfad, "wt", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["station", "zeit"] + ELEMENTE)
+        for sid, _, _, _, _, werte in orte:
+            for i in idx:
+                w.writerow([sid, zeiten[i][:16]] + ["" if werte.get(e) is None or werte[e][i] == "-" else werte[e][i]
+                                                    for e in ELEMENTE])
+    with open(ORTE / "orte.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["station", "name", "lat", "lon", "hoehe"])
+        w.writerows(o[:5] for o in orte)
+    for alt in sorted(ORTE.glob("MOSMIX_L_*.csv.gz"))[:-ORTE_BEHALTEN]:
+        alt.unlink()
+    print(f"MOSMIX_L {lauf}: alle {len(orte)} Punkte im Rahmen -> mosmix_orte/{pfad.name}")
 
 
 def speichere(lauf, issue, zeiten, stationen, zeilen):
@@ -177,16 +212,22 @@ def main():
         print("Kein passender Lauf (", sorted(LAUF_STUNDEN), ") gerade verfügbar. Vorhanden:", laeufe)
     neu = 0
     mess = None
+    # Alle Orte nur beim Hauptlauf (MOSMIX_L ins normale Archiv), nicht bei Update- oder Testläufen
+    mit_orte = PRODUKT == "L" and ZIEL == BASIS / "daten" / "mosmix" and os.environ.get("MOS_ORTE", "1") == "1"
     for lauf in gesucht:
-        if (ZIEL / f"MOSMIX_{PRODUKT}_{lauf}.csv.gz").exists():
+        orte_fehlt = mit_orte and lauf == max(gesucht) and not (ORTE / f"MOSMIX_L_{lauf}.csv.gz").exists()
+        if (ZIEL / f"MOSMIX_{PRODUKT}_{lauf}.csv.gz").exists() and not orte_fehlt:
             print(f"{lauf}: schon gespeichert")
             continue
         print(f"{lauf}: lade ...")
         if mess is None:
             mess = messstationen() or []
         roh = hole(URL + f"MOSMIX_{PRODUKT}_{lauf}{ENDUNG}.kmz")
-        issue, zeiten, stationen, zeilen = lese_kmz(roh, mess or None)
+        orte = [] if mit_orte and lauf == max(gesucht) else None
+        issue, zeiten, stationen, zeilen = lese_kmz(roh, mess or None, orte)
         pfad, n_st, n_t = speichere(lauf, issue, zeiten, stationen, zeilen)
+        if orte:
+            speichere_orte(lauf, zeiten, orte)
         print(f"MOSMIX_{PRODUKT} {lauf}: {n_st} Stationen, {n_t} Termine -> {pfad.name}")
         neu += 1
     print(f"Fertig, {neu} neue Läufe gespeichert.")
