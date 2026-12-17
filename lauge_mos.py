@@ -65,6 +65,12 @@ GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
 # (Warmfront mit nur Schleierwolken) werden gern überschätzt. Die Lernstufe sieht deshalb jede Schicht getrennt.
 WOLKEN = ["n_nacht", "n_tag", "nl_nacht", "nl_tag", "nmh_nacht", "nmh_tag"]
 EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN"]
+# Temperatur der freien Atmosphäre in Stationshöhe für die Gipfel (sammle_profil.py, Johnny 17.12.):
+# erst nach dem Rücktest eingeschaltet
+PROFIL = {"profil_ecmwf_ifs": "ECMWF-Profil", "profil_icon_eu": "ICON-Profil"}
+MIT_PROFIL = os.environ.get("LAUGE_PROFIL", "0") == "1"
+if MIT_PROFIL:
+    EIN = EIN + list(PROFIL.values())
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS",
              "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO"}
 
@@ -106,7 +112,7 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
     fc = {}
 
     def setze(cid, tag, modell, werte):
-        if werte:
+        if werte and modell in EIN:
             fc.setdefault((cid, tag), {})[modell] = werte
 
     for pfad in sorted((DATEN / "mosmix").glob("MOSMIX_L_*.csv.gz")):
@@ -139,7 +145,7 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
 
     # AROME und ALADIN nur mit Vorlauf 1 (sammle_arome.py / sammle_aladin.py, ein Lauf am Tag)
     nur1 = {"meteofrance_arome_france": "AROME", "chmi_aladin_central_europe_2km": "ALADIN"}
-    for kurz, name in {**OPENMETEO, **(nur1 if vorlauf == 1 else {})}.items():
+    for kurz, name in {**OPENMETEO, **(nur1 if vorlauf == 1 else {}), **(PROFIL if MIT_PROFIL else {})}.items():
         om_ordner = DATEN / ("openmeteo" if vorlauf == 1 else f"openmeteo_t{vorlauf}")
         for pfad in sorted((om_ordner / kurz).glob("*.csv.gz")):
             lies_om(pfad, name, False)

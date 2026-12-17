@@ -113,6 +113,10 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: python sammle_texte.py || echo "DWD-Texte fehlgeschlagen"
+      - name: Profile der freien Atmosphäre für die Gipfelstationen (ECMWF, ICON)
+        timeout-minutes: 8
+        continue-on-error: true
+        run: python sammle_profil.py || echo "Profile fehlgeschlagen"
       - name: AROME und ALADIN (Vorlauf 1) über Open-Meteo, ein gemeinsamer Abruf
         # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
         timeout-minutes: 15
