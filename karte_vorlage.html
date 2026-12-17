@@ -1017,7 +1017,7 @@ async function vorhersageStart(){
     let thBis=null; if(th) th.forEach((v,j)=>{ if(v!=null) thBis=j; });
     const thTeil=th&&thBis!=null&&tt0&&tt0.slice(thBis+1).some(v=>v!=null);
     if(!ys||ys.every(v=>v==null)) return '<div class="vk">Kein Stundenverlauf (keine MOSMIX-Station in der Nähe).</div>';
-    const W=330, Hh=150, L=34, R=8, T=10, B=24, n=H.n, t0=Date.parse(H.start+':00Z');
+    const mitDD=(k==='ff'||k==='fx')&&H.dd6&&H.dd6[i]&&H.dd6_start, W=330, Hh=mitDD?162:150, L=34, R=8, T=mitDD?22:10, B=24, n=H.n, t0=Date.parse(H.start+':00Z');
     const alle=[...ys,...(ym||[])].filter(v=>v!=null);
     let lo=Math.min(...alle), hi=Math.max(...alle); if(art==='balken'){ lo=0; hi=Math.max(hi,k==='sd'?60:1); } if(art!=='balken'&&hi-lo<2){ const m_=(hi+lo)/2; lo=m_-1; hi=m_+1; }
     const X=j=>L+(j+0.5)*(W-L-R)/n, Y=v=>T+(hi-v)*(Hh-T-B)/(hi-lo);
@@ -1042,10 +1042,16 @@ async function vorhersageStart(){
     else { const pfad=arr=>{let p='',an=false; arr.forEach((v,j)=>{ if(v==null){an=false;return;} p+=(an?'L':'M')+X(j).toFixed(1)+' '+Y(v).toFixed(1); an=true;}); return p;};
       if(ym) o+=`<path d="${pfad(ym)}" fill="none" stroke="var(--fg2)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
       o+=`<path d="${pfad(ys)}" fill="none" stroke="${css(k==='t'?'--d5':'--s4')}" stroke-width="2"/>`; }
+    // Windrichtung je 6 h (Vektormittel aus MOSMIX und Globalmodellen), Johnny 17.12.
+    if(mitDD){ const b0=Date.parse(H.dd6_start+':00Z'), SEK=['N','NO','O','SO','S','SW','W','NW'];
+      H.dd6[i].forEach((d,j)=>{ if(!d) return; const m=(b0+j*6*36e5-t0)/36e5+2.5; if(m<0||m>n) return;
+        const txt=d[1]<0.5?'~':SEK[Math.round(d[0]/45)%8];
+        o+=`<text x="${X(m-0.5)}" y="${T-6}" class="ax" text-anchor="middle" style="font-weight:600" title="${d[0]}°">${txt}</text>`; }); }
     o+='</svg>';
+    const legDD=mitDD?`<div class="vkleg"><span>Buchstaben oben: Wind aus dieser Richtung je 6 h (Mittel aus ${(H.dd_quellen||['MOSMIX']).join(', ')}), ~ = uneinig</span></div>`:'';
     const legRR=schnee?`<div class="vkleg">${regen||misch?`<span><i style="background:${css('--s3')};height:8px"></i>Regen</span>`:''}<span><i style="background:${css('--c5')};height:8px"></i>Schnee</span>${misch?'<span>gemischt = Schneeregen</span>':''}</div>`:'';
     const leg=ym?`<div class="vkleg"><span><i style="background:${css('--d5')}"></i>${th?(thTeil?`Lauge-MOS stündlich bis ${new Date(t0+(thBis+1)*36e5).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',timeZone:'UTC'})} UTC, danach aus den Lauge-Tageswerten`:'Lauge-MOS stündlich'):'Lauge-MOS (aus den Tageswerten)'}</span><span><i style="border-top:1.5px dashed var(--fg2);height:0"></i>DWD-MOSMIX</span></div>`:'';
-    return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC</div><div class="vkq">Lauge-MOS vom ${standTxt(V.stand)}${mmLauf(H.lauf||'')?', Kurvenform aus '+mmLauf(H.lauf):''}</div>${o}${leg}${legRR}</div>`;
+    return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC</div><div class="vkq">Lauge-MOS vom ${standTxt(V.stand)}${mmLauf(H.lauf||'')?', Kurvenform aus '+mmLauf(H.lauf):''}</div>${o}${leg}${legRR}${legDD}</div>`;
   }
   function tip(e,i){ const s=S[si], st=ST[i]; letzt=[e,i];
     tipEl.innerHTML=`<b>${st[1]}</b><div class="r"><span>${BLK[st[2]]||st[2]}, ${Math.round(st[5])} m</span><span></span></div>`+

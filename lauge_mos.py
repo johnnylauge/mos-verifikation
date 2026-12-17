@@ -365,9 +365,55 @@ def hole_update(cdc, ids, jetzt=None):
         import shutil
         fest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pfad, fest)
-    for muster in ("20*.csv.gz", "stunden_*.json.gz"):
+    # Windrichtung der Globalmodelle (Johnny 17.12., Ortsprognosen): einmal am Tag, nur bei einem Termin mit Abruf
+    if slot[-2:] not in OM_AUSLASSEN and not (AKTUELL / "eingang" / f"richtung_{heute.isoformat()}.json.gz").exists():
+        try:
+            om_richtung(cdc, ids, heute)
+        except Exception as e:  # noqa
+            print(f"{NAME}: Windrichtung der Globalmodelle nicht geholt:", e)
+    for muster in ("20*.csv.gz", "stunden_*.json.gz", "richtung_*.json.gz"):
         for alt in sorted((AKTUELL / "eingang").glob(muster))[:-2]:
             alt.unlink()
+
+
+def om_richtung(cdc, ids, heute):
+    """wind_direction_10m von IFS/AIFS/GFS/UKMO, stündlich heute bis heute+4 (1 Einheit je Station, ~530 am Tag).
+    -> daten/lauge/aktuell/eingang/richtung_{heute}.json.gz {"start": "JJJJ-MM-TTT00", "dd": {sid: {modell: [Grad je Stunde]}}}"""
+    import sammle_openmeteo as om
+    if not om.buche(om.einheiten(len(ids), len(OPENMETEO), 5), "Lauge Windrichtung", 0 if om.normal_heute_geladen() else 3200):
+        print(f"{NAME}: Windrichtung ausgelassen (Open-Meteo-Kontingent)")
+        return
+    dd = {}
+    for b in range(0, len(ids), 50):
+        block = ids[b:b + 50]
+        url = ("https://api.open-meteo.com/v1/forecast"
+               f"?latitude={','.join(str(cdc[i]['lat']) for i in block)}"
+               f"&longitude={','.join(str(cdc[i]['lon']) for i in block)}"
+               f"&hourly=wind_direction_10m&models={','.join(OPENMETEO)}"
+               f"&start_date={heute.isoformat()}&end_date={(heute + timedelta(days=4)).isoformat()}&timezone=UTC")
+        antwort = om.hole_json(url)
+        antwort = antwort if isinstance(antwort, list) else [antwort]
+        for sid, x in zip(block, antwort):
+            h = x.get("hourly", {})
+            dd[sid] = {name: h.get(f"wind_direction_10m_{kurz}") for kurz, name in OPENMETEO.items()
+                       if any(v is not None for v in (h.get(f"wind_direction_10m_{kurz}") or []))}
+        time.sleep(len(block) / 600 * 60 * 1.1)
+    with gzip.open(AKTUELL / "eingang" / f"richtung_{heute.isoformat()}.json.gz", "wt", encoding="utf-8") as f:
+        json.dump({"start": f"{heute.isoformat()}T00", "dd": dd}, f, separators=(",", ":"))
+    print(f"{NAME}: Windrichtung der Globalmodelle für {len(dd)} Stationen")
+
+
+def richtung_mittel(werte):
+    """Vektormittel von Richtungen (Grad, woher), jede Quelle gleich gewichtet. -> (Grad, Einigkeit 0..1) oder None."""
+    xs = [v for v in werte if v is not None]
+    if not xs:
+        return None
+    u = sum(math.sin(math.radians(v)) for v in xs) / len(xs)
+    w = sum(math.cos(math.radians(v)) for v in xs) / len(xs)
+    r = math.hypot(u, w)
+    if r < 1e-6:
+        return None
+    return round(math.degrees(math.atan2(u, w))) % 360, round(r, 2)
 
 
 def lade_prognose(L, heute=None):
@@ -2172,7 +2218,20 @@ def prognose_stunden(stationen, schritte, zuordnung):
         except ValueError:
             return None
 
-    aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd")}
+    aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd", "dd", "dd6")}
+    richtung = None
+    rp = sorted((AKTUELL / "eingang").glob("richtung_*.json.gz"))
+    if rp:
+        try:
+            with gzip.open(rp[-1], "rt", encoding="utf-8") as f:
+                richtung = json.load(f)
+        except Exception as e:  # noqa
+            print("Windrichtung: Datei nicht lesbar:", e)
+    b0 = start.replace(hour=start.hour // 6 * 6)
+    bloecke = []
+    while b0 < ende:
+        bloecke.append(b0)
+        b0 += timedelta(hours=6)
     for si, st in enumerate(stationen):
         r = roh.get(zuordnung.get(st[0]), {})
         zeile = [r.get(h.strftime("%Y-%m-%dT%H"), {}) for h in stunden]
@@ -2181,6 +2240,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
         FF = [z(x.get("FF")) for x in zeile]
         FX = [z(x.get("FX1")) for x in zeile]
         SD = [None if z(x.get("SunD1")) is None else z(x.get("SunD1")) / 60 for x in zeile]
+        DD = [z(x.get("DD")) for x in zeile]
         if all(v is None for v in T):
             for k in aus:
                 aus[k].append(None)
@@ -2264,6 +2324,24 @@ def prognose_stunden(stationen, schritte, zuordnung):
         aus["ff"].append(rund(FF2))
         aus["fx"].append(rund(FX2))
         aus["sd"].append([None if v is None else round(v) for v in SD2])
+        # Windrichtung (Johnny 17.12.): Vektormittel aus MOSMIX und den Globalmodellen, noch ohne Lernen
+        om_dd = (richtung.get("dd", {}).get(st[0]) or {}) if richtung else {}
+        r0 = datetime.strptime(richtung["start"], "%Y-%m-%dT%H") if richtung else None
+        def quellen(i):
+            q = [DD[i]]
+            if r0 is not None:
+                k = int((stunden[i] - r0).total_seconds() // 3600)
+                q += [reihe[k] for reihe in om_dd.values() if reihe and 0 <= k < len(reihe)]
+            return q
+        mittel = [richtung_mittel(quellen(i)) for i in range(n)]
+        aus["dd"].append([m[0] if m else None for m in mittel])
+        # 6-h-Blöcke 00–06, 06–12, 12–18, 18–24 UTC (Stunden mit Ende im Block), [Richtung, Einigkeit]
+        bl = []
+        for b0 in bloecke:
+            ii = [i for i, h in enumerate(stunden) if b0 < h <= b0 + timedelta(hours=6)]
+            m = richtung_mittel([v for i in ii for v in quellen(i)])
+            bl.append([m[0], m[1]] if m else None)
+        aus["dd6"].append(bl)
     # Lauge-MOS stündlich (eigenes Stundenmodell, falls schon gelernt)
     pfad_h = ZIEL / "stunden" / "aktuell.json"
     if pfad_h.exists():
@@ -2277,4 +2355,6 @@ def prognose_stunden(stationen, schritte, zuordnung):
                 aus["th"] = th
         except Exception as e:  # noqa
             print("Lauge stündlich: aktuell.json nicht lesbar:", e)
-    return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": pfad.name[:-7], **aus}
+    return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": pfad.name[:-7],
+            "dd6_start": bloecke[0].strftime("%Y-%m-%dT%H") if bloecke else None,
+            "dd_quellen": ["MOSMIX"] + sorted({m for x in (richtung or {}).get("dd", {}).values() for m in x}), **aus}
