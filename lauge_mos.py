@@ -568,7 +568,11 @@ def wetterlage_vektor(w):
             + [f(w.get(k)) for k in WL_NAMEN[15:]])
 
 
-VARIANTEN = ("ohne", "mit", "wind", "ist")
+VARIANTEN = ("ohne", "mit", "wind", "ist", "mos")
+# Johnny 18.12. (erst Rücktest): Lernstufe zusätzlich auf dem bias-korrigierten MOSMIX statt auf dem Modellmittel.
+# Sie lernt dann, wann MOSMIX danebenliegt; Auswahl wie bei den anderen Varianten (30 Tage, 1 % Vorsprung).
+MOS_GRUNDLAGE = os.environ.get("LAUGE_MOS_GRUNDLAGE", "0") == "1"
+LETZTE_INFO = {}   # info der letzten erzeuge()-Rechnung (für Tests)
 OHNE_KURZ = os.environ.get("LAUGE_KURZ") != "1"   # im Test (Okt.–Dez.) ohne Nutzen, daher aus
 OHNE_STROEMUNG = os.environ.get("LAUGE_OHNE_STROEMUNG") == "1"
 WL_AUSWAHL = [k for k in os.environ.get("LAUGE_WL", "").split(",") if k]
@@ -1355,6 +1359,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     ged_k = Gedaechtnis(N, LAMBDA_KURZ, SCHRUMPF_KURZ, gruppe=gr)
     ged_trueb, ged_klar = Gedaechtnis(N, gruppe=gr), Gedaechtnis(N, gruppe=gr)   # Bias nach Bewölkung (WOLKENBIAS)
     S_all = np.full((T, G, N), np.nan)
+    B_all = np.full((T, G, N), np.nan)   # MOSMIX bias-korrigiert (Grundlage der Variante "mos")
     X_all = [None] * T          # Merkmale ohne Wetterlage
     WL_all = [None] * T         # Wetterlage-Vektor des Tages (von D-2)
     ST_all = [None] * T         # Strömungsmerkmale des Zieltags (N, 10)
@@ -1374,7 +1379,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     ergebnis = {}
     update = {}     # nur bei aktuell=True: neu gerechnete, noch nicht begonnene Tage
     cache = {}
-    info = {"wetterlage_genutzt": {}, "stroemung_genutzt": {}, "ist_genutzt": {}, "vorschlaege": {}}
+    info = {"wetterlage_genutzt": {}, "stroemung_genutzt": {}, "ist_genutzt": {}, "mosmix_genutzt": {}, "vorschlaege": {}}
     check = []     # (Größe, Sektor, Fehler der Stufe 1) für die Prüfung von Johnnys Regel
     check_reg = []  # wie check, zusätzlich je Region
     REGIONEN_MASKE = {r: np.array([r in regionen(cdc[c]) for c in ids]) for r in REGION_NAMEN}
@@ -1402,6 +1407,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         _Ck, S_kurz, _sk = stufe1(F[t_i], *ged_k.korrektur())
         STREU_all[t_i] = streu
         S_all[t_i] = S
+        cm = C[:, EIN.index("MOSMIX")]
+        B_all[t_i] = np.where(np.isfinite(cm), cm, S)
         wl = wetterlage_vektor(wl_alle.get((tag - timedelta(days=L + 1)).isoformat()))
         if WL_AUSWAHL:
             wl = [wl[WL_NAMEN.index(k)] for k in WL_AUSWAHL]
@@ -1579,6 +1586,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 if np.isfinite(IS_all[t_i][:, :2]).any() and sum(np.isfinite(IS_all[k][:, :2]).any() for k in lern) >= MIN_LERNTAGE:
                     Xi = np.concatenate([mit_ist(X_all[k][gi], k, gi) for k in lern])
                     mods["ist"] = lerne_stufe2(Xi, y)
+                if MOS_GRUNDLAGE:
+                    ym = np.concatenate([O[k, gi] - B_all[k, gi] for k in lern])
+                    mods["mos"] = lerne_stufe2(Xo, ym)
                 cache[gi] = alt = (t_i, mods)
             varianten = {"ohne": (alt[1]["ohne"], lambda X: X)}
             if "mit" in alt[1]:
@@ -1587,6 +1597,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 varianten["wind"] = (alt[1]["wind"], lambda X, gi=gi: mit_wind(X, t_i, gi))
             if "ist" in alt[1] and np.isfinite(IS_all[t_i][:, :2]).any():
                 varianten["ist"] = (alt[1]["ist"], lambda X, gi=gi: mit_ist(X, t_i, gi))
+            if "mos" in alt[1]:
+                varianten["mos"] = (alt[1]["mos"], lambda X: X)
             pv = {}
             for var, (mod, fx) in varianten.items():
                 if mod is None:
@@ -1599,18 +1611,21 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 for name, SS, XX in (("", S, X_all[t_i]), ("h", Sh if mit_hinweis else None, XXh)):
                     if SS is None:
                         continue
-                    p = np.array(SS[gi])
+                    # Grundlage: Modellmittel, bei "mos" das bias-korrigierte MOSMIX (mit Hinweis um Sh − S verschoben)
+                    basis = SS[gi] if var != "mos" else B_all[t_i, gi] + (SS[gi] - S[gi])
+                    p = np.array(basis)
                     ok = np.isfinite(p)
                     if ok.any():
-                        p[ok] = SS[gi, ok] + mod.predict(fx(XX[gi])[ok])
-                    pv[var + name] = begrenzen(gi, bremsen(gi, p, SS[gi], STREU_all[t_i][gi]))
+                        p[ok] = basis[ok] + mod.predict(fx(XX[gi])[ok])
+                    pv[var + name] = begrenzen(gi, bremsen(gi, p, basis, STREU_all[t_i][gi]))
                 PV[var][t_i, gi] = pv[var]
             # Auswahl: Variante mit kleinerem MAE in den letzten 30 Tagen (Messungen bis D-2)
             wahl = "ohne"
             fenster = slice(max(0, t_i - 30 - L), t_i - L)
             for var, schluessel, feld in (("mit", "wetterlage_genutzt", "mae_mit"),
                                           ("wind", "stroemung_genutzt", "mae_wind"),
-                                          ("ist", "ist_genutzt", "mae_ist")):
+                                          ("ist", "ist_genutzt", "mae_ist"),
+                                          ("mos", "mosmix_genutzt", "mae_mos")):
                 if var not in pv:
                     continue
                 e = {x: np.abs(O[fenster, gi] - PV[x][fenster, gi]) for x in ("ohne", var)}
@@ -1634,7 +1649,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                         beste = (m, var)
             if beste:
                 wahl = beste[1]
-            for var, schluessel in (("mit", "wetterlage_genutzt"), ("wind", "stroemung_genutzt"), ("ist", "ist_genutzt")):
+            for var, schluessel in (("mit", "wetterlage_genutzt"), ("wind", "stroemung_genutzt"), ("ist", "ist_genutzt"),
+                                    ("mos", "mosmix_genutzt")):
                 if GROESSEN[gi] in info[schluessel]:
                     info[schluessel][GROESSEN[gi]]["genutzt"] = wahl == var
             if wahl not in pv:
@@ -1853,6 +1869,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             (ziel / "gewichte_station.json").write_text(json.dumps(gst, separators=(",", ":")), encoding="utf-8")
         pfad_info.write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{NAME} (Vorlauf {L}): {neu} Station-Tage neu gerechnet, {len(ergebnis)} insgesamt")
+    LETZTE_INFO.clear()
+    LETZTE_INFO.update(info)
     return ergebnis, ablage
 
 
