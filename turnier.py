@@ -521,6 +521,8 @@ def lauge_werte(sid, L):
                         e[g] = zahl(z[k])
                 if zahl(z.get("sd")) is not None:
                     e["Sd24"] = 100 * zahl(z["sd"]) * 60 / tageslaenge_min(STATIONEN[sid][2], tag)
+                if z.get("erstellt"):
+                    e["_erstellt"] = z["erstellt"]   # wann das Lauge-MOS gerechnet wurde (nur zur Anzeige)
                 out[z["datum"]] = e
     return out
 
@@ -591,10 +593,16 @@ def runde(g, x):
     return round(x, 1)
 
 
-def lauf_vor(laeufe, ausgabe):
+def lauf_vor(laeufe, ausgabe, nur_zeit=False):
     """Neuester MOSMIX-Lauf, der zum Ausgabezeitpunkt vorlag (~1,5 h nach Laufbeginn)."""
     ok = [l for l in laeufe if l + timedelta(hours=1, minutes=30) <= ausgabe and l >= ausgabe - timedelta(hours=18)]
+    if nur_zeit:
+        return max(ok) if ok else None
     return laeufe[max(ok)] if ok else None
+
+
+# Welche Läufe in den Tipp eingingen (Johnny 18.12.: auf der Seite zeigen)
+QUELLEN = {"mosmix": {}, "lauge": {}}
 
 
 def rechne(messungen, om_verlauf, om_aktuell, ausgabe, tage):
@@ -624,9 +632,12 @@ def rechne(messungen, om_verlauf, om_aktuell, ausgabe, tage):
             r = lauf_vor(mos, ausgabe)
             if r:
                 kand["DWD-MOSMIX"] = tag_aus_stunden(r, tag, lat)
+                QUELLEN["mosmix"][sid] = lauf_vor(mos, ausgabe, nur_zeit=True).strftime("%Y-%m-%dT%HZ")
             lauge = lauge_werte(sid, Lh)
             if tag.isoformat() in lauge:
                 kand["Lauge-MOS (Tag)"] = lauge[tag.isoformat()]
+                if lauge[tag.isoformat()].get("_erstellt"):
+                    QUELLEN["lauge"][tag.isoformat()] = lauge[tag.isoformat()]["_erstellt"]
             # Verlauf: gleiche Quelle, gleicher Vorlauf, frühere Tage
             verlauf = {}
             for modell, rr in (om_verlauf.get(sid, {}).get(str(Lh)) or {}).items():
@@ -719,8 +730,10 @@ def main():
     erg["erstellt"] = JETZT.strftime("%Y-%m-%dT%H:%MZ")
     erg["stufe"] = stufe
     erg["openmeteoAbruf"] = om_aktuell.get("_abruf")
+    erg["quellen"] = {"mosmix": sorted(set(QUELLEN["mosmix"].values())), "lauge": QUELLEN["lauge"],
+                      "openmeteo": om_aktuell.get("_abruf")}
     erg["abgabe"] = abgabe.strftime("%Y-%m-%dT%H:%MZ")
-    erg["abgabeTipp"] = {"erstellt": erg["erstellt"], "tipp": erg["tipp"]}
+    erg["abgabeTipp"] = {"erstellt": erg["erstellt"], "tipp": erg["tipp"], "quellen": erg["quellen"]}
     schreibe_json(pfad, erg)
     print(f"Turnier: Tipp ({stufe} UTC) gespeichert ({pfad.name})")
     for t, z in erg["tipp"].items():
