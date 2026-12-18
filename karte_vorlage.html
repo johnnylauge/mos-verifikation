@@ -857,6 +857,18 @@ function zeigePrognose(P){
 
 
 // ---------------------------------------------------------------- Wetterturnier
+// Eingegangene Läufe beim Turnier-Tipp (Johnny 18.12.)
+function turQuellen(Q){
+  if(!Q) return '';
+  const zeit=x=>{const d=new Date(x.length===14?x.replace('Z',':00Z'):x); return d.toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr';};
+  const utc=x=>`${x.slice(8,10)}.${x.slice(5,7)}. ${x.slice(11,13)} UTC`;
+  const teile=[];
+  if((Q.mosmix||[]).length) teile.push('DWD-MOSMIX_L-Lauf '+Q.mosmix.map(utc).join(' / '));
+  const la=Object.entries(Q.lauge||{}).sort();
+  if(la.length) teile.push('Lauge-MOS gerechnet '+la.map(([t,e])=>`für ${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short'})} am ${zeit(e)}`).join(', '));
+  if(Q.openmeteo) teile.push(`Open-Meteo-Modelle (ICON, ECMWF, AIFS, GFS, UKMO, Météo-France, KNMI): jeweils neuester Lauf beim Abruf ${zeit(Q.openmeteo)}`);
+  return teile.length?' Eingegangen: '+teile.join(' · ')+'.':'';
+}
 function zeigeTurnier(){ fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(T=>{
   if(!T||!T.tipp) return;
   const box=document.getElementById('turnier'), tab=document.getElementById('turTab');
@@ -872,7 +884,7 @@ function zeigeTurnier(){ fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok
   document.getElementById('turSub').textContent=`Abgabe ${abg.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})} 15 UTC. `+
     `Der Tipp ist die Mitte der Prognosen für ${ids.map(i=>st[i].name).join(' und ')}, weil ein Wert zwischen beiden Messungen voll zählt. `+
     `Kombiniert aus DWD-MOSMIX, den Open-Meteo-Modellen und dem Lauge-MOS, je Station bias-korrigiert und nach Fehler der letzten Wochen gewichtet. `+
-    (nachAbgabe&&T.abgabeTipp?'Stand bei Abgabeschluss: ':'Stand ')+new Date(quelle.erstellt).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr.';
+    (nachAbgabe&&T.abgabeTipp?'Stand bei Abgabeschluss: ':'Stand ')+new Date(quelle.erstellt).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr.'+turQuellen(quelle.quellen||T.quellen);
   const details=(T.details||{});
   tab.innerHTML='<thead><tr><th>Parameter</th>'+tage.map(t=>`<th>${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</th>`).join('')+'</tr></thead><tbody>'+
     G.map(([g,n,e])=>`<tr><td>${n} <span class="kl">(${g}, ${e})</span></td>`+tage.map(t=>{const z=(quelle.tipp[t]||{})[g]; if(!z) return '<td class="kl">–</td>';
