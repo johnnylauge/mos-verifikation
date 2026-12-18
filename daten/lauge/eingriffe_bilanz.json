@@ -2320,6 +2320,11 @@
    "mae_mit": 1.28,
    "mae_ohne": 1.13
   },
+  "tmit": {
+   "n": 290,
+   "mae_mit": 0.72,
+   "mae_ohne": 0.67
+  },
   "urteil": "geschadet",
   "lage": {
    "t850": 2.8,

@@ -1,0 +1,180 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-18 12:10 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Freitag, den 18.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Nasskühl und nur in Hochlagen etwas Schnee. Zu den Feiertagen unsicher, Sturm 
+nicht ausgeschlossen. In tieferen Lagen kein Winter in Sicht. 
+
+Entwicklung der Großwetterlage:
+Von Trog Westeuropa (TrW) zu Trog Mitteleuropa (TrM). Zu den Feiertagen 
+erscheint Brücke Mitteleuropa wahrscheinlich. Auf jeden Fall nimmt die Tendenz 
+zu antizyklonalen Lagen deutlich zu.
+
+Synoptische Entwicklung und Warnkriterien bis Freitag, den 25.12.2026
+---------------------------------------------------------
+3. Folgetag (Montag, den 21.12.2026)
+
+Synoptische Entwicklung:
+Am Montag, zum Beginn des Mittelfristzeitraumes, liegt nach IFS ein 
+Langwellentrog mit seiner Achse direkt über dem westlichen Mitteleuropa. Diese 
+Achse schwenkt nur sehr langsam ostwärts. Im Bereich der Britischen Inseln 
+findet ein weiterer Trogvorstoß nach Süden statt, so dass dort bereits eine neue
+Trogachse entsteht. Große Teile Europas liegen unter Tiefdruckeinfluss, die 
+beiden stärksten Zentren liegen südlich Islands und in der Dänemarkstraße, doch 
+auch südlich der Alpen gibt es einen Tiefkern. Hierzulande weht mit 
+südwestlichem Wind niedertroposphärisch recht milde Luft rein, in 850 hPa liegt 
+die Temperatur nur bei +1 bis -2°C. In 500 hPa liegt die Temperatur bei etwa -24
+bis -28°C, so dass die Schichtung mäßig labil ist. Gebietsweise gibt es Schauer,
+viel Regen ist aber nicht zu erwarten, Schnee fällt sowieso nur oberhalb 1000 m,
+so dass der Tag im Wesentlichen als nasskühl bezeichnet werden kann. Immerhin 
+können die Wolken zwischenzeitlich mal auflockern.
+
+
+Potentielle Warnelemente:
+Frost, Glätte und etwas Schnee beschränken sich aufs (höhere) Bergland. Weitere 
+Warnparameter stehen nicht auf der Karte.
+
+Modellvergleich:
+Es gibt keine erwähnenswerten Unterschiede.
+
+
+Konsistenz:
+Bei der Positionierung der Niederschlagsgebiete gibt es noch leichte 
+Verschiebung von Lauf zu Lauf bei allen Modellen. Das hat aber bezüglich 
+signifikanten Wettererscheinung nur Auswirkungen auf Schneefälle im oberen 
+Bergland ab 800, eher 1000 m. So deutete der gestrige 12-UTC-Lauf des ICON 
+durchaus um 10 cm Neuschnee in den Kammlagen des Erzgebirges an.
+
+Entwicklung von Dienstag, 22.12.2026 bis  Freitag,25.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Dienstag stoßt der neue Trog über Westeuropa rasch nach Süden vor und 
+übernimmt die Funktion der Hauptachse des Troges, so dass Deutschland wieder auf
+die Vorderseite gerät. In der zweiten Tageshälfte spaltet sich dann aber ein 
+Höhentief über dem Mittelmeer ab, das seinen Kern um Mitternacht bei Sardinien 
+hat. Dies hat auch eine kräftige Zyklogenese über dem Mittelmeerraum zur Folge, 
+die aber auf Deutschland keine Auswirkungen hat. Hierzulande kommt der Wind 
+immer noch aus westlichen Richtungen und das niedertroposphärische 
+Temperaturniveau geht nur geringfügig zurück. 
+Mit dem Abtropfprozess schiebt sich von Westen der Keil eines Hochs nach 
+Süddeutschland, das seinen Schwerpunkt über dem Atlantik besitzt und dort von 
+einem kräftigen Höhenhoch gestützt wird. Während am Mittwoch über Süddeutschland
+Hochdruckeinfluss herrscht, zieht ein kleines Höhentief von Nordwesten heran und
+das niedertroposphärische Temperaturniveau geht noch einmal etwas zurück bis 
+-4°C.
+An Heiligabend schwenkt ein Trog von der Nordsee her nach Deutschland, das 
+Druckniveau geht wieder zurück und ein Tief zieht zur Ostsee. Dabei wird 
+vorübergehend mildere Luft in den Nordwesten gelenkt, später fließt eine labile 
+Luftmasse mit unter -30°C in 500 hPa ein, wohingegen in 850 hPa 0 bis -2°C 
+erwartet werden. Mit einem Frontensystem ziehe verbreitete Regenfälle durch, die
+später von Nordwesten in Schauer übergehen. Dabei dürfte es vorübergehend sehr 
+windig, vielleicht sogar stürmisch werden, vor allem nach IFS. Dazu muss gesagt 
+werden, dass ICON und GFS den Trog nicht nach Deutschland hereinziehen lassen 
+und UK10 sogar ein Hoch über Deutschland zeigt, so dass ab Heiligabend die 
+Unsicherheit doch noch sehr groß ist.
+Zum Weihnachtstag nehmen die Unsicherheiten weiter zu:
+IFS lässt den Trog weiter südwärts ziehen, über Südskandinavien baut sich ein 
+kräftiges Hoch auf und noch etwas kältere Luft sickert wieder ein. Am Alpenrand 
+soll es noch recht kräftige Niederschläge geben, bis in die Täler und ins höhere
+Vorland als Schnee.
+GFS lässt den Trog weit östlich unseres Landes südwärts ziehen, bei uns baut 
+sich Hochdruckeinfluss von Westen her auf. Niederschläge, auch als Schnee, kann 
+es an den Alpen geben.
+ICON zeigt dagegen hohes Geopotential und ein Hoch über Südeuropa. Von Westen 
+greift dann eine Warmfront mit kräftigen Regen und starkem Wind über.
+Über den weiteren Verlauf soll an dieser Stelle nicht viel geschrieben werden, 
+so unsicher ist die Lage noch. Immerhin ähneln sich IFS und GFS mit einem 
+kräftigen Hoch östlich bzw. nordöstlich unseres Landes und tiefem Potential über
+dem Mittelmeerraum.
+
+
+Potentielle Warnelemente:
+Winterliche Warnparameter beschränken sich weitgehend aufs Bergland. Dort 
+erscheinen zumindest Neuschneehöhen von 5 bis 10 cm innert 12 Stunden immer 
+wieder möglich, vor allem in den höheren Lagen (ab 800 bis 1000 m) von 
+Erzgebirge, Bayerischem Wald, Alpen und Schwarzwald). Neuschneehöhen von über 10
+cm innert 10 cm wollen in den genannten Regionen nicht ausgeschlossen werden, 
+vor allem am Dienstag und Donnerstag/Freitag, werden aber vom IFS-EPS durchwegs 
+mit Wahrscheinlichkeiten unter 10 % gesehen.
+
+Regen tritt zwar wiederholt auf, Dauerregen ist aber kein Thema. Bei den 
+überwiegend von Tiefdruck geprägten Wetterlagen mit Durchmischung sollte auch 
+gefrierender Regen kein Thema werden.
+
+Etwas interessanter wird es beim Wind: Bis zum Mittwoch dürften sich 
+signifikante Böen auf Hochlagen und ggf. exponierte Lagen an der Nordsee 
+beschränken. Am Donnerstag und Freitag gibt es aber Hinweise auf stürmische Böen
+in allen Landesteilen Deutschlands. Die Wahrscheinlichkeiten des IFS-EPS sind 
+allerdings mit unter 10% in der Fläche noch sehr gering. 
+
+
+Modellvergleich:
+Wie oben schon beschrieben beschränken sich winterliche Wetterparameter auf 
+höhere Lagen des Berglandes. Ob aber mal über 10 cm Schnee in den höheren Lagen 
+fallen, und wo das dann sein wird, steht noch völlig in den Sternen. 
+Entsprechende, wenn auch schwache Hinweise meist unter 10 % gibt es aber in 
+allen vorliegenden EPS-Verfahren.
+
+Für die Weihnachtstage werden noch vollkommen unterschiedliche Wetterlagen 
+simuliert, was auch Auswirkungen auf den Wind hat. Nach IFS könnte es demnach 
+Heiligabend stürmisch werden, nach ICON am Ersten Weihnachtsfeiertag. Die 
+Ensembles zeigen bei ICON nur am Ersten Weihnachtsfeiertag schwache Signale für 
+Sturm, bei IFS gibt es an beiden Tagen Signale.
+
+Konsistenz:
+Auch in den gestrigen Läufen gab es die entsprechenden Hinweise auf etwas mehr 
+Neuschnee in den Hochlagen. Insofern sind die Hinweise konsistent.
+
+Bezüglich Sturms zeigte das IFS-EPS auch gestern schon schwache Signale für 
+Sturm an Heiligabend und am Ersten Feiertag. Beim deterministischen Lauf ist die
+Konsistenz dagegen schlecht.
+
+
+Clusteranalyse:
+Im Zeitraum von Mittwoch bis Freitag verteilt sich das IFS auf drei Cluster. 
+Diese zeigen alle sehr ähnliche Muster und sind ab Heiligabend übereinstimmend 
+dem Regime "Blocking" zugeordnet. Zum letzten Termin zeigen sie alle hohes 
+Geopotential, das sich von der Iberischen Halbinsel über die Nordsee bis nach 
+Südskandinavien erstreckt. Über dem Südosten Europas herrscht dagegen niedriges 
+Geopotential. Bodennah liegt das Hoch 
+unterschiedlich: Als Brücke von der Iberischen Halbinsel bis ins Baltikum bei C1
+(21 Mitglieder incl. Kontrolllauf), als Hoch über dem Südwesten Europas bei C2 
+(18 Mitglieder) und als Hoch über der Ostsee bei C3 (12 Mitglieder). Stürmische 
+Lagen über Deutschland wie von ICON im deterministischen Lauf simuliert, lassen 
+sich aber nicht finden. In der erweiterten Mittelfrist ist alles dabei: Von 
+Hochdruck(rand)lagen bis zu Sturmlagen.
+
+Die Rauchfahnen für verschiedene Städte Deutschlands zeigen bis zum Dienstag 
+fallendes Geopotential (außer im Norden, da ist es konstant) und bis zum 
+Mittwoch zurückgehende Temperaturen (auf ca. -3 bis -5°C in 850 hPa). Dabei sind
+die Kurvenscharen eng gebündelt. Anschließend geht landesweit mit dem 
+Geopotential deutlich nach oben, allerdings bei starker Streuung. Auch bei der 
+Temperatur geht es bei der Mehrheit der Läufe nach oben und ebenso nimmt die 
+Streuung stark zu. Allerdings gibt es ein paar Läufe, die noch unter 0°C 
+bleiben, wohl die Lage mit einer Hochdruckrandlage und nordöstlichem Wind. Auf 
+der anderen Seite liegen am Zweiten Weihnachtsfeiertag einige Mitglieder 
+landesweit über 10°C, teils bis 14°C. Werte unter -6°C und damit potentiell 
+winterliche Varianten sucht man vergebens. Niederschlagssignale finden sich 
+immer wieder, wenn auch nicht sehr stark. Sie fokussieren sich verstärkt auf 
+Heiligabend und den Ersten Weihnachtsfeiertag.
+_________________________________________________________
+
+Fazit:
+Nächste Woche erwartet uns zunächst recht unspektakuläres und nasskühles Wetter.
+Zu den Feiertagen wird es unsicher, mit etwas Potential für Schnee in den 
+Hochlagen und auch Sturm, aber mit nur sehr geringer Wahrscheinlichkeit. 
+Winterwetter im Flachland und auch mittleren Berglagen ist nicht zu erwarten. 
+Immerhin ist es in Hochlagen ab 800 bis 1000 m unter Trogeinfluss recht kalt und
+dort kann auch die Schneedecke etwas zulegen.
+
+Basis für Mittelfristvorhersage:
+MOS-MIX, IFS-EPS
+
+
+VBZ Offenbach / Dipl.-Met. Peter Hartmann 
+
+
