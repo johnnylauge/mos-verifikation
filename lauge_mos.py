@@ -166,11 +166,20 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
         if pfad:
             lauf = pfad.name[9:19]
             tag = (datetime.strptime(lauf[:8], "%Y%m%d") + timedelta(days=vorlauf)).date()
-            if tag > aktuell:
-                roh = v.lade_lauf(pfad)
+            # Johnny 18.12.: auch der laufende Tag soll in der Anzeige aktuell sein (Vorlauf-1-Update rechnet
+            # ihn mit), die Verifikation bleibt bei der festen Prognose. Fehlende Größen (z. B. Tmin, deren
+            # Fenster schon lief) behalten den festen Eingang.
+            tage_ = [tag] if tag > aktuell else []
+            if vorlauf == 1 and tag != aktuell:
+                tage_.append(aktuell)
+            roh = v.lade_lauf(pfad) if tage_ else {}
+            for t_ in tage_:
                 for cid, mid in zuordnung.items():
                     if mid in roh:
-                        setze(cid, tag.isoformat(), "MOSMIX", v.vorhersage_tag(roh[mid], tag))
+                        w_ = v.vorhersage_tag(roh[mid], t_)
+                        if t_ == aktuell:
+                            w_ = {**fc.get((cid, t_.isoformat()), {}).get("MOSMIX", {}), **w_}
+                        setze(cid, t_.isoformat(), "MOSMIX", w_)
         # Neueste Open-Meteo-Läufe
         dateien = sorted((AKTUELL / "eingang").glob("*.csv.gz"))
         if dateien:
@@ -178,10 +187,14 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
             abruf = _tag(pfad.name[:10])
             with gzip.open(pfad, "rt", encoding="utf-8") as f:
                 for r in csv.DictReader(f, delimiter=";"):
-                    if (_tag(r["datum"]) - abruf).days == vorlauf and r["datum"] > aktuell.isoformat() \
-                            and r["station"] in zuordnung:
+                    if r["station"] not in zuordnung:
+                        continue
+                    w_ = {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")}
+                    if (_tag(r["datum"]) - abruf).days == vorlauf and r["datum"] > aktuell.isoformat():
+                        setze(r["station"], r["datum"], r["modell"], w_)
+                    elif vorlauf == 1 and r["datum"] == aktuell.isoformat() == abruf.isoformat():
                         setze(r["station"], r["datum"], r["modell"],
-                              {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
+                              {**fc.get((r["station"], r["datum"]), {}).get(r["modell"], {}), **w_})
     return fc
 
 
@@ -208,7 +221,9 @@ def om_abruf(cdc, ids, heute, fest=False):
     spart ~3.000 Einheiten am Tag), deshalb kommen dann auch die echten Tx/Tn (temperature_2m_max/min)
     der Modelle mit, die sie liefern (tx_x/tn_x für die Verifikation der Rohmodelle, ~530 Einheiten)."""
     import sammle_openmeteo as om
-    tage = [heute + timedelta(days=k) for k in (1, 2, 3)]
+    # heute (Vorlauf 0) nur für die Anzeige des laufenden Tags im Update; feste Prognose und Lernen
+    # nehmen nur Vorlauf 1–3
+    tage = [heute + timedelta(days=k) for k in (0, 1, 2, 3)]
     vars_ = list(om.VARS)
     ext_m = []
     if fest:
@@ -448,7 +463,58 @@ def lade_prognose(L, heute=None):
         for (c, ds), r in lade_ablage_datei(pfad).items():
             if ds > heute.isoformat():
                 ab[(c, ds)] = _eingriffe_uebertragen(r, ab.get((c, ds)))
+    if L == 1 and HEUTE.exists():
+        for (c, ds), r in lade_ablage_datei(HEUTE).items():
+            if ds == heute.isoformat() and (c, ds) in ab:
+                z = dict(ab[(c, ds)])
+                for g in GROESSEN + ["pop"]:
+                    if r.get(g) not in (None, ""):
+                        for f in (g, f"ohne_hinweis_{g}", f"streu_{g}"):
+                            if f in r:
+                                z[f] = r[f]
+                if r.get("erstellt"):
+                    z["erstellt"] = r["erstellt"]
+                ab[(c, ds)] = z
     return ab
+
+
+# ---------------------------------------------------------------- laufender Tag in der Anzeige
+# Johnny 18.12.: Tabelle und Karte sollen auch für heute die neueste Rechnung zeigen; nur die Verifikation
+# bleibt bei der festen Prognose von gestern. Eine Größe wird nur übernommen, solange ihr Zeitfenster beim
+# Update noch nicht begonnen hat (ein späterer Lauf kennt den schon vergangenen Teil nicht): dann gilt der
+# letzte Stand davor. Tmin (18–06 UTC) beginnt schon am Vortag und bleibt daher immer fest.
+HEUTE = AKTUELL / "heute.csv.gz"
+
+
+def fenster_beginn(g, tag):
+    """Beginn des Zeitfensters der Größe am Tag in Stunden UTC (negativ = Vortag)."""
+    import verifiziere as vf
+    if g == "tmax":
+        return 6
+    if g == "tmin":
+        return -6
+    if g in ("rr", "pop"):
+        return 0 if tag >= vf.RR_STICHTAG else 6
+    return 0
+
+
+def schreibe_heute(zeilen, heute, jetzt):
+    """Felder des laufenden Tags aus dem Update übernehmen, deren Fenster noch nicht begonnen hat."""
+    h = int(update_slot(jetzt)[-2:])
+    neu_g = [g for g in GROESSEN + ["pop"] if h <= fenster_beginn(g, heute)]
+    alt = {k: r for k, r in lade_ablage_datei(HEUTE).items() if k[1] == heute.isoformat()} if HEUTE.exists() else {}
+    if neu_g:
+        for k, r in zeilen.items():
+            z = dict(alt.get(k, {"station": k[0], "datum": k[1]}))
+            for g in neu_g:
+                for f in (g, f"ohne_hinweis_{g}", f"streu_{g}"):
+                    z[f] = r.get(f, "")
+            z["erstellt"] = r.get("erstellt", "")
+            alt[k] = z
+    with gzip.open(HEUTE, "wt", newline="", encoding="utf-8") as f:
+        f.write(io_text(list(alt.values())))
+    print(f"{NAME}: laufender Tag in der Anzeige: {', '.join(neu_g) or 'nichts neu'} "
+          f"({len(alt)} Stationen)")
 
 
 def _eingriffe_uebertragen(ru, ra):
@@ -1367,6 +1433,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
         ds = tag.isoformat()
         ausgabe = tag - timedelta(days=L)
         art = "live" if heute <= ausgabe else "nachgerechnet"
+        if aktuell and L == 1 and tag == heute:
+            art = "live"      # laufender Tag nur für die Anzeige (heute.csv.gz), nie in die Ablage
         fertig = all((c, ds) in ablage for c in ids if np.isfinite(S[:, idx[c]]).any())
         # Schon gerechnete Tage bleiben, wie sie sind; fehlt nur die Strömungsvariante (neu seit 13.12.),
         # wird sie nachgetragen, damit die Auswahl gleich genug Vergleichstage hat
@@ -1738,8 +1806,10 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     if aktuell:
         if speichern and update:
             AKTUELL.mkdir(parents=True, exist_ok=True)
+            if L == 1:
+                schreibe_heute({k: r for k, r in update.items() if k[1] == heute.isoformat()}, heute, jetzt)
             with gzip.open(AKTUELL / f"tag{L}.csv.gz", "wt", newline="", encoding="utf-8") as f:
-                f.write(io_text(list(update.values())))
+                f.write(io_text([r for k, r in update.items() if k[1] > heute.isoformat()]))
         print(f"{NAME} Update (Vorlauf {L}): {len(update)} Station-Tage")
         return ergebnis, update
     if speichern:
@@ -1854,7 +1924,7 @@ def hole_cape(cdc, ids, heute):
 
 def prognose_tabelle(cdc, jetzt=None):
     """Lauge-MOS für heute und die nächsten 3 Tage an ausgewählten Orten (Tag k aus dem Vorlauf k,
-    heute aus der gestern ausgegebenen Prognose)."""
+    heute aus der gestern ausgegebenen Prognose, in der Anzeige ergänzt um heute.csv.gz)."""
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ablagen = {L: lade_prognose(L, heute) for L in (1, 2, 3)}

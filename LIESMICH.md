@@ -260,3 +260,12 @@ Die Verifikation zeigt sie als eigene Modelle (nur Gipfel), die Tagesanalyse bek
 ## Beobachtungsseite stündlich (17.12.)
 
 Die Beobachtung kam bisher nur mit dem großen Lauf (`sammeln.yml`) auf die Seite, und dessen stündlicher Cron kommt oft stundenlang zu spät. Jetzt startet der Wecker zusätzlich stündlich um hh:20 UTC `beobachtung.yml`: `sammle_beob.py` (nur DWD, kein Open-Meteo), dann die zuletzt hochgeladene Seite (Artefakt `github-pages`) holen, darin nur `d/beob.json` austauschen und veröffentlichen. Beide Veröffentlichungen teilen sich die Gruppe `pages-deploy`. Das Tagesarchiv `daten/beob/tage` wird mit gespeichert.
+
+### Laufender Tag in der Anzeige (18.12.2026)
+Johnny: Tabelle und Karte sollen auch für heute aktuell sein, nur die Verifikation bleibt bei der festen Prognose
+von gestern. Das Vorlauf-1-Update rechnet deshalb den laufenden Tag mit (neuester MOSMIX-Lauf und Open-Meteo-Abruf
+mit Vorlauf 0, fehlende Größen aus dem festen Eingang) und schreibt ihn nach `daten/lauge/aktuell/heute.csv.gz`, nie
+in die Ablage. Eine Größe wird nur übernommen, solange ihr Fenster beim Update noch nicht begonnen hat (00-UTC-Update:
+alle außer Tmin; 06-UTC-Update: Tmax, bis 20.12. auch Niederschlag 06–06), danach gilt der letzte Stand davor.
+`lade_prognose` legt das über die feste Prognose. Die Städtetabelle zeigt je Tag den MOS-Stand (Rechenzeit).
+
