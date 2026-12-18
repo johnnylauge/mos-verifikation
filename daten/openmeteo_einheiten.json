@@ -46,9 +46,11 @@
  },
  "2026-12-18": {
   "AROME": 528,
+  "AROME-Probe": 2,
+  "H\u00f6henlage": 56,
   "Lauge aktuell": 1056,
   "Nachladen st\u00fcndlich": 2112,
   "Str\u00f6mung": 224,
-  "Wolken": 112
+  "Wolken": 224
  }
 }
