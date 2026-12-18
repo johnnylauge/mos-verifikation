@@ -1,0 +1,8 @@
+Stationsnamen: 175 über die DWD-Station am selben Ort, 7 über Umlaut-Wörter korrigiert
+Beobachtung: 470 Stationen in Deutschland mit Stundenmeldung
+10-Minuten-Werte: 2146 Dateien, Stationen je Größe {'tx': 463, 'tn': 463, 'rr': 1348, 'fx': 275, 'sd': 58}
+Zeiträume: 1417 Stationen, 3 Zeiträume
+Klimamittel: 465 von 470 Stationen (0 über die Kennung, 458 am selben Ort, 7 über die nächste Klimastation mit Höhenkorrektur)
+Klimamittel: 1360 von 1417 Stationen (483 über die Kennung, 40 am selben Ort, 837 über die nächste Klimastation mit Höhenkorrektur)
+Verlauf Klimaabweichung: 487 von 531 Stationen, letzter Tag 2026-12-17
+Beobachtung: neuester Termin 2026-12-18T10:00Z (468 Stationen mit Temperatur), Vortag 2026-12-17
