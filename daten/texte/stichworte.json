@@ -226,6 +226,23 @@
 "trog": 11,
 "warmfront": 1,
 "warmluft": 2
+},
+"1800_SXDL31_DWAV": {
+"frost": 4,
+"glätte": 8,
+"hoch": 1,
+"kaltfront": 1,
+"kaltlufttropfen": 1,
+"nebel": 5,
+"nordwest": 1,
+"ost": 1,
+"regen": 6,
+"sturm": 4,
+"südwest": 5,
+"tief": 3,
+"trog": 11,
+"warmluft": 3,
+"west": 1
 }
 }
 }
