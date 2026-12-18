@@ -495,9 +495,12 @@ window.BEOB_EXPORT=()=>{
   const quelle=['Datenquelle: Deutscher Wetterdienst (DWD) · https://opendata.dwd.de/',
     (zr?'10-Minuten-Werte der Stationen':vt?'Stundenmeldungen der Stationen (Vortageswerte)':'Stundenmeldungen der Stationen')+
     (abw?' · Klimamittel 1991–2020 aus DWD-Tageswerten (eigene Berechnung)':zr?' · eigene Berechnung':''),'Visualisierung: JohnnyLauge.bsky.social'];
-  return {titel:abw?basis.titel.replace(/,.*$/,'')+': Abweichung vom Klimamittel':basis.titel.replace(/ \(.*\)$/,''),
+  // Klimavergleich (Johnny 18.12.): Titel nur die Größe, Zeile 2 Ort | Datum | Quelle, Zeile 3 der Vergleich
+  if(abw) wann=wann.replace(' · ganzer Tag','');
+  const kurz=/tm/.test(basis.k)?'Tagesmitteltemperatur':/tn/.test(basis.k)?'Tagestiefstwert':'Tageshöchstwert';
+  return {titel:abw?kurz:basis.titel.replace(/ \(.*\)$/,''),
     zeile2:`Deutschland | ${wann} | DWD-Messwerte`+(vBL.size?' | '+[...vBL].join(', '):''),
-    zeile3:abw?'Messung minus Klimamittel 1991–2020 · blau kälter, rot wärmer':`${basis.gr}${m.e?' · in '+m.e:''}`,
+    zeile3:abw?'Abweichung vom Klimamittel 1991–2020':`${basis.gr}${m.e?' · in '+m.e:''}`,
     legende:{titel:abw?'Abweichung [K]':(m.k==='ww'?'Wetter':basis.titel.replace(/,.*$/,'')+(m.e?` [${m.e}]`:'')),farben,marken},
     datei:`beobachtung_${basis.k.replace(':','-')}${abw?'_abw':''}_${datei}`, quelle,
     anpassen:k=>k.querySelectorAll('text[data-f]').forEach(t=>{ t.style.fill=umfaerben(t.dataset.f,false); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; })};
