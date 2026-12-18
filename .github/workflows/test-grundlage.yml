@@ -1,0 +1,19 @@
+# Vorübergehend (Johnny 18.12.): Rücktest Lernstufe auf MOSMIX. Wird nach dem Test wieder entfernt.
+name: Rücktest MOSMIX-Grundlage
+on:
+  push:
+    branches: [claude/project-thread-u56cgw]
+    paths: [test_grundlage.py, .github/workflows/test-grundlage.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip -q install numpy scikit-learn
+      - run: python test_grundlage.py 2>&1 | grep -v "^  Stationen" | tail -80
