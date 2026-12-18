@@ -261,6 +261,20 @@ def schreibe_speicher(sp, jetzt):
 
 
 # ---------------------------------------------------------------- Klimamittel 1991–2020
+def klima_hinweis(n, nah_km):
+    """Kurzer Text fürs Mouseover, wenn das Klimamittel nicht aus der eigenen langen Reihe stammt (sonst None)."""
+    if n is None:
+        return None
+    teile = []
+    if nah_km is not None:
+        teile.append(f"übernommen von {n.get('name') or 'Nachbarstation'} ({nah_km:.0f} km), höhenkorrigiert")
+    if n.get("bezug") and not n.get("tag"):
+        r = min(n.get("r", {}).values(), default=None)
+        teile.append(f"geschätzt über {n.get('bezug_name') or n['bezug']} ({n.get('abstand', '?')} km"
+                     + (f", r = {r:.2f}".replace(".", ",") if r is not None else "") + ")")
+    return "Klimamittel " + "; ".join(teile) if teile else None
+
+
 def klima(st, tage):
     """{"tage": [...], "tx"/"tn"/"tm": [[je Station] je Tag]} für die Stationsliste st (Dicts mit id, lat, lon, hoehe).
 
@@ -275,9 +289,9 @@ def klima(st, tage):
         print("Klimamittel nicht verfügbar:", e)
         return None
     k = math.cos(math.radians(51))
-    zu, n_ort, n_nah, cdc = [], 0, 0, []
+    zu, n_ort, n_nah, cdc, hinweis = [], 0, 0, [], []
     for s in st:
-        n, dh = normale.get(s["id"]), 0.0
+        n, dh, nah_km = normale.get(s["id"]), 0.0, None
         cdc.append(s["id"] if n is not None else None)
         if n is None:
             nah = None
@@ -290,20 +304,23 @@ def klima(st, tage):
                     # gleicher Ort zuerst, sonst nach Abstand plus Höhenunterschied (100 m zählen wie 5 km)
                     rang = (0 if d <= 3 and h <= 100 else 1, d + h / 20)
                     if nah is None or rang < nah[0]:
-                        nah = (rang, nid)
+                        nah = (rang, nid, d)
             if nah:
                 n = normale[nah[1]]
                 if nah[0][0]:
                     dh = (n["hoehe"] - s["hoehe"]) * 0.0065   # tiefer gelegen = wärmer
+                    nah_km = nah[2]
                     n_nah += 1
                 else:
                     n_ort += 1
                     cdc[-1] = nah[1]   # Klimastation am selben Ort: ihre Tageswerte gehen in den 28-Tage-Verlauf
         zu.append((n, dh))
+        hinweis.append(klima_hinweis(n, nah_km))
     aus = {"tage": [t.isoformat() for t in tage]}
     for g in ("tx", "tn", "tm"):
         aus[g] = [[(lambda v: None if v is None else round(v + dh, 1))(klima_normale.wert_n(n, g, t)) if n else None for n, dh in zu] for t in tage]
     aus["cdc"] = cdc
+    aus["hinweis"] = hinweis
     n_id = sum(n is not None for n, _ in zu) - n_ort - n_nah
     print(f"Klimamittel: {n_id + n_ort + n_nah} von {len(st)} Stationen ({n_id} über die Kennung, {n_ort} am selben Ort, "
           f"{n_nah} über die nächste Klimastation mit Höhenkorrektur)")
