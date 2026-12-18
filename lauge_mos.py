@@ -233,9 +233,16 @@ def om_abruf(cdc, ids, heute, fest=False):
             print(f"{NAME}: Extreme-Probe fehlgeschlagen:", e)
         if ext_m:
             vars_ += om.EXTREME
-    if not om.buche(om.einheiten(len(ids), len(vars_) * len(OPENMETEO), 5), "Lauge aktuell",
-                    0 if om.normal_heute_geladen() else 3200):
-        raise RuntimeError("Open-Meteo-Kontingent erschöpft")
+    # Der feste Eingang hat Vorrang (keine Reserve für andere); reicht der Platz nicht für die echten Tx/Tn,
+    # dann ohne sie (sie dienen nur der Verifikation der Rohmodelle)
+    reserve = 0 if fest or om.normal_heute_geladen() else 1100
+    if not om.buche(om.einheiten(len(ids), len(vars_) * len(OPENMETEO), 5), "Lauge aktuell", reserve):
+        if not ext_m:
+            raise RuntimeError("Open-Meteo-Kontingent erschöpft")
+        print(f"{NAME}: fester Eingang ohne echte Tx/Tn (Kontingent)")
+        ext_m, vars_ = [], list(om.VARS)
+        if not om.buche(om.einheiten(len(ids), len(vars_) * len(OPENMETEO), 5), "Lauge aktuell", reserve):
+            raise RuntimeError("Open-Meteo-Kontingent erschöpft")
     zeilen = []
     stunden = {}
     for b in range(0, len(ids), 50):
@@ -376,11 +383,17 @@ def hole_update(cdc, ids, jetzt=None):
     heute = jetzt.date()
     slot = update_slot(jetzt)
     pfad = AKTUELL / "eingang" / f"{slot}.csv.gz"
-    if not pfad.exists() and slot[-2:] in OM_AUSLASSEN:
+    fest = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
+    # Fester Tageseingang: normalerweise der 06-UTC-Termin (ab 08 UTC). Fiel er aus (18.12.: Kontingent),
+    # holt ihn der nächste Termin nach, auch einer ohne eigenen Open-Meteo-Abruf.
+    fest_noetig = jetzt.hour >= 8 and not fest.exists()
+    if fest_noetig and pfad.exists() and not slot.endswith("T06"):
+        pfad.unlink()      # nur eine Kopie des vorigen Termins: frisch holen
+    if not pfad.exists() and slot[-2:] in OM_AUSLASSEN and not fest_noetig:
         # Johnny 17.12. (Kontingent): 00- und 12-UTC-Update ohne neuen Open-Meteo-Abruf, die Globalmodelle
         # bleiben auf dem Stand des vorigen Updates (Datei aus dem Actions-Cache, unter dem neuen Termin)
         alt = [p for p in sorted((AKTUELL / "eingang").glob("20*.csv.gz"))
-               if jetzt - datetime.strptime(p.name[:13], "%Y-%m-%dT%H").replace(tzinfo=timezone.utc) <= timedelta(hours=13)]
+               if jetzt - datetime.strptime(p.name[:13], "%Y-%m-%dT%H").replace(tzinfo=timezone.utc) <= timedelta(hours=25)]
         if alt:
             import shutil
             shutil.copyfile(alt[-1], pfad)
@@ -388,15 +401,14 @@ def hole_update(cdc, ids, jetzt=None):
             if st.exists():
                 shutil.copyfile(st, AKTUELL / "eingang" / f"stunden_{slot}.json.gz")
             print(f"{NAME}: Update {slot} UTC ohne Open-Meteo-Abruf, Globalmodelle vom Update {alt[-1].name[:13]}")
-    fest = ZIEL / "eingang" / f"{heute.isoformat()}.csv.gz"
     if not pfad.exists():
-        zeilen = om_abruf(cdc, ids, heute, fest=slot.endswith("T06") and not fest.exists())
+        zeilen = om_abruf(cdc, ids, heute, fest=fest_noetig)
         schreibe_eingang(pfad, zeilen)
         with gzip.open(AKTUELL / "eingang" / f"stunden_{slot}.json.gz", "wt", encoding="utf-8") as f:
             json.dump(STUNDEN_LETZT, f, separators=(",", ":"))
         print(f"{NAME}: Update {slot} UTC, neueste Open-Meteo-Läufe: {len(zeilen)} Werte")
     # 06-UTC-Termin (ab 08 UTC) dient zugleich als fester Tageseingang, spart einen Abruf
-    if slot.endswith("T06") and not fest.exists():
+    if fest_noetig and pfad.exists():
         import shutil
         fest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pfad, fest)
