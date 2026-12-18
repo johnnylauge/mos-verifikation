@@ -257,6 +257,7 @@ th,td{padding:5px 4px}
   <summary>Lauge-MOS im Detail: Gewichtung, Wetterregeln und deine Hinweise</summary>
   <h2>Wie es gerade gewichtet</h2>
   <div class="vsub" id="laugeSub"></div>
+  <div class="vfilter"><div class="seg" id="laugeReg"></div></div>
   <div class="tabwrap"><table id="laugeGew"></table></div>
   <div class="vsub" id="laugeWl" style="margin-top:8px"></div>
   <div class="vsub" id="laugeSw" style="margin-top:8px"></div>
@@ -698,14 +699,23 @@ addEventListener('resize',()=>zeichneVerlauf());
 })();
 // ---------------------------------------------------------------- Lauge-MOS
 (function(){
-  const L=D.lauge||{}, gew=L.gewichte||{}, bias=L.bias||{};
-  const mods=[...new Set(Object.values(gew).flatMap(o=>Object.keys(o)))];
-  const gs=Object.keys(gew);
+  const L=D.lauge||{}, gew0=L.gewichte||{}, bias=L.bias||{}, greg=L.gewichte_region||{};
+  const mods=[...new Set(Object.values(gew0).flatMap(o=>Object.keys(o)))];
+  const gs=Object.keys(gew0);
   document.getElementById('laugeSub').textContent= gs.length?
-    `Anteil der Modelle in der ersten Stufe (Stand ${L.stand}), in Klammern der mittlere Bias, den Lauge-MOS vorher herausrechnet (Messung minus Vorhersage). Danach korrigiert eine Lernstufe je nach Lage (Modellabweichungen, Streuung, Sonne, Wind, Station, Wetterlage). Gelernt wird nur aus Messungen bis zwei Tage vor dem Zieltag.`:'Noch keine Lauge-MOS-Daten.';
-  document.getElementById('laugeGew').innerHTML= gs.length?
-    '<thead><tr><th>Größe</th>'+mods.map(m=>`<th>${anzeige(m)}</th>`).join('')+'</tr></thead><tbody>'+
-    gs.map(g=>`<tr><td>${(D.groessen[g]||{}).titel||g}</td>`+mods.map(m=>gew[g][m]==null?'<td>–</td>':`<td>${Math.round(gew[g][m]*100)} %<span style="color:var(--fg2)"> (${fmt((bias[g]||{})[m],1)})</span></td>`).join('')+'</tr>').join('')+'</tbody>':'';
+    `Anteil der Modelle in der ersten Stufe (Stand ${L.stand}), in Klammern der mittlere Bias, den Lauge-MOS vorher herausrechnet (Messung minus Vorhersage). Die Anteile werden für jede Station einzeln aus ihren eigenen Fehlern der letzten Wochen bestimmt; hier steht das Mittel über ganz Deutschland oder über die gewählte Region (die einzelne Station zeigt die Vorhersagekarte beim Darüberfahren). Danach korrigiert eine Lernstufe je nach Lage (Modellabweichungen, Streuung, Sonne, Wind, Station, Wetterlage). Gelernt wird nur aus Messungen bis zwei Tage vor dem Zieltag.`:'Noch keine Lauge-MOS-Daten.';
+  // Johnny 18.12.: Gewichte nach Region (Nord, Ost, Süd, West, Niederung, Bergland)
+  const regs=['Deutschland',...['Nord','Ost','Süd','West','Niederung','Bergland'].filter(r=>greg[r])];
+  let reg='Deutschland';
+  const zeigeGew=()=>{
+    const gew=reg==='Deutschland'?gew0:greg[reg];
+    document.getElementById('laugeReg').innerHTML=regs.length>1?regs.map(r=>`<button class="${r===reg?'an':''}" data-r="${r}">${r}</button>`).join(''):'';
+    document.querySelectorAll('#laugeReg button').forEach(b=>b.onclick=()=>{reg=b.dataset.r; zeigeGew();});
+    document.getElementById('laugeGew').innerHTML= gs.length?
+      '<thead><tr><th>Größe</th>'+mods.map(m=>`<th>${anzeige(m)}</th>`).join('')+'</tr></thead><tbody>'+
+      gs.map(g=>`<tr><td>${(D.groessen[g]||{}).titel||g}</td>`+mods.map(m=>(gew[g]||{})[m]==null?'<td>–</td>':`<td>${Math.round(gew[g][m]*100)} %${reg==='Deutschland'?`<span style="color:var(--fg2)"> (${fmt((bias[g]||{})[m],1)})</span>`:''}</td>`).join('')+'</tr>').join('')+'</tbody>':'';
+  };
+  zeigeGew();
   const wl=L.wetterlage||{};
   document.getElementById('laugeWl').innerHTML= Object.keys(wl).length? '<b>Wetterlage und Satellit in der Lernstufe:</b> Lauge-MOS rechnet jeden Tag mit und ohne Wetterlage und nimmt die Variante, die in den letzten 30 Tagen besser war. '+
     Object.entries(wl).map(([g,x])=>`${(D.groessen[g]||{}).titel||g}: ${x.genutzt?'<b>genutzt</b>':'nicht genutzt'}`+(x.mae_mit!=null?` (MAE mit ${x.mae_mit.toFixed(2)}, ohne ${x.mae_ohne.toFixed(2)})`:'')).join(' · '):'';
@@ -1009,7 +1019,17 @@ async function vorhersageStart(){
     const ic=l.icon?` ICON-D2/EU ${l.icon.slice(8,10)} UTC,`:'', ab=l.abruf?` ECMWF, AIFS, GFS und UKMO neueste Läufe bei Open-Meteo um ${l.abruf.slice(11,16)} UTC.`:'';
     return ` Darin: ${mmLauf(l.mosmix)},${ic}${ab} Stundenverlauf und 12-h-Aufteilung nehmen denselben MOSMIX-Lauf.`; }
   // Stundenverlauf (DWD-MOSMIX-Kurve, an Lauge-MOS angepasst), wird beim ersten Darüberfahren geladen
-  let H=null, Hladen=false, letzt=null;
+  let H=null, Hladen=false, letzt=null, GW=null, GWladen=false;
+  // Johnny 18.12.: Anteile der Modelle an dieser Station (erste Stufe des Lauge-MOS)
+  function gewichteHier(i){
+    if(!GW){ if(!GWladen){ GWladen=true; fetch('d/gewichte.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{GW=j||{}; if(letzt) tip(...letzt);}).catch(()=>{GW={};}); }
+      return ''; }
+    const gi=(GW.groessen||[]).indexOf(g==='pop'?'rr':g), w=((GW.st||{})[ST[i][0]]||[])[gi];
+    if(gi<0||!w) return '';
+    const name=m=>m==='MOSMIX'?'DWD-MOSMIX':m;
+    const top=w.map((x,k)=>[GW.modelle[k],x]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    return `<div class="vk"><div class="vkt">Anteile der Modelle hier (${(G[g]||{}).kurz||g})</div><div class="vkq">${top.map(([m,x])=>`${name(m)} ${x} %`).join(' · ')}</div></div>`;
+  }
   const HV={tmax:['t','Temperatur','°C','linie'],tmin:['t','Temperatur','°C','linie'],rr:['rr','Niederschlag je Stunde','mm','balken'],
     pop:['rr','Niederschlag je Stunde','mm','balken'],sd:['sd','Sonnenschein je Stunde','min','balken'],fx:['fx','Böe','km/h','linie'],ff:['ff','Wind','km/h','linie']};
   function verlauf(i){
@@ -1060,7 +1080,7 @@ async function vorhersageStart(){
   }
   function tip(e,i){ const s=S[si], st=ST[i]; letzt=[e,i];
     tipEl.innerHTML=`<b>${st[1]}</b><div class="r"><span>${BLK[st[2]]||st[2]}, ${Math.round(st[5])} m</span><span></span></div>`+
-      Object.keys(s.werte).map(k=>`<div class="r"><span>${G[k].kurz}</span><span>${zahl(s.werte[k][i],G[k].d??1)} ${G[k].e}</span></div>`).join('')+verlauf(i);
+      Object.keys(s.werte).map(k=>`<div class="r"><span>${G[k].kurz}</span><span>${zahl(s.werte[k][i],G[k].d??1)} ${G[k].e}</span></div>`).join('')+verlauf(i)+gewichteHier(i);
     tipEl.style.display='block'; const r=tipEl.getBoundingClientRect();
     tipEl.style.left=Math.min(e.clientX+14,innerWidth-r.width-8)+'px'; tipEl.style.top=Math.min(e.clientY+14,innerHeight-r.height-8)+'px'; }
   window.neuZeichnen=zeichne;

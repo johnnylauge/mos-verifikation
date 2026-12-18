@@ -752,7 +752,7 @@ def lauge_bilanz(ablage, beob):
     if eingriffe:
         (DATEN / "lauge" / "eingriffe_bilanz.json").write_text(
             json.dumps(eingriffe, ensure_ascii=False, indent=1), encoding="utf-8")
-    return {"gewichte": info.get("gewichte", {}), "bias": info.get("bias", {}), "stand": info.get("stand"), "eingriffe": eingriffe,
+    return {"gewichte": info.get("gewichte", {}), "gewichte_region": info.get("gewichte_region", {}), "bias": info.get("bias", {}), "stand": info.get("stand"), "eingriffe": eingriffe,
             "wetterlage": info.get("wetterlage_genutzt", {}),
             "stroemung": info.get("stroemung_genutzt", {}), "ist": info.get("ist_genutzt", {}), "stroemung_check": info.get("stroemung_check", {}),
             "hinweise": bilanz}
@@ -834,6 +834,10 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
         (site / "d" / "vorhersage.json").write_text(json.dumps(VORHERSAGE, **kompakt), encoding="utf-8")
         if stunden:  # Stundenverlauf je Station, lädt die Seite erst beim ersten Darüberfahren
             (site / "d" / "stunden.json").write_text(json.dumps(stunden, **kompakt), encoding="utf-8")
+    # Gewichte des Lauge-MOS je Station (Klick auf die Vorhersagekarte), lädt die Seite erst bei Bedarf
+    gst = DATEN / "lauge" / "gewichte_station.json"
+    if gst.exists():
+        (site / "d" / "gewichte.json").write_text(gst.read_text(encoding="utf-8"), encoding="utf-8")
     # Register 1 der Synoptik-Mappe: Beobachtung (eigene Vorlage, Inhalte folgen)
     beob_vorlage = BASIS / "beobachtung_vorlage.html"
     if beob_vorlage.exists():
