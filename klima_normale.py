@@ -11,6 +11,8 @@ TXK, TNK, TMK) gerechnet: je Station und Größe eine Ausgleichskurve mit 3 Harm
 - Kürzere Reihen (ab 3 Jahren, 1991–2025): Reduktionsverfahren über die nächste lange Station (≤ 50 km,
   ≤ 400 m Höhenunterschied, ≥ 2 Jahre gemeinsame Tage): deren Klimamittel plus der mittlere Unterschied
   der beiden Stationen in den gemeinsamen Tagen (mit eigenem, einfachem Jahresgang). "bezug" nennt die Station.
+  Im Flachland mit dünnem Netz (Niederrhein, westliches Münsterland: Ahaus, Borken) gibt es im Umkreis von
+  50 km keine lange Reihe; dann bis 100 km, aber nur mit ≤ 100 m Höhenunterschied (Version 3).
 
 Ablage: daten/klima/normale_1991-2020.json
   {"version": 2, "stationen": {cdc_id: {"lat","lon","hoehe","tx":[7 Koeff.],"tn":[...],"tm":[...], "bezug"?}}}
@@ -35,7 +37,7 @@ KL = "https://opendata.dwd.de/climate_environment/CDC/observations_germany/clima
 GROESSEN = {"tx": "TXK", "tn": "TNK", "tm": "TMK"}
 HARMONISCHE = 3
 MIN_TAGE = 20 * 365
-VERSION = 2
+VERSION = 3
 START = date(1991, 1, 1)
 ENDE = date(2025, 12, 31)
 N_TAGE = (ENDE - START).days + 1
@@ -193,10 +195,12 @@ def main():
             if g in eintrag or (~np.isnan(y)).sum() < 3 * 365:
                 continue
             kand = sorted((abstand(meta[sid], meta[l]), l) for l in lang if g in lang[l] and l != sid
-                          and abs(meta[l][2] - h) <= 400 and abs(meta[l][0] - lat) < 0.5 and abs(meta[l][1] - lon) < 0.8)
+                          and abs(meta[l][2] - h) <= 400 and abs(meta[l][0] - lat) < 1.0 and abs(meta[l][1] - lon) < 1.6)
             for d, l in kand:
-                if d > 50:
+                if d > 100:
                     break
+                if d > 50 and abs(meta[l][2] - h) > 100:   # weiter weg nur im Flachland
+                    continue
                 diff = y - reihen[l][g]
                 if (~np.isnan(diff)).sum() < 2 * 365:
                     continue

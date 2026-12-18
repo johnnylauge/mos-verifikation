@@ -10,18 +10,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip -q install numpy
       - run: |
-          python3 - > test_ahaus.txt 2>&1 <<'P' || true
-          import re, numpy as np, klima_normale as K
-          L = K.hole(K.KL).decode()
-          for sid in ["07374","00617","01590","03640","04174","00554"]:
-              f = re.findall(r'href="(tageswerte_KL_%s_\d{8}_\d{8}_hist\.zip)"' % sid, L)
-              print(sid, f)
-              for n in f:
-                  r = K.reihe(n)
-                  print("  ", {g: int((~np.isnan(y)).sum()) for g, y in (r or {}).items()}, "1991-2020:", {g: int((~np.isnan(y[:K.GRENZE_NORMAL])).sum()) for g, y in (r or {}).items()})
-          b = K.hole(K.KL + "KL_Tageswerte_Beschreibung_Stationen.txt").decode("latin-1")
-          for z in b.splitlines():
-              if z[:5] in ("07374", "00617"): print(z)
-          P
+          python3 klima_normale.py > test_ahaus.txt 2>&1 || true
           cat test_ahaus.txt
-          git config user.name bot; git config user.email bot@x; git add test_ahaus.txt; git commit -qm test; git push -q
+          git config user.name bot; git config user.email bot@x; git add test_ahaus.txt daten/klima/normale_1991-2020.json; git commit -qm "Klimamittel v3"; git push -q
