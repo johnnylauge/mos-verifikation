@@ -89,11 +89,15 @@ def reserve_updates():
     h = datetime.now(timezone.utc).hour
     # Updates ohne Open-Meteo-Abruf (lauge_mos.OM_AUSLASSEN, Standard 00 und 12 UTC) brauchen keinen Platz
     aus = os.environ.get("LAUGE_OM_AUSLASSEN", "00,12").split(",")
-    rest = sum(1 for s, slot in ((8, "06"), (12, "12"), (18, "18")) if s > h and slot not in aus)
-    # Der normale Abruf nimmt seit 18.12. den eigenen Eingang; Previous Runs nur für Lücken. Bis 21.12.
-    # fehlen dem Eingang noch die Stundenwerte, bis dahin volle Reserve.
-    normal = 3200 if datetime.now(timezone.utc).date() < EINGANG_VOLL else 600
-    return rest * 1100 + (0 if normal_heute_geladen() else normal)
+    rest = sum(1 for s, slot in ((12, "12"), (18, "18")) if s > h and slot not in aus)
+    # Der feste Tageseingang (06-UTC-Termin, ab 08 UTC; mit echten Tx/Tn ~1600 Einheiten) hat Vorrang vor
+    # allem Nachladen: freihalten, bis er da ist, auch wenn es schon nach 08 UTC ist (18.12.: Rückblicke
+    # hatten ihm den Platz weggenommen, der Eingang fehlte).
+    heute = datetime.now(timezone.utc).date()
+    fest = 0 if (EINGANG / f"{heute.isoformat()}.csv.gz").exists() else 1600
+    # Der normale Abruf nimmt seit 18.12. den eigenen Eingang; Previous Runs nur für Lücken.
+    normal = 1100
+    return fest + rest * 1100 + (0 if normal_heute_geladen() else normal)
 BLOCK = int(os.environ.get("OM_BLOCK", "25"))  # Stationen pro Anfrage
 
 
@@ -324,7 +328,10 @@ def aus_eingang(ids, erster, letzter_tag, vorlaeufe=(1, 2, 3)):
         for L in vorlaeufe:
             abruf = d - timedelta(days=L)
             if d < EINGANG_AB:
-                fehlend.setdefault(L, []).append(d)
+                # vor dem eigenen Eingang: Previous Runs nur, wenn der Tag noch nicht im Archiv steht
+                # (bis 18.12. wurden die letzten 4 Tage jeden Tag neu geholt, ~3.200 Einheiten)
+                if not im_archiv(L, d, ids):
+                    fehlend.setdefault(L, []).append(d)
                 continue
             if abruf not in cache:
                 cache[abruf] = _lies_eingang(abruf)
@@ -336,8 +343,11 @@ def aus_eingang(ids, erster, letzter_tag, vorlaeufe=(1, 2, 3)):
                     werte[(sid, namen[name])] = w
             voll = {sid for sid in ids if all((sid, m) in werte for m in MODELLE)}
             st = stunden.get(ds, {})
-            if len(voll) < EINGANG_ANTEIL * len(ids) or len([s for s in voll if s in st]) < EINGANG_ANTEIL * len(ids):
-                fehlend.setdefault(L, []).append(d)
+            # Stundenwerte sind erwünscht, aber kein Grund für Previous Runs (ein Abruf kostet ~1.000 Einheiten
+            # je Vorlauf, egal für wie viele Tage); fehlen sie, lernt das Stundenmodell diesen Tag nicht
+            if len(voll) < EINGANG_ANTEIL * len(ids):
+                if not im_archiv(L, d, ids):
+                    fehlend.setdefault(L, []).append(d)
                 continue
             for (sid, m), w in werte.items():
                 neu[L][m][(sid, ds)] = w
@@ -351,6 +361,25 @@ def aus_eingang(ids, erster, letzter_tag, vorlaeufe=(1, 2, 3)):
                              .setdefault(hh, {})[name]) = w
         d += timedelta(days=1)
     return neu, fehlend
+
+
+_ARCHIV = {}
+
+
+def im_archiv(L, d, ids):
+    """Steht der Tag d mit Vorlauf L für alle vier Modelle bei mindestens EINGANG_ANTEIL der Stationen im Archiv?"""
+    ds = d.isoformat()
+    for m in MODELLE:
+        k = (L, m, ds[:7])
+        if k not in _ARCHIV:
+            tage = {}
+            for (sid, datum), r in lade_monat(m, ds[:7], L).items():
+                if any(r.get(g) not in (None, "") for g in GROESSEN):
+                    tage.setdefault(datum, set()).add(sid)
+            _ARCHIV[k] = tage
+        if len(_ARCHIV[k].get(ds, set()) & set(ids)) < EINGANG_ANTEIL * len(ids):
+            return False
+    return True
 
 
 def _lies_eingang(abruf):
