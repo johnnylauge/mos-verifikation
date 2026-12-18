@@ -303,7 +303,7 @@ function zeichne(){
     (n<0.3*st.length?`Zu diesem Termin haben nur ${n} von ${st.length} Stationen diesen Wert gemeldet. `:''))+
     'Gezeigt werden alle DWD-Stationen mit Stundenmeldung (rund 24 Stunden zurück). ')+'Die Werte sind ungeprüft, wie sie gemeldet wurden. '+
     (m.k==='ww'?'':'Auf der Karte stehen nur Werte, für die Platz ist; alle Werte stehen in der Tabelle. ')+
-    (abw?'Klimamittel 1991–2020: Mittel je Kalendertag aus den DWD-Tageswerten (wo kein Tageswert vorliegt: glatter Jahresgang). Stationen mit kürzerer Reihe sind über die nächste lange Station umgerechnet, '+
+    (abw?'Klimamittel 1991–2020: Mittel je Kalendertag aus den DWD-Tageswerten (wo kein Tageswert vorliegt: glatter Jahresgang). Stationen mit kürzerer Reihe sind über die nächste lange Station umgerechnet (Reduktionsverfahren nach WMO, nur bei enger Korrelation r ≥ 0,9; geschätzte Werte nennt das Mouseover), '+
       'Stationen ohne eigene Klimareihe übernehmen die nächste Klimastation bis 20 km, korrigiert um 0,65 K je 100 m Höhenunterschied. ':
       (kOk?'':'Ein Vergleich mit dem Klimamittel geht bei Höchst- und Tiefstwert (Tmax 12 h um 18 UTC, Tmin 12 h um 06 UTC, Zeiträume) und beim Tagesmittel des Vortags. '))+
     ((m.k==='ff'||m.k==='fx1'||m.k==='fx6')&&darst==='p'?'Windpfeile: Schaft zeigt, woher der Wind weht; kurze Fieder 5 kn, lange Fieder 10 kn, Wimpel 50 kn (1 kn = 1,852 km/h); Kreis = Windstille. ':'');
@@ -430,7 +430,9 @@ function tip(e,i){
     const a=v==null||kl==null?null:Math.round((v-kl)*10)/10;
     tipEl.innerHTML=`<b>${s[1]}</b><div class="note" style="margin:0 0 4px">${BLK[s[2]]||''}, ${Math.round(s[5])} m · ${wann}</div>`+
       [['Abweichung',a==null?null:(a>0?'+':'')+zahl(a,1)+' K'],['Temperatur',z(v,1,'°C')],['Klimamittel',z(kl,1,'°C')]]
-        .filter(r=>r[1]!=null).map(([k,v])=>`<div class="r"><span>${k}</span><span>${v}</span></div>`).join('')+klimaChart(m,i);
+        .filter(r=>r[1]!=null).map(([k,v])=>`<div class="r"><span>${k}</span><span>${v}</span></div>`).join('')+
+      (()=>{ const KL=m.q==='z'?(D.zeitraeume||{}).klima:D.klima, h=kl!=null&&KL&&KL.hinweis?KL.hinweis[i]:null;
+        return h?`<div class="note" style="margin:4px 0 0">${h.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</div>`:''; })()+klimaChart(m,i);
     tipEl.style.display='block';
     tipEl.style.left=Math.min(e.clientX+14,innerWidth-tipEl.offsetWidth-8)+'px'; tipEl.style.top=Math.min(e.clientY+14,innerHeight-tipEl.offsetHeight-8)+'px'; return; }
   if(GM[g].q==='z'){ const s=STL()[i], w=(ZL()[zi]||{}).werte||{};

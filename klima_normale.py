@@ -11,9 +11,16 @@ TXK, TNK, TMK) gerechnet: je Station und Größe eine Ausgleichskurve mit 3 Harm
 - Kürzere Reihen (ab 3 Jahren, 1991–2025): Reduktionsverfahren über die nächste lange Station (≤ 50 km,
   ≤ 400 m Höhenunterschied, ≥ 2 Jahre gemeinsame Tage): deren Klimamittel plus der mittlere Unterschied
   der beiden Stationen in den gemeinsamen Tagen (mit eigenem, einfachem Jahresgang). "bezug" nennt die Station.
+  Im Flachland mit dünnem Netz (Niederrhein, westliches Münsterland: Ahaus, Borken) gibt es im Umkreis von
+  50 km keine lange Reihe; dann bis 100 km, aber nur mit ≤ 100 m Höhenunterschied (Version 3).
+  Nach WMO-Richtlinie (WMO-Nr. 1203: Normalwerte aus kurzen Reihen über eine gut korrelierte Nachbarstation)
+  zählt eine Bezugsstation nur, wenn die Tagesanomalien beider Stationen (ohne Jahresgang) eng zusammenhängen:
+  r ≥ 0,9 (Version 4). Solche Werte sind geschätzte Normalwerte, keine WMO-Standardnormalwerte; "r" und
+  "bezug_name" stehen im Eintrag, die Seite nennt sie im Mouseover.
 
 Ablage: daten/klima/normale_1991-2020.json
-  {"version": 2, "stationen": {cdc_id: {"lat","lon","hoehe","tx":[7 Koeff.],"tn":[...],"tm":[...], "bezug"?}}}
+  {"version": 4, "stationen": {cdc_id: {"lat","lon","hoehe","name","tx":[7 Koeff.],"tn":[...],"tm":[...],
+                                         "bezug"?, "bezug_name"?, "abstand"?, "r"?: {größe: r}}}}
 Läuft nur, wenn die Datei fehlt oder eine ältere Version hat (einmalig ein paar Minuten, ~380 MB Download).
 """
 import io
@@ -35,7 +42,8 @@ KL = "https://opendata.dwd.de/climate_environment/CDC/observations_germany/clima
 GROESSEN = {"tx": "TXK", "tn": "TNK", "tm": "TMK"}
 HARMONISCHE = 3
 MIN_TAGE = 20 * 365
-VERSION = 2
+VERSION = 4
+MIN_R = 0.9   # Mindestkorrelation der Tagesanomalien für das Reduktionsverfahren
 START = date(1991, 1, 1)
 ENDE = date(2025, 12, 31)
 N_TAGE = (ENDE - START).days + 1
@@ -167,11 +175,12 @@ def main():
         text = beschr.decode("utf-8")
     except UnicodeDecodeError:
         text = beschr.decode("latin-1")
-    meta = {}
+    meta, namen = {}, {}
     for z in text.splitlines()[2:]:
         p = z.split()
         if len(p) >= 9 and p[0].isdigit():
             meta[p[0].zfill(5)] = (float(p[4]), float(p[5]), float(p[3]))
+            namen[p[0].zfill(5)] = z[61:102].strip()
     dateien = {sid: n for sid, n in dateien.items() if sid in meta}
     print(f"Klimamittel 1991–2020: {len(dateien)} Stationen werden geladen …")
     with ThreadPoolExecutor(8) as ex:
@@ -182,34 +191,48 @@ def main():
         k = {g: ausgleich(y[:GRENZE_NORMAL]) for g, y in r.items() if (~np.isnan(y[:GRENZE_NORMAL])).sum() >= MIN_TAGE}
         if k:
             lat, lon, h = meta[sid]
-            aus[sid] = {"lat": lat, "lon": lon, "hoehe": h, **{g: [round(c, 3) for c in v] for g, v in k.items()}}
+            aus[sid] = {"lat": lat, "lon": lon, "hoehe": h, "name": namen.get(sid, ""), **{g: [round(c, 3) for c in v] for g, v in k.items()}}
             lang[sid] = k
     # 2) kürzere Reihen über die nächste lange Station (Reduktionsverfahren)
-    n_red = 0
+    n_red, n_r = 0, 0
+    B = basis(DOY)
     for sid, r in reihen.items():
         lat, lon, h = meta[sid]
-        eintrag = aus.get(sid, {"lat": lat, "lon": lon, "hoehe": h})
+        eintrag = aus.get(sid, {"lat": lat, "lon": lon, "hoehe": h, "name": namen.get(sid, "")})
         for g, y in r.items():
             if g in eintrag or (~np.isnan(y)).sum() < 3 * 365:
                 continue
             kand = sorted((abstand(meta[sid], meta[l]), l) for l in lang if g in lang[l] and l != sid
-                          and abs(meta[l][2] - h) <= 400 and abs(meta[l][0] - lat) < 0.5 and abs(meta[l][1] - lon) < 0.8)
+                          and abs(meta[l][2] - h) <= 400 and abs(meta[l][0] - lat) < 1.0 and abs(meta[l][1] - lon) < 1.6)
             for d, l in kand:
-                if d > 50:
+                if d > 100:
                     break
+                if d > 50 and abs(meta[l][2] - h) > 100:   # weiter weg nur im Flachland
+                    continue
                 diff = y - reihen[l][g]
-                if (~np.isnan(diff)).sum() < 2 * 365:
+                ok = ~np.isnan(diff)
+                if ok.sum() < 2 * 365:
+                    continue
+                # Korrelation der Tagesanomalien (jede Reihe ohne ihren eigenen Jahresgang)
+                a = y[ok] - B[ok] @ np.asarray(ausgleich(y))
+                b = reihen[l][g][ok] - B[ok] @ np.asarray(lang[l][g])
+                rr = float(np.corrcoef(a, b)[0, 1])
+                if not rr >= MIN_R:
+                    n_r += 1
                     continue
                 dk = ausgleich(diff, 1)   # Unterschied mit einfachem Jahresgang
                 eintrag[g] = [round(c + (dk[i] if i < len(dk) else 0.0), 3) for i, c in enumerate(lang[l][g])]
-                eintrag.setdefault("bezug", l)
+                if "bezug" not in eintrag:
+                    eintrag.update(bezug=l, bezug_name=namen.get(l, ""), abstand=round(d))
+                eintrag.setdefault("r", {})[g] = round(rr, 3)
                 n_red += 1
                 break
         if any(g in eintrag for g in GROESSEN):
             aus[sid] = eintrag
     ZIEL.parent.mkdir(parents=True, exist_ok=True)
     ZIEL.write_text(json.dumps({"version": VERSION, "stationen": aus}, separators=(",", ":"), sort_keys=True), encoding="utf-8")
-    print(f"Klimamittel 1991–2020: {len(lang)} Stationen direkt, {n_red} Reihen über Nachbarstationen, "
+    print(f"Klimamittel 1991–2020: {len(lang)} Stationen direkt, {n_red} Reihen über Nachbarstationen "
+          f"({n_r} Nachbarn wegen r < {MIN_R} verworfen), "
           f"zusammen {len(aus)} Stationen ({ZIEL.stat().st_size / 1e3:.0f} kB)")
     return 0
 
