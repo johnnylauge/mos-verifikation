@@ -97,10 +97,10 @@
         if(L.links){ ctx.textAlign='right'; ctx.fillText(L.links, bx-12, by+bh/2); }
         if(L.rechts){ ctx.textAlign='left'; ctx.fillText(L.rechts, bx+bw+12, by+bh/2); } }
     }
-    // Quelle: 9 pt, bündig mit der rechten Kartenkante, Unterkante 0,08 Zoll über dem Bildrand
+    // Quelle: 9 pt, rechtsbündig am Bildrand (Johnny 18.12.: wie in seinen Grafiken), 0,08 Zoll Abstand zu Rand und Unterkante
     const q=o.quelle||QUELLE, lh=9*PT*1.25;
     ctx.font=`400 ${9*PT}px ${SCHRIFT}`; ctx.fillStyle=FARBE.quelle; ctx.textAlign='right'; ctx.textBaseline='bottom';
-    q.forEach((z,i)=>ctx.fillText(z, KARTE.x+KARTE.w, H-0.08*150-(q.length-1-i)*lh));
+    q.forEach((z,i)=>ctx.fillText(z, B-0.08*150, H-0.08*150-(q.length-1-i)*lh));
     return cv;
   }
 
