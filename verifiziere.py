@@ -555,11 +555,18 @@ def main():
                 ohne = {g: float(r[f"ohne_hinweis_{g}"]) for g in vh if r.get(f"ohne_hinweis_{g}") not in (None, "")}
                 plus = plus or bool(ohne)
                 rein[(cid, ds)] = {**vh, **ohne}
-            n = sum(paare(mname(lauge_mos.NAME, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
+            # Lauf-Angabe für die Seite: Zeitpunkt der letzten Rechnung vor Tagesbeginn ("live"),
+            # rückwirkend gerechnete Tage als "nachgerechnet" (Johnny 18.12.: exakten Lauf zeigen)
+            def lauge_lauf(cid, ds):
+                r = ablage.get((cid, ds)) or {}
+                if r.get("art") == "live" and r.get("erstellt"):
+                    return "Lauge " + r["erstellt"]
+                return "nachgerechnet" if r.get("art") else "täglich"
+            n = sum(paare(mname(lauge_mos.NAME, L), lauge_lauf(cid, ds), datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
                     for (cid, ds), vh in rein.items())
             if plus:
                 for (cid, ds), vh in lauge.items():
-                    paare(mname(LAUGE_PLUS, L), "täglich", datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
+                    paare(mname(LAUGE_PLUS, L), lauge_lauf(cid, ds), datetime.strptime(ds, "%Y-%m-%d").date(), cid, cid, vh)
             print(f"{lauge_mos.NAME} (Vorlauf {L}): {n} Paare{', mit Lauge-MOS⁺' if plus else ''}")
             if L == 1:
                 lauge_info = lauge_bilanz(ablage, beob_l)

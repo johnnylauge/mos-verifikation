@@ -436,6 +436,29 @@ const gPt=document.createElementNS(NS,'g'); svg.appendChild(gPt);
 const vorlauf=m=>{const x=/ \(Tag (\d)\)$/.exec(m); return x?+x[1]:1;};
 const basis=m=>m.replace(/ \(Tag \d\)$/,'');
 const anzeige=m=>{const b=basis(m); return b==='MOSMIX'?'DWD-MOSMIX':b;};
+// Welcher Lauf wurde für Tag t verifiziert? (Johnny 18.12.: exakten Lauf statt nur "1 Tag Vorlauf" zeigen)
+// Rückgabe {text, h:[von,bis]} mit Vorlaufstunden bis Beginn/Ende des Messfensters, oder null.
+const EINGANG_AB='2026-12-18', RR_STICHTAG='2026-12-21';
+function laufInfo(m,g,t){
+  const lauf=((D.laeufe||{})[m]||{})[t]; if(!lauf) return null;
+  const b=basis(m), L=vorlauf(m), z=Date.parse(t+'T00:00Z'), H=3600e3;
+  const fe=/^(tmin|tn12)$/.test(g)?[-6,6]:/^(tmax|tx12)$/.test(g)?[6,18]:g==='rr'&&t<RR_STICHTAG?[6,30]:[0,24];
+  const dm=ms=>{const d=new Date(ms);return `${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.`};
+  const hh=ms=>String(new Date(ms).getUTCHours()).padStart(2,'0');
+  const mit=(text,lz)=>({text,h:lz==null?null:fe.map(x=>Math.round((z+x*H-lz)/H))});
+  let x=/^(\d{4})(\d\d)(\d\d)(\d\d)$/.exec(lauf);
+  if(x){const lz=Date.UTC(+x[1],x[2]-1,+x[3],+x[4]); return mit(`${b==='MOSMIX'?'MOSMIX_L':b}-Lauf ${dm(lz)} ${hh(lz)} UTC`,lz);}
+  if(lauf==='Open-Meteo'){
+    if(t>=EINGANG_AB&&!/^(AROME|ALADIN)$/.test(b)){const lz=z-L*24*H; return mit(`${b}-Lauf ${dm(lz)} 00 UTC`,lz);}
+    return mit(`${b}: je Termin der Lauf von etwa ${24*L} h vorher (Open-Meteo Previous Runs)`,null);
+  }
+  x=/^Lauge (\d{4}-\d\d-\d\dT\d\d:\d\dZ)$/.exec(lauf);
+  if(x){const lz=z-L*24*H+9*H, e=Date.parse(x[1].replace('Z',':00Z'));
+    return mit(`${anzeige(m)} vom ${dm(lz)} (Grundlage MOSMIX_L 09 UTC), gerechnet ${dm(e)} ${hh(e)}:${x[1].slice(14,16)} UTC`,lz);}
+  if(lauf==='nachgerechnet'){const lz=z-L*24*H+9*H; return mit(`${anzeige(m)} vom ${dm(lz)}, rückwirkend nachgerechnet`,lz);}
+  return null;
+}
+const laufZeile=(m,g,t)=>{const i=laufInfo(m,g,t); return i?i.text+(i.h?` · Vorlauf ${i.h[0]}–${i.h[1]} h`:''):null;};
 const selV=document.getElementById('selV');
 [...new Set(D.modelle.map(vorlauf))].sort().forEach(v=>selV.add(new Option(v===1?'1 Tag (24 h)':v+' Tage ('+24*v+' h)',v)));
 const modelleV=()=>D.modelle.filter(m=>vorlauf(m)===+selV.value);
@@ -447,7 +470,7 @@ fuelleG();
 const W=()=>D.werte[selM.value]||{};
 [...D.tage].reverse().forEach(t=>selT.add(new Option(new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),t)));
 const untertitel=()=>document.getElementById('untertitel').textContent =
-  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen mit 1, 2 oder 3 Tagen Vorlauf (Lauge-MOS: eigenes MOS aus allen Modellen, DWD-MOSMIX (MOSMIX_L 09 UTC), ICON 06 UTC, ICON-D2 nur 1 Tag, ECMWF/AIFS/GFS/UKMO über Open-Meteo Previous Runs, AROME und ALADIN (tschechischer Wetterdienst) nur 1 Tag) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
+  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen mit 1, 2 oder 3 Tagen Vorlauf (Lauge-MOS: eigenes MOS aus allen Modellen, DWD-MOSMIX (MOSMIX_L 09 UTC), ICON 06 UTC, ICON-D2 nur 1 Tag, ECMWF/AIFS/GFS/UKMO über Open-Meteo (bis 17.12. Previous Runs, ab 18.12. eigener Abruf der 00-UTC-Läufe am Vortag), AROME und ALADIN (tschechischer Wetterdienst) nur 1 Tag) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
 untertitel();
 let nlTimer=null;
 nachLaden=()=>{untertitel(); clearTimeout(nlTimer); nlTimer=setTimeout(()=>{fuelleG(); zeichne();},150);};
@@ -524,8 +547,8 @@ function zeichne(){
   document.querySelector('#tab tbody').innerHTML=tab.map(r=>`<tr data-i="${r.i}"><td><span class="sw" style="background:${farbe(r,a,s)}"></span>${ST[r.i][1]}</td><td>${blk(r.i)}</td><td>${Math.round(ST[r.i][5])}</td><td>${fmtU(r.vh)}</td><td>${fmtU(r.ob)}</td><td>${fmt(r.d)}</td>${a==='tag'?'':`<td>${fmtU(r.mae)}</td><td>${r.n}</td>`}</tr>`).join('')
     || `<tr><td colspan="8" class="leer">Keine Daten für diese Auswahl.</td></tr>`;
   document.querySelectorAll('#tab tbody tr[data-i]').forEach(tr=>tr.onclick=()=>{aktiv=+tr.dataset.i===aktiv?null:+tr.dataset.i;zeichne()});
-  const lauf=(D.laeufe[selM.value]||{})[selT.value];
-  document.getElementById('note').innerHTML = (a==='tag'&&lauf?(lauf==='Open-Meteo'?`${anzeige(selM.value)}: jeweils der Wert, der ${24*vorlauf(selM.value)} h vor dem Termin vorhergesagt wurde (Open-Meteo, Previous Runs API). `:lauf==='täglich'?`Lauge-MOS, ausgegeben ${vorlauf(selM.value)} Tag(e) vor dem Zieltag. `:`Vorhersage aus dem ${anzeige(selM.value)}-Lauf ${lauf.slice(6,8)}.${lauf.slice(4,6)}.${lauf.slice(0,4)} ${lauf.slice(8)} UTC. `):'')+
+  const lz=a==='tag'?laufZeile(selM.value,g,selT.value):null;
+  document.getElementById('note').innerHTML = (lz?`Verifiziert: ${lz}. `:'')+
    'Alle Modelle mit gleichen Zeitfenstern: Vorhersage Tmax 06–18 UTC und Tmin 18–06 UTC, gemessen einmal als Tageswert (TXK/TNK, ganzer Tag) und einmal im selben Fenster (06–18 bzw. 18–06 UTC, aus den 10-Minuten-Extremwerten), Niederschlag 00–00 UTC gegen die Summe der DWD-Stundenwerte (bis 20.12.2026: 06–06 UTC gegen RSK), Böe Max. 01–24 UTC gegen FX, Sonne gegen DUETT. ICON: nächster Gitterpunkt, Temperatur höhenkorrigiert (0,65 K/100 m). ECMWF/AIFS/GFS/UKMO, AROME, ALADIN (Open-Meteo): Tmax/Tmin aus Stundenwerten (Extreme dadurch leicht abgeschwächt), ab 18.12.2026 echte Modellextreme, wo Open-Meteo sie liefert (laut Prüfung vom 17.12.2026 bei AIFS, GFS, UKMO, AROME und ALADIN, nicht bei ECMWF-IFS), keine Sonnenscheindauer, bei ECMWF keine Böen. Differenz = Vorhersage minus Messung: positiv/rot = Vorhersage zu hoch (zu warm, zu nass, zu viel Wind), negativ/blau = Vorhersage zu niedrig (zu kalt, zu trocken, zu wenig Wind).';
 }
 
@@ -573,7 +596,9 @@ if(window.KartenExport) KartenExport.anbinden(svg,()=>{
     : {titel:`Vorhersage minus Messung [${u}]`, farben:DIV.map(css), marken:[-2.5,-1.5,-0.5,0.5,1.5,2.5].map((x,k)=>[k+1,fmt(x*s,1).replace('.',',')]),
        links:'zu kalt / zu wenig', rechts:'zu warm / zu viel'};
   return {titel:m.titel, zeile2:`Deutschland | ${zeit} | ${mod}`,
-    zeile3:(a==='tag'?'Abweichung':a==='mae'?'Mittlerer absoluter Fehler':'Mittlere Abweichung (Bias)')+` der Vorhersage mit ${vl} Tag${vl>1?'en':''} Vorlauf`+(vBL.size?' · '+[...vBL].join(', '):''),
+    zeile3:(a==='tag'&&laufZeile(selM.value,g,selT.value)
+      ? 'Abweichung · '+laufZeile(selM.value,g,selT.value)
+      : (a==='tag'?'Abweichung':a==='mae'?'Mittlerer absoluter Fehler':'Mittlere Abweichung (Bias)')+` der Vorhersage mit ${vl} Tag${vl>1?'en':''} Vorlauf`)+(vBL.size?' · '+[...vBL].join(', '):''),
     legende, datei:`verifikation_${g}_${mod}_${a==='tag'?selT.value:a}`,
     quelle:['Datenquelle: Deutscher Wetterdienst (DWD) · https://opendata.dwd.de/'+(om?' · Open-Meteo.com':''), 'Stationsmessungen · eigene Berechnung', 'Visualisierung: JohnnyLauge.bsky.social']};
 });
