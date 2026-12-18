@@ -1775,6 +1775,20 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                             for gi, g in enumerate(GROESSEN)}
         info["bias"] = {g: {m: round(float(np.nanmean(bias[gi, mi])), 2) for mi, m in enumerate(EIN)
                             if Wn[gi, mi] >= MIN_TAGE} for gi, g in enumerate(GROESSEN)}
+        # Johnny 18.12.: Gewichte je Station (Klick auf die Vorhersagekarte) und je Region (Verifikationsseite).
+        # Je Station normiert, die Region ist das Mittel ihrer Stationen.
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ws = np.where((Wn >= MIN_TAGE)[..., None] & np.isfinite(mse) & (mse > 0), 1.0 / mse, 0.0)
+            ws = ws / ws.sum(1, keepdims=True)
+        ws = np.nan_to_num(ws)
+        info["gewichte_region"] = {
+            r: {g: {m: round(float(ws[gi, mi, rm].mean()), 3) for mi, m in enumerate(EIN) if ws[gi, mi, rm].mean() > 0}
+                for gi, g in enumerate(GROESSEN)}
+            for r, rm in REGIONEN_MASKE.items() if rm.any()}
+        info["gewichte_station"] = {
+            "stand": ds, "modelle": EIN, "groessen": GROESSEN,
+            "st": {c: [[int(round(ws[gi, mi, n] * 100)) for mi in range(M)] for gi in range(G)]
+                   for n, c in enumerate(ids) if ws[:, :, n].sum() > 0}}
     if check:
         tab = {}
         for g, name, s1, n1, s2, n2 in check:
@@ -1834,6 +1848,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             info["inversion_check"] = alt["inversion_check"]
         if n_(alt.get("inversion_check_region")) > n_(info.get("inversion_check_region")):
             info["inversion_check_region"] = alt["inversion_check_region"]
+        gst = info.pop("gewichte_station", None)
+        if gst and L == 1:
+            (ziel / "gewichte_station.json").write_text(json.dumps(gst, separators=(",", ":")), encoding="utf-8")
         pfad_info.write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{NAME} (Vorlauf {L}): {neu} Station-Tage neu gerechnet, {len(ergebnis)} insgesamt")
     return ergebnis, ablage
