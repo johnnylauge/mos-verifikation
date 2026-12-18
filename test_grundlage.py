@@ -1,4 +1,4 @@
-"""Vorübergehender Rücktest (Johnny 18.12.): Lernstufe auf MOSMIX (Variante "mos") gegen Modellmittel.
+"""Rücktest (Johnny 18.12., erneut Mitte Januar, wenn MOSMIX länger im Archiv ist): Lernstufe auf MOSMIX (Variante "mos") gegen Modellmittel.
 Rechnet Vorlauf 1 ab 1.11. neu (ohne zu speichern) und vergleicht 20.11. bis gestern mit den Messungen."""
 import os
 import sys
