@@ -2114,6 +2114,50 @@ def stundenmix(zuordnung):
     return out
 
 
+def lade_schichtung():
+    """Temperatur in 850/925 hPa je Gitterpunkt und Stunde (sammle_schichtung, höchstens 30 h alt) oder None."""
+    pfad = DATEN / "stunden" / "schichtung.json"
+    if not pfad.exists():
+        return None
+    try:
+        d = json.loads(pfad.read_text(encoding="utf-8"))
+        if datetime.now(timezone.utc).replace(tzinfo=None) - datetime.strptime(d["erstellt"], "%Y-%m-%dT%H:%MZ") \
+                > timedelta(hours=30):
+            return None
+        d["index"] = {t: k for k, t in enumerate(d["zeiten"])}
+        return d
+    except Exception as e:  # noqa
+        print("Schichtung nicht lesbar:", e)
+        return None
+
+
+def niederschlagsart(t, td, t850, t925, modell):
+    """Niederschlagsart einer Stunde (Johnny 19.12.): Lauge-Temperatur und Taupunkt (Feuchttemperatur) am Boden,
+    Temperatur in 850/925 hPa (warme Schicht -> gefrierender Regen), die Art der Modelle (ICON-D2 WW, MOSMIX ww)
+    nur als Hinweis im Übergangsbereich. -> s Schnee, m Schneeregen, f gefrierender Regen, r Regen, None unbekannt."""
+    if t is None:
+        return modell
+    # Feuchttemperatur grob nach der Drittel-Regel: Tw ≈ T − (T − Td)/3 (verdunstende Flocken kühlen)
+    tw = t - (t - td) / 3 if td is not None and td <= t else t
+    warm = max([x for x in (t850, t925) if x is not None], default=None)
+    if t <= 0.5:
+        if warm is not None and warm >= 1.0:
+            return "f"                       # warme Schicht schmilzt den Schnee, Regen gefriert am Boden
+        if warm is not None and warm > 0:
+            return "m"                       # schwache warme Schicht: teils angeschmolzen
+        if warm is None and modell == "f":
+            return "f"
+    if t >= 4 or tw >= 2.0:
+        return "r"
+    if tw <= 0.5 and (warm is None or warm <= 0.5):
+        return "s"
+    if warm is not None and warm > 2.0 and t > 0.5:
+        return "r"                           # Schnee schmilzt oben vollständig, am Boden kein Frost
+    if modell in ("s", "m", "r"):
+        return modell
+    return "m"
+
+
 def rr_stundenmix(zuordnung):
     return stundenmix(zuordnung)["rr"]
 
@@ -2471,6 +2515,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
 
     aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd", "dd", "dd6", "td", "art")}
     mix = stundenmix(zuordnung)
+    schicht = lade_schichtung()
     richtung = None
     rp = sorted((AKTUELL / "eingang").glob("richtung_*.json.gz"))
     if rp:
@@ -2503,7 +2548,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
         RR, FF, FX, SD, TD = (gemischt("rr", RR), gemischt("ff", FF), gemischt("fx", FX), gemischt("sd", SD),
                               gemischt("td", TD))
         DDi = [(mix["dd"].get(st[0]) or {}).get(k) for k in hk]
-        ART = [(mix["art"].get(st[0]) or {}).get(k) for k in hk]
+        ART_M = [(mix["art"].get(st[0]) or {}).get(k) for k in hk]
         if all(v is None for v in T):
             for k in aus:
                 aus[k].append(None)
@@ -2588,6 +2633,18 @@ def prognose_stunden(stationen, schritte, zuordnung):
         aus["fx"].append(rund(FX2))
         aus["sd"].append([None if v is None else round(v) for v in SD2])
         aus["td"].append(rund(TD))
+        # Niederschlagsart je Stunde mit Niederschlag: Lauge-Temperatur, Taupunkt, 850/925 hPa, Modellart als Hinweis
+        gp = None
+        if schicht:
+            gp = min(range(len(schicht["gitter"])),
+                     key=lambda k: (schicht["gitter"][k][0] - st[3]) ** 2 + ((schicht["gitter"][k][1] - st[4]) * 0.65) ** 2)
+
+        def hoehe(feld, k):
+            j = schicht["index"].get(k) if schicht else None
+            reihe = schicht[feld][gp] if schicht and gp is not None else None
+            return reihe[j] if reihe and j is not None and j < len(reihe) else None
+        ART = [niederschlagsart(T2[j], TD[j], hoehe("t850", hk[j]), hoehe("t925", hk[j]), ART_M[j])
+               if (RR2[j] or 0) > 0 else None for j in range(n)]
         aus["art"].append("".join(a or "-" for a in ART) if any(ART) else None)
         # Windrichtung (Johnny 17.12.): Vektormittel aus MOSMIX und den Globalmodellen, noch ohne Lernen
         om_dd = (richtung.get("dd", {}).get(st[0]) or {}) if richtung else {}
