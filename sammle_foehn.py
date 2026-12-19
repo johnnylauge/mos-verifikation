@@ -104,8 +104,8 @@ def main():
         try:
             vorher = json.loads(DATEI.read_text(encoding="utf-8"))
             alt = datetime.strptime(vorher["erstellt"], "%Y-%m-%dT%H:%MZ")
-            # Dateien in Knoten (vor PR #109) gleich ersetzen
-            if vorher.get("einheit") == "km/h" and (datetime.now(timezone.utc) - alt.replace(tzinfo=timezone.utc)).total_seconds() < 5 * 3600:
+            # Dateien in Knoten oder mit 850 hPa (PR #109) gleich ersetzen
+            if vorher.get("einheit") == "km/h" and "wind850" not in vorher and (datetime.now(timezone.utc) - alt.replace(tzinfo=timezone.utc)).total_seconds() < 5 * 3600:
                 print("Föhnindex: letzter Abruf jünger als 5 h, übersprungen")
                 return
         except (KeyError, ValueError):
