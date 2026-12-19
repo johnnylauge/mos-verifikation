@@ -84,3 +84,86 @@ def ergaenze(beob, jetzt=None, rr_ab=None):
                     ziel[g] = v
                     n += 1
     return n
+
+
+# ---------------------------------------------------------------- Stationen ohne 10-Minuten-Extreme
+# Johnny 19.12. (Lechfeld): 26 KL-Stationen (fast alle Bundeswehr, dazu Berlin-Dahlem) haben keine CDC-10-min-
+# Daten und bekamen deshalb nie Tx 06–18 / Tn 18–06 UTC. Ihre Stundenmeldung (POI) meldet aber um 06 UTC das
+# 12-h-Minimum (18–06) und um 18 UTC das 12-h-Maximum (06–18) – genau unsere Fenster. Die Werte werden hier
+# dauerhaft abgelegt (die POI-Dateien halten nur ~36 h vor) und gelten als endgültige Messung, wo 10-min-
+# Extreme fehlen.
+import csv
+import gzip
+from pathlib import Path
+
+POI_ZIEL = Path(__file__).resolve().parent / "daten" / "txtn_poi"
+
+
+def lade_poi():
+    """{cdc_id: {JJJJMMTT: {"tx12": .., "tn12": ..}}} aus daten/txtn_poi/."""
+    werte = {}
+    for pfad in sorted(POI_ZIEL.glob("*.csv.gz")):
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                d = werte.setdefault(r["station"], {}).setdefault(r["datum"], {})
+                for g in ("tx12", "tn12"):
+                    if r.get(g) not in (None, ""):
+                        d[g] = float(r[g])
+    return werte
+
+
+def sichere_poi(cdc, ids, ohne_10min, jetzt=None):
+    """tx12/tn12 aus den Stundenmeldungen für die Stationen in ohne_10min (CDC-IDs) ablegen. Rückgabe: neue Werte."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    pfad = sammle_beob.ZIEL / "aktuell.json"
+    if not pfad.exists():
+        return 0
+    akt = json.loads(pfad.read_text(encoding="utf-8"))
+    poi = [{"id": s[0], "lat": s[3], "lon": s[4], "hoehe": s[5]} for s in akt.get("stationen", [])]
+    ziel = {c: {"lat": cdc[c]["lat"], "lon": cdc[c]["lon"], "hoehe": cdc[c]["hoehe"]}
+            for c in ids if c in ohne_10min and c in cdc}
+    partner_ = sammle_zehn.partner(ziel, poi)
+    poi_sp = sammle_beob.lade_speicher()
+    i_tx, i_tn = sammle_beob.MERKEN.index("tx12"), sammle_beob.MERKEN.index("tn12")
+    neu = {}
+    heute = jetzt.date()
+    for k in range(4):
+        tag = heute - timedelta(days=k)
+        t0 = datetime(tag.year, tag.month, tag.day, tzinfo=timezone.utc)
+        for cid, pid in partner_.items():
+            std = poi_sp.get(pid, {})
+            d = {}
+            x = std.get((t0 + timedelta(hours=6)).strftime("%Y%m%d%H"))
+            if x and x[i_tn] is not None:
+                d["tn12"] = x[i_tn]
+            x = std.get((t0 + timedelta(hours=18)).strftime("%Y%m%d%H"))
+            if x and x[i_tx] is not None:
+                d["tx12"] = x[i_tx]
+            if d:
+                neu[(cid, tag.strftime("%Y%m%d"))] = d
+    if not neu:
+        return 0
+    n = 0
+    monate = {}
+    for (cid, ds), d in neu.items():
+        monate.setdefault(ds[:6], {})[(cid, ds)] = d
+    POI_ZIEL.mkdir(parents=True, exist_ok=True)
+    for monat, zeilen in monate.items():
+        datei = POI_ZIEL / f"{monat[:4]}-{monat[4:]}.csv.gz"
+        alt = {}
+        if datei.exists():
+            with gzip.open(datei, "rt", encoding="utf-8") as f:
+                for r in csv.DictReader(f, delimiter=";"):
+                    alt[(r["station"], r["datum"])] = {g: r[g] for g in ("tx12", "tn12") if r.get(g)}
+        for k, d in zeilen.items():
+            z = alt.setdefault(k, {})
+            for g, v in d.items():
+                if g not in z:
+                    z[g] = f"{v:.1f}"
+                    n += 1
+        with gzip.open(datei, "wt", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=["station", "datum", "tx12", "tn12"], delimiter=";")
+            w.writeheader()
+            for (cid, ds) in sorted(alt):
+                w.writerow({"station": cid, "datum": ds, **alt[(cid, ds)]})
+    return n
