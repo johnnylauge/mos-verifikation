@@ -74,7 +74,7 @@
       svg.appendChild(el('text', { x: L - 6, y: f(yd(v)) + 3.5, 'text-anchor': 'end', class: 'fg-ax' }, zahl(v, 0)));
     }
     // Schwellen in den Farben der Indexstufen (Johnny 19.12.)
-    [[7, 'Föhn bis in die Alpentäler', STUFE[2]], [10, 'Föhn bis ins Alpenvorland', STUFE[3]]].forEach(([v, t, c]) => {
+    [[8, 'Föhn bis in die Alpentäler', STUFE[2]], [10, 'Föhn bis ins Alpenvorland', STUFE[3]]].forEach(([v, t, c]) => {
       if (v > hi) return;
       svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: 'fg-schwelle', stroke: c }));
       svg.appendChild(el('text', { x: B - R - 4, y: f(yd(v)) - 4, 'text-anchor': 'end', class: 'fg-schwtext', fill: c }, t));
