@@ -2,15 +2,11 @@
 import json, urllib.request, urllib.error
 P = "latitude=46.50,48.14&longitude=11.35,11.58"
 T = [
- ("forecast 700hPa+msl past92", f"https://api.open-meteo.com/v1/forecast?{P}&hourly=pressure_msl,wind_speed_700hPa,wind_direction_700hPa,temperature_700hPa,wind_speed_850hPa&models=ecmwf_ifs&past_days=92&forecast_days=4"),
- ("previous 700hPa day1", f"https://previous-runs-api.open-meteo.com/v1/forecast?{P}&hourly=wind_speed_700hPa_previous_day1,temperature_700hPa_previous_day1&models=ecmwf_ifs&past_days=60&forecast_days=1"),
- ("previous msl day1-3", f"https://previous-runs-api.open-meteo.com/v1/forecast?{P}&hourly=pressure_msl_previous_day1,pressure_msl_previous_day3&models=ecmwf_ifs&past_days=60&forecast_days=1"),
- ("forecast rh950 ifs", f"https://api.open-meteo.com/v1/forecast?{P}&hourly=relative_humidity_950hPa&models=ecmwf_ifs&forecast_days=1"),
- ("forecast rh925 ifs", f"https://api.open-meteo.com/v1/forecast?{P}&hourly=relative_humidity_925hPa,geopotential_height_500hPa&models=ecmwf_ifs&forecast_days=1"),
- ("previous profil ifs", f"https://previous-runs-api.open-meteo.com/v1/forecast?{P}&hourly=temperature_850hPa_previous_day1,geopotential_height_850hPa_previous_day1&models=ecmwf_ifs&past_days=10&forecast_days=1"),
- ("previous profil icon_eu", f"https://previous-runs-api.open-meteo.com/v1/forecast?{P}&hourly=temperature_850hPa_previous_day1&models=icon_eu&past_days=10&forecast_days=1"),
- ("historical-forecast 700", f"https://historical-forecast-api.open-meteo.com/v1/forecast?{P}&hourly=pressure_msl,wind_speed_700hPa,wind_direction_700hPa&models=ecmwf_ifs&start_date=2026-09-20&end_date=2026-12-18"),
- ("previous 700 icon_eu", f"https://previous-runs-api.open-meteo.com/v1/forecast?{P}&hourly=wind_speed_700hPa_previous_day1&models=icon_eu&past_days=60&forecast_days=1"),
+ ("fc ifs025 700/850/925 past92", f"https://api.open-meteo.com/v1/forecast?{P}&hourly=wind_speed_700hPa,wind_direction_700hPa,temperature_700hPa,wind_speed_850hPa,relative_humidity_925hPa,geopotential_height_500hPa&models=ecmwf_ifs025&past_days=92&forecast_days=4"),
+ ("fc icon_eu 700 past92", f"https://api.open-meteo.com/v1/forecast?{P}&hourly=wind_speed_700hPa,temperature_700hPa,temperature_850hPa&models=icon_eu&past_days=92&forecast_days=4"),
+ ("fc gfs 700 past92", f"https://api.open-meteo.com/v1/forecast?{P}&hourly=wind_speed_700hPa,temperature_700hPa&models=gfs_global&past_days=92&forecast_days=4"),
+ ("hist ifs025 700", f"https://historical-forecast-api.open-meteo.com/v1/forecast?{P}&hourly=wind_speed_700hPa,temperature_850hPa&models=ecmwf_ifs025&start_date=2026-09-20&end_date=2026-12-18"),
+ ("fc ifs 2m (Kontrolle)", f"https://api.open-meteo.com/v1/forecast?{P}&hourly=temperature_2m&models=ecmwf_ifs&forecast_days=1"),
 ]
 for name, url in T:
     try:
