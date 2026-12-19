@@ -129,13 +129,16 @@ def main():
 
 # ---------------------------------------------------------------- Höhenlage (Johnny, 14.12.)
 # Geopotential 500 hPa und Temperatur 850 hPa (ECMWF-IFS, 12 UTC) auf dem Gitter, um Trog/Rücken und
-# Lagenwechsel zu erkennen, dazu T500 (Kaltlufttropfen), Feuchte 950/850/500 hPa und Wind 950/850/500/300 hPa (Jetstream):
+# Lagenwechsel zu erkennen, dazu T500 (Kaltlufttropfen), Feuchte 925/850/500 hPa und Wind 925/850/700/500/300 hPa (Jetstream, Föhn):
 # daten/wolken/hoehe.json {"_felder": HOEHE_VARS, "JJJJ-MM-TT": {"1": [[Werte in der Reihenfolge von HOEHE_VARS], ...]}}
 HOEHE = ZIEL / "hoehe.json"
 # Reihenfolge = Reihenfolge der Werte je Gitterpunkt (steht auch als "_felder" in der Datei)
+# 19.12.: ECMWF hat keine 950-hPa-Fläche (Johnny bestätigt), Open-Meteo lehnte deshalb jede Abfrage mit
+# HTTP 400 ab und die Ablage blieb leer. Jetzt 925 hPa, dazu 700 hPa (Kammhöhe der Alpen, Föhn).
 HOEHE_VARS = ["geopotential_height_500hPa", "temperature_850hPa", "temperature_500hPa",      # Trog/Rücken, Kaltlufttropfen
-              "relative_humidity_950hPa", "relative_humidity_850hPa", "relative_humidity_500hPa",
-              "wind_speed_950hPa", "wind_direction_950hPa", "wind_speed_850hPa", "wind_direction_850hPa",
+              "relative_humidity_925hPa", "relative_humidity_850hPa", "relative_humidity_500hPa",
+              "wind_speed_925hPa", "wind_direction_925hPa", "wind_speed_850hPa", "wind_direction_850hPa",
+              "temperature_700hPa", "wind_speed_700hPa", "wind_direction_700hPa",
               "wind_speed_500hPa", "wind_direction_500hPa", "wind_speed_300hPa", "wind_direction_300hPa"]   # Jetstream
 
 
@@ -162,7 +165,7 @@ def _zwoelf(x, tag, endung):
 def _abruf(basis, hourly, von, bis):
     url = (f"{basis}?latitude={','.join(str(p[0]) for p in HOEHE_GITTER)}"
            f"&longitude={','.join(str(p[1]) for p in HOEHE_GITTER)}"
-           f"&hourly={hourly}&models=ecmwf_ifs&start_date={von.isoformat()}&end_date={bis.isoformat()}&timezone=UTC")
+           f"&hourly={hourly}&models=ecmwf_ifs025&start_date={von.isoformat()}&end_date={bis.isoformat()}&timezone=UTC")
     antwort = om.hole_json(url)
     return antwort if isinstance(antwort, list) else [antwort]
 
@@ -193,11 +196,12 @@ def hoehenlage(heute):
         von = max(fehlt[0] - timedelta(days=ETAPPE - 1), heute - timedelta(days=RUECKWAERTS))
         if om.buche(om.einheiten(len(HOEHE_GITTER), len(HOEHE_VARS), (bis - von).days + 1), "Höhenlage",
                     om.reserve_updates()):
-            antwort = _abruf("https://previous-runs-api.open-meteo.com/v1/forecast",
-                             ",".join(f"{v}_previous_day1" for v in HOEHE_VARS), von, bis)
+            # Die Previous Runs führen keine Druckflächen (Probe 19.12.); die Forecast-API liefert für die
+            # letzten 92 Tage die aneinandergereihten jüngsten Läufe (analysenah). Für den Lagenvergleich reicht das.
+            antwort = _abruf("https://api.open-meteo.com/v1/forecast", ",".join(HOEHE_VARS), von, bis)
             tag = von
             while tag <= bis:
-                w = [_zwoelf(x, tag, "_previous_day1") for x in antwort]
+                w = [_zwoelf(x, tag, "") for x in antwort]
                 if all(x is not None for x in w):
                     daten.setdefault(tag.isoformat(), {})["1"] = w
                     n += 1
