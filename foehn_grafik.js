@@ -95,7 +95,7 @@
     const alleS = sued.concat(sued8 || []).filter(v => v != null);
     const wmax = Math.max(60, Math.ceil(Math.max(...alleS) / 20) * 20);
     const wlo = Math.min(0, Math.floor(Math.min(...alleS) / 20) * 20);
-    const kopf = W8 ? 76 : 50;
+    const kopf = W8 ? 92 : 50;
     const yw = v => yW + kopf + (hW - kopf) * (wmax - v) / (wmax - wlo);
     svg.appendChild(el('text', { x: L, y: yW - 8, class: 'fg-titel' }, 'Südanteil des Windes in km/h' + (W8 ? ` (700 hPa über dem ${ort}, 850 hPa über ${ort8})` : ` in 700 hPa über dem ${ort}`)));
     for (let v = wlo; v <= wmax; v += 20) {
@@ -112,12 +112,13 @@
       svg.appendChild(el('path', { d: d8, fill: 'none', stroke: F850, 'stroke-width': 2 }));
     }
     // Windfiedern alle 6 h, je Höhe eine Reihe
-    const fiedern = (R, y, name) => {
-      svg.appendChild(el('text', { x: L - 6, y: y + 3.5, 'text-anchor': 'end', class: 'fg-ax' }, name));
-      for (let i = 0; i < n; i++) if (bln(zt[i]).getHours() % 6 === 0 && R.ff[i] != null) svg.appendChild(fieder(x(i), y, R.ff[i], R.dd[i]));
+    // dünne Linie durch die Drehpunkte in der Farbe der Höhe (gelb 700, pink 850) statt Beschriftung
+    const fiedern = (Q, y, farbe) => {
+      svg.appendChild(el('line', { x1: L, x2: B - R, y1: y, y2: y, stroke: farbe, 'stroke-width': 1, opacity: 0.8 }));
+      for (let i = 0; i < n; i++) if (bln(zt[i]).getHours() % 6 === 0 && Q.ff[i] != null) svg.appendChild(fieder(x(i), y, Q.ff[i], Q.dd[i]));
     };
-    fiedern(W, yW + 22, '700');
-    if (W8) fiedern(W8, yW + 48, '850');
+    fiedern(W, yW + 20, F700);
+    if (W8) fiedern(W8, yW + 56, F850);
 
     // Legende
     const leg = document.createElement('div'); leg.className = 'fg-leg';
