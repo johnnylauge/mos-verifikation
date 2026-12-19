@@ -141,14 +141,15 @@ def morgen_zusammen(cdc, ids, heute):
     zeilen = {m: [] for m in modelle}
     import lauge_stunden as ls
     stunden = {}
-    prognose = {ZUSAMMEN[m][0]: {} for m in modelle}   # Niederschlag stündlich heute bis übermorgen (Anzeige)
+    prognose = {ZUSAMMEN[m][0]: {} for m in modelle}   # Stundenwerte heute bis übermorgen (Anzeige)
     for sid, h in abruf("https://api.open-meteo.com/v1/forecast", cdc, ids, om.VARS, heute, tag + timedelta(days=1),
                         "AROME+ALADIN morgen", modelle):
         for m in modelle:
-            reihe = _reihe(h, "precipitation", m, modelle) or []
-            werte = {t[:13]: round(v, 2) for t, v in zip(h.get("time", []), reihe) if v is not None}
-            if werte:
-                prognose[ZUSAMMEN[m][0]][sid] = werte
+            for var, k in PROGNOSE_VARS.items():
+                reihe = _reihe(h, var, m, modelle) or []
+                werte = {t[:13]: round(v, 2) for t, v in zip(h.get("time", []), reihe) if v is not None}
+                if werte:
+                    prognose[ZUSAMMEN[m][0]].setdefault(k, {})[sid] = werte
             for x in om.VARS:
                 ls.sammle_lokal(stunden, h.get("time", []), sid, _reihe(h, x, m, modelle), ZUSAMMEN[m][0], [tag], x)
             w = om.tageswerte(h.get("time", []), {x: _reihe(h, x, m, modelle) for x in om.VARS}, tag)
@@ -163,12 +164,14 @@ def morgen_zusammen(cdc, ids, heute):
 
 
 PROGNOSE_RR = om.ZIEL.parent / "stunden" / "lokal_rr" / "prognose.json.gz"
+# Open-Meteo-Größe -> Kürzel; Wind in m/s (abruf), Sonne in Sekunden je Stunde
+PROGNOSE_VARS = {"precipitation": "rr", "wind_gusts_10m": "fx", "wind_speed_10m": "ff", "sunshine_duration": "sd"}
 
 
 def speichere_prognose_rr(prognose):
-    """Stündlicher Niederschlag von AROME und ALADIN für heute bis übermorgen (Johnny 19.12.: Wetterablauf
-    stündlich aus den Lokalmodellen). Die Vorhersageseite verteilt damit die Lauge-Summen auf die Stunden.
-    {"abruf": ISO, "AROME": {station: {"JJJJ-MM-TTTHH": mm}}, "ALADIN": {...}}; Modelle ohne neuen Abruf bleiben."""
+    """Stundenwerte von AROME und ALADIN für heute bis übermorgen (Johnny 19.12.: Wetterablauf stündlich aus den
+    Lokalmodellen): Niederschlag, Böe, Wind, Sonne. Die Vorhersageseite verteilt damit die Lauge-Werte auf die Stunden.
+    {"abruf": ISO, "AROME": {"rr": {station: {"JJJJ-MM-TTTHH": wert}}, "fx": …}, "ALADIN": …}; ohne neuen Abruf bleibt das Alte."""
     import gzip
     import json
     alt = {}
@@ -183,7 +186,7 @@ def speichere_prognose_rr(prognose):
     PROGNOSE_RR.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(PROGNOSE_RR, "wt", encoding="utf-8") as f:
         json.dump(neu, f, separators=(",", ":"))
-    print("Niederschlag stündlich (Lokalmodelle):", {m: len(v) for m, v in prognose.items()})
+    print("Stundenwerte Lokalmodelle:", {m: {k: len(x) for k, x in v.items()} for m, v in prognose.items()})
 
 
 def _stand(m):

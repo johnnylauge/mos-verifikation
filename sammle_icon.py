@@ -202,26 +202,31 @@ def sammle(modell, lauf, st):
     print(f"{modell} {name}: {len(punkte)} Stationen -> {ziel.name} ({time.time() - t0:.0f} s)")
 
 
-# ---------------------------------------------------------------- ICON-D2-Niederschlag stündlich für die Vorhersage
+# ---------------------------------------------------------------- ICON-D2 stündlich für die Vorhersage
 # Johnny 19.12.: Wetterablauf stündlich aus den Lokalmodellen. Neuester ICON-D2-Lauf (00/06/12/18 UTC),
-# TOT_PREC +1 bis +48 h, Stundensummen an den Klimastationen -> daten/stunden/icon_rr/prognose.json.gz
+# +1 bis +48 h an den Klimastationen -> daten/stunden/icon_rr/prognose.json.gz:
+#   rr  Niederschlag der Stunde (mm, aus TOT_PREC), fx Böe der Stunde (VMAX_10M, m/s),
+#   ff/dd Wind 10 m (aus U_10M/V_10M, m/s und Grad woher), td Taupunkt (°C), ww Wetterschlüssel (Niederschlagsart)
 PROGNOSE_RR = DATEN / "stunden" / "icon_rr" / "prognose.json.gz"
+PROGNOSE_PARAM = ["TOT_PREC", "VMAX_10M", "U_10M", "V_10M", "TD_2M", "WW"]
 
 
 def prognose_rr(st, modell="icon-d2", bis=48):
     import json
+    import math
     html = hole(LISTE.format(modell=modell, param="TOT_PREC")).decode("utf-8", "replace")
     laeufe = sorted(l for l in set(re.findall(r'href="(\d{4}-\d\d-\d\dT\d\d%3A00)/"', html)) if int(l[11:13]) % 6 == 0)
     alt = None
     if PROGNOSE_RR.exists():
         with gzip.open(PROGNOSE_RR, "rt", encoding="utf-8") as f:
-            alt = json.load(f).get("lauf")
+            d = json.load(f)
+            alt = d.get("lauf") if "td" in d else None   # ältere Datei nur mit Niederschlag: neu holen
     for lauf in reversed(laeufe[-2:]):
         name = lauf.replace("%3A00", "")
         if alt and name <= alt:
-            print(f"ICON-D2-Niederschlag stündlich: Lauf {name} schon da")
+            print(f"ICON-D2 stündlich: Lauf {name} schon da")
             return
-        if hole(URL.format(modell=modell, param="TOT_PREC", lauf=lauf, step=bis)) is None:
+        if any(hole(URL.format(modell=modell, param=p, lauf=lauf, step=bis)) is None for p in ("TOT_PREC", "WW")):
             continue  # Lauf noch unvollständig, den davor nehmen
         lauf_dt = datetime.strptime(name, "%Y-%m-%dT%H")
         clat, _ = grib_werte(hole(URL.format(modell=modell, param="CLAT", lauf=lauf, step=0)))
@@ -229,30 +234,51 @@ def prognose_rr(st, modell="icon-d2", bis=48):
         punkte = naechste_zellen(clat, clon, st)
         zellen = np.array([p[1] for p in punkte])
 
-        def lade(s):
-            roh = hole(URL.format(modell=modell, param="TOT_PREC", lauf=lauf, step=s))
-            return s, (None if roh is None else grib_werte(roh)[0][zellen])
+        def lade(auftrag):
+            p, s = auftrag
+            roh = hole(URL.format(modell=modell, param=p, lauf=lauf, step=s))
+            return auftrag, (None if roh is None else grib_werte(roh)[0][zellen])
 
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            summe = dict(ex.map(lade, range(0, bis + 1)))
-        if any(summe.get(s) is None for s in range(1, bis + 1)):
-            print(f"ICON-D2-Niederschlag stündlich: Lauf {name} lückenhaft")
+        auftraege = [("TOT_PREC", 0)] + [(p, s) for p in PROGNOSE_PARAM for s in range(1, bis + 1)]
+        t0 = time.time()
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            w = dict(ex.map(lade, auftraege))
+        if any(w.get(("TOT_PREC", s)) is None for s in range(1, bis + 1)):
+            print(f"ICON-D2 stündlich: Lauf {name} lückenhaft")
             continue
-        null = summe.get(0)
-        rr = {}
+        aus = {k: {} for k in ("rr", "fx", "ff", "dd", "td", "ww")}
+
+        def wert(p, s, i, nach=None):
+            a = w.get((p, s))
+            if a is None or np.isnan(a[i]):
+                return None
+            return float(a[i]) if nach is None else nach(float(a[i]))
+
         for i, (sid, _, _, _) in enumerate(punkte):
-            vorher = 0.0 if null is None or np.isnan(null[i]) else float(null[i])
-            reihe = []
+            vorher = wert("TOT_PREC", 0, i) or 0.0
+            reihen = {k: [] for k in aus}
             for s in range(1, bis + 1):
-                v = float(summe[s][i])
-                reihe.append(None if np.isnan(v) else round(max(0.0, v - vorher), 2))
-                vorher = v if not np.isnan(v) else vorher
-            rr[sid] = reihe
+                v = wert("TOT_PREC", s, i)
+                reihen["rr"].append(None if v is None else round(max(0.0, v - vorher), 2))
+                vorher = v if v is not None else vorher
+                reihen["fx"].append(wert("VMAX_10M", s, i, lambda x: round(x, 1)))
+                u, vv = wert("U_10M", s, i), wert("V_10M", s, i)
+                if u is None or vv is None:
+                    reihen["ff"].append(None)
+                    reihen["dd"].append(None)
+                else:
+                    reihen["ff"].append(round(math.hypot(u, vv), 1))
+                    reihen["dd"].append(round(math.degrees(math.atan2(-u, -vv)) % 360))
+                reihen["td"].append(wert("TD_2M", s, i, lambda x: round(x - 273.15, 1)))
+                reihen["ww"].append(wert("WW", s, i, lambda x: int(round(x))))
+            for k in aus:
+                aus[k][sid] = reihen[k]
         zeiten = [(lauf_dt + timedelta(hours=s)).strftime("%Y-%m-%dT%H") for s in range(1, bis + 1)]
         PROGNOSE_RR.parent.mkdir(parents=True, exist_ok=True)
         with gzip.open(PROGNOSE_RR, "wt", encoding="utf-8") as f:
-            json.dump({"lauf": name, "modell": "ICON-D2", "zeiten": zeiten, "rr": rr}, f, separators=(",", ":"))
-        print(f"ICON-D2-Niederschlag stündlich: Lauf {name}, {len(rr)} Stationen, {bis} Stunden")
+            json.dump({"lauf": name, "modell": "ICON-D2", "zeiten": zeiten, **aus}, f, separators=(",", ":"))
+        print(f"ICON-D2 stündlich: Lauf {name}, {len(punkte)} Stationen, {bis} Stunden, "
+              f"{sum(1 for x in w.values() if x is not None)} Felder ({time.time() - t0:.0f} s)")
         return
 
 
@@ -262,7 +288,7 @@ def main():
     try:
         prognose_rr(st)
     except Exception as e:  # noqa
-        print("ICON-D2-Niederschlag stündlich fehlgeschlagen:", e)
+        print("ICON-D2 stündlich fehlgeschlagen:", e)
     for modell in MODELLE:
         try:
             laeufe = neueste_laeufe(modell)

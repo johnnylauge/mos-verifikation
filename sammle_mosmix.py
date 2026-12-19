@@ -42,7 +42,8 @@ LAUF_STUNDEN = set(os.environ.get("MOS_LAUF_STUNDEN", "09" if PRODUKT == "L" els
 ELEMENTE = ["TTT", "TX", "TN", "RR1c", "RRdc", "FF", "FX1", "SunD1", "N", "Neff", "Nl", "Nm", "Nh",   # Bedeckungsgrad (%) gesamt, effektiv, tief, mittel, hoch
             "VV", "wwM",   # Sichtweite (m) und Nebelwahrscheinlichkeit (%), Johnny 15.12.: Nebel von Hochnebel unterscheiden
             "DD",          # Windrichtung (Grad, woher), Johnny 17.12.: für Ortsprognosen
-            "Td"]          # Taupunkt 2 m (K), Johnny 17.12.: Taupunkt als nächste Lauge-Größe
+            "Td",          # Taupunkt 2 m (K), Johnny 17.12.: Taupunkt als nächste Lauge-Größe
+            "ww"]          # signifikantes Wetter (Schlüssel), Johnny 19.12.: Niederschlagsart stündlich
 
 # Vorhersagezeitraum, der gespeichert wird (Stunden nach Laufbeginn)
 MAX_STUNDEN = 96  # bis 06 UTC am vierten Tag (Lauge-MOS bis 72 h)
