@@ -507,8 +507,9 @@ window.BEOB_EXPORT=()=>{
   // Zeiträume (Johnny 19.12.): Titel Tageshöchst-/Tagestiefsttemperatur (bei 00–06/06–18 ohne „Tages“), Zeile 2 mit DWD-Stationen
   const temp=zr&&(basis.k==='z:tx'||basis.k==='z:tn');
   const zrTitel=temp?(z.fenster==='00-24'?'Tages':'')+(basis.k==='z:tx'?(z.fenster==='00-24'?'höchsttemperatur':'Höchsttemperatur'):(z.fenster==='00-24'?'tiefsttemperatur':'Tiefsttemperatur')):null;
-  // Klimavergleich (Johnny 19.12.): „Abweichung der Tageshöchsttemperatur“, Zeile 3 Bezug und Zeitraum
-  return {titel:abw?'Abweichung der '+kurz:zrTitel||basis.titel.replace(/ \(.*\)$/,''),
+  // Klimavergleich: Titel mit DWD-Kürzel, Zeile 3 Bezug und Zeitraum
+  const kuerzel=/tm/.test(basis.k)?'Tm':/tn/.test(basis.k)?'Tn':'Tx';   // Johnny 19.12.: „Temperaturabweichung (Tx)“
+  return {titel:abw?`Temperaturabweichung (${kuerzel})`:zrTitel||basis.titel.replace(/ \(.*\)$/,''),
     zeile2:`Deutschland | ${wann} | ${zr||abw?'DWD-Stationen':'DWD-Messwerte'}`+(vBL.size?' | '+[...vBL].join(', '):''),
     zeile3:abw?'vom Klimamittel 1991–2020'+(zr?' · '+fensterText(z):''):zr?fensterText(z):`${basis.gr}${m.e?' · in '+m.e:''}`,
     legende:{titel:abw?'Abweichung [K]':(m.k==='ww'?'Wetter':m.e==='°C'?'Temperatur [°C]':basis.titel.replace(/,.*$/,'')+(m.e?` [${m.e}]`:'')),farben,marken},
