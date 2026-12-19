@@ -73,10 +73,11 @@
       svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: v === 0 ? 'fg-null' : 'fg-gitter' }));
       svg.appendChild(el('text', { x: L - 6, y: f(yd(v)) + 3.5, 'text-anchor': 'end', class: 'fg-ax' }, zahl(v, 0)));
     }
-    [[7, 'Föhn bis in die Alpentäler'], [10, 'Föhn bis ins Alpenvorland']].forEach(([v, t]) => {
+    // Schwellen in den Farben der Indexstufen (Johnny 19.12.)
+    [[7, 'Föhn bis in die Alpentäler', STUFE[2]], [10, 'Föhn bis ins Alpenvorland', STUFE[3]]].forEach(([v, t, c]) => {
       if (v > hi) return;
-      svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: 'fg-schwelle' }));
-      svg.appendChild(el('text', { x: B - R - 4, y: f(yd(v)) - 4, 'text-anchor': 'end', class: 'fg-schwtext' }, t));
+      svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: 'fg-schwelle', stroke: c }));
+      svg.appendChild(el('text', { x: B - R - 4, y: f(yd(v)) - 4, 'text-anchor': 'end', class: 'fg-schwtext', fill: c }, t));
     });
     svg.appendChild(el('text', { x: L, y: yDp - 8, class: 'fg-titel' }, 'Druckunterschied Süd minus Nord (hPa, auf Meereshöhe)'));
     namen.forEach((k, j) => {
@@ -159,8 +160,8 @@
 .fg-tag{stroke:var(--fg2,#9c9c9c);stroke-width:1;stroke-dasharray:2 3;opacity:.6}
 .fg-vorbei{fill:var(--fg2,#9c9c9c);opacity:.08}
 .fg-jetzt{stroke:var(--fg,#efefef);stroke-width:1.5}
-.fg-schwelle{stroke:var(--fg2,#9c9c9c);stroke-width:1;stroke-dasharray:6 4}
-.fg-schwtext{font-size:10px;fill:var(--fg2,#9c9c9c)}
+.fg-schwelle{stroke-width:1.2;stroke-dasharray:6 4}
+.fg-schwtext{font-size:10.5px;font-weight:600}
 .fg-indexgrund{fill:none;stroke:var(--line,#3a3a3a)}
 .fg-flaeche{fill:#d28e05;opacity:.18}
 .fg-fieder line,.fg-fieder circle{stroke:var(--fg,#efefef);stroke-width:1.3}
