@@ -73,7 +73,7 @@
       svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: v === 0 ? 'fg-null' : 'fg-gitter' }));
       svg.appendChild(el('text', { x: L - 6, y: f(yd(v)) + 3.5, 'text-anchor': 'end', class: 'fg-ax' }, zahl(v, 0)));
     }
-    [[7, 'Föhn in den Tälern'], [10, 'Föhn bis ins Vorland']].forEach(([v, t]) => {
+    [[7, 'Föhn bis in die Alpentäler'], [10, 'Föhn bis ins Vorland']].forEach(([v, t]) => {
       if (v > hi) return;
       svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: 'fg-schwelle' }));
       svg.appendChild(el('text', { x: B - R - 4, y: f(yd(v)) - 4, 'text-anchor': 'end', class: 'fg-schwtext' }, t));
@@ -112,9 +112,9 @@
       svg.appendChild(el('path', { d: d8, fill: 'none', stroke: F850, 'stroke-width': 2 }));
     }
     // Windfiedern alle 6 h, je Höhe eine Reihe
-    // dünne Linie durch die Drehpunkte in der Farbe der Höhe (gelb 700, pink 850) statt Beschriftung
+    // dünne Linie durch die Drehpunkte in Schriftfarbe (Johnny 19.12.)
     const fiedern = (Q, y, farbe) => {
-      svg.appendChild(el('line', { x1: L, x2: B - R, y1: y, y2: y, stroke: farbe, 'stroke-width': 1, opacity: 0.8 }));
+      svg.appendChild(el('line', { x1: L, x2: B - R, y1: y, y2: y, class: 'fg-fiederlinie' }));
       for (let i = 0; i < n; i++) if (bln(zt[i]).getHours() % 6 === 0 && Q.ff[i] != null) svg.appendChild(fieder(x(i), y, Q.ff[i], Q.dd[i]));
     };
     fiedern(W, yW + 20, F700);
@@ -166,6 +166,7 @@
 .fg-fieder line,.fg-fieder circle{stroke:var(--fg,#efefef);stroke-width:1.3}
 .fg-fieder .fg-wimpel,.fg-fieder .fg-punkt{fill:var(--fg,#efefef)}
 .fg-fieder .fg-punkt{stroke:none}
+.fg-fiederlinie{stroke:var(--fg,#efefef);stroke-width:1;opacity:.85}
 .fg-kreuz{stroke:var(--fg,#efefef);stroke-width:1;opacity:.5}
 .fg-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--fg2,#9c9c9c);margin:4px 0 2px 46px}
 .fg-leg span{display:flex;align-items:center;gap:6px}.fg-leg i{width:16px;height:2.5px;border-radius:2px}
