@@ -10,10 +10,13 @@ Luftdruck auf Meereshöhe (pressure_msl) und 700-hPa-Wind aus ECMWF IFS 0,25° �
 Open-Meteo-Forecast-API (past_days=2: kurzfristige Läufe für die Vortage). Ein Abruf mit
 sechs Orten, rund 6 Einheiten.
 
-Föhnindex je Stunde (Richtwerte, noch nicht an Messungen geprüft):
-  1 schwach: einer der Unterschiede ≥ 4 hPa
-  2 mäßig:   Bozen–München oder Lugano–Zürich ≥ 6 hPa und Südanteil 700 hPa ≥ 20 kn
-  3 stark:   Bozen–München oder Lugano–Zürich ≥ 8 hPa und Südanteil 700 hPa ≥ 30 kn
+Föhnindex je Stunde (Johnny 19.12., Richtwerte, noch nicht an Messungen geprüft), m = größerer
+Unterschied aus Bozen–München und Lugano–Zürich (Bozen–Innsbruck liegt im Modellgitter schon ohne
+Föhn bei rund +4 hPa und zählt nicht mit):
+  1 schwach (Föhn am Hauptkamm, kaum in den Tälern): m ≥ 6 hPa
+  2 mäßig (Föhn in den Tälern):    m ≥ 8 hPa und Südanteil 700 hPa ≥ 35 km/h
+  3 stark (Föhn bis ins Vorland):  m ≥ 10 hPa und Südanteil 700 hPa ≥ 55 km/h
+Wind in km/h; 850 hPa über Garmisch zeigt, ob der Südwind am Alpenrand unten ankommt.
 
 Ergebnis: daten/foehn/aktuell.json (alle 5 h neu, rund 30 Einheiten am Tag), verifiziere.py legt es als _site/d/foehn.json ab.
 Aufruf:  python sammle_foehn.py
@@ -36,22 +39,24 @@ ORTE = {
     "Lugano": (46.00, 8.96),
     "Zürich": (47.46, 8.55),
     "Brenner": (47.00, 11.51),
+    "Garmisch": (47.48, 11.06),
 }
 PAARE = [("Bozen", "Innsbruck"), ("Bozen", "München"), ("Lugano", "Zürich")]
 WIND_ORT = "Brenner"
-VARS = ["pressure_msl", "wind_speed_700hPa", "wind_direction_700hPa"]
+WIND850_ORT = "Garmisch"   # Alpenrand: kommt der Südwind in 1500 m unten an?
+VARS = ["pressure_msl", "wind_speed_700hPa", "wind_direction_700hPa", "wind_speed_850hPa", "wind_direction_850hPa"]
 
 
 def url():
     lat = ",".join(str(v[0]) for v in ORTE.values())
     lon = ",".join(str(v[1]) for v in ORTE.values())
     q = {"latitude": lat, "longitude": lon, "hourly": ",".join(VARS), "models": MODELL,
-         "past_days": 2, "forecast_days": 4, "wind_speed_unit": "kn", "timezone": "GMT"}
+         "past_days": 2, "forecast_days": 4, "wind_speed_unit": "kmh", "timezone": "GMT"}
     return "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=",")
 
 
 def suedanteil(ff, dd):
-    """Südkomponente in kn (Wind aus Süd positiv)."""
+    """Südkomponente (Wind aus Süd positiv), Einheit wie ff."""
     if ff is None or dd is None:
         return None
     return -ff * math.cos(math.radians(dd))
@@ -59,14 +64,13 @@ def suedanteil(ff, dd):
 
 def stufe(dp, s700):
     """Föhnindex 0–3 aus den Druckunterschieden {paar: hPa} und dem 700-hPa-Südanteil."""
-    alle = [v for v in dp.values() if v is not None]
     rand = [v for k, v in dp.items() if k != "Bozen–Innsbruck" and v is not None]
     m, s = max(rand, default=-99), (s700 if s700 is not None else -99)
-    if m >= 8 and s >= 30:
+    if m >= 10 and s >= 55:
         return 3
-    if m >= 6 and s >= 20:
+    if m >= 8 and s >= 35:
         return 2
-    if alle and max(alle) >= 4:
+    if m >= 6:
         return 1
     return 0
 
@@ -89,7 +93,10 @@ def baue(antwort, jetzt=None):
         "modell": "ECMWF IFS 0,25°",
         "zeiten": [t + "Z" for t in zeiten],
         "dp": dp,
+        "einheit": "km/h",
         "wind700": {WIND_ORT: {"ff": [None if v is None else round(v) for v in ff], "dd": dd}},
+        "wind850": {WIND850_ORT: {"ff": [None if v is None else round(v) for v in h[WIND850_ORT]["wind_speed_850hPa"]],
+                                  "dd": h[WIND850_ORT]["wind_direction_850hPa"]}},
         "index": index,
     }
 
