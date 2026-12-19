@@ -482,6 +482,12 @@ function verlauf(){
 
 // ---------------------------------------------------------------- Angaben für den Kartendownload (kartenexport.js)
 // Liefert Titel, Zeilen, Legende, Dateiname und Quellen passend zur aktuellen Auswahl
+// Zeitfenster eines Zeitraums ausgeschrieben, in UTC und deutscher Ortszeit (Johnny 19.12.: „Von wann bis wann?“)
+const fensterText=z=>{ if(!z.tag||!z.fenster) return '';
+  const [a,b]=z.fenster.split('-').map(Number), t0=new Date(z.tag+'T00:00Z').getTime();
+  const fmt=(h,tz)=>new Date(t0+h*3600e3).toLocaleString('de-DE',{timeZone:tz,day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
+  const zone=new Date(t0+12*3600e3).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',timeZoneName:'short'}).split(' ').pop();
+  return `${fmt(a,'UTC')} bis ${fmt(b,'UTC')} UTC (${fmt(a,'Europe/Berlin')} bis ${fmt(b,'Europe/Berlin')} Uhr ${zone})`+(z.laufend?', bisher':''); };
 window.BEOB_EXPORT=()=>{
   if(!D||!letzt) return {titel:'Beobachtung'};
   const {m,basis,abw}=letzt, s=m.sk, zr=basis.q==='z', vt=basis.q==='v';
@@ -500,7 +506,7 @@ window.BEOB_EXPORT=()=>{
   const kurz=/tm/.test(basis.k)?'Tagesmitteltemperatur':/tn/.test(basis.k)?'Tagestiefstwert':'Tageshöchstwert';
   return {titel:abw?kurz:basis.titel.replace(/ \(.*\)$/,''),
     zeile2:`Deutschland | ${wann} | DWD-Messwerte`+(vBL.size?' | '+[...vBL].join(', '):''),
-    zeile3:abw?'Abweichung vom Klimamittel 1991–2020':`${basis.gr}${m.e?' · in '+m.e:''}`,
+    zeile3:abw?'Abweichung vom Klimamittel 1991–2020':`${zr?fensterText(ZL()[zi]||{}):basis.gr}${m.e?' · in '+m.e:''}`,
     legende:{titel:abw?'Abweichung [K]':(m.k==='ww'?'Wetter':basis.titel.replace(/,.*$/,'')+(m.e?` [${m.e}]`:'')),farben,marken},
     datei:`beobachtung_${basis.k.replace(':','-')}${abw?'_abw':''}_${datei}`, quelle,
     anpassen:k=>k.querySelectorAll('text[data-f]').forEach(t=>{ t.style.fill=umfaerben(t.dataset.f,false); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; })};
