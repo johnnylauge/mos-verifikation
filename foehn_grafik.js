@@ -73,7 +73,7 @@
       svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: v === 0 ? 'fg-null' : 'fg-gitter' }));
       svg.appendChild(el('text', { x: L - 6, y: f(yd(v)) + 3.5, 'text-anchor': 'end', class: 'fg-ax' }, zahl(v, 0)));
     }
-    [[7, 'Föhn bis in die Alpentäler'], [10, 'Föhn bis ins Vorland']].forEach(([v, t]) => {
+    [[7, 'Föhn bis in die Alpentäler'], [10, 'Föhn bis ins Alpenvorland']].forEach(([v, t]) => {
       if (v > hi) return;
       svg.appendChild(el('line', { x1: L, x2: B - R, y1: f(yd(v)), y2: f(yd(v)), class: 'fg-schwelle' }));
       svg.appendChild(el('text', { x: B - R - 4, y: f(yd(v)) - 4, 'text-anchor': 'end', class: 'fg-schwtext' }, t));

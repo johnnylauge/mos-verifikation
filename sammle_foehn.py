@@ -15,7 +15,7 @@ Unterschied aus Bozen–München und Lugano–Zürich (Bozen–Innsbruck liegt i
 Föhn bei rund +4 hPa und zählt nicht mit):
   1 schwach (Föhn am Hauptkamm, kaum in den Tälern): m ≥ 6 hPa
   2 mäßig (Föhn bis in die Alpentäler):    m ≥ 7 hPa und Südanteil 700 hPa ≥ 35 km/h
-  3 stark (Föhn bis ins Vorland):  m ≥ 10 hPa und Südanteil 700 hPa ≥ 55 km/h
+  3 stark (Föhn bis ins Alpenvorland):  m ≥ 10 hPa und Südanteil 700 hPa ≥ 55 km/h
 Wind in km/h; 850 hPa über Garmisch zeigt, ob der Südwind am Alpenrand unten ankommt.
 
 Ergebnis: daten/foehn/aktuell.json (alle 5 h neu, rund 30 Einheiten am Tag), verifiziere.py legt es als _site/d/foehn.json ab.
