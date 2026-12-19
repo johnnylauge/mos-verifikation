@@ -117,6 +117,10 @@ jobs:
         timeout-minutes: 8
         continue-on-error: true
         run: python sammle_profil.py || echo "Profile fehlgeschlagen"
+      - name: Föhnindex (Druckunterschied über die Alpen, 700-hPa-Wind) für die Vorhersageseite
+        timeout-minutes: 4
+        continue-on-error: true
+        run: python sammle_foehn.py || echo "Föhnindex fehlgeschlagen"
       - name: AROME und ALADIN (Vorlauf 1) über Open-Meteo, ein gemeinsamer Abruf
         # 16.12.: hängende Open-Meteo-Abrufe ließen ganze Läufe in die 60-min-Grenze laufen
         timeout-minutes: 15

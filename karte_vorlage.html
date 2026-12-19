@@ -356,6 +356,11 @@ th,td{padding:5px 4px}
   <div class="vsub" id="progSub"></div>
   <div class="tabwrap"><table id="progTab"></table></div>
 </section>
+<section id="foehn" style="display:none">
+  <h2>Föhn am Alpenrand</h2>
+  <div class="vsub">Föhnindex aus dem Druckunterschied über die Alpen (Süd minus Nord) und dem Südwind in 700 hPa über dem Brenner, stündlich für die letzten zwei Tage und die nächsten drei. Mit der Maus über die Grafik für die Werte je Stunde.</div>
+  <div id="foehnGrafik"></div>
+</section>
 <section id="turnier" style="display:none">
   <h2>Wetterturnier Berlin: Tipp vom Lauge-MOS</h2>
   <div class="vsub" id="turSub"></div>
@@ -869,6 +874,12 @@ function turQuellen(Q){
   if(Q.openmeteo) teile.push(`Open-Meteo-Modelle (ICON, ECMWF, AIFS, GFS, UKMO, Météo-France, KNMI): jeweils neuester Lauf beim Abruf ${zeit(Q.openmeteo)}`);
   return teile.length?' Eingegangen: '+teile.join(' · ')+'.':'';
 }
+// Föhnindex (Johnny 19.12.): Grafik aus foehn_grafik.js, Daten d/foehn.json
+function zeigeFoehn(){
+  if(!window.FoehnGrafik){ const sc=document.createElement('script'); sc.src='foehn_grafik.js'; sc.onload=zeigeFoehn; document.head.appendChild(sc); return; }
+  fetch('d/foehn.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(F=>{ if(!F||!F.zeiten) return;
+    const sec=document.getElementById('foehn'); sec.style.display=''; FoehnGrafik.zeichne(document.getElementById('foehnGrafik'),F); }).catch(()=>{});
+}
 function zeigeTurnier(){ fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(T=>{
   if(!T||!T.tipp) return;
   const box=document.getElementById('turnier'), tab=document.getElementById('turTab');
@@ -901,7 +912,7 @@ async function vorhersageStart(){
   try{ const r=await fetch('d/vorhersage.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); V=await r.json(); zeigeStand(V.stand); }
   catch(e){ sub.textContent='Vorhersage konnte nicht geladen werden: '+e.message; return; }
   if(V.tabelle) zeigePrognose(V.tabelle); else document.getElementById('prognose').style.display='none';
-  zeigeTurnier();
+  zeigeTurnier(); zeigeFoehn();
   const S=V.schritte||[], ST=V.stationen||[];
   // Wind und Böen in km/h anzeigen (Daten kommen in m/s)
   const kmh=a=>a&&a.map(v=>v==null?v:Math.round(v*3.6*10)/10);

@@ -859,6 +859,18 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
         (site / "d" / "vorhersage.json").write_text(json.dumps(VORHERSAGE, **kompakt), encoding="utf-8")
         if stunden:  # Stundenverlauf je Station, lädt die Seite erst beim ersten Darüberfahren
             (site / "d" / "stunden.json").write_text(json.dumps(stunden, **kompakt), encoding="utf-8")
+    # Föhnindex (sammle_foehn.py) und seine Grafik für die Vorhersageseite
+    foehn = DATEN / "foehn" / "aktuell.json"
+    if foehn.exists():
+        (site / "d" / "foehn.json").write_text(foehn.read_text(encoding="utf-8"), encoding="utf-8")
+    if (BASIS / "foehn_grafik.js").exists():
+        (site / "foehn_grafik.js").write_text((BASIS / "foehn_grafik.js").read_text(encoding="utf-8"), encoding="utf-8")
+    # Föhnindex (sammle_foehn.py) und seine Grafik für die Vorhersageseite
+    foehn = DATEN / "foehn" / "aktuell.json"
+    if foehn.exists():
+        (site / "d" / "foehn.json").write_text(foehn.read_text(encoding="utf-8"), encoding="utf-8")
+    if (BASIS / "foehn_grafik.js").exists():
+        (site / "foehn_grafik.js").write_text((BASIS / "foehn_grafik.js").read_text(encoding="utf-8"), encoding="utf-8")
     # Gewichte des Lauge-MOS je Station (Klick auf die Vorhersagekarte), lädt die Seite erst bei Bedarf
     gst = DATEN / "lauge" / "gewichte_station.json"
     if gst.exists():
