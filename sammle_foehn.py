@@ -106,8 +106,10 @@ def main():
     # ECMWF rechnet alle 6 h neu: öfter als alle 5 h abrufen bringt nichts
     if DATEI.exists():
         try:
-            alt = datetime.strptime(json.loads(DATEI.read_text(encoding="utf-8"))["erstellt"], "%Y-%m-%dT%H:%MZ")
-            if (datetime.now(timezone.utc) - alt.replace(tzinfo=timezone.utc)).total_seconds() < 5 * 3600:
+            vorher = json.loads(DATEI.read_text(encoding="utf-8"))
+            alt = datetime.strptime(vorher["erstellt"], "%Y-%m-%dT%H:%MZ")
+            # Dateien ohne 850 hPa (vor PR #109) gleich ersetzen
+            if "wind850" in vorher and (datetime.now(timezone.utc) - alt.replace(tzinfo=timezone.utc)).total_seconds() < 5 * 3600:
                 print("Föhnindex: letzter Abruf jünger als 5 h, übersprungen")
                 return
         except (KeyError, ValueError):
