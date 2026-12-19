@@ -1,5 +1,8 @@
 """
-Lauge-MOS-Tipp für das Berliner Wetterturnier (wetterturnier.de), Stadt Berlin.
+Lauge-MOS-Tipp für das Wetterturnier (wetterturnier.de), Städte Berlin und Leipzig.
+
+Leipzig (Johnny 19.12.): gewertet gegen Schkeuditz/Leipzig-Halle (WMO 10469, DWD 02932)
+und Leipzig-Holzhausen (WMO 10471, DWD 02928), sonst alles wie Berlin.
 
 Gewertet wird gegen Berlin-Dahlem (WMO 10381, DWD 00403) und Potsdam (WMO 10379,
 DWD 03987): Ein Tipp zwischen den beiden Messungen zählt als Treffer. Deshalb wird
@@ -23,7 +26,8 @@ des Lauge-MOS (Tmax, RR24, fx24, Sd24) gehen als zusätzliches "Modell" ein.
 Gelernt wird nur aus Tagen, deren Messung vor dem Ausgabetag vorlag (kein Lookahead).
 
 Messungen: DWD-CDC Stunden- und 10-Minuten-Werte (recent).
-Ergebnis: daten/turnier/tipp_<Samstag>.json (verifiziere.py legt den neuesten als _site/d/turnier.json ab).
+Ergebnis: daten/turnier/tipp_<Samstag>.json für Berlin, tipp_leipzig_<Samstag>.json für Leipzig
+(verifiziere.py legt den neuesten als _site/d/turnier.json ab).
 Aufruf: python turnier.py (vor verifiziere.py; nutzt die gespeicherten Lauge-MOS-Werte in daten/lauge)
 """
 import csv
@@ -43,11 +47,21 @@ from pathlib import Path
 BASIS = Path(__file__).resolve().parent
 ZIEL = BASIS / "daten" / "turnier"
 
-STATIONEN = {
-    # dwd_id: (wmo, name, lat, lon, hoehe)
-    "00403": ("10381", "Berlin-Dahlem", 52.4537, 13.3017, 51),
-    "03987": ("10379", "Potsdam", 52.3812, 13.0622, 81),
+STAEDTE = {
+    # stadt: {dwd_id: (wmo, name, lat, lon, hoehe)}; Turnierstationen laut wetterturnier.de
+    "berlin": {
+        "00403": ("10381", "Berlin-Dahlem", 52.4537, 13.3017, 51),
+        "03987": ("10379", "Potsdam", 52.3812, 13.0622, 81),
+    },
+    "leipzig": {
+        "02932": ("10469", "Leipzig/Halle (Schkeuditz)", 51.4347, 12.2396, 131),
+        "02928": ("10471", "Leipzig-Holzhausen", 51.3151, 12.4462, 138),
+    },
 }
+STADT_NAMEN = {"berlin": "Berlin", "leipzig": "Leipzig"}
+STADT = "berlin"
+STATIONEN = dict(STAEDTE[STADT])
+PRAEFIX = ""          # Berlin behält die alten Dateinamen, Leipzig bekommt "leipzig_"
 GROESSEN = ["Sd1", "Sd24", "dd12", "ff12", "fx24", "PPP12", "Tmin", "T12", "Tmax", "Td12", "RR1", "RR24"]
 EINHEIT = {"Sd1": "min", "Sd24": "%", "dd12": "°", "ff12": "m/s", "fx24": "m/s", "PPP12": "hPa",
            "Tmin": "°C", "T12": "°C", "Tmax": "°C", "Td12": "°C", "RR1": "mm", "RR24": "mm"}
@@ -213,7 +227,7 @@ def lies_cdc_zip(roh, spalten, zehn=False):
 
 def hole_messungen():
     """Stundenwerte und 10-min-Extreme beider Stationen, einmal je 6 h neu geladen."""
-    pfad = CACHE / "messungen.json.gz"
+    pfad = CACHE / f"{PRAEFIX}messungen.json.gz"
     if not alt(pfad, 6):
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
             return json.load(f)
@@ -301,7 +315,18 @@ def ziel_werte(mess, tag):
     return e
 
 
-STATIONEN_LAT = {sid: s[2] for sid, s in STATIONEN.items()}
+STATIONEN_LAT = {sid: s[2] for st in STAEDTE.values() for sid, s in st.items()}
+
+
+def setze_stadt(stadt):
+    """Stationen und Dateinamen auf eine Turnierstadt umstellen."""
+    global STADT, PRAEFIX
+    STADT = stadt
+    PRAEFIX = "" if stadt == "berlin" else f"{stadt}_"
+    STATIONEN.clear()
+    STATIONEN.update(STAEDTE[stadt])
+    QUELLEN["mosmix"].clear()
+    QUELLEN["lauge"].clear()
 
 
 # ---------------------------------------------------------------- Vorhersagen
@@ -369,7 +394,7 @@ def om_url(api, sid, extra, vars_):
 
 def hole_om_verlauf():
     """Vergangene Läufe (Vorlauf 1–3 Tage) stündlich je Station; voll beim ersten Mal, dann 7 Tage."""
-    pfad = CACHE / "openmeteo_verlauf.json.gz"
+    pfad = CACHE / f"{PRAEFIX}openmeteo_verlauf.json.gz"
     alt_daten = {}
     if pfad.exists():
         with gzip.open(pfad, "rt", encoding="utf-8") as f:
@@ -407,7 +432,7 @@ def hole_om_verlauf():
 
 def hole_om_aktuell():
     """Aktuelle Läufe, höchstens alle 2 Stunden neu."""
-    pfad = CACHE / "openmeteo_aktuell.json"
+    pfad = CACHE / f"{PRAEFIX}openmeteo_aktuell.json"
     daten = lies_json(pfad, {})
     if daten and not alt(pfad, 1.5):
         return daten
@@ -703,25 +728,42 @@ def rechne(messungen, om_verlauf, om_aktuell, ausgabe, tage):
 
 
 def main():
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    hole_mosmix_alle()
+    for stadt in STAEDTE:
+        setze_stadt(stadt)
+        try:
+            tipp_stadt()
+        except Exception as e:  # noqa  eine Stadt darf die andere nicht aufhalten
+            print(f"Turnier {STADT_NAMEN[stadt]}: fehlgeschlagen: {e}")
+    return 0
+
+
+def hole_mosmix_alle():
+    for stadt in STAEDTE:
+        setze_stadt(stadt)
+        hole_mosmix()
+    setze_stadt("berlin")
+
+
+def tipp_stadt():
     """Gerechnet wird nur freitags: ab 12 UTC der erste Tipp, ab 14 UTC ein Update (Abgabe 15 UTC).
     An den anderen Tagen werden nur die MOSMIX-Läufe gesammelt (Lernmaterial, MOSMIX hat kein Archiv)."""
-    ZIEL.mkdir(parents=True, exist_ok=True)
     heute = JETZT.date()
-    hole_mosmix()
     sa = heute + timedelta(days=1)
     tage = [sa, sa + timedelta(days=1)]
     abgabe = datetime(heute.year, heute.month, heute.day, 15, tzinfo=timezone.utc)
-    pfad = ZIEL / f"tipp_{sa.isoformat()}.json"
+    pfad = ZIEL / f"tipp_{PRAEFIX}{sa.isoformat()}.json"
     alt_erg = lies_json(pfad, {}) or {}
     if os.environ.get("TURNIER_TEST"):  # Probelauf an beliebigen Tagen: morgen und übermorgen
         stufe = "test"
     elif heute.weekday() != 4 or JETZT.hour < 12 or JETZT > abgabe:
-        print("Turnier: kein Rechenzeitpunkt (Freitag 12–15 UTC), nur MOSMIX gesammelt")
+        print(f"Turnier {STADT_NAMEN[STADT]}: kein Rechenzeitpunkt (Freitag 12–15 UTC), nur MOSMIX gesammelt")
         return 0
     else:
         stufe = "12" if JETZT.hour < 14 else "14"
         if alt_erg.get("stufe") == stufe:
-            print(f"Turnier: Tipp der Stufe {stufe} UTC liegt schon vor")
+            print(f"Turnier {STADT_NAMEN[STADT]}: Tipp der Stufe {stufe} UTC liegt schon vor")
             return 0
     messungen = hole_messungen()
     om_verlauf = hole_om_verlauf()
@@ -729,15 +771,16 @@ def main():
     erg = rechne(messungen, om_verlauf, om_aktuell, JETZT, tage)
     erg["erstellt"] = JETZT.strftime("%Y-%m-%dT%H:%MZ")
     erg["stufe"] = stufe
+    erg["stadt"] = STADT_NAMEN[STADT]
     erg["openmeteoAbruf"] = om_aktuell.get("_abruf")
     erg["quellen"] = {"mosmix": sorted(set(QUELLEN["mosmix"].values())), "lauge": QUELLEN["lauge"],
                       "openmeteo": om_aktuell.get("_abruf")}
     erg["abgabe"] = abgabe.strftime("%Y-%m-%dT%H:%MZ")
     erg["abgabeTipp"] = {"erstellt": erg["erstellt"], "tipp": erg["tipp"], "quellen": erg["quellen"]}
     schreibe_json(pfad, erg)
-    print(f"Turnier: Tipp ({stufe} UTC) gespeichert ({pfad.name})")
+    print(f"Turnier {STADT_NAMEN[STADT]}: Tipp ({stufe} UTC) gespeichert ({pfad.name})")
     for t, z in erg["tipp"].items():
-        print(f"Turnier {t}: " + ", ".join(f"{g} {z[g]['tipp']}" for g in GROESSEN if g in z))
+        print(f"Turnier {STADT_NAMEN[STADT]} {t}: " + ", ".join(f"{g} {z[g]['tipp']}" for g in GROESSEN if g in z))
     return 0
 
 

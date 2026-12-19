@@ -95,12 +95,12 @@ tbody tr:hover{background:var(--card)}
 #analyse{padding:8px 20px 40px;border-top:1px solid var(--line)}
 #lauge{padding:8px 20px 16px;border-top:1px solid var(--line)}
 #prognose{padding:8px 20px 40px;border-top:1px solid var(--line)}
-#turnier{padding:8px 20px 40px;border-top:1px solid var(--line)}
-#turTab td,#turTab th{text-align:center}
+#turnier,#turnierL{padding:8px 20px 40px;border-top:1px solid var(--line)}
+#turTab td,#turTab th,#turTabL td,#turTabL th{text-align:center}
 #vhTab td,#vhTab th{white-space:nowrap}
-#turTab td:first-child,#turTab th:first-child{text-align:left}
-#turTab .tp{font-weight:700;font-size:15px}
-#turTab .kl{color:var(--fg2);font-size:12px}
+#turTab td:first-child,#turTab th:first-child,#turTabL td:first-child,#turTabL th:first-child{text-align:left}
+#turTab .tp,#turTabL .tp{font-weight:700;font-size:15px}
+#turTab .kl,#turTabL .kl{color:var(--fg2);font-size:12px}
 #progTab td,#progTab th{text-align:center;vertical-align:top}
 #progTab td:first-child,#progTab th:first-child{text-align:left}
 #progTab .sym{font-size:26px;line-height:1.1}
@@ -190,7 +190,7 @@ table{font-size:12.5px}
 th,td{padding:5px 4px}
 .tabwrap{max-height:60vh;-webkit-overflow-scrolling:touch}
 .tabwrap table{min-width:100%}
-#verlauf,#analyse,#lauge,#prognose,#turnier{padding-left:12px;padding-right:12px}
+#verlauf,#analyse,#lauge,#prognose,#turnier,#turnierL{padding-left:12px;padding-right:12px}
 #vcanvas{height:260px}
 .seg button{padding:7px 9px}
 .chips button{font-size:13px;padding:5px 11px}
@@ -365,6 +365,11 @@ th,td{padding:5px 4px}
   <h2>Wetterturnier Berlin: Tipp vom Lauge-MOS</h2>
   <div class="vsub" id="turSub"></div>
   <div class="tabwrap"><table id="turTab"></table></div>
+</section>
+<section id="turnierL" class="turnier" style="display:none">
+  <h2>Wetterturnier Leipzig: Tipp vom Lauge-MOS</h2>
+  <div class="vsub" id="turSubL"></div>
+  <div class="tabwrap"><table id="turTabL"></table></div>
 </section>
 </div>
 <div id="tip"></div>
@@ -880,9 +885,10 @@ function zeigeFoehn(){
   fetch('d/foehn.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(F=>{ if(!F||!F.zeiten) return;
     const sec=document.getElementById('foehn'); sec.style.display=''; FoehnGrafik.zeichne(document.getElementById('foehnGrafik'),F); }).catch(()=>{});
 }
-function zeigeTurnier(){ fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(T=>{
+// Berlin: d/turnier.json, Leipzig (Johnny 19.12.): d/turnier_leipzig.json, gleiche Darstellung
+function zeigeTurnier(datei='d/turnier.json',x=''){ fetch(datei,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(T=>{
   if(!T||!T.tipp) return;
-  const box=document.getElementById('turnier'), tab=document.getElementById('turTab');
+  const box=document.getElementById('turnier'+x), tab=document.getElementById('turTab'+x);
   const G=[['Sd1','Sonne 11–12 UTC','min'],['Sd24','Sonne relativ','%'],['dd12','Windrichtung 12 UTC','°'],['ff12','Wind 12 UTC','m/s'],
     ['fx24','Böe max.','m/s'],['PPP12','Luftdruck 12 UTC','hPa'],['Tmin','Tmin 18–06 UTC','°C'],['T12','Temperatur 12 UTC','°C'],
     ['Tmax','Tmax 06–18 UTC','°C'],['Td12','Taupunkt 12 UTC','°C'],['RR1','Niederschlag max. 1 h','mm'],['RR24','Niederschlag 24 h','mm']];
@@ -892,7 +898,7 @@ function zeigeTurnier(){ fetch('d/turnier.json',{cache:'no-cache'}).then(r=>r.ok
   const zahl=(g,v)=>v==null?'–':(g==='Sd1'||g==='Sd24'||g==='dd12')?String(v):(v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',');
   const st=T.stationen||{}, ids=Object.keys(st);
   const abg=new Date(T.abgabe);
-  document.getElementById('turSub').textContent=`Abgabe ${abg.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})} 15 UTC. `+
+  document.getElementById('turSub'+x).textContent=`Abgabe ${abg.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})} 15 UTC. `+
     `Der Tipp ist die Mitte der Prognosen für ${ids.map(i=>st[i].name).join(' und ')}, weil ein Wert zwischen beiden Messungen voll zählt. `+
     `Kombiniert aus DWD-MOSMIX, den Open-Meteo-Modellen und dem Lauge-MOS, je Station bias-korrigiert und nach Fehler der letzten Wochen gewichtet. `+
     (nachAbgabe&&T.abgabeTipp?'Stand bei Abgabeschluss: ':'Stand ')+new Date(quelle.erstellt).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr.'+turQuellen(quelle.quellen||T.quellen);
@@ -912,7 +918,7 @@ async function vorhersageStart(){
   try{ const r=await fetch('d/vorhersage.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); V=await r.json(); zeigeStand(V.stand); }
   catch(e){ sub.textContent='Vorhersage konnte nicht geladen werden: '+e.message; return; }
   if(V.tabelle) zeigePrognose(V.tabelle); else document.getElementById('prognose').style.display='none';
-  zeigeTurnier(); zeigeFoehn();
+  zeigeTurnier(); zeigeTurnier('d/turnier_leipzig.json','L'); zeigeFoehn();
   const S=V.schritte||[], ST=V.stationen||[];
   // Wind und Böen in km/h anzeigen (Daten kommen in m/s)
   const kmh=a=>a&&a.map(v=>v==null?v:Math.round(v*3.6*10)/10);

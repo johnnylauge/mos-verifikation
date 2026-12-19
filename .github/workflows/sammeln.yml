@@ -136,7 +136,7 @@ jobs:
           path: daten/turnier/cache
           key: turnier-${{ github.run_id }}
           restore-keys: turnier-
-      - name: Wetterturnier-Tipp Berlin (Lauge-MOS)
+      - name: Wetterturnier-Tipp Berlin und Leipzig (Lauge-MOS)
         id: turnier
         run: |
           vorher=$(cat daten/turnier/cache/stand.json 2>/dev/null | sha1sum)

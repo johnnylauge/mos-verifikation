@@ -847,9 +847,11 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     for modell, inhalt in fc.items():
         (site / "d" / f"{modell}.json").write_text(json.dumps(inhalt, **kompakt), encoding="utf-8")
     # Wetterturnier-Tipp (turnier.py): neuester Stand
-    tipps = sorted((BASIS / "daten" / "turnier").glob("tipp_*.json"))
-    if tipps:
-        (site / "d" / "turnier.json").write_text(tipps[-1].read_text(encoding="utf-8"), encoding="utf-8")
+    # Berlin tipp_<Sa>.json, Leipzig tipp_leipzig_<Sa>.json (seit 19.12.)
+    for muster, ziel in (("tipp_20*.json", "turnier.json"), ("tipp_leipzig_20*.json", "turnier_leipzig.json")):
+        tipps = sorted((BASIS / "daten" / "turnier").glob(muster))
+        if tipps:
+            (site / "d" / ziel).write_text(tipps[-1].read_text(encoding="utf-8"), encoding="utf-8")
     (site / "index.html").write_text(vorlage.replace("/*BL*/null", bl), encoding="utf-8")
     # Unterseite Vorhersage: gleiche Vorlage, eigene Daten (Lauge-MOS-Karte in 12-h-Schritten + Tabelle)
     (site / "vorhersage.html").write_text(vorlage.replace("/*BL*/null", bl).replace("/*SEITE*/'verifikation'", "'vorhersage'")
