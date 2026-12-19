@@ -210,6 +210,7 @@ function hell(hex){const h=(hex||'').replace('#',''); if(h.length<6) return true
 function umfaerben(hex,dunkel){const h=hex.replace('#',''); let [r,g_,b]=[0,2,4].map(k=>parseInt(h.substr(k,2),16)/255);
   const mx=Math.max(r,g_,b), mn=Math.min(r,g_,b), l=(mx+mn)/2, dd=mx-mn; let hu=0, sa=0;
   if(dd){ sa=dd/(1-Math.abs(2*l-1)); hu=mx===r?((g_-b)/dd)%6:mx===g_?(b-r)/dd+2:(r-g_)/dd+4; hu*=60; if(hu<0) hu+=360; }
+  if(!dd&&dunkel&&l>0.6) return '#ffffff';   // neutrales Grau (z. B. Abweichung −1 bis +1 K) im Dunkelmodus weiß (Johnny 19.12.)
   const l2=dunkel?0.62+0.3*l:0.22+0.36*l, c=(1-Math.abs(2*l2-1))*sa, x_=c*(1-Math.abs((hu/60)%2-1)), m_=l2-c/2;
   const [r2,g2,b2]=hu<60?[c,x_,0]:hu<120?[x_,c,0]:hu<180?[0,c,x_]:hu<240?[0,x_,c]:hu<300?[x_,0,c]:[c,0,x_];
   return '#'+[r2,g2,b2].map(v=>Math.round((v+m_)*255).toString(16).padStart(2,'0')).join('');}
@@ -554,7 +555,10 @@ window.BEOB_EXPORT=()=>{
   // Zahlen fürs helle Land: dunkel mit weißem Rand (Skalenfarbe aus data-f, sonst aus der Bildschirmfarbe)
   const anpassen=k=>k.querySelectorAll('text').forEach(t=>{ const f=t.dataset.f||t.style.fill; if(!f) return;
     const hex=f.startsWith('#')?f:'#'+(f.match(/\d+/g)||[]).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('');
-    if(hex.length!==7) return; t.style.fill=t.dataset.f?umfaerben(hex,false):fuerHell(hex); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; });
+    if(hex.length!==7) return;
+    // neutrales Grau (Abweichung −1 bis +1 K) im Dunkelmodus weiß mit grauem Rand statt dunkelgrau (Johnny 19.12.)
+    if(t.dataset.f&&!hell(css('--bg')||'#ffffff')&&/^#([0-9a-f]{2})\1\1$/i.test(t.dataset.f)){ t.style.fill='#ffffff'; t.style.stroke='#5a5a5a'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; return; }
+    t.style.fill=t.dataset.f?umfaerben(hex,false):fuerHell(hex); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; });
   KartenExport.anbinden(svg,()=>({...(typeof window.BEOB_EXPORT==='function'?window.BEOB_EXPORT():eigene()), anpassen}));
 })();
 </script>
