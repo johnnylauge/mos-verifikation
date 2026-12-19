@@ -500,13 +500,15 @@ window.BEOB_EXPORT=()=>{
     (zr?'10-Minuten-Werte der Stationen':vt?'Stundenmeldungen der Stationen (Vortageswerte)':'Stundenmeldungen der Stationen')+
     (abw?' · Klimamittel 1991–2020 aus DWD-Tageswerten (eigene Berechnung)':zr?' · eigene Berechnung':''),'Visualisierung: JohnnyLauge.bsky.social'];
   // Klimavergleich (Johnny 18.12.): Titel nur die Größe, Zeile 2 Ort | Datum | Quelle, Zeile 3 der Vergleich
-  const kurz=/tm/.test(basis.k)?'Tagesmitteltemperatur':/tn/.test(basis.k)?'Tagestiefstwert':'Tageshöchstwert';
+  const tag=!zr||z.fenster==='00-24';
+  const kurz=/tm/.test(basis.k)?'Tagesmitteltemperatur':/tn/.test(basis.k)?(tag?'Tagestiefsttemperatur':'Tiefsttemperatur'):(tag?'Tageshöchsttemperatur':'Höchsttemperatur');
   // Zeiträume (Johnny 19.12.): Titel Tageshöchst-/Tagestiefsttemperatur (bei 00–06/06–18 ohne „Tages“), Zeile 2 mit DWD-Stationen
   const temp=zr&&(basis.k==='z:tx'||basis.k==='z:tn');
   const zrTitel=temp?(z.fenster==='00-24'?'Tages':'')+(basis.k==='z:tx'?(z.fenster==='00-24'?'höchsttemperatur':'Höchsttemperatur'):(z.fenster==='00-24'?'tiefsttemperatur':'Tiefsttemperatur')):null;
-  return {titel:abw?kurz:zrTitel||basis.titel.replace(/ \(.*\)$/,''),
-    zeile2:`Deutschland | ${wann} | ${zr?'DWD-Stationen':'DWD-Messwerte'}`+(vBL.size?' | '+[...vBL].join(', '):''),
-    zeile3:abw?'Abweichung vom Klimamittel 1991–2020':zr?fensterText(z):`${basis.gr}${m.e?' · in '+m.e:''}`,
+  // Klimavergleich (Johnny 19.12.): „Abweichung der Tageshöchsttemperatur“, Zeile 3 Bezug und Zeitraum
+  return {titel:abw?'Abweichung der '+kurz:zrTitel||basis.titel.replace(/ \(.*\)$/,''),
+    zeile2:`Deutschland | ${wann} | ${zr||abw?'DWD-Stationen':'DWD-Messwerte'}`+(vBL.size?' | '+[...vBL].join(', '):''),
+    zeile3:abw?'vom Klimamittel 1991–2020'+(zr?' · '+fensterText(z):''):zr?fensterText(z):`${basis.gr}${m.e?' · in '+m.e:''}`,
     legende:{titel:abw?'Abweichung [K]':(m.k==='ww'?'Wetter':m.e==='°C'?'Temperatur [°C]':basis.titel.replace(/,.*$/,'')+(m.e?` [${m.e}]`:'')),farben,marken},
     datei:`beobachtung_${basis.k.replace(':','-')}${abw?'_abw':''}_${datei}`, quelle,
     anpassen:k=>k.querySelectorAll('text[data-f]').forEach(t=>{ t.style.fill=umfaerben(t.dataset.f,false); t.style.stroke='#ffffff'; t.style.strokeWidth='2.6px'; t.style.paintOrder='stroke'; })};
