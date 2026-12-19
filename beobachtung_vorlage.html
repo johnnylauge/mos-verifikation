@@ -108,8 +108,8 @@ const BLK={'Baden-Württemberg':'BW','Bayern':'BY','Berlin':'BE','Brandenburg':'
 
 // ---------------------------------------------------------------- Farbskalen
 // k: Klassengrenzen, f: Farben (eine mehr als Grenzen); null = unter der ersten Grenze, dann keine Zahl auf der Karte
-// Rot erst ab 30 °C (Johnny 19.12.); 15–30 °C in Orangestufen, darüber bis 45 °C dunkelrot bis weinrot; unten bis −30 °C violett, darunter flieder (nicht mit dem Weinrot verwechselbar)
-const TEMP={k:[-30,-25,-20,-15,-10,-5,0,5,10,15,20,25,30,35,40,45],f:['#ecc8ef','#c08ad6','#5b2a86','#16297a','#1f4fa8','#3d7fd9','#8ec5f2','#45b3a5','#9ccf5a','#f2d43a','#f7b733','#f29a2e','#e8702a','#e0442f','#b3201f','#7a1030','#4a0a3a']};
+// Rot ab 30 °C, ab 40 °C Pink; unten letzte Kachel unter −25 °C flieder (Johnny 19.12.)
+const TEMP={k:[-25,-20,-15,-10,-5,0,5,10,15,20,25,30,35,40,45],f:['#c08ad6','#5b2a86','#16297a','#1f4fa8','#3d7fd9','#8ec5f2','#45b3a5','#9ccf5a','#f2d43a','#f7b733','#f29a2e','#e8702a','#e0442f','#b3201f','#d63f8c','#f28ac0']};
 const RR={k:[0.1,0.5,1,2,5,10,20],f:[null,'#b9d9fb','#8cc0f5','#5aa2ee','#2f80e0','#1a5fc0','#0f3f8f','#7b2fa8']};
 const RR24={k:[0.1,1,2,5,10,20,40],f:RR.f};
 const WIND={k:[10,20,30,40,50,65,75,90,105],f:['#a3adb8','#7fb8d8','#5fbf9f','#a8cf5a','#f2d43a','#f5a623','#ef6b2a','#d7301f','#a50f15','#6a1b9a']};
