@@ -2002,23 +2002,80 @@ def prognose_tabelle(cdc, jetzt=None):
 
 
 # ---------------------------------------------------------------- Vorhersagekarte (72 h in 12-h-Schritten)
-def mosmix_rr_anteile(zuordnung):
-    """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 6-h-Fenster
-    {(mosmix_id, ende_iso): mm}, Fenster enden um 00, 06, 12 und 18 UTC."""
+_RR_MIX = {}
+
+
+def rr_stundenmix(zuordnung):
+    """Stündlicher Niederschlagsablauf je Klimastation {sid: {"JJJJ-MM-TTTHH": mm}} als Mittel der verfügbaren
+    Quellen: neuester MOSMIX-Lauf (RR1c), AROME und ALADIN (sammle_arome, Abruf höchstens 36 h alt) und der
+    neueste ICON-D2-Lauf (sammle_icon, höchstens 24 h alt). Johnny 19.12.: Wetterablauf aus den Lokalmodellen.
+    Die Lauge-Summen bleiben, nur ihre Verteilung auf die Stunden kommt hieraus. Stundenwert = vorangehende Stunde."""
+    schluessel = (id(zuordnung), len(zuordnung))
+    if schluessel in _RR_MIX:
+        return _RR_MIX[schluessel]
+    quellen = {}   # name -> {sid: {stunde: mm}}
     pfad = mosmix_fuer_karte()
-    if not pfad:
-        return {}
-    gesucht = set(zuordnung.values())
-    out = {}
-    with gzip.open(pfad, "rt", encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter=";"):
-            if r["station"] not in gesucht or not r.get("RR1c"):
+    if pfad:
+        rueck = {}
+        for sid, mid in zuordnung.items():
+            rueck.setdefault(mid, []).append(sid)
+        mos = {}
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                if r["station"] not in rueck or r.get("RR1c") in (None, ""):
+                    continue
+                for sid in rueck[r["station"]]:
+                    mos.setdefault(sid, {})[r["zeit"][:13]] = float(r["RR1c"])
+        quellen["MOSMIX"] = mos
+    jetzt = datetime.now(timezone.utc).replace(tzinfo=None)
+    lokal = DATEN / "stunden" / "lokal_rr" / "prognose.json.gz"
+    if lokal.exists():
+        try:
+            with gzip.open(lokal, "rt", encoding="utf-8") as f:
+                d = json.load(f)
+            if jetzt - datetime.strptime(d.get("abruf", "2000-01-01T00:00Z"), "%Y-%m-%dT%H:%MZ") < timedelta(hours=36):
+                for m in ("AROME", "ALADIN"):
+                    if d.get(m):
+                        quellen[m] = d[m]
+        except Exception as e:  # noqa
+            print("Niederschlag Lokalmodelle stündlich nicht lesbar:", e)
+    icon = DATEN / "stunden" / "icon_rr" / "prognose.json.gz"
+    if icon.exists():
+        try:
+            with gzip.open(icon, "rt", encoding="utf-8") as f:
+                d = json.load(f)
+            if jetzt - datetime.strptime(d["lauf"], "%Y-%m-%dT%H") < timedelta(hours=24):
+                quellen["ICON-D2"] = {sid: {t: v for t, v in zip(d["zeiten"], r) if v is not None}
+                                      for sid, r in d["rr"].items()}
+        except Exception as e:  # noqa
+            print("ICON-D2-Niederschlag stündlich nicht lesbar:", e)
+    mix = {}
+    for name, q in quellen.items():
+        for sid, reihe in q.items():
+            if sid not in zuordnung:
                 continue
-            t = datetime.strptime(r["zeit"][:13], "%Y-%m-%dT%H")
+            ziel = mix.setdefault(sid, {})
+            for t, v in reihe.items():
+                ziel.setdefault(t, []).append(v)
+    out = {sid: {t: sum(vs) / len(vs) for t, vs in r.items()} for sid, r in mix.items()}
+    _RR_MIX.clear()
+    _RR_MIX[schluessel] = out
+    _RR_MIX["quellen"] = sorted(quellen)
+    print("Niederschlagsablauf stündlich aus:", ", ".join(sorted(quellen)) or "nichts")
+    return out
+
+
+def mosmix_rr_anteile(zuordnung):
+    """Niederschlag je Klimastation und 6-h-Fenster {(sid, ende_iso): mm}, Fenster enden um 00, 06, 12 und
+    18 UTC. Seit 19.12. aus dem Stundenmix (rr_stundenmix: MOSMIX, AROME, ALADIN, ICON-D2), vorher nur MOSMIX."""
+    out = {}
+    for sid, reihe in rr_stundenmix(zuordnung).items():
+        for tt, v in reihe.items():
+            t = datetime.strptime(tt, "%Y-%m-%dT%H")
             # Stundenwert gilt für die vorangehende Stunde: (t-1h, t] -> Fenster mit Ende 00/06/12/18 UTC
             ende = t + timedelta(hours=(6 - t.hour % 6) % 6)
-            k = (r["station"], ende.strftime("%Y-%m-%dT%H"))
-            out[k] = out.get(k, 0.0) + float(r["RR1c"])
+            k = (sid, ende.strftime("%Y-%m-%dT%H"))
+            out[k] = out.get(k, 0.0) + v
     return out
 
 
@@ -2050,7 +2107,8 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             return None
 
     def sechs(mid, tag):
-        """MOSMIX-Anteile der 6-h-Fenster 00–06, 06–12, 12–18, 18–24 UTC am Tag (gleich, wenn unbekannt)."""
+        """Anteile der 6-h-Fenster 00–06, 06–12, 12–18, 18–24 UTC am Tag (gleich, wenn unbekannt).
+        mid ist seit 19.12. die Klimastation (Stundenmix aus MOSMIX und Lokalmodellen)."""
         x = [anteile.get((mid, (datetime(tag.year, tag.month, tag.day) + timedelta(hours=h)).strftime("%Y-%m-%dT%H")))
              for h in (6, 12, 18, 24)]
         if any(v is None for v in x) or sum(x) <= 0:
@@ -2064,7 +2122,7 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         rr = zahl(r, "rr", 2)
         if rr is None:
             return None
-        mid = zuordnung.get(sid)
+        mid = sid   # Anteile je Klimastation (rr_stundenmix)
         if tag >= vf.RR_STICHTAG:
             q = sechs(mid, tag)
             if teil == 0:
@@ -2359,6 +2417,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
             return None
 
     aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd", "dd", "dd6")}
+    rr_mix = rr_stundenmix(zuordnung)
     richtung = None
     rp = sorted((AKTUELL / "eingang").glob("richtung_*.json.gz"))
     if rp:
@@ -2377,6 +2436,9 @@ def prognose_stunden(stationen, schritte, zuordnung):
         zeile = [r.get(h.strftime("%Y-%m-%dT%H"), {}) for h in stunden]
         T = [None if z(x.get("TTT")) is None else z(x.get("TTT")) - 273.15 for x in zeile]
         RR = [z(x.get("RR1c")) for x in zeile]
+        # Johnny 19.12.: Ablauf aus dem Mittel von MOSMIX, AROME, ALADIN und ICON-D2 (wo vorhanden)
+        rm = rr_mix.get(st[0]) or {}
+        RR = [rm.get(h.strftime("%Y-%m-%dT%H"), v) for h, v in zip(stunden, RR)]
         FF = [z(x.get("FF")) for x in zeile]
         FX = [z(x.get("FX1")) for x in zeile]
         SD = [None if z(x.get("SunD1")) is None else z(x.get("SunD1")) / 60 for x in zeile]
@@ -2497,4 +2559,5 @@ def prognose_stunden(stationen, schritte, zuordnung):
             print("Lauge stündlich: aktuell.json nicht lesbar:", e)
     return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": pfad.name[:-7],
             "dd6_start": bloecke[0].strftime("%Y-%m-%dT%H") if bloecke else None,
-            "dd_quellen": ["MOSMIX"] + sorted({m for x in (richtung or {}).get("dd", {}).values() for m in x}), **aus}
+            "dd_quellen": ["MOSMIX"] + sorted({m for x in (richtung or {}).get("dd", {}).values() for m in x}),
+            "rr_quellen": _RR_MIX.get("quellen", ["MOSMIX"]), **aus}

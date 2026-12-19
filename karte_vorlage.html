@@ -1122,7 +1122,8 @@ async function vorhersageStart(){
         o+=`<text x="${X(m-0.5)}" y="${T-6}" class="ax" text-anchor="middle" style="font-weight:600" title="${d[0]}°">${txt}</text>`; }); }
     o+='</svg>';
     const legDD=mitDD?`<div class="vkleg"><span>Buchstaben oben: Wind aus dieser Richtung je 6 h (Mittel aus ${(H.dd_quellen||['MOSMIX']).join(', ')}), ~ = uneinig</span></div>`:'';
-    const legRR=schnee?`<div class="vkleg">${regen||misch?`<span><i style="background:${css('--s3')};height:8px"></i>Regen</span>`:''}<span><i style="background:${css('--c5')};height:8px"></i>Schnee</span>${misch?'<span>gemischt = Schneeregen</span>':''}</div>`:'';
+    const legRR=(schnee?`<div class="vkleg">${regen||misch?`<span><i style="background:${css('--s3')};height:8px"></i>Regen</span>`:''}<span><i style="background:${css('--c5')};height:8px"></i>Schnee</span>${misch?'<span>gemischt = Schneeregen</span>':''}</div>`:'')+
+      (k==='rr'&&H.rr_quellen?`<div class="vkleg"><span>Menge je 12 h vom Lauge-MOS, Ablauf über die Stunden aus ${H.rr_quellen.join(', ')}</span></div>`:'');
     const leg=ym?`<div class="vkleg"><span><i style="background:${css('--d5')}"></i>${th?(thTeil?`Lauge-MOS stündlich bis ${new Date(t0+(thBis+1)*36e5).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',timeZone:'UTC'})} UTC, danach aus den Lauge-Tageswerten`:'Lauge-MOS stündlich'):'Lauge-MOS (aus den Tageswerten)'}</span><span><i style="border-top:1.5px dashed var(--fg2);height:0"></i>DWD-MOSMIX</span></div>`:'';
     return `<div class="vk"><div class="vkt">${titel} (${e}), stündlich in UTC</div><div class="vkq">Lauge-MOS vom ${standTxt(V.stand)}${mmLauf(H.lauf||'')?', Kurvenform aus '+mmLauf(H.lauf):''}</div>${o}${leg}${legRR}${legDD}</div>`;
   }

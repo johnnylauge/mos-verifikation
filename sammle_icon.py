@@ -39,7 +39,9 @@ SCHRITTE = {
     "T_2M": range(19, 43),      # Stundenwerte 01–24 UTC (Tagesmittel)
     "TMAX_2M": range(25, 37),   # Stundenmaxima 06–18 UTC
     "TMIN_2M": range(13, 25),   # Stundenminima 18–06 UTC
-    "TOT_PREC": [18, 24, 42, 48],  # Summe seit Laufbeginn -> Differenz 00–00 UTC (bis 20.12.2026: 06–06)
+    # Summe seit Laufbeginn -> Differenz 00–00 UTC (bis 20.12.2026: 06–06); seit 19.12. stündlich 18–48
+    # für die stündliche Verifikation des Niederschlagsablaufs (Johnny)
+    "TOT_PREC": list(range(18, 49)),
     "VMAX_10M": range(19, 43),  # Stundenböen 01–24 UTC
     # Bedeckungsgrad gesamt, tief, mittel, hoch (%), dreistündlich: Nacht 21–06, Tag 09–18 UTC
     "CLCT": [15, 18, 21, 24, 27, 30, 33, 36],
@@ -60,6 +62,8 @@ SCHRITTE_EU = {p: [s for s in v if s in set(eu_schritte(0, 96))] for p, v in SCH
 SCHRITTE_EU["TMAX_2M"] = sorted(set(SCHRITTE_EU["TMAX_2M"]) | {81, 84})
 SCHRITTE_EU["T_2M"] = sorted(set(SCHRITTE_EU["T_2M"]) | {81, 84, 87, 90})
 SCHRITTE_EU["VMAX_10M"] = sorted(set(SCHRITTE_EU["VMAX_10M"]) | {81, 84, 87, 90})
+# ICON-EU: Niederschlag weiter nur für die Tagessummen (stündlich nur ICON-D2)
+SCHRITTE_EU["TOT_PREC"] = [s + 24 * k for s in (18, 24, 42, 48) for k in range(3) if s + 24 * k <= 96]
 
 
 def schritte(modell):
@@ -198,9 +202,67 @@ def sammle(modell, lauf, st):
     print(f"{modell} {name}: {len(punkte)} Stationen -> {ziel.name} ({time.time() - t0:.0f} s)")
 
 
+# ---------------------------------------------------------------- ICON-D2-Niederschlag stündlich für die Vorhersage
+# Johnny 19.12.: Wetterablauf stündlich aus den Lokalmodellen. Neuester ICON-D2-Lauf (00/06/12/18 UTC),
+# TOT_PREC +1 bis +48 h, Stundensummen an den Klimastationen -> daten/stunden/icon_rr/prognose.json.gz
+PROGNOSE_RR = DATEN / "stunden" / "icon_rr" / "prognose.json.gz"
+
+
+def prognose_rr(st, modell="icon-d2", bis=48):
+    import json
+    html = hole(LISTE.format(modell=modell, param="TOT_PREC")).decode("utf-8", "replace")
+    laeufe = sorted(l for l in set(re.findall(r'href="(\d{4}-\d\d-\d\dT\d\d%3A00)/"', html)) if int(l[11:13]) % 6 == 0)
+    alt = None
+    if PROGNOSE_RR.exists():
+        with gzip.open(PROGNOSE_RR, "rt", encoding="utf-8") as f:
+            alt = json.load(f).get("lauf")
+    for lauf in reversed(laeufe[-2:]):
+        name = lauf.replace("%3A00", "")
+        if alt and name <= alt:
+            print(f"ICON-D2-Niederschlag stündlich: Lauf {name} schon da")
+            return
+        if hole(URL.format(modell=modell, param="TOT_PREC", lauf=lauf, step=bis)) is None:
+            continue  # Lauf noch unvollständig, den davor nehmen
+        lauf_dt = datetime.strptime(name, "%Y-%m-%dT%H")
+        clat, _ = grib_werte(hole(URL.format(modell=modell, param="CLAT", lauf=lauf, step=0)))
+        clon, _ = grib_werte(hole(URL.format(modell=modell, param="CLON", lauf=lauf, step=0)))
+        punkte = naechste_zellen(clat, clon, st)
+        zellen = np.array([p[1] for p in punkte])
+
+        def lade(s):
+            roh = hole(URL.format(modell=modell, param="TOT_PREC", lauf=lauf, step=s))
+            return s, (None if roh is None else grib_werte(roh)[0][zellen])
+
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            summe = dict(ex.map(lade, range(0, bis + 1)))
+        if any(summe.get(s) is None for s in range(1, bis + 1)):
+            print(f"ICON-D2-Niederschlag stündlich: Lauf {name} lückenhaft")
+            continue
+        null = summe.get(0)
+        rr = {}
+        for i, (sid, _, _, _) in enumerate(punkte):
+            vorher = 0.0 if null is None or np.isnan(null[i]) else float(null[i])
+            reihe = []
+            for s in range(1, bis + 1):
+                v = float(summe[s][i])
+                reihe.append(None if np.isnan(v) else round(max(0.0, v - vorher), 2))
+                vorher = v if not np.isnan(v) else vorher
+            rr[sid] = reihe
+        zeiten = [(lauf_dt + timedelta(hours=s)).strftime("%Y-%m-%dT%H") for s in range(1, bis + 1)]
+        PROGNOSE_RR.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(PROGNOSE_RR, "wt", encoding="utf-8") as f:
+            json.dump({"lauf": name, "modell": "ICON-D2", "zeiten": zeiten, "rr": rr}, f, separators=(",", ":"))
+        print(f"ICON-D2-Niederschlag stündlich: Lauf {name}, {len(rr)} Stationen, {bis} Stunden")
+        return
+
+
 def main():
     st = stationen()
     print(len(st), "aktive Klimastationen")
+    try:
+        prognose_rr(st)
+    except Exception as e:  # noqa
+        print("ICON-D2-Niederschlag stündlich fehlgeschlagen:", e)
     for modell in MODELLE:
         try:
             laeufe = neueste_laeufe(modell)

@@ -141,9 +141,14 @@ def morgen_zusammen(cdc, ids, heute):
     zeilen = {m: [] for m in modelle}
     import lauge_stunden as ls
     stunden = {}
+    prognose = {ZUSAMMEN[m][0]: {} for m in modelle}   # Niederschlag stündlich heute bis übermorgen (Anzeige)
     for sid, h in abruf("https://api.open-meteo.com/v1/forecast", cdc, ids, om.VARS, heute, tag + timedelta(days=1),
                         "AROME+ALADIN morgen", modelle):
         for m in modelle:
+            reihe = _reihe(h, "precipitation", m, modelle) or []
+            werte = {t[:13]: round(v, 2) for t, v in zip(h.get("time", []), reihe) if v is not None}
+            if werte:
+                prognose[ZUSAMMEN[m][0]][sid] = werte
             for x in om.VARS:
                 ls.sammle_lokal(stunden, h.get("time", []), sid, _reihe(h, x, m, modelle), ZUSAMMEN[m][0], [tag], x)
             w = om.tageswerte(h.get("time", []), {x: _reihe(h, x, m, modelle) for x in om.VARS}, tag)
@@ -151,9 +156,34 @@ def morgen_zusammen(cdc, ids, heute):
                 zeilen[m].append({"station": sid, "datum": tag.isoformat(), "modell": ZUSAMMEN[m][0],
                                   **{g: f"{w[g]:.2f}" for g in w}})
     ls.speichere_lokal(stunden)
+    speichere_prognose_rr(prognose)
     for m in modelle:
         lauge_mos.schreibe_eingang(pfade[m], zeilen[m])
         print(f"{ZUSAMMEN[m][0]}: Vorhersage für {tag}: {len(zeilen[m])} Stationen")
+
+
+PROGNOSE_RR = om.ZIEL.parent / "stunden" / "lokal_rr" / "prognose.json.gz"
+
+
+def speichere_prognose_rr(prognose):
+    """Stündlicher Niederschlag von AROME und ALADIN für heute bis übermorgen (Johnny 19.12.: Wetterablauf
+    stündlich aus den Lokalmodellen). Die Vorhersageseite verteilt damit die Lauge-Summen auf die Stunden.
+    {"abruf": ISO, "AROME": {station: {"JJJJ-MM-TTTHH": mm}}, "ALADIN": {...}}; Modelle ohne neuen Abruf bleiben."""
+    import gzip
+    import json
+    alt = {}
+    if PROGNOSE_RR.exists():
+        try:
+            with gzip.open(PROGNOSE_RR, "rt", encoding="utf-8") as f:
+                alt = json.load(f)
+        except Exception:  # noqa
+            alt = {}
+    neu = {**alt, **{m: v for m, v in prognose.items() if v},
+           "abruf": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+    PROGNOSE_RR.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(PROGNOSE_RR, "wt", encoding="utf-8") as f:
+        json.dump(neu, f, separators=(",", ":"))
+    print("Niederschlag stündlich (Lokalmodelle):", {m: len(v) for m, v in prognose.items()})
 
 
 def _stand(m):
