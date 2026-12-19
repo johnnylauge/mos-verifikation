@@ -426,6 +426,24 @@ def main():
                     beob[cid].setdefault(tag_s, {}).update(d)
                     n12 += len(d)
         print(f"Tx/Tn 12 h: {n12} Messwerte")
+        # Stationen ohne 10-min-Extreme (Bundeswehr, Berlin-Dahlem): aus der Stundenmeldung (06/18 UTC)
+        try:
+            import vorlaeufig
+            mit_10min = set(sammle_txtn.lade())
+            ohne = {c for c in zuordnung if c not in mit_10min}
+            neu = vorlaeufig.sichere_poi(cdc, sorted(zuordnung), ohne)
+            n_poi = 0
+            for cid, tage in vorlaeufig.lade_poi().items():
+                if cid in beob and cid in ohne:
+                    for tag_s, d in tage.items():
+                        z = beob[cid].setdefault(tag_s, {})
+                        for g, v in d.items():
+                            if g not in z:
+                                z[g] = v
+                                n_poi += 1
+            print(f"Tx/Tn 12 h aus Stundenmeldungen ({len(ohne)} Stationen ohne 10-min-Daten): {neu} neu, {n_poi} genutzt")
+        except Exception as e:  # noqa
+            print("Tx/Tn 12 h aus Stundenmeldungen nicht verfügbar:", e)
     except Exception as e:  # noqa
         print("Tx/Tn 12 h nicht verfügbar:", e)
 
