@@ -14,7 +14,7 @@ Föhnindex je Stunde (Johnny 19.12., Richtwerte, noch nicht an Messungen geprüf
 Unterschied aus Bozen–München und Lugano–Zürich (Bozen–Innsbruck liegt im Modellgitter schon ohne
 Föhn bei rund +4 hPa und zählt nicht mit):
   1 schwach (Föhn am Hauptkamm, kaum in den Tälern): m ≥ 6 hPa
-  2 mäßig (Föhn in den Tälern):    m ≥ 8 hPa und Südanteil 700 hPa ≥ 35 km/h
+  2 mäßig (Föhn in den Tälern):    m ≥ 7 hPa und Südanteil 700 hPa ≥ 35 km/h
   3 stark (Föhn bis ins Vorland):  m ≥ 10 hPa und Südanteil 700 hPa ≥ 55 km/h
 Wind in km/h; 850 hPa über Garmisch zeigt, ob der Südwind am Alpenrand unten ankommt.
 
@@ -68,7 +68,7 @@ def stufe(dp, s700):
     m, s = max(rand, default=-99), (s700 if s700 is not None else -99)
     if m >= 10 and s >= 55:
         return 3
-    if m >= 8 and s >= 35:
+    if m >= 7 and s >= 35:
         return 2
     if m >= 6:
         return 1
