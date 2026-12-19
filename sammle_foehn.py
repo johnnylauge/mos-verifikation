@@ -16,7 +16,7 @@ Föhn bei rund +4 hPa und zählt nicht mit):
   1 schwach (Föhn am Hauptkamm, kaum in den Tälern): m ≥ 6 hPa
   2 mäßig (Föhn bis in die Alpentäler):    m ≥ 8 hPa und Südanteil 700 hPa ≥ 35 km/h
   3 stark (Föhn bis ins Alpenvorland):  m ≥ 10 hPa und Südanteil 700 hPa ≥ 55 km/h
-Wind in km/h; 850 hPa über Garmisch zeigt, ob der Südwind am Alpenrand unten ankommt.
+Wind in km/h. 850 hPa über Garmisch war kurz dabei (PR #109), brachte im 0,25°-Gitter nichts (Johnny 19.12.).
 
 Ergebnis: daten/foehn/aktuell.json (alle 5 h neu, rund 30 Einheiten am Tag), verifiziere.py legt es als _site/d/foehn.json ab.
 Aufruf:  python sammle_foehn.py
@@ -39,12 +39,10 @@ ORTE = {
     "Lugano": (46.00, 8.96),
     "Zürich": (47.46, 8.55),
     "Brenner": (47.00, 11.51),
-    "Garmisch": (47.48, 11.06),
 }
 PAARE = [("Bozen", "Innsbruck"), ("Bozen", "München"), ("Lugano", "Zürich")]
 WIND_ORT = "Brenner"
-WIND850_ORT = "Garmisch"   # Alpenrand: kommt der Südwind in 1500 m unten an?
-VARS = ["pressure_msl", "wind_speed_700hPa", "wind_direction_700hPa", "wind_speed_850hPa", "wind_direction_850hPa"]
+VARS = ["pressure_msl", "wind_speed_700hPa", "wind_direction_700hPa"]
 
 
 def url():
@@ -95,8 +93,6 @@ def baue(antwort, jetzt=None):
         "dp": dp,
         "einheit": "km/h",
         "wind700": {WIND_ORT: {"ff": [None if v is None else round(v) for v in ff], "dd": dd}},
-        "wind850": {WIND850_ORT: {"ff": [None if v is None else round(v) for v in h[WIND850_ORT]["wind_speed_850hPa"]],
-                                  "dd": h[WIND850_ORT]["wind_direction_850hPa"]}},
         "index": index,
     }
 
@@ -108,8 +104,8 @@ def main():
         try:
             vorher = json.loads(DATEI.read_text(encoding="utf-8"))
             alt = datetime.strptime(vorher["erstellt"], "%Y-%m-%dT%H:%MZ")
-            # Dateien ohne 850 hPa (vor PR #109) gleich ersetzen
-            if "wind850" in vorher and (datetime.now(timezone.utc) - alt.replace(tzinfo=timezone.utc)).total_seconds() < 5 * 3600:
+            # Dateien in Knoten (vor PR #109) gleich ersetzen
+            if vorher.get("einheit") == "km/h" and (datetime.now(timezone.utc) - alt.replace(tzinfo=timezone.utc)).total_seconds() < 5 * 3600:
                 print("Föhnindex: letzter Abruf jünger als 5 h, übersprungen")
                 return
         except (KeyError, ValueError):
