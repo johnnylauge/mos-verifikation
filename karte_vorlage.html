@@ -1110,7 +1110,10 @@ async function vorhersageStart(){
       // f gefrierend, r Regen); fehlt er, Schneeanteil aus der Stundentemperatur (bis 0,5 °C Schnee, ab 2,5 °C Regen)
       const tt=k==='rr'?((H.th&&H.th[i])||(H.t||[])[i]||[]):[], aw=k==='rr'&&H.art?H.art[i]:null;
       ys.forEach((v,j)=>{ if(v==null||v<=0) return;
-        const a_=aw?aw[j]:null;
+        // Johnny 19.12.: Modellart nur als Hinweis, die Lauge-Temperatur entscheidet: ab 4 °C Regen, bis −1 °C Schnee
+        // (außer gefrierend), dazwischen gilt die Art aus ICON-D2/MOSMIX; gefrierend nur bis 1 °C
+        const tj=tt[j], a0_=aw?aw[j]:null;
+        const a_=tj==null?a0_:tj>=4?'r':(a0_==='f'&&tj>1)?null:(tj<=-1&&a0_!=='f')?'s':a0_;
         if(a_==='f'){ gefr=true; o+=`<rect x="${X(j)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" fill="${css('--d5')}" rx="1"/>`; return; }
         const t_=tt[j], sn=a_==='s'?1:a_==='m'?0.5:a_==='r'?0:(t_==null?0:Math.max(0,Math.min(1,(2.5-t_)/2)));
         if(sn>0){ schnee=true; if(sn<1) misch=true; } else regen=true;
