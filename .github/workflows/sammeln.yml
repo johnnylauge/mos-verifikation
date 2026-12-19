@@ -117,6 +117,10 @@ jobs:
         timeout-minutes: 8
         continue-on-error: true
         run: python sammle_profil.py || echo "Profile fehlgeschlagen"
+      - name: Temperatur 850/925 hPa für die Niederschlagsart (gefrierender Regen)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: python sammle_schichtung.py || echo "Schichtung fehlgeschlagen"
       - name: Föhnindex (Druckunterschied über die Alpen, 700-hPa-Wind) für die Vorhersageseite
         timeout-minutes: 4
         continue-on-error: true

@@ -2002,23 +2002,177 @@ def prognose_tabelle(cdc, jetzt=None):
 
 
 # ---------------------------------------------------------------- Vorhersagekarte (72 h in 12-h-Schritten)
-def mosmix_rr_anteile(zuordnung):
-    """Aus dem neuesten MOSMIX-Lauf: Niederschlag je MOSMIX-Station und 6-h-Fenster
-    {(mosmix_id, ende_iso): mm}, Fenster enden um 00, 06, 12 und 18 UTC."""
+_RR_MIX = {}
+
+
+def art_aus_ww(c):
+    """Niederschlagsart aus dem Wetterschlüssel (WMO 4677, ICON-D2 WW und MOSMIX ww): s Schnee, m Schneeregen,
+    f gefrierender Regen/Sprühregen, r Regen (auch Schauer und Gewitter), None ohne Niederschlag."""
+    if c is None:
+        return None
+    c = int(c)
+    if c in (56, 57, 66, 67):
+        return "f"
+    if c in (68, 69, 83, 84):
+        return "m"
+    if 70 <= c <= 79 or c in (85, 86, 87, 88):
+        return "s"
+    if 50 <= c <= 67 or 80 <= c <= 82 or 91 <= c <= 99:
+        return "r"
+    return None
+
+
+def stundenmix(zuordnung):
+    """Stündlicher Ablauf je Klimastation {größe: {sid: {"JJJJ-MM-TTTHH": wert}}} als Mittel der verfügbaren
+    Quellen: neuester MOSMIX-Lauf, AROME und ALADIN (sammle_arome, Abruf höchstens 36 h alt) und der neueste
+    ICON-D2-Lauf (sammle_icon, höchstens 24 h alt). Johnny 19.12.: Wetterablauf aus den Lokalmodellen.
+    rr Niederschlag (mm), fx Böe, ff Wind (m/s), sd Sonne (min), td Taupunkt (°C) als Mittel; dd ICON-D2-Richtung
+    (für das Vektormittel), art Niederschlagsart (ICON-D2 WW, sonst MOSMIX ww). Die Lauge-Werte bleiben, nur ihre
+    Verteilung auf die Stunden kommt hieraus. Stundenwert = vorangehende Stunde."""
+    schluessel = (id(zuordnung), len(zuordnung))
+    if _RR_MIX.get("schluessel") == schluessel:
+        return _RR_MIX["mix"]
+    GR = ("rr", "fx", "ff", "sd", "td")
+    quellen = {}   # name -> {größe: {sid: {stunde: wert}}}
+    art_mos = {}
     pfad = mosmix_fuer_karte()
-    if not pfad:
-        return {}
-    gesucht = set(zuordnung.values())
+    if pfad:
+        rueck = {}
+        for sid, mid in zuordnung.items():
+            rueck.setdefault(mid, []).append(sid)
+        spalten = {"rr": ("RR1c", 1, 0), "fx": ("FX1", 1, 0), "ff": ("FF", 1, 0), "sd": ("SunD1", 1 / 60, 0),
+                   "td": ("Td", 1, -273.15)}
+        mos = {g: {} for g in GR}
+
+        def zahl(x):
+            try:
+                return float(x) if x not in (None, "") else None
+            except ValueError:
+                return None
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                if r["station"] not in rueck:
+                    continue
+                t = r["zeit"][:13]
+                for g, (sp, fak, add) in spalten.items():
+                    v = zahl(r.get(sp))
+                    if v is not None:
+                        for sid in rueck[r["station"]]:
+                            mos[g].setdefault(sid, {})[t] = v * fak + add
+                a = art_aus_ww(zahl(r.get("ww")))
+                if a:
+                    for sid in rueck[r["station"]]:
+                        art_mos.setdefault(sid, {})[t] = a
+        quellen["MOSMIX"] = mos
+    jetzt = datetime.now(timezone.utc).replace(tzinfo=None)
+    lokal = DATEN / "stunden" / "lokal_rr" / "prognose.json.gz"
+    if lokal.exists():
+        try:
+            with gzip.open(lokal, "rt", encoding="utf-8") as f:
+                d = json.load(f)
+            if jetzt - datetime.strptime(d.get("abruf", "2000-01-01T00:00Z"), "%Y-%m-%dT%H:%MZ") < timedelta(hours=36):
+                for m in ("AROME", "ALADIN"):
+                    q = d.get(m) or {}
+                    if q and "rr" not in q:       # erste Fassung: nur Niederschlag {sid: {stunde: mm}}
+                        q = {"rr": q}
+                    if q:
+                        quellen[m] = {g: ({sid: {t: v / 60 for t, v in r.items()} for sid, r in x.items()}
+                                          if g == "sd" else x) for g, x in q.items()}
+        except Exception as e:  # noqa
+            print("Lokalmodelle stündlich nicht lesbar:", e)
+    dd_icon, art_icon = {}, {}
+    icon = DATEN / "stunden" / "icon_rr" / "prognose.json.gz"
+    if icon.exists():
+        try:
+            with gzip.open(icon, "rt", encoding="utf-8") as f:
+                d = json.load(f)
+            if jetzt - datetime.strptime(d["lauf"], "%Y-%m-%dT%H") < timedelta(hours=24):
+                zt = d["zeiten"]
+                quellen["ICON-D2"] = {g: {sid: {t: v for t, v in zip(zt, r) if v is not None}
+                                          for sid, r in d[g].items()} for g in GR if g in d}
+                dd_icon = {sid: {t: v for t, v in zip(zt, r) if v is not None} for sid, r in (d.get("dd") or {}).items()}
+                # Art auch für trockene Stunden merken (None), damit ICON-D2 dort Vorrang vor MOSMIX hat
+                art_icon = {sid: {t: art_aus_ww(v) for t, v in zip(zt, r)} for sid, r in (d.get("ww") or {}).items()}
+        except Exception as e:  # noqa
+            print("ICON-D2 stündlich nicht lesbar:", e)
+    mix = {g: {} for g in GR}
+    for name, q in quellen.items():
+        for g in GR:
+            for sid, reihe in (q.get(g) or {}).items():
+                if sid not in zuordnung:
+                    continue
+                ziel = mix[g].setdefault(sid, {})
+                for t, v in reihe.items():
+                    ziel.setdefault(t, []).append(v)
+    out = {g: {sid: {t: sum(vs) / len(vs) for t, vs in r.items()} for sid, r in x.items()} for g, x in mix.items()}
+    out["dd"] = dd_icon
+    out["art"] = {sid: {**art_mos.get(sid, {}), **art_icon.get(sid, {})} for sid in set(art_mos) | set(art_icon)}
+    _RR_MIX.clear()
+    _RR_MIX.update({"schluessel": schluessel, "mix": out, "quellen": sorted(quellen),
+                    "quellen_je": {g: sorted(n for n, q in quellen.items() if q.get(g)) for g in GR}})
+    print("Stundenablauf aus:", {g: v for g, v in _RR_MIX["quellen_je"].items()})
+    return out
+
+
+def lade_schichtung():
+    """Temperatur in 850/925 hPa je Gitterpunkt und Stunde (sammle_schichtung, höchstens 30 h alt) oder None."""
+    pfad = DATEN / "stunden" / "schichtung.json"
+    if not pfad.exists():
+        return None
+    try:
+        d = json.loads(pfad.read_text(encoding="utf-8"))
+        if datetime.now(timezone.utc).replace(tzinfo=None) - datetime.strptime(d["erstellt"], "%Y-%m-%dT%H:%MZ") \
+                > timedelta(hours=30):
+            return None
+        d["index"] = {t: k for k, t in enumerate(d["zeiten"])}
+        return d
+    except Exception as e:  # noqa
+        print("Schichtung nicht lesbar:", e)
+        return None
+
+
+def niederschlagsart(t, td, t850, t925, modell):
+    """Niederschlagsart einer Stunde (Johnny 19.12.): Lauge-Temperatur und Taupunkt (Feuchttemperatur) am Boden,
+    Temperatur in 850/925 hPa (warme Schicht -> gefrierender Regen), die Art der Modelle (ICON-D2 WW, MOSMIX ww)
+    nur als Hinweis im Übergangsbereich. -> s Schnee, m Schneeregen, f gefrierender Regen, r Regen, None unbekannt."""
+    if t is None:
+        return modell
+    # Feuchttemperatur grob nach der Drittel-Regel: Tw ≈ T − (T − Td)/3 (verdunstende Flocken kühlen)
+    tw = t - (t - td) / 3 if td is not None and td <= t else t
+    warm = max([x for x in (t850, t925) if x is not None], default=None)
+    if t <= 0.5:
+        if warm is not None and warm >= 1.0:
+            return "f"                       # warme Schicht schmilzt den Schnee, Regen gefriert am Boden
+        if warm is not None and warm > 0:
+            return "m"                       # schwache warme Schicht: teils angeschmolzen
+        if warm is None and modell == "f":
+            return "f"
+    if t >= 4 or tw >= 2.0:
+        return "r"
+    if tw <= 0.5 and (warm is None or warm <= 0.5):
+        return "s"
+    if warm is not None and warm > 2.0 and t > 0.5:
+        return "r"                           # Schnee schmilzt oben vollständig, am Boden kein Frost
+    if modell in ("s", "m", "r"):
+        return modell
+    return "m"
+
+
+def rr_stundenmix(zuordnung):
+    return stundenmix(zuordnung)["rr"]
+
+
+def mosmix_rr_anteile(zuordnung):
+    """Niederschlag je Klimastation und 6-h-Fenster {(sid, ende_iso): mm}, Fenster enden um 00, 06, 12 und
+    18 UTC. Seit 19.12. aus dem Stundenmix (rr_stundenmix: MOSMIX, AROME, ALADIN, ICON-D2), vorher nur MOSMIX."""
     out = {}
-    with gzip.open(pfad, "rt", encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter=";"):
-            if r["station"] not in gesucht or not r.get("RR1c"):
-                continue
-            t = datetime.strptime(r["zeit"][:13], "%Y-%m-%dT%H")
+    for sid, reihe in rr_stundenmix(zuordnung).items():
+        for tt, v in reihe.items():
+            t = datetime.strptime(tt, "%Y-%m-%dT%H")
             # Stundenwert gilt für die vorangehende Stunde: (t-1h, t] -> Fenster mit Ende 00/06/12/18 UTC
             ende = t + timedelta(hours=(6 - t.hour % 6) % 6)
-            k = (r["station"], ende.strftime("%Y-%m-%dT%H"))
-            out[k] = out.get(k, 0.0) + float(r["RR1c"])
+            k = (sid, ende.strftime("%Y-%m-%dT%H"))
+            out[k] = out.get(k, 0.0) + v
     return out
 
 
@@ -2050,7 +2204,8 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
             return None
 
     def sechs(mid, tag):
-        """MOSMIX-Anteile der 6-h-Fenster 00–06, 06–12, 12–18, 18–24 UTC am Tag (gleich, wenn unbekannt)."""
+        """Anteile der 6-h-Fenster 00–06, 06–12, 12–18, 18–24 UTC am Tag (gleich, wenn unbekannt).
+        mid ist seit 19.12. die Klimastation (Stundenmix aus MOSMIX und Lokalmodellen)."""
         x = [anteile.get((mid, (datetime(tag.year, tag.month, tag.day) + timedelta(hours=h)).strftime("%Y-%m-%dT%H")))
              for h in (6, 12, 18, 24)]
         if any(v is None for v in x) or sum(x) <= 0:
@@ -2064,7 +2219,7 @@ def prognose_karte(cdc, zuordnung, jetzt=None):
         rr = zahl(r, "rr", 2)
         if rr is None:
             return None
-        mid = zuordnung.get(sid)
+        mid = sid   # Anteile je Klimastation (rr_stundenmix)
         if tag >= vf.RR_STICHTAG:
             q = sechs(mid, tag)
             if teil == 0:
@@ -2358,7 +2513,9 @@ def prognose_stunden(stationen, schritte, zuordnung):
         except ValueError:
             return None
 
-    aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd", "dd", "dd6")}
+    aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd", "dd", "dd6", "td", "art")}
+    mix = stundenmix(zuordnung)
+    schicht = lade_schichtung()
     richtung = None
     rp = sorted((AKTUELL / "eingang").glob("richtung_*.json.gz"))
     if rp:
@@ -2381,6 +2538,17 @@ def prognose_stunden(stationen, schritte, zuordnung):
         FX = [z(x.get("FX1")) for x in zeile]
         SD = [None if z(x.get("SunD1")) is None else z(x.get("SunD1")) / 60 for x in zeile]
         DD = [z(x.get("DD")) for x in zeile]
+        TD = [None if z(x.get("Td")) is None else z(x.get("Td")) - 273.15 for x in zeile]
+        # Johnny 19.12.: Ablauf aus dem Mittel von MOSMIX, AROME, ALADIN und ICON-D2 (wo vorhanden)
+        hk = [h.strftime("%Y-%m-%dT%H") for h in stunden]
+
+        def gemischt(g, roh):
+            m = mix[g].get(st[0]) or {}
+            return [m.get(k, v) for k, v in zip(hk, roh)]
+        RR, FF, FX, SD, TD = (gemischt("rr", RR), gemischt("ff", FF), gemischt("fx", FX), gemischt("sd", SD),
+                              gemischt("td", TD))
+        DDi = [(mix["dd"].get(st[0]) or {}).get(k) for k in hk]
+        ART_M = [(mix["art"].get(st[0]) or {}).get(k) for k in hk]
         if all(v is None for v in T):
             for k in aus:
                 aus[k].append(None)
@@ -2464,11 +2632,25 @@ def prognose_stunden(stationen, schritte, zuordnung):
         aus["ff"].append(rund(FF2))
         aus["fx"].append(rund(FX2))
         aus["sd"].append([None if v is None else round(v) for v in SD2])
+        aus["td"].append(rund(TD))
+        # Niederschlagsart je Stunde mit Niederschlag: Lauge-Temperatur, Taupunkt, 850/925 hPa, Modellart als Hinweis
+        gp = None
+        if schicht:
+            gp = min(range(len(schicht["gitter"])),
+                     key=lambda k: (schicht["gitter"][k][0] - st[3]) ** 2 + ((schicht["gitter"][k][1] - st[4]) * 0.65) ** 2)
+
+        def hoehe(feld, k):
+            j = schicht["index"].get(k) if schicht else None
+            reihe = schicht[feld][gp] if schicht and gp is not None else None
+            return reihe[j] if reihe and j is not None and j < len(reihe) else None
+        ART = [niederschlagsart(T2[j], TD[j], hoehe("t850", hk[j]), hoehe("t925", hk[j]), ART_M[j])
+               if (RR2[j] or 0) > 0 else None for j in range(n)]
+        aus["art"].append("".join(a or "-" for a in ART) if any(ART) else None)
         # Windrichtung (Johnny 17.12.): Vektormittel aus MOSMIX und den Globalmodellen, noch ohne Lernen
         om_dd = (richtung.get("dd", {}).get(st[0]) or {}) if richtung else {}
         r0 = datetime.strptime(richtung["start"], "%Y-%m-%dT%H") if richtung else None
         def quellen(i):
-            q = [DD[i]]
+            q = [DD[i], DDi[i]]
             if r0 is not None:
                 k = int((stunden[i] - r0).total_seconds() // 3600)
                 q += [reihe[k] for reihe in om_dd.values() if reihe and 0 <= k < len(reihe)]
@@ -2497,4 +2679,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
             print("Lauge stündlich: aktuell.json nicht lesbar:", e)
     return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": pfad.name[:-7],
             "dd6_start": bloecke[0].strftime("%Y-%m-%dT%H") if bloecke else None,
-            "dd_quellen": ["MOSMIX"] + sorted({m for x in (richtung or {}).get("dd", {}).values() for m in x}), **aus}
+            "dd_quellen": ["MOSMIX"] + (["ICON-D2"] if mix["dd"] else [])
+            + sorted({m for x in (richtung or {}).get("dd", {}).values() for m in x}),
+            "rr_quellen": _RR_MIX.get("quellen_je", {}).get("rr", ["MOSMIX"]),
+            "ablauf_quellen": _RR_MIX.get("quellen_je", {}), **aus}
