@@ -7,8 +7,8 @@
   const NS = 'http://www.w3.org/2000/svg';
   const FARBEN = ['var(--fs1,#338ced)', 'var(--fs2,#e76624)', 'var(--fs3,#00a888)'];
   const F850 = 'var(--fs5,#e24d8b)', F700 = 'var(--fs4,#d28e05)';
-  // Föhnindex 0 kein, 1 schwach, 2 mäßig, 3 stark (ordinale Orangestufen, grau = kein)
-  const STUFE = ['transparent', '#f7c08f', '#e76624', '#9a3a0c'];
+  // Föhnindex 0 kein, 1 schwach gelb, 2 mäßig orange, 3 stark rot (Johnny 19.12.)
+  const STUFE = ['transparent', '#f2c94c', '#e76624', '#d63a3a'];
   const STUFE_TEXT = ['kein Föhn', 'schwach', 'mäßig', 'stark'];
   const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   const f = v => Math.round(v * 10) / 10;
