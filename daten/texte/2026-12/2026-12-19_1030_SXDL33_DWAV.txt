@@ -1,0 +1,162 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-19 10:39 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Samstag, den 19.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Wenig winterliche Temperaturen, Unsicherheiten in der genauen 
+Niederschlagsentwicklung. In tiefen und mittleren Lagen "grüne Weihnachten". 
+
+Entwicklung der Großwetterlage:
+TrM > BrM > SWa > evt. SWz
+
+Synoptische Entwicklung und Warnkriterien bis Samstag, den 26.12.2026
+---------------------------------------------------------
+3. Folgetag (Dienstag, den 22.12.2026)
+
+Synoptische Entwicklung:
+Am Dienstag überdeckt ein thermisch mäßig ausgeprägter Langwellentrog große 
+Teile West- und Mitteleuropas. Dieser weist zwei Achsen auf, wobei eine in den 
+westlichen Mittelmeerraum, die andere zum Westbalkan reicht. Der westliche 
+Teiltrog tropft zunehmend ab und nachfolgend etabliert sich ein eigenständiges 
+Höhentief zwischen Spanien und Sardinien. Durch diesen Vorgang wird am Boden 
+eine Zyklogenese ausgelöst, die dem westlichen Mittelmeer ziemlich ruppiges 
+Wetter mit starken Gewittern, kräftigen Regenfälle und Sturm beschert. Über 
+Mitteleuropa bleibt dagegen nur der "schwächliche" Resttrog übrig, der im Westen
+ein paar Tropfen Regen bringen kann. Oberhalb von 800 bis 1000 m können bei -2 
+Grad in 850 hPa auch Schneeflocken dabei sein. Ein weiteres kleines Höhentief 
+befindet sich außerdem mit Kern über Polen, nach IFS sind dessen Auswirkungen 
+auf Ostdeutschland aber gering. ICON rechnet dagegen dort mit leichten 
+Regenfällen. Meist verläuft der Tag in der eingeflossenen mäßig warmen 
+Meeresluft trüb oder bedeckt, nur gebietsweise und bevorzugt an den Nordrändern 
+der zentralen Mittelgebirge sowie in Alpennähe zeigt sich die Sonne. Die 
+Höchstwerte befinden sich im mittleren einstelligen Bereich, in der Nacht kommt 
+es bevorzugt südlich der Donau sowie in den höheren Lagen zu leichtem 
+Nachtfrost. Außerdem verdichten sich Nebel und Hochnebel wieder und gebietsweise
+kann es daraus sprühregnen oder nässen. Der Wind spielt im Warnmanagement keine 
+Rolle, er kommt meist schwach bis mäßig aus Süd bis Südost und dreht in der 
+Nacht auf Südwest.
+
+Potentielle Warnelemente:
+Tagsüber werden keine warnwürdigen Wetterelemente erwartet. In der Nacht zum 
+Mittwoch gebietsweise Nebel, südlich der Donau und in höheren Lagen leichter 
+Frost. Vereinzelt ist gering wahrscheinlich, dass der Sprühregen oder der 
+nässende Nebel in den Frostregionen auf dem Boden gefriert (Glätte).
+
+Modellvergleich:
+Die synoptische Lage wird von allen Modellen gezeigt, die genaue Entwicklung der
+leichten Niederschläge ist dagegen noch Unsicherheiten unterworfen. Tagsüber 
+sind diese unkritisch, in der Nacht kann dadurch stellenweise Glätte entstehen.
+
+
+Konsistenz:
+Die Modelle sind zu Beginn der Mittelfrist konsistent.
+
+Entwicklung von Mittwoch, 23.12.2026 bis  Samstag,26.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Mittwoch schiebt sich nach IFS von Westen her ein Höhenrücken mit geringer 
+Wellenlänge und Amplitude nach Mitteleuropa, dem in der Nacht zum Donnerstag 
+bereits ein Kurzwellentrog über Dänemark folgt. Bodennah kann sich dadurch der 
+antizyklonale Einfluss ebenfalls nur kurz halten, bevor dieser in den Alpenraum 
+abgedrängt wird. Die Luftmasse ist weiterhin maritim geprägt und für die 
+Jahreszeit zu mild (bis +6 Grad in 850 hPa im Westen). Viel Sonne darf daher 
+auch am Mittwoch nicht erwartet werden, denn in vielen Regionen hält sich der 
+Hochnebel oder die dichten Wolken robust. Am ehesten scheint die Sonne in den 
+höheren Lagen des Südwestens und direkt an den Alpen sowie im mitteldeutschen 
+Raum. In der Nacht beschränkt sich der leichte Luftfrost wieder auf den Süden 
+und die höheren Täler. Nach IFS frischt der Wind im Nordwesten sowie im höheren 
+Bergland mit steifen Böen aus Südwest etwas auf. 
+
+Am Donnerstag zieht der Kurzwellentrog nach IFS langsam nach Polen ab und 
+nachfolgend baut der sich atlantische Höhenrücken über Westeuropa auf und 
+streckt seine Fühler nach Deutschland auf. Dieser stützt weiterhin das Bodenhoch
+mit Schwerpunkt über Südwesteuropa. IFS rechnet daher tagsüber in der 
+Nordosthälfte noch mit leichten Regenfällen, die sich in der Nacht zum Freitag 
+abschwächen. Allerdings muss auch in der Nacht zum Freitag WLA-induziert 
+(Warmfront eines Sturmtiefs mit Kern bei Island) gebietsweise mit leichtem Regen
+gerechnet werden. Am generellen milden Temperaturniveau ändert sich nicht viel 
+und auch die Windsituation setzt sich aus der Nacht zum Donnerstag fort. Auf 
+manchen exponierten Bergen können zunehmend stürmische Böen dabei sein.
+
+Am Freitag und in der Nacht zum Samstag schiebt sich der massive Höhenrücken 
+auch nach Mitteleuropa, bevor ab Samstagmittag ein scharfer Höhentrog auf den 
+Nordwesten Deutschlands übergreift. Dieser wäre mit einem Kaltfrontdurchgang 
+verbunden. Die postfrontal einströmende Meeresluft polaren Ursprungs wurde aber 
+schon ordentlich erwärmt, in 850 hPa werden kaum weniger als -4 Grad simuliert. 
+Allerdings wäre diese Lösung mit zumindest mäßigen Niederschlägen verbunden. 
+Über die Bewölkungsverhältnisse für eventuelle Weihnachtsspaziergänge kann wegen
+der divergierenden Modelle noch wenig Belastbares ausgesagt werden (siehe 
+übernächster Block).
+
+
+Potentielle Warnelemente:
+In freien höheren Lagen sowie an der Nordsee zeitweise steife Böen, auf 
+exponierten Bergen stürmische Böen aus Südwest. Im Süden und im Bergland 
+weiterhin leichter Nachtfrost. In den Nächten stellenweise Glätte. Am Samstag 
+nach IFS in mittleren und höhen Lagen leichter Schneefall möglich, aber sehr 
+unsicher.
+
+
+Modellvergleich:
+Ab Mittwoch divergiert IFS leicht, anschließend stark von ICON und GFS. Letztere
+propagieren eine deutlich antizyklonalere Lage mit stärkerer Einwirkung des 
+westeuropäischen Höhenrückens, der das Bodenhoch stützt. Dieser Trend setzt sich
+über die Weihnachtsfeiertage fort. Auch vom scharfen Trog am Samstag wollen ICON
+und GFS nichts wissen und bleiben beim hohen Geopotential. Da auch UK10 in eine 
+ähnliche Richtung tendiert, stellt IFS heute eine Außenseiterlösung dar. Sollte 
+ICON und GFS eintreten, wäre es meist trocken.
+
+Konsistenz:
+Der Tiefdruckeinfluss zu Beginn der Mittelfrist wird von IFS von Lauf zu Lauf 
+weniger betont, dafür werden die Folgetage leicht zyklonaler gerechnet.
+
+
+Clusteranalyse:
+EPS:
+Die Rauchfahnen für repräsentative deutsche Orte zeigen eine hohe Kongruenz am 
+Beginn der Mittelfrist mit T850 um 0 Grad und leicht ansteigendem Geopotential. 
+Außer gibt es leichtes Rauschen im Niederschlagssignal. An Heiligabend nimmt der
+Streubereich deutlich zu, sowohl in der Stärke des Potentialanstiegs (der 
+Hauptlauf ist im höheren Bereich), als auch bei der Entwicklung der 
+Luftmassentemperatur. Entscheidend ist dabei die kleine zyklonale Delle in der 
+Nacht zum Freitag, die von der Mehrzahl der Member nicht getragen wird. Dies 
+stützt die Annahme, dass die 10-Tagesprognose eher zu ICON und GFS tendieren 
+wird.
+
+CLUSTER:
++120...+168h: Es liegen vier Cluster vor, wobei C1 mit 17 Member und das 
+ähnliche C2 mit 13 Member dominieren. Beide zeigen den Trogeinfluss über 
+Nordeuropa am Donnerstag und Freitag und Annäherung des atlantischen 
+Langwellentroges am Samstag. Auch C3 ist dazu nicht sehr unterschiedlich. C4 
+setzt generell auf höheres Geopotential.
+
++192...240h: Es bleibt bei vier Cluster. Es überwiegt "Blocking" mit leichten 
+Einflüssen von "positive NAO". C1 ist dabei zyklonal mit Nordwest aufgestellt, 
+C2 mit einer positiven Potentialanomalie über Nordwesteuropa. C3 nimmt eine 
+Zwischenposition ein, C4 ist in 500 hPa antizyklonal geprägt.
+_________________________________________________________
+
+Fazit:
+Zu Beginn der Mittelfrist ist IFS zwar nun weniger zyklonal aufgestellt, dafür 
+ist es nach dessen Lesart über Weihnachten etwas wechselhafter mit teils 
+leichtem Regen. Die herangeführte Luftmasse ist eine milde Meeresluft, daher 
+sind weiße Weihnachten in tiefen und mittleren Lagen obsolet. GFS und ICON haben
+stärkeren antizyklonalen Einfluss im Angebot, sodass sich nach deren 
+Simulationen in den höheren Lagen der jetzt vorhandene Schnee über die 
+Weihnachtstage retten kann. Das Warnmanagement köchelt auf kleiner Flamme, neben
+gelben Nebel-, Frost- und eventuell Glättewarnungen wird es an der See und im 
+höheren Bergland zeitweise steife, in exponierten Lagen stürmische Böen geben. 
+Ein bisschen unter Beobachtung muss man noch den gering wahrscheinlichen 
+gefrierenden Sprühregen oder das eventuell gefrierende Nebelnässen in der Nacht 
+zum Mittwoch halten. Wenn es ungünstig läuft, kann dieser im Grenzgebiet zum 
+leichten Luftfrost oder zum Frost in Bodennähe auftreten.
+Basis für Mittelfristvorhersage:
+MOS-Mix, Mittel aus ICON und IFS mit Tendenz zu ICON
+
+
+VBZ Offenbach / Mag.rer.nat. Florian Bilgeri 
+
+
