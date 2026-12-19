@@ -60,9 +60,14 @@
   "ALADIN": 528,
   "AROME": 528,
   "AROME-Probe": 2,
-  "H\u00f6henlage": 784,
+  "H\u00f6henlage": 896,
+  "Lauge Windrichtung": 528,
+  "Lauge aktuell": 1584,
   "Lokal st\u00fcndlich nachladen": 528,
   "Nachladen st\u00fcndlich": 2112,
+  "Previous Runs": 1056,
+  "Profil": 135,
+  "Profil morgen": 45,
   "Str\u00f6mung": 224,
   "Wolken": 448
  }
