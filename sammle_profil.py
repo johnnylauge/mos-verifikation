@@ -6,9 +6,11 @@ stark aus. Modelle geben aber Profile auf Druckflächen aus (wie ein Radiosonden
 wir die Temperatur genau in Stationshöhe (linear in der geopotentiellen Höhe zwischen den Druckflächen).
 
 Je Modell entsteht ein Pseudo-Modell mit Tmax 06–18, Tmin 18–06 und Tagesmittel (wie sammle_openmeteo):
-  ECMWF-Profil  ecmwf_ifs  1000/925/850/700/600 hPa
+  ECMWF-Profil  ecmwf_ifs025  1000/925/850/700/600 hPa
   ICON-Profil   icon_eu    1000/975/950/925/900/850/800/700/600 hPa
-Nur für die Gipfelstationen (lauge_mos.GIPFEL), deshalb billig: ~45 Einheiten am Tag, einmalig ~950 für 90 Tage.
+Nur für die Gipfelstationen (lauge_mos.GIPFEL), deshalb billig: ~45 Einheiten am Tag. Die Previous Runs führen
+keine Druckflächen; die Vergangenheit entsteht deshalb nur aus dem eigenen täglichen Abruf (seit 18.12. ICON,
+ab 19.12. auch ECMWF), ein Rückblick über 90 Tage ist nicht möglich.
 
 Ablage wie die Open-Meteo-Modelle: daten/openmeteo[_tN]/profil_<modell>/JJJJ-MM.csv.gz (Vorlauf 1–3),
 morgen und die Tage danach: daten/lauge/eingang/JJJJ-MM-TT_profil.csv.gz. Das Lauge-MOS nimmt die Profile
@@ -23,7 +25,8 @@ import sammle_openmeteo as om
 import verifiziere as v
 
 MODELLE = {
-    "ecmwf_ifs": ("ECMWF-Profil", [1000, 925, 850, 700, 600]),
+    # 19.12.: "ecmwf_ifs" liefert bei Open-Meteo keine Druckflächen (alles leer), erst "ecmwf_ifs025"
+    "ecmwf_ifs025": ("ECMWF-Profil", [1000, 925, 850, 700, 600]),
     "icon_eu": ("ICON-Profil", [1000, 975, 950, 925, 900, 850, 800, 700, 600]),
 }
 STAND = om.ZIEL / "profil_stand.json"
@@ -37,7 +40,7 @@ def gipfel():
 
 
 def kurz(m):
-    return f"profil_{m}"
+    return {"ecmwf_ifs025": "profil_ecmwf_ifs"}.get(m, f"profil_{m}")   # Ablageordner wie bisher
 
 
 def felder(stufen):
@@ -106,6 +109,39 @@ def vergangen(cdc, ids, von, bis, heute, zweck):
     return n
 
 
+def aus_eingang(heute, tage=10):
+    """Vergangene Tage (Vorlauf 1–3) aus daten/lauge/eingang/<Abruftag>_profil.csv.gz ins Archiv übernehmen."""
+    import csv
+    import gzip
+    import lauge_mos
+    namen = {name: m for m, (name, _) in MODELLE.items()}
+    neu = {}
+    for k in range(1, tage + 1):
+        abruf = heute - timedelta(days=k)
+        pfad = lauge_mos.ZIEL / "eingang" / f"{abruf.isoformat()}_profil.csv.gz"
+        if not pfad.exists():
+            continue
+        with gzip.open(pfad, "rt", encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter=";"):
+                tag = date.fromisoformat(r["datum"])
+                L = (tag - abruf).days
+                if r["modell"] not in namen or L not in VORLAEUFE or tag >= heute:
+                    continue
+                w = {g: float(r[g]) for g in ("tmax", "tmin", "tmit") if r.get(g) not in (None, "")}
+                if w:
+                    neu.setdefault((namen[r["modell"]], L), {})[(r["station"], r["datum"])] = w
+    n = 0
+    for (m, L), werte in neu.items():
+        alt = {}
+        for monat in {d[:7] for _, d in werte}:
+            alt.update(om.lade_monat(kurz(m), monat, L))
+        fehlt = {k: w for k, w in werte.items() if k not in alt}
+        if fehlt:
+            om.speichere(kurz(m), fehlt, L)
+            n += len(fehlt)
+    return n
+
+
 def kommend(cdc, ids, heute):
     """Aktueller Lauf für morgen bis in drei Tagen -> fester Eingang des Lauge-MOS."""
     import lauge_mos
@@ -147,16 +183,12 @@ def main():
         print("Profile: keine Gipfelstationen gefunden")
         return 0
     try:
-        if stand.get("tag") != heute.isoformat() and datetime.now(timezone.utc).hour >= 8:
-            if not stand.get("rueckwaerts"):
-                # einmalig 90 Tage (für den Rücktest), danach nur die letzten Tage
-                vergangen(cdc, ids, heute - timedelta(days=RUECKWAERTS), heute - timedelta(days=1), heute,
-                          "Profil Rückblick")
-                stand["rueckwaerts"] = heute.isoformat()
-            else:
-                vergangen(cdc, ids, heute - timedelta(days=4), heute - timedelta(days=1), heute, "Profil")
-            stand["tag"] = heute.isoformat()
+        # Die Previous Runs führen keine Druckflächen (Probe 19.12.: HTTP 400 für *_850hPa_previous_day1),
+        # deshalb kein Rückblick über Open-Meteo mehr: die Vergangenheit entsteht aus dem eigenen Eingang.
         kommend(cdc, ids, heute)
+        n = aus_eingang(heute)
+        if n:
+            print(f"Profile: {n} Station-Tage aus dem eigenen Eingang ins Archiv übernommen")
     except RuntimeError:
         print("Profile: Open-Meteo-Kontingent reicht gerade nicht, später.")
     STAND.parent.mkdir(parents=True, exist_ok=True)
