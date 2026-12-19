@@ -41,9 +41,9 @@ svg{width:100%;height:auto;display:block}
 .pt{stroke:var(--bg);stroke-width:1.3;cursor:pointer}
 .pt:hover,.pt.aktiv{stroke:var(--fg);stroke-width:2}
 .pfeil{cursor:pointer}
-.zl{cursor:pointer;font:700 12.5px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;paint-order:stroke;stroke-linejoin:round}
-.zl.zh{stroke:#161b24;stroke-width:2.6px}
-.zl.zw{stroke:#ffffff;stroke-width:2.4px}
+.zl{cursor:pointer;font:700 11px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;paint-order:stroke;stroke-linejoin:round}
+.zl.zh{stroke:#161b24;stroke-width:2.3px}
+.zl.zw{stroke:#ffffff;stroke-width:2.1px}
 .zl:hover,.zl.aktiv{text-decoration:underline}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
@@ -108,7 +108,8 @@ const BLK={'Baden-Württemberg':'BW','Bayern':'BY','Berlin':'BE','Brandenburg':'
 
 // ---------------------------------------------------------------- Farbskalen
 // k: Klassengrenzen, f: Farben (eine mehr als Grenzen); null = unter der ersten Grenze, dann keine Zahl auf der Karte
-const TEMP={k:[-20,-15,-10,-5,0,5,10,15,20,25],f:['#5b2a86','#16297a','#1f4fa8','#3d7fd9','#8ec5f2','#45b3a5','#9ccf5a','#f2d43a','#f29a2e','#e0442f','#9e1a1a']};
+// Rot ab 30 °C, ab 40 °C Pink; −25..−20 dunkles Blauviolett, darunter lila (Johnny 19.12.)
+const TEMP={k:[-25,-20,-15,-10,-5,0,5,10,15,20,25,30,35,40,45],f:['#9d4fc8','#3a1f8a','#16297a','#1f4fa8','#3d7fd9','#8ec5f2','#45b3a5','#9ccf5a','#f2d43a','#f7b733','#f29a2e','#e8702a','#d41c1c','#960f0f','#d63f8c','#f28ac0']};
 const RR={k:[0.1,0.5,1,2,5,10,20],f:[null,'#b9d9fb','#8cc0f5','#5aa2ee','#2f80e0','#1a5fc0','#0f3f8f','#7b2fa8']};
 const RR24={k:[0.1,1,2,5,10,20,40],f:RR.f};
 const WIND={k:[10,20,30,40,50,65,75,90,105],f:['#a3adb8','#7fb8d8','#5fbf9f','#a8cf5a','#f2d43a','#f5a623','#ef6b2a','#d7301f','#a50f15','#6a1b9a']};
@@ -303,7 +304,7 @@ function zeichne(){
     (vortag?'Vortageswerte melden die Stationen meist um 06 UTC des Folgetags. ':
     (n<0.3*st.length?`Zu diesem Termin haben nur ${n} von ${st.length} Stationen diesen Wert gemeldet. `:''))+
     'Gezeigt werden alle DWD-Stationen mit Stundenmeldung (rund 24 Stunden zurück). ')+'Die Werte sind ungeprüft, wie sie gemeldet wurden. '+
-    (m.k==='ww'?'':'Jede Zahl steht genau auf ihrer Station; wo zwei sich überdecken würden, bleibt eine weg (immer dieselbe). Alle Werte stehen in der Tabelle. ')+
+    (m.k==='ww'?'':'Jede Zahl steht genau auf ihrer Station; wo zwei sich überdecken würden, bleibt die unauffälligere weg. Alle Werte stehen in der Tabelle. ')+
     (abw?'Klimamittel 1991–2020: Mittel je Kalendertag aus den DWD-Tageswerten (wo kein Tageswert vorliegt: glatter Jahresgang). Stationen mit kürzerer Reihe sind über die nächste lange Station umgerechnet (Reduktionsverfahren nach WMO, nur bei enger Korrelation r ≥ 0,9; geschätzte Werte nennt das Mouseover), '+
       'Stationen ohne eigene Klimareihe übernehmen die nächste Klimastation bis 20 km, korrigiert um 0,65 K je 100 m Höhenunterschied. ':
       (kOk?'':'Ein Vergleich mit dem Klimamittel geht bei Höchst- und Tiefstwert (Tmax 12 h um 18 UTC, Tmin 12 h um 06 UTC, Zeiträume) und beim Tagesmittel des Vortags. '))+
@@ -328,20 +329,25 @@ function karte(m,reihen){
     return;
   }
   // Zahlen (Johnny 19.12.: Stationen sollen exakt passen und nicht springen): jede Zahl genau auf ihrer Station, kein Ausweichen.
-  // Feste Reihenfolge unabhängig von den Werten: wichtige Orte, Hauptstationen, dann die übrigen in fester Streuordnung;
-  // was sich überlappen würde, entfällt. So stehen von Termin zu Termin dieselben Stationen da, solange sie melden.
+  // Reihenfolge: wichtige Orte, dann auffällige Werte, dann feste Streuordnung; was sich überlappen würde, entfällt.
   // Die Station unter der Maus kommt obendrauf, ohne die anderen zu verschieben.
-  const folge=reihen.slice().sort((a,b)=>((haupt(b)===2)-(haupt(a)===2))||(haupt(b)-haupt(a))||(hash(a.s[0])-hash(b.s[0])));
-  const belegt=[], HH=13, frei=(x0,y0,x1,y1)=>belegt.every(([a0,b0,a1,b1])=>x1<a0||x0>a1||y1<b0||y0>b1);
+  // Wo sich zwei überdecken, gewinnt die Station, die stärker von ihren Nachbarn (30 px) abweicht (Johnny 19.12.: Oy-Mittelberg
+  // mit Föhn 11,6 °C fehlte neben Kempten 6,6 °C); auf ganze Grad gerundet, damit kleine Schwankungen nichts umstellen.
+  const P=reihen.map(r=>px(r.s[3],r.s[4])), auff=reihen.map((r,j)=>{ let su=0,n=0;
+    for(let k=0;k<reihen.length;k++){ if(k===j) continue; const dx_=P[k][0]-P[j][0], dy_=P[k][1]-P[j][1]; if(dx_*dx_+dy_*dy_<900){ su+=reihen[k].v; n++; } }
+    return n?Math.round(Math.abs(r.v-su/n)):0; });
+  reihen.forEach((r,j)=>r.auff=auff[j]);
+  const folge=reihen.slice().sort((a,b)=>((haupt(b)===2)-(haupt(a)===2))||(b.auff-a.auff)||(haupt(b)-haupt(a))||(hash(a.s[0])-hash(b.s[0])));
+  const belegt=[], HH=11.5, frei=(x0,y0,x1,y1)=>belegt.every(([a0,b0,a1,b1])=>x1<a0||x0>a1||y1<b0||y0>b1);
   let aktivDa=false; const ra=reihen.find(r=>r.i===aktiv);
-  const setze=(r,f,t,x,y)=>{ const te=document.createElementNS(NS,'text'); te.setAttribute('x',x.toFixed(1)); te.setAttribute('y',(y+4).toFixed(1));
+  const setze=(r,f,t,x,y)=>{ const te=document.createElementNS(NS,'text'); te.setAttribute('x',x.toFixed(1)); te.setAttribute('y',(y+3.6).toFixed(1));
     te.setAttribute('fill',umfaerben(f,dunkel)); te.dataset.f=f; te.setAttribute('class','zl '+(dunkel?'zh':'zw')+(r.i===aktiv?' aktiv':'')); te.textContent=t;
     maus(te,r); gPt.appendChild(te); };
   const text=r=>{ // ganze Zahlen; nur kleine Niederschlags- und Sonnenwerte mit Nachkomma
     const klein=(m.sk===RR||m.sk===RR24||m.sk===SONNE_H)&&Math.abs(r.v)<1;
     return (m.abw&&Math.round(r.v)>0?'+':'')+(klein?zahl(r.v,1):zahl(Math.round(r.v)+0,0)); };
   for(const r of folge){ const f=farbe(m,r.v); if(!f) continue;
-    const t=text(r), [x,y]=px(r.s[3],r.s[4]), bw=t.length*7+2, box=[x-bw/2-1,y-HH/2-1,x+bw/2+1,y+HH/2+1];
+    const t=text(r), [x,y]=px(r.s[3],r.s[4]), bw=t.length*6.2+2, box=[x-bw/2-1,y-HH/2-1,x+bw/2+1,y+HH/2+1];
     if(!frei(...box)) continue; belegt.push(box); if(r===ra) aktivDa=true; setze(r,f,t,x,y); }
   if(ra&&!aktivDa){ const f=farbe(m,ra.v); if(f){ const [x,y]=px(ra.s[3],ra.s[4]); setze(ra,f,text(ra),x,y); } }
 }
