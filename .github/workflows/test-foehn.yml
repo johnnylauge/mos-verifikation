@@ -1,0 +1,11 @@
+name: test-foehn (vorübergehend)
+on:
+  push:
+    branches: [claude/project-thread-u56cgw]
+    paths: [".github/workflows/test-foehn.yml", "test_foehn.py"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python test_foehn.py
