@@ -41,9 +41,9 @@ svg{width:100%;height:auto;display:block}
 .pt{stroke:var(--bg);stroke-width:1.3;cursor:pointer}
 .pt:hover,.pt.aktiv{stroke:var(--fg);stroke-width:2}
 .pfeil{cursor:pointer}
-.zl{cursor:pointer;font:700 12px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;paint-order:stroke;stroke-linejoin:round}
-.zl.zh{stroke:#161b24;stroke-width:2.5px}
-.zl.zw{stroke:#ffffff;stroke-width:2.3px}
+.zl{cursor:pointer;font:700 11px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;paint-order:stroke;stroke-linejoin:round}
+.zl.zh{stroke:#161b24;stroke-width:2.3px}
+.zl.zw{stroke:#ffffff;stroke-width:2.1px}
 .zl:hover,.zl.aktiv{text-decoration:underline}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
@@ -337,18 +337,26 @@ function karte(m,reihen){
     for(let k=0;k<reihen.length;k++){ if(k===j) continue; const dx_=P[k][0]-P[j][0], dy_=P[k][1]-P[j][1]; if(dx_*dx_+dy_*dy_<900){ su+=reihen[k].v; n++; } }
     return n?Math.round(Math.abs(r.v-su/n)):0; });
   reihen.forEach((r,j)=>r.auff=auff[j]);
-  const folge=reihen.slice().sort((a,b)=>((haupt(b)===2)-(haupt(a)===2))||(b.auff-a.auff)||(haupt(b)-haupt(a))||(hash(a.s[0])-hash(b.s[0])));
-  const belegt=[], HH=12.4, frei=(x0,y0,x1,y1)=>belegt.every(([a0,b0,a1,b1])=>x1<a0||x0>a1||y1<b0||y0>b1);
+  const text=r=>{ // ganze Zahlen; nur kleine Niederschlags- und Sonnenwerte mit Nachkomma
+    const klein=(m.sk===RR||m.sk===RR24||m.sk===SONNE_H)&&Math.abs(r.v)<1;
+    return (m.abw&&Math.round(r.v)>0?'+':'')+(klein?zahl(r.v,1):zahl(Math.round(r.v)+0,0)); };
+  // Platzbedarf knapp bemessen (Johnny 19.12.: mehr Zahlen ohne Ausweichen): echte Textbreite bei 11 px fett, Höhe nur der
+  // Ziffern (keine Unterlängen), dazu der Rand von gut 1 px. Bei gleichem Rang zuerst die Zahlen mit den wenigsten
+  // Überschneidungen, so passen mehr auf die Karte, ohne dass eine von ihrer Station weicht.
+  const mess=karte.mess||(karte.mess=document.createElement('canvas').getContext('2d'));
+  mess.font='700 11px system-ui,-apple-system,"Segoe UI",sans-serif';
+  const HH=9.6, kand=[];
+  for(const r of reihen){ const f=farbe(m,r.v); if(!f) continue; const t=text(r), [x,y]=px(r.s[3],r.s[4]), bw=mess.measureText(t).width+2.2;
+    kand.push({r,f,t,x,y,box:[x-bw/2,y-HH/2,x+bw/2,y+HH/2],n:0}); }
+  const deckt=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
+  for(let a=0;a<kand.length;a++) for(let b=a+1;b<kand.length;b++) if(deckt(kand[a].box,kand[b].box)){ kand[a].n++; kand[b].n++; }
+  kand.sort((A,B)=>{ const a=A.r,b=B.r; return ((haupt(b)===2)-(haupt(a)===2))||(b.auff-a.auff)||(A.n-B.n)||(haupt(b)-haupt(a))||(hash(a.s[0])-hash(b.s[0])); });
+  const belegt=[];
   let aktivDa=false; const ra=reihen.find(r=>r.i===aktiv);
   const setze=(r,f,t,x,y)=>{ const te=document.createElementNS(NS,'text'); te.setAttribute('x',x.toFixed(1)); te.setAttribute('y',(y+3.9).toFixed(1));
     te.setAttribute('fill',umfaerben(f,dunkel)); te.dataset.f=f; te.setAttribute('class','zl '+(dunkel?'zh':'zw')+(r.i===aktiv?' aktiv':'')); te.textContent=t;
     maus(te,r); gPt.appendChild(te); };
-  const text=r=>{ // ganze Zahlen; nur kleine Niederschlags- und Sonnenwerte mit Nachkomma
-    const klein=(m.sk===RR||m.sk===RR24||m.sk===SONNE_H)&&Math.abs(r.v)<1;
-    return (m.abw&&Math.round(r.v)>0?'+':'')+(klein?zahl(r.v,1):zahl(Math.round(r.v)+0,0)); };
-  for(const r of folge){ const f=farbe(m,r.v); if(!f) continue;
-    const t=text(r), [x,y]=px(r.s[3],r.s[4]), bw=t.length*6.7+2, box=[x-bw/2-1,y-HH/2-1,x+bw/2+1,y+HH/2+1];
-    if(!frei(...box)) continue; belegt.push(box); if(r===ra) aktivDa=true; setze(r,f,t,x,y); }
+  for(const k of kand){ if(belegt.some(b=>deckt(k.box,b))) continue; belegt.push(k.box); if(k.r===ra) aktivDa=true; setze(k.r,k.f,k.t,k.x,k.y); }
   if(ra&&!aktivDa){ const f=farbe(m,ra.v); if(f){ const [x,y]=px(ra.s[3],ra.s[4]); setze(ra,f,text(ra),x,y); } }
 }
 
