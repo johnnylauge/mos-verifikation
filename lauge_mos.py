@@ -549,6 +549,43 @@ def _eingriffe_uebertragen(ru, ra):
     return ru
 
 
+# ---------------------------------------------------------------- Verifikationsstand einfrieren
+# Johnny 20.12.: "Ich möchte, dass in der Verifikation das MOS von beiden Quellen zur selben Zeit genommen wird.
+# Das Lauge-MOS soll auf der Seite stets aktuell sein, nur für die Verifikation eingefroren werden."
+# Der verifizierte Stand (daten/lauge/, tag2/, tag3/) eines Ausgabetags entsteht beim ersten Lauf, in dem die
+# festen Eingänge des Tages da sind (MOSMIX_L 09 UTC, Open-Meteo-Tagesabruf, AROME/ALADIN; nach 18 UTC auch ohne
+# AROME/ALADIN), und wird danach nicht mehr überschrieben. Spätere Läufe gehen nur in aktuell/ (Anzeige).
+# Johnnys Eingriffe und Hinweise wirken weiter: Lauge-MOS⁺ = eingefrorenes Lauge-MOS + (neues ⁺ minus neues rein).
+def fester_eingang_da(ausgabe, jetzt):
+    if not (DATEN / "mosmix" / f"MOSMIX_L_{ausgabe:%Y%m%d}09.csv.gz").exists():
+        return False
+    if not (ZIEL / "eingang" / f"{ausgabe.isoformat()}.csv.gz").exists():
+        return False
+    return (ZIEL / "eingang" / f"{ausgabe.isoformat()}_arome.csv.gz").exists() or jetzt.hour >= 18
+
+
+def einfrieren(alt, neu, frieren):
+    """alt: gespeicherte Zeile, neu: frisch gerechnete. Rückgabe: Zeile für die Ablage."""
+    if not (alt and alt.get("eingefroren")):
+        if frieren:
+            neu = dict(neu)
+            neu["eingefroren"] = neu["erstellt"]
+        return neu
+    out = dict(alt)
+    for g in GROESSEN:
+        basis = alt.get(f"ohne_hinweis_{g}") or alt.get(g)      # eingefrorenes reines Lauge-MOS
+        mit, ohne_ = neu.get(g), neu.get(f"ohne_hinweis_{g}")
+        if basis in (None, ""):
+            continue
+        if mit not in (None, "") and ohne_ not in (None, ""):
+            x = float(basis) + float(mit) - float(ohne_)
+            out[g] = f"{max(x, 0.0) if g in ('rr', 'sd', 'fx', 'ff') else x:.2f}"
+            out[f"ohne_hinweis_{g}"] = basis
+        else:
+            out[g], out[f"ohne_hinweis_{g}"] = basis, ""
+    return out
+
+
 # ---------------------------------------------------------------- Wetterlage
 JC_TYPEN = ["A", "C", "N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 WL_NAMEN = ["jc_typ", "jc_antizykl", "jc_zykl", "jc_F", "jc_Z", "jc_dir_s", "jc_dir_c", "dwd_NO", "dwd_SO",
@@ -637,6 +674,15 @@ def stroemung_merkmale(uv, tmit, vortag=None):
 # dazu die Schneehöhe vom Vortag (KL, SHK_TAG). Die Variante "ist" bekommt das als Merkmale.
 IST_QUELLE = os.environ.get("LAUGE_IST_QUELLE", "")      # "beob": Test mit den KL-Tageswerten
 IST_NAMEN = ["ist_dtx", "ist_dtn", "ist_tx_morgen", "ist_tn_morgen", "ist_t17_tn", "schnee"]
+
+
+# Johnny 20.12.: In der Verifikation sollen Lauge-MOS und MOSMIX zur selben Zeit entstehen. Der verifizierte
+# Stand wird beim ersten Lauf nach Eingang von MOSMIX_L 09 UTC eingefroren (siehe einfrieren()); er darf daher
+# vom Ausgabetag nur kennen, was bis etwa 09 UTC gemessen war: Tiefstwert 00–08 UTC und Schneehöhe, nicht den
+# Höchstwert 06–17 UTC und nicht T 17 UTC. Gelernt wird dafür auch nur mit diesen Spalten (gleiche Merkmale
+# beim Lernen und Vorhersagen). Die Updates für die Anzeige (aktuell/) nutzen weiter alles.
+IST_FRUEH = os.environ.get("LAUGE_IST_FRUEH", "1") == "1"
+IST_NACHMITTAG = [IST_NAMEN.index(k) for k in ("ist_dtx", "ist_tx_morgen", "ist_t17_tn")]
 
 
 def lies_ist():
@@ -1225,7 +1271,7 @@ def begrenzen(gi, x):
 
 
 # ---------------------------------------------------------------- Ablage
-FELDER = (["station", "datum", "art", "erstellt"] + GROESSEN + ["pop"] + [f"ohne_hinweis_{g}" for g in GROESSEN]
+FELDER = (["station", "datum", "art", "erstellt", "eingefroren"] + GROESSEN + ["pop"] + [f"ohne_hinweis_{g}" for g in GROESSEN]
           + [f"{var}_wl_{g}" for var in VARIANTEN for g in GROESSEN] + ["streu_tmax", "streu_tmin"]
           + [f"w_{k}" for k in WOLKEN_EINGRIFF])
 
@@ -1443,6 +1489,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                                     SCHNEE[k_ - 1] if k_ >= 1 else np.full(N, np.nan)], 1)
         else:
             IS_all[t_i] = np.full((N, len(IST_NAMEN)), np.nan)
+        if not aktuell and IST_FRUEH:
+            IS_all[t_i][:, IST_NACHMITTAG] = np.nan   # verifizierter Stand: nur, was um 09 UTC gemessen war
         RG_all[t_i] = np.stack([np.concatenate([ST_all[t_i], inversion_merkmale(gi, C, S, st4, nied),
                                                 np.stack([kurz_d[gi], kurz_d[gi] * streu[gi]], 1)], 1)
                                 for gi in range(G)])
@@ -1763,6 +1811,7 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                     ergebnis[(c, ds)] = {g: float(r[g]) for g in GROESSEN if r.get(g)}
             continue
         erstellt = jetzt.strftime("%Y-%m-%dT%H:%MZ")
+        frieren = not aktuell and art == "live" and fester_eingang_da(ausgabe, jetzt)
         for c in ids:
             n = idx[c]
             werte = {g: float(endg[gi, n]) for gi, g in enumerate(GROESSEN) if np.isfinite(endg[gi, n])}
@@ -1787,6 +1836,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
             if mit_hinweis and betroffen[n]:
                 r.update({f"ohne_hinweis_{g}": f"{ohne_h[gi, n]:.2f}" for gi, g in enumerate(GROESSEN)
                           if np.isfinite(ohne_h[gi, n])})
+            if not aktuell and art == "live":
+                r = einfrieren(ablage.get((c, ds)), r, frieren)
+                werte = {g: float(r[g]) for g in GROESSEN if r.get(g) not in (None, "")}
             (update if aktuell else ablage)[(c, ds)] = r
             ergebnis[(c, ds)] = werte
             neu += 1
