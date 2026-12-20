@@ -44,11 +44,11 @@ AUSGABE = DATEN / "lauge" / "stunden"
 OM_MODELLE = ["ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO"]
 EIN = ["MOSMIX"] + OM_MODELLE
 # Lokalmodelle (Johnny 17.12.): AROME und ALADIN, nur Vorlauf 1. Stundenwerte fallen beim AROME/ALADIN-Abruf
-# ohnehin an (sammle_arome.py) und liegen in daten/stunden/lokal/L1/. Im Stundenmodell erst nach dem Rücktest:
-# LAUGE_STUNDEN_LOKAL=1 schaltet sie zu.
+# ohnehin an (sammle_arome.py) und liegen in daten/stunden/lokal/L1/. Rücktest 20.12. (42 Tage, Vorlauf 1) bestanden,
+# daher an; LAUGE_STUNDEN_LOKAL=0 schaltet sie ab.
 LOKAL_MODELLE = ["AROME", "ALADIN"]
 LOKAL_ZIEL = ZIEL / "lokal" / "L1"
-MIT_LOKAL = os.environ.get("LAUGE_STUNDEN_LOKAL", "0") == "1"
+MIT_LOKAL = os.environ.get("LAUGE_STUNDEN_LOKAL", "1") == "1"   # Rücktest 20.12.: MAE 0,884 -> 0,858
 LOKAL_RUECKWAERTS = 42   # Tage Stundenwerte nachladen (je 14 Tage ~530 Einheiten)
 LAMBDA = 0.95
 SCHRUMPF = 8.0
