@@ -302,5 +302,19 @@
 "trog": 7,
 "warmluft": 1
 }
+},
+"2026-12-20": {
+"0800_SXDL31_DWAV": {
+"frost": 10,
+"glätte": 11,
+"kaltfront": 1,
+"nebel": 10,
+"nordwest": 1,
+"okklusion": 2,
+"schnee": 8,
+"sturm": 1,
+"südwest": 3,
+"trog": 3
+}
 }
 }
