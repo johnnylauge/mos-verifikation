@@ -1,0 +1,189 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-20 12:27 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Sonntag, den 20.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Weihnachten mild, nass und windig. Viel Neuschnee in Hochlagen?  
+
+Entwicklung der Großwetterlage:
+Von Trog Mitteleuropa (TrM) zu West zyklonal (Wz)
+
+Synoptische Entwicklung und Warnkriterien bis Sonntag, den 27.12.2026
+---------------------------------------------------------
+3. Folgetag (Mittwoch, den 23.12.2026)
+
+Synoptische Entwicklung:
+Am Mittwoch, zum Beginn des Mittelfristzeitraumes, liegt ein weit nach Süden 
+ausgreifender Langwellentrog über dem östlichen Mitteleuropa und südwärts bis 
+Libyen. Auf dem Atlantik hat sich derweil eine kräftige Frontalzone entwickelt 
+und die starke Westströmung schiebt sich im Tagesverlauf bis nach 
+Norddeutschland. Vorlaufend wird vorübergehend ein Rücken nach Deutschland 
+geschoben, der aber nach Süden hin umkippt, während sich am Abend ein neuer Trog
+vom Nordmeer aus Richtung Südskandinavien bewegt. Damit beginnt die Strömung 
+etwas stärker zu mäandrieren und auf dem nahen Atlantik bildet sich ein Rücken. 
+Bodennah blicken wir auf ein Zentraltief südlich von Island, das im Tagesverlauf
+seine schwache Okklusion zu uns hereinlenkt. An dieser bildet sich am Abend ein 
+Randtief im Skagerrak, das bis Donnerstagmorgen nach Südschweden zieht und seine
+Front bis nach Ostdeutschland lenkt, an der ab dem Abend in der Nordosthälfte 
+etwas stärkere Regenfälle zu erwarten sind, während der Südwesten außen vor 
+bleibt. Der Gradient legt den ganzen Tag über zu, so dass der Südwestwind immer 
+mehr auffrischt, mit der Randtiefentwicklung legt der Wind noch stärker zu mit 
+starken bis stürmischen Böen und einer Winddrehung auf West. 
+
+Potentielle Warnelemente:
+Frost, Glätte, Nebel:
+Am Mittwochmorgen muss in der Südosthälfte noch mit Frost und Glätte gerechnet 
+werden, gebietsweise kann es Nebel geben.
+In der Nacht zum Donnerstag sollte sich Frost auf das höhere Bergland 
+beschränken. Dort ist bei Übergreifen der Regenfälle vorübergehend gefrierender 
+Regen nicht ausgeschlossen, sehr wahrscheinlich erscheint das aber bei dem stark
+auffrischenden Wind nicht.
+
+Wind/Sturm:
+Alle Modelle zeigen in der Nacht zum Donnerstag einen starken Gradienten über 
+Deutschland, vor allem UK10 und IFS auch recht flächendeckend Windböen, ICON 
+fokussiert diese stärker auf das Bergland. Stürmische Böen dürften vor allem im 
+Bergland und an der Nordsee auftreten, dort nach UK10 auch Sturmböen.
+
+Modellvergleich:
+Wind/Sturm: Die Ensembles bringen insbesondere bei IFS-EPS ein deutliches Signal
+für eine flächendeckende Windlage, stürmische Böen werden mit signifikanten 
+Wahrscheinlichkeiten nur an der Nordsee und im Bergland simuliert. ICON-EU-EPS 
+ist mit den Böen im Binnenland wesentlich zurückhaltender.
+
+
+Konsistenz:
+Die Konsistenz bezüglich der Windlage ist abgesehen von UK10 seit den 
+12-UTC-Läufen recht gut.
+
+Entwicklung von Donnerstag, 24.12.2026 bis  Sonntag,27.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Donnerstag weitet sich der oben erwähnte Trog über dem östlichen Mitteleuropa
+stark nach Süden aus und dort tropft ein Höhentief ab. Von Westen nähert sich 
+ein Höhenkeil, der sich bis nach Skandinavien ausweitet, was vor allem auf 
+starke Warmluftadvektion zurückzuführen ist. Bodennah weitet sich ein Hoch von 
+der Iberischen Halbinsel bis in den Südwesten des Landes aus, im 
+Übergangsbereich zu einem Bodentief über Polen bleiben wir aber unter Zufuhr 
+milder Nordseeluft von Nordwesten, wobei der Wind nur langsam nachlässt. Die 
+Front schleift über der Südwesthälfte des Landes mit Regenfällen, dort ist es 
+sehr mild. In den Osten gelangt dagegen etwas kältere Luft, so dass es in 
+höheren Lagen des östlichen Berglandes und auch in den Alpen schneien kann. Zum 
+Abend wird die Front als Warmfront wieder zunehmend ostwärts geführt, es gibt 
+aber noch größere Unsicherheiten, wie schnell das passieren soll und wieviel 
+Niederschlag dabei fällt. Insbesondere bei GFS ist die Westströmung schwächer 
+und das Hoch stärker, so dass die Front auch am Freitag kaum vorankommt. Daraus 
+resultiert eine sehr unsichere Prognose zwischen der Lage von teils durchaus 
+etwas stärkeren Niederschlagsgebieten und auch bezüglich der Niederschlagsphase,
+zumindest in der Osthälfte.
+Am Samstag nähert sich von Nordwesten wieder ein Trog, der Rücken verlagert sich
+weiter nach Süden oder Südosten. Die Progression dieses Troges ist aber noch 
+vollkommen unklar, es kann schnell gehen wie bei UK10 und IFS, wo es am Samstag 
+schon wieder neuen Regen gibt und windig wird, oder sehr langsam wie bei GFS, wo
+die Front erst am Sonntag übergreift. Auf jeden Fall geht die Prognose Richtung 
+hohes Geopotential auf dem nahen Atlantik und Trögen im Norden oder Osten, wobei
+bei uns eine zyklonale Lage zu erwarten ist, also z.B. Nordwest zyklonal. 
+
+
+Potentielle Warnelemente:
+Wind/Sturm:
+An Heiligabend dürfte die Windlage wie oben beschrieben zunächst weiter anhalten
+und sich erst im Tagesverlauf abschwächen. Neue Windlagen sind nach ICON, IFS 
+und UK10 ab Samstag oder der Nacht zum Sonntag erwarten. Vor allem IFS simuliert
+am Sonntag eine Sturmlage.
+
+Schneefall:
+Je nach Lage der Front, könnte sich ab Heiligabend im östlichen Bergland (vor 
+allem Erzgebirge ab 600 bis 800 m) eine Lage mit kräftigem Schneefall 
+einstellen. Auch an den Alpen sind ab etwa 800 bis 1000 m bis in den 
+Weihnachtsfeiertag hinein markante Schneefälle vorstellbar. 
+
+Dauerregen/Tauwetter:
+Regional werden über die Feiertage recht große Niederschlagssummen simuliert. 
+Nach Lesart des ICON-Hauptlauf könnte an den Alpen Dauerregen auftreten, mit 
+Summen von 30 bis 40 l/am und einer Schneefallgrenze um 1500 m. Ggf. kommt dann 
+auch eine Tauwetterwarnung in Frage.
+
+
+Modellvergleich:
+Wind/Sturm:
+Nach den Ensembles dürfte die Windlage am Mittwoch/Donnerstag stürmische Böen 
+nur im Bergland und an der Nordsee bringen.
+Auch am Samstag beschränken sich signifikante Wahrscheinlichkeiten für 
+stürmische Böen nach dem IFS-EPS auf das Bergland und die Nordsee. Am Sonntag 
+gibt es etwas höhere Wahrscheinlichkeiten für stürmische Böen (über 10 %) auch 
+im Binnenland, sogar geringe Wahrscheinlichkeiten für Sturmböen.
+
+Dauerregen/Tauwetter:
+Seitens der Ensembles gibt es deutliche Hinweise auf Niederschlagssummen über 30
+l/qm in 24 Stunden oder etwas mehr an den Alpen am Donnerstag und Freitag. Auch 
+im Schwarzwald finden sich schwache Signale. Unklar ist die Schneefallgrenze.
+
+Schneefall:
+Signale für mehr als 10 cm Neuschnee in 12 Stunden (oder über 30 cm in 24 
+Stunden), finden sich beim IFS-EPS an Weihnachten an den Alpen. Geringe Signale 
+sind auch im Bayerwald zu finden, im Erzgebirge aber nicht. Derzeit sind nicht 
+nur Lage und Stärke des Niederschlags sehr unsicher, sondern auch die Höhe der 
+Schneefallgrenze, so dass eine Prognose kaum möglich ist. Zudem erlauben die 
+Ensembles keine Signale für höhere Lagen der Mittelgebirge zu zeigen, da hierfür
+die Modellauflösung nicht ausreichend ist.
+
+Konsistenz:
+Die Tendenz an Weihnachten geht ganz klar in Richtung stärkerer Niederschläge 
+und mehr Wind.
+
+
+Clusteranalyse:
+Des EPS des IFS verteilt sich im Zeitraum von Freitag bis Sonntag auf insgesamt 
+vier Cluster, die alle am Samstag von "Blocking" auf "Positive NAO" wechseln. 
+Unterschiede sind vor allem am letzten Tag auszumachen, wobei für uns vor allem 
+die Position des für Sonntag erwarteten Troges interessant ist, bei der auch das
+IFS-Ensemble noch einige Varianten bietet: C1 (19 Mitglieder incl. Kontrolllauf)
+zeigt den Trog in der Nacht zum Sonntag über Nordsee und Ärmelkanal. C2 (13 
+Mitglieder) zeigt ihn in gleicher Position, aber viel kräftiger, also bei 
+deutlich tieferem Geopotential. C3 (11 Mitglieder) zeigt den Trog ebenso kräftig
+und schon weiter östlich über Deutschland. C4 (8 Mitglieder) zeigt starkes 
+Blocking über Osteuropa, den Trog über Deutschland dagegen nur sehr schwach über
+Westdeutschland. Das deutet eher eine Winkelförmige Westlage an. Nach allen 
+Varianten wird es über Deutschland wieder zyklonaler, unsicher ist aber noch, 
+wie weit Regengebiete und Windfelder südostwärts ausgreifen. Eine kleine 
+Sturmlage scheint aber durchaus im Rahmen des Möglichen zu sein. Wenn wir einen 
+Blick in die erweiterte Mittelfrist wagen wollen, in die Zeit zwischen den 
+Jahren, dann sind allerlei Westlagen im Angebot, nur ein Cluster sieht 
+Deutschland unter Hochdruckeinfluss. Wenn also Deutschland auf der Warnkarte in 
+dieser Zeit ocker erscheinen wird, dann am ehesten wegen des Windes und nicht 
+wegen Schnee oder Glatteis.
+
+Die Rauchfahnen des IFS-EPS für verschiedene Städte Deutschlands zeigen 
+durchwegs unbeständiges Wetter mit wiederholten Regenfällen. Dabei ist es trotz 
+leichter Unsicherheiten durchwegs mild, kaum ein Einzelmitglied verirrt sich mal
+unter -5°C in 850 hPa. Zu den Feiertagen gibt es einen kleinen wärmebedingten 
+Geopotentialberg, wobei einige Einzelläufe bei der Temperatur an der 
+10°C-Schwelle kratzen bzw. selbige überschreiten.
+
+Die Rauchfahnen des GFS sehen jenen des IFS ähnlich, haben aber insgesamt etwas 
+weniger Niederschlagssignale.
+_________________________________________________________
+
+Fazit:
+Weihnachten wird mild, nass und windig. Schon zum Heiligabend gibt es ein 
+Windmaximum, zum zweiten Weihnachtsfeiertag scheint eine Sturmlage nicht 
+ausgeschlossen. Zudem wird es recht niederschlagsreich, wobei insbesondere an 
+Heiligabend und am Ersten Weihnachtsfeiertag regional größere 
+Niederschlagssummen simuliert werden. Insbesondere in Hochlagen des Berglands 
+kann das bei aktuell noch sehr unsicherem Temperaturniveau entweder eine 
+deutliche Abnahme, oder auch eine deutliche Zunahme der Schneedecke zur Folge 
+haben. Ziemlich sicher werden dagegen die an Weihnachten diensthabenden 
+Kolleginnen und Kollegen des Deutschen Wetterdienstes zunehmen, da sie mit 
+reichlich Süßkram versorgt sind.
+
+Basis für Mittelfristvorhersage:
+MOS-MIX, IFS-EPS
+
+
+VBZ Offenbach / Dipl.-Met. Peter Hartmann 
+
+

@@ -315,6 +315,24 @@
 "sturm": 1,
 "südwest": 3,
 "trog": 3
+},
+"1030_SXDL33_DWAV": {
+"frost": 3,
+"glätte": 3,
+"hoch": 3,
+"kaltlufttropfen": 1,
+"nebel": 2,
+"nordwest": 3,
+"okklusion": 1,
+"regen": 10,
+"rücken": 3,
+"schnee": 11,
+"sturm": 9,
+"südwest": 4,
+"trog": 9,
+"warmfront": 1,
+"warmluft": 1,
+"west": 2
 }
 }
 }
