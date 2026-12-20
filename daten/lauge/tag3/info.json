@@ -2,38 +2,38 @@
  "wetterlage_genutzt": {
   "tmax": {
    "tage": 13,
-   "mae_mit": 1.118,
-   "mae_ohne": 1.049,
+   "mae_mit": 1.055,
+   "mae_ohne": 0.961,
    "genutzt": false
   },
   "tmin": {
    "tage": 13,
-   "mae_mit": 1.496,
-   "mae_ohne": 1.681,
-   "genutzt": true
+   "mae_mit": 1.484,
+   "mae_ohne": 1.599,
+   "genutzt": false
   },
   "tmit": {
    "tage": 13,
-   "mae_mit": 0.947,
-   "mae_ohne": 0.855,
+   "mae_mit": 0.885,
+   "mae_ohne": 0.823,
    "genutzt": false
   },
   "fx": {
    "tage": 13,
-   "mae_mit": 1.754,
-   "mae_ohne": 1.715,
+   "mae_mit": 2.176,
+   "mae_ohne": 2.097,
    "genutzt": false
   },
   "ff": {
    "tage": 13,
-   "mae_mit": 0.796,
-   "mae_ohne": 0.814,
+   "mae_mit": 0.937,
+   "mae_ohne": 0.953,
    "genutzt": false
   },
   "sd": {
-   "tage": 12,
-   "mae_mit": 0.716,
-   "mae_ohne": 0.678,
+   "tage": 13,
+   "mae_mit": 0.647,
+   "mae_ohne": 0.61,
    "genutzt": false
   }
  },
@@ -169,39 +169,39 @@
  "stroemung_genutzt": {
   "tmax": {
    "tage": 12,
-   "mae_wind": 1.029,
-   "mae_ohne": 1.058,
-   "genutzt": true
+   "mae_wind": 0.907,
+   "mae_ohne": 0.962,
+   "genutzt": false
   },
   "tmin": {
    "tage": 12,
-   "mae_wind": 1.457,
-   "mae_ohne": 1.616,
+   "mae_wind": 1.332,
+   "mae_ohne": 1.526,
    "genutzt": false
   },
   "tmit": {
    "tage": 12,
    "mae_wind": 0.781,
-   "mae_ohne": 0.872,
-   "genutzt": true
+   "mae_ohne": 0.837,
+   "genutzt": false
   },
   "fx": {
    "tage": 12,
-   "mae_wind": 1.783,
-   "mae_ohne": 1.747,
+   "mae_wind": 2.161,
+   "mae_ohne": 2.159,
    "genutzt": false
   },
   "ff": {
    "tage": 12,
-   "mae_wind": 0.736,
-   "mae_ohne": 0.824,
-   "genutzt": true
+   "mae_wind": 0.883,
+   "mae_ohne": 0.974,
+   "genutzt": false
   },
   "sd": {
-   "tage": 11,
-   "mae_wind": 0.676,
-   "mae_ohne": 0.671,
-   "genutzt": false
+   "tage": 12,
+   "mae_wind": 0.588,
+   "mae_ohne": 0.598,
+   "genutzt": true
   }
  },
  "stroemung_check": {
@@ -791,122 +791,25 @@
    }
   }
  },
- "vorschlaege": {
-  "gelernt:2026-12-15-33|2026-12-22": {
-   "id": "gelernt:2026-12-15-33",
-   "tag": "2026-12-22",
-   "art": "verschieben",
-   "wert": 0.5,
-   "modell": null,
-   "groessen": [
-    "tmin"
-   ],
-   "begruendung": "gelernt aus 2026-12-15-33 (Denke du bist gegenüber den Modellen generell zu tief in der Nacht und ich möchte es hier auch mal testen. Der Südwestwind spricht eher für milde Bedingungen.)",
-   "gelernt_aus": "2026-12-15-33",
-   "stationen": 152,
-   "polygon": [
-    [
-     47.406,
-     10.7
-    ],
-    [
-     48.246,
-     8.43
-    ],
-    [
-     49.578,
-     8.895
-    ],
-    [
-     50.574,
-     8.788
-    ],
-    [
-     51.459,
-     9.503
-    ],
-    [
-     52.612,
-     8.859
-    ],
-    [
-     54.101,
-     7.751
-    ],
-    [
-     54.068,
-     6.215
-    ],
-    [
-     50.765,
-     5.607
-    ],
-    [
-     47.126,
-     6.108
-    ],
-    [
-     47.148,
-     10.628
-    ]
-   ]
-  },
-  "gelernt:2026-12-15-44|2026-12-22": {
-   "id": "gelernt:2026-12-15-44",
-   "tag": "2026-12-22",
-   "art": "stärker",
-   "wert": 0.0,
-   "modell": "ICON-EU",
-   "groessen": [
-    "tmax",
-    "tmin",
-    "tmit"
-   ],
-   "begruendung": "gelernt aus 2026-12-15-44 (Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat.)",
-   "gelernt_aus": "2026-12-15-44",
-   "stationen": 325,
-   "polygon": [
-    [
-     47.292,
-     6.085
-    ],
-    [
-     47.145,
-     10.003
-    ],
-    [
-     47.196,
-     14.434
-    ],
-    [
-     51.474,
-     15.198
-    ],
-    [
-     51.212,
-     5.689
-    ]
-   ]
-  }
- },
+ "vorschlaege": {},
  "ist_genutzt": {
   "tmax": {
    "tage": 12,
    "mae_ist": 0.892,
    "mae_ohne": 0.977,
-   "genutzt": false
+   "genutzt": true
   },
   "tmin": {
    "tage": 12,
    "mae_ist": 1.344,
    "mae_ohne": 1.632,
-   "genutzt": false
+   "genutzt": true
   },
   "tmit": {
    "tage": 12,
    "mae_ist": 0.709,
    "mae_ohne": 0.817,
-   "genutzt": false
+   "genutzt": true
   },
   "fx": {
    "tage": 12,
@@ -918,7 +821,7 @@
    "tage": 12,
    "mae_ist": 0.816,
    "mae_ohne": 0.915,
-   "genutzt": false
+   "genutzt": true
   },
   "sd": {
    "tage": 12,

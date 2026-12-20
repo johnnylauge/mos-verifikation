@@ -1,42 +1,5 @@
 {
- "wetterlage_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_mit": 0.821,
-   "mae_ohne": 0.854,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_mit": 1.432,
-   "mae_ohne": 1.379,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_mit": 0.601,
-   "mae_ohne": 0.585,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 30,
-   "mae_mit": 1.239,
-   "mae_ohne": 1.234,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 30,
-   "mae_mit": 0.532,
-   "mae_ohne": 0.529,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 29,
-   "mae_mit": 0.931,
-   "mae_ohne": 0.889,
-   "genutzt": false
-  }
- },
+ "wetterlage_genutzt": {},
  "stand": "2026-12-20",
  "gewichte": {
   "tmax": {
@@ -220,44 +183,7 @@
    "tmit"
   ]
  },
- "stroemung_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_wind": 0.811,
-   "mae_ohne": 0.854,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_wind": 1.309,
-   "mae_ohne": 1.379,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_wind": 0.57,
-   "mae_ohne": 0.585,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 30,
-   "mae_wind": 1.22,
-   "mae_ohne": 1.234,
-   "genutzt": true
-  },
-  "ff": {
-   "tage": 30,
-   "mae_wind": 0.52,
-   "mae_ohne": 0.529,
-   "genutzt": true
-  },
-  "sd": {
-   "tage": 29,
-   "mae_wind": 0.918,
-   "mae_ohne": 0.889,
-   "genutzt": false
-  }
- },
+ "stroemung_genutzt": {},
  "stroemung_check": {
   "tmax": {
    "sonst_kalt": {
@@ -2627,44 +2553,7 @@
   }
  },
  "vorschlaege": {},
- "ist_genutzt": {
-  "tmax": {
-   "tage": 30,
-   "mae_ist": 0.793,
-   "mae_ohne": 0.854,
-   "genutzt": true
-  },
-  "tmin": {
-   "tage": 30,
-   "mae_ist": 1.274,
-   "mae_ohne": 1.379,
-   "genutzt": true
-  },
-  "tmit": {
-   "tage": 30,
-   "mae_ist": 0.554,
-   "mae_ohne": 0.585,
-   "genutzt": true
-  },
-  "fx": {
-   "tage": 30,
-   "mae_ist": 1.231,
-   "mae_ohne": 1.234,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 30,
-   "mae_ist": 0.52,
-   "mae_ohne": 0.529,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 29,
-   "mae_ist": 0.923,
-   "mae_ohne": 0.889,
-   "genutzt": false
-  }
- },
+ "ist_genutzt": {},
  "stroemung_check_region": {
   "tmax": {
    "sonst_kalt": {
