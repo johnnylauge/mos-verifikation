@@ -31,9 +31,9 @@
    "genutzt": false
   },
   "sd": {
-   "tage": 28,
-   "mae_mit": 0.948,
-   "mae_ohne": 0.915,
+   "tage": 29,
+   "mae_mit": 0.935,
+   "mae_ohne": 0.905,
    "genutzt": false
   }
  },
@@ -103,8 +103,8 @@
    "ALADIN": 0.127
   },
   "sd": {
-   "MOSMIX": 0.551,
-   "ECMWF-IFS": 0.091,
+   "MOSMIX": 0.552,
+   "ECMWF-IFS": 0.09,
    "ECMWF-AIFS": 0.094,
    "GFS": 0.06,
    "UKMO": 0.125,
@@ -176,12 +176,12 @@
    "ALADIN": 0.18
   },
   "sd": {
-   "MOSMIX": 0.06,
-   "ECMWF-IFS": -1.95,
-   "ECMWF-AIFS": -1.65,
-   "GFS": -3.79,
-   "UKMO": -1.02,
-   "AROME": -2.18
+   "MOSMIX": 0.07,
+   "ECMWF-IFS": -1.92,
+   "ECMWF-AIFS": -1.62,
+   "GFS": -3.76,
+   "UKMO": -1.03,
+   "AROME": -2.13
   }
  },
  "hinweise": {
@@ -233,19 +233,19 @@
    "tage": 30,
    "mae_wind": 0.826,
    "mae_ohne": 0.87,
-   "genutzt": true
+   "genutzt": false
   },
   "tmin": {
    "tage": 30,
    "mae_wind": 1.261,
    "mae_ohne": 1.319,
-   "genutzt": true
+   "genutzt": false
   },
   "tmit": {
    "tage": 29,
    "mae_wind": 0.569,
    "mae_ohne": 0.593,
-   "genutzt": true
+   "genutzt": false
   },
   "fx": {
    "tage": 30,
@@ -257,12 +257,12 @@
    "tage": 29,
    "mae_wind": 0.507,
    "mae_ohne": 0.513,
-   "genutzt": true
+   "genutzt": false
   },
   "sd": {
-   "tage": 28,
-   "mae_wind": 0.946,
-   "mae_ohne": 0.915,
+   "tage": 29,
+   "mae_wind": 0.938,
+   "mae_ohne": 0.905,
    "genutzt": false
   }
  },
@@ -3416,7 +3416,44 @@
    ]
   }
  },
- "ist_genutzt": {},
+ "ist_genutzt": {
+  "tmax": {
+   "tage": 30,
+   "mae_ist": 0.805,
+   "mae_ohne": 0.87,
+   "genutzt": true
+  },
+  "tmin": {
+   "tage": 30,
+   "mae_ist": 1.227,
+   "mae_ohne": 1.319,
+   "genutzt": true
+  },
+  "tmit": {
+   "tage": 29,
+   "mae_ist": 0.548,
+   "mae_ohne": 0.593,
+   "genutzt": true
+  },
+  "fx": {
+   "tage": 30,
+   "mae_ist": 1.208,
+   "mae_ohne": 1.21,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 29,
+   "mae_ist": 0.507,
+   "mae_ohne": 0.513,
+   "genutzt": true
+  },
+  "sd": {
+   "tage": 29,
+   "mae_ist": 0.939,
+   "mae_ohne": 0.905,
+   "genutzt": false
+  }
+ },
  "stroemung_check_region": {
   "tmax": {
    "sonst_kalt": {
@@ -4177,12 +4214,12 @@
     "ALADIN": 0.128
    },
    "sd": {
-    "MOSMIX": 0.555,
-    "ECMWF-IFS": 0.086,
-    "ECMWF-AIFS": 0.099,
-    "GFS": 0.057,
-    "UKMO": 0.122,
-    "AROME": 0.081
+    "MOSMIX": 0.535,
+    "ECMWF-IFS": 0.089,
+    "ECMWF-AIFS": 0.104,
+    "GFS": 0.06,
+    "UKMO": 0.125,
+    "AROME": 0.086
    }
   },
   "Ost": {
@@ -4250,12 +4287,12 @@
     "ALADIN": 0.124
    },
    "sd": {
-    "MOSMIX": 0.487,
-    "ECMWF-IFS": 0.101,
-    "ECMWF-AIFS": 0.11,
+    "MOSMIX": 0.49,
+    "ECMWF-IFS": 0.1,
+    "ECMWF-AIFS": 0.109,
     "GFS": 0.066,
-    "UKMO": 0.149,
-    "AROME": 0.086
+    "UKMO": 0.148,
+    "AROME": 0.087
    }
   },
   "Süd": {
@@ -4323,12 +4360,12 @@
     "ALADIN": 0.122
    },
    "sd": {
-    "MOSMIX": 0.516,
-    "ECMWF-IFS": 0.1,
-    "ECMWF-AIFS": 0.096,
+    "MOSMIX": 0.521,
+    "ECMWF-IFS": 0.099,
+    "ECMWF-AIFS": 0.095,
     "GFS": 0.071,
-    "UKMO": 0.134,
-    "AROME": 0.082
+    "UKMO": 0.133,
+    "AROME": 0.081
    }
   },
   "West": {
@@ -4396,12 +4433,12 @@
     "ALADIN": 0.122
    },
    "sd": {
-    "MOSMIX": 0.574,
-    "ECMWF-IFS": 0.088,
-    "ECMWF-AIFS": 0.089,
-    "GFS": 0.056,
-    "UKMO": 0.117,
-    "AROME": 0.077
+    "MOSMIX": 0.583,
+    "ECMWF-IFS": 0.086,
+    "ECMWF-AIFS": 0.087,
+    "GFS": 0.054,
+    "UKMO": 0.115,
+    "AROME": 0.076
    }
   },
   "Niederung": {
@@ -4469,12 +4506,12 @@
     "ALADIN": 0.126
    },
    "sd": {
-    "MOSMIX": 0.539,
-    "ECMWF-IFS": 0.091,
-    "ECMWF-AIFS": 0.101,
-    "GFS": 0.059,
-    "UKMO": 0.127,
-    "AROME": 0.083
+    "MOSMIX": 0.532,
+    "ECMWF-IFS": 0.092,
+    "ECMWF-AIFS": 0.102,
+    "GFS": 0.06,
+    "UKMO": 0.128,
+    "AROME": 0.086
    }
   },
   "Bergland": {
@@ -4542,11 +4579,11 @@
     "ALADIN": 0.118
    },
    "sd": {
-    "MOSMIX": 0.51,
-    "ECMWF-IFS": 0.101,
-    "ECMWF-AIFS": 0.097,
-    "GFS": 0.072,
-    "UKMO": 0.136,
+    "MOSMIX": 0.515,
+    "ECMWF-IFS": 0.099,
+    "ECMWF-AIFS": 0.096,
+    "GFS": 0.071,
+    "UKMO": 0.135,
     "AROME": 0.084
    }
   }

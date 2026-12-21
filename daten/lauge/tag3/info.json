@@ -10,7 +10,7 @@
    "tage": 14,
    "mae_mit": 1.539,
    "mae_ohne": 1.626,
-   "genutzt": true
+   "genutzt": false
   },
   "tmit": {
    "tage": 13,
@@ -31,9 +31,9 @@
    "genutzt": false
   },
   "sd": {
-   "tage": 12,
-   "mae_mit": 0.763,
-   "mae_ohne": 0.703,
+   "tage": 13,
+   "mae_mit": 0.753,
+   "mae_ohne": 0.697,
    "genutzt": false
   }
  },
@@ -86,10 +86,10 @@
    "UKMO": 0.128
   },
   "sd": {
-   "MOSMIX": 0.526,
-   "ECMWF-IFS": 0.171,
-   "ECMWF-AIFS": 0.179,
-   "GFS": 0.124
+   "MOSMIX": 0.542,
+   "ECMWF-IFS": 0.164,
+   "ECMWF-AIFS": 0.174,
+   "GFS": 0.12
   }
  },
  "bias": {
@@ -140,10 +140,10 @@
    "UKMO": 0.35
   },
   "sd": {
-   "MOSMIX": -0.02,
-   "ECMWF-IFS": -2.06,
-   "ECMWF-AIFS": -1.61,
-   "GFS": -3.97
+   "MOSMIX": -0.03,
+   "ECMWF-IFS": -2.07,
+   "ECMWF-AIFS": -1.57,
+   "GFS": -3.96
   }
  },
  "hinweise": {
@@ -171,7 +171,7 @@
    "tage": 13,
    "mae_wind": 1.047,
    "mae_ohne": 1.086,
-   "genutzt": true
+   "genutzt": false
   },
   "tmin": {
    "tage": 13,
@@ -183,7 +183,7 @@
    "tage": 12,
    "mae_wind": 0.78,
    "mae_ohne": 0.893,
-   "genutzt": true
+   "genutzt": false
   },
   "fx": {
    "tage": 13,
@@ -195,12 +195,12 @@
    "tage": 12,
    "mae_wind": 0.731,
    "mae_ohne": 0.815,
-   "genutzt": true
+   "genutzt": false
   },
   "sd": {
-   "tage": 11,
-   "mae_wind": 0.724,
-   "mae_ohne": 0.699,
+   "tage": 12,
+   "mae_wind": 0.717,
+   "mae_ohne": 0.693,
    "genutzt": false
   }
  },
@@ -1172,7 +1172,44 @@
    ]
   }
  },
- "ist_genutzt": {},
+ "ist_genutzt": {
+  "tmax": {
+   "tage": 14,
+   "mae_ist": 1.01,
+   "mae_ohne": 1.076,
+   "genutzt": true
+  },
+  "tmin": {
+   "tage": 14,
+   "mae_ist": 1.436,
+   "mae_ohne": 1.626,
+   "genutzt": true
+  },
+  "tmit": {
+   "tage": 13,
+   "mae_ist": 0.737,
+   "mae_ohne": 0.874,
+   "genutzt": true
+  },
+  "fx": {
+   "tage": 14,
+   "mae_ist": 1.72,
+   "mae_ohne": 1.705,
+   "genutzt": false
+  },
+  "ff": {
+   "tage": 13,
+   "mae_ist": 0.715,
+   "mae_ohne": 0.806,
+   "genutzt": true
+  },
+  "sd": {
+   "tage": 13,
+   "mae_ist": 0.713,
+   "mae_ohne": 0.697,
+   "genutzt": false
+  }
+ },
  "stroemung_check_region": {
   "tmax": {
    "sw_w_kalt": {
@@ -1845,10 +1882,10 @@
     "UKMO": 0.123
    },
    "sd": {
-    "MOSMIX": 0.53,
-    "ECMWF-IFS": 0.168,
-    "ECMWF-AIFS": 0.178,
-    "GFS": 0.124
+    "MOSMIX": 0.516,
+    "ECMWF-IFS": 0.172,
+    "ECMWF-AIFS": 0.184,
+    "GFS": 0.127
    }
   },
   "Ost": {
@@ -1899,10 +1936,10 @@
     "UKMO": 0.125
    },
    "sd": {
-    "MOSMIX": 0.512,
-    "ECMWF-IFS": 0.167,
-    "ECMWF-AIFS": 0.194,
-    "GFS": 0.127
+    "MOSMIX": 0.531,
+    "ECMWF-IFS": 0.159,
+    "ECMWF-AIFS": 0.187,
+    "GFS": 0.122
    }
   },
   "Süd": {
@@ -1953,10 +1990,10 @@
     "UKMO": 0.123
    },
    "sd": {
-    "MOSMIX": 0.533,
-    "ECMWF-IFS": 0.172,
-    "ECMWF-AIFS": 0.168,
-    "GFS": 0.127
+    "MOSMIX": 0.554,
+    "ECMWF-IFS": 0.163,
+    "ECMWF-AIFS": 0.161,
+    "GFS": 0.122
    }
   },
   "West": {
@@ -2007,10 +2044,10 @@
     "UKMO": 0.123
    },
    "sd": {
-    "MOSMIX": 0.516,
-    "ECMWF-IFS": 0.176,
-    "ECMWF-AIFS": 0.186,
-    "GFS": 0.122
+    "MOSMIX": 0.54,
+    "ECMWF-IFS": 0.167,
+    "ECMWF-AIFS": 0.178,
+    "GFS": 0.115
    }
   },
   "Niederung": {
@@ -2061,10 +2098,10 @@
     "UKMO": 0.124
    },
    "sd": {
-    "MOSMIX": 0.513,
-    "ECMWF-IFS": 0.174,
-    "ECMWF-AIFS": 0.187,
-    "GFS": 0.127
+    "MOSMIX": 0.517,
+    "ECMWF-IFS": 0.171,
+    "ECMWF-AIFS": 0.186,
+    "GFS": 0.126
    }
   },
   "Bergland": {
@@ -2115,10 +2152,10 @@
     "UKMO": 0.123
    },
    "sd": {
-    "MOSMIX": 0.532,
-    "ECMWF-IFS": 0.171,
-    "ECMWF-AIFS": 0.172,
-    "GFS": 0.125
+    "MOSMIX": 0.555,
+    "ECMWF-IFS": 0.162,
+    "ECMWF-AIFS": 0.164,
+    "GFS": 0.119
    }
   }
  }

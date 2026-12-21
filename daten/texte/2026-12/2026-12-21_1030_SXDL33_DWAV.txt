@@ -1,0 +1,250 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-21 08:49 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Montag, den 21.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Wechselhaft und zunächst mild, an den Alpen ergiebige Stauniederschläge mit 
+kräftigen Schneefällen im Bergland möglich. Wiederholt windig bis stürmisch, zum
+Ende der Mittelfrist voraussichtlich kälter.  
+
+Entwicklung der Großwetterlage:
+Von Trog Mitteleuropa (TrM) zu West zyklonal (Wz)
+
+Synoptische Entwicklung und Warnkriterien bis Montag, den 28.12.2026
+---------------------------------------------------------
+3. Folgetag (Donnerstag, den 24.12.2026)
+
+Synoptische Entwicklung:
+Am Donnerstag amplifiziert sich der Höhentrog über dem östlichen Mitteleuropa 
+und verlagert sich langsam südostwärts. Gleichzeitig wölbt sich über Westeuropa,
+gestützt durch kräftige Warmluftadvektion, ein Höhenrücken auf. Deutschland 
+gelangt zwischen beiden Strukturen unter eine nordwestliche bis nördliche 
+Höhenströmung. Bodennah weitet sich der Hochkeil von Frankreich her in den 
+Südwesten Deutschlands aus, während über Polen ein Tief wetterbestimmend bleibt.
+
+
+Mit der nordwestlichen Strömung gelangt vor allem in die Osthälfte zunehmend 
+kältere Meeresluft, während es im Westen und Südwesten vergleichsweise mild 
+bleibt. Entsprechend stellt sich ein ausgeprägter Temperaturgradient ein, wobei 
+die Temperatur in 850 hPa zwischen etwa -5 Grad im Osten und +5 Grad im Westen 
+liegt. Im Übergangsbereich treten verbreitet Niederschläge auf, die in höheren 
+Lagen der östlichen Mittelgebirge und an den Alpen zunehmend als Schnee fallen. 
+Insbesondere am Alpenrand werden die Niederschläge durch Staueffekte verstärkt 
+und halten bis in den Freitag hinein an.
+
+In der Nacht zum Freitag zieht der Höhentrog langsam ostwärts ab, während von 
+Westen mit erneuter Warmluftadvektion das Geopotenzial steigt. Die 
+Luftmassengrenze kommt dabei nur zögerlich ostwärts voran, sodass insbesondere 
+im Süden und Südosten weitere Niederschläge auftreten.
+
+Potentielle Warnelemente:
+Dauerregen/Schnee:
+Insbesondere ICON und IFS simulieren von Donnerstag bis Freitagmittag in den 
+Staulagen der Alpen anhaltende und teils kräftige Niederschläge mit Mengen 
+zwischen 30 und 50 l/qm in 24 Stunden, nach IFS lokal auch über 60 l/qm. 
+Oberhalb von etwa 800 bis 1000 m sind dabei markante, in höheren Staulagen auch 
+unwetterartige Neuschneemengen möglich. Unterhalb der Schneefallgrenze besteht 
+Potenzial für markanten Dauerregen. Auch in den östlichen Mittelgebirgen sind 
+warnrelevante Schneefälle nicht ausgeschlossen. GFS und UK10 zeigen allerdings 
+deutlich geringere Niederschlagsmengen an den Alpen, sodass noch größere 
+Unsicherheiten bestehen.
+
+Wind/Sturm:
+Am Donnerstag zeigen vor allem ICON und IFS gebietsweise steife Böen aus West 
+bis Nordwest. An den Küsten sowie im höheren Bergland sind stürmische Böen, in 
+exponierten Gipfellagen auch Sturmböen möglich. UK10 simuliert den Schwerpunkt 
+der Windentwicklung eher im Norden, während GFS eine deutlich schwächere 
+Windentwicklung zeigt.
+
+Modellvergleich:
+Im Modellvergleich bestehen bereits am Donnerstag Unterschiede hinsichtlich der 
+Lage und Amplifizierung des Höhentroges. Während GFS den Trog deutlich weiter 
+östlich simuliert und Deutschland stärker unter antizyklonalem Einfluss 
+verbleibt, lässt ICON den Trog direkt über Deutschland hinwegschwenken. IFS 
+nimmt eine Zwischenstellung ein. Daraus ergeben sich Unterschiede hinsichtlich 
+der räumlichen Verteilung und Intensität der Niederschläge sowie der thermischen
+Entwicklung und damit auch der Schneefallgrenze. Die weitere Prognose orientiert
+sich an der mittleren Variante des IFS.
+
+
+Konsistenz:
+Die Konsistenz der aufeinanderfolgenden Modellläufe ist sowohl beim IFS als auch
+beim GFS recht gut, allerdings bestehen zwischen beiden Modellen weiterhin 
+deutliche Unterschiede hinsichtlich der Lage und Amplifizierung des Höhentroges.
+ICON weist dagegen eine geringere interne Konsistenz auf und tendiert von Lauf 
+zu Lauf mal eher zur Variante des IFS, mal zu der des GFS. Daraus ergeben sich 
+insbesondere für Donnerstag und Freitag noch erhebliche Unsicherheiten 
+hinsichtlich der räumlichen Verteilung und Intensität der Niederschläge, der 
+Schneefallgrenze sowie der Windentwicklung.
+
+Entwicklung von Freitag, 25.12.2026 bis  Montag,28.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Freitag verlagert sich der Höhentrog unter weiterer Amplifizierung nach 
+Osteuropa, während sich von Westen ein Höhenrücken nach Mitteleuropa vorschiebt.
+Auf dessen Vorderseite setzt kräftige Warmluftadvektion ein, sodass die 
+Temperatur in 850 hPa von Westen her deutlich ansteigt. Bodennah verstärkt sich 
+der Hochkeil über Süddeutschland. Im Übergangsbereich zwischen der einströmenden
+milden Atlantikluft und der noch über dem Osten lagernden kälteren Luft halten 
+die Niederschläge zunächst an. Insbesondere an den Alpen sorgt die 
+Staukomponente weiterhin für teils kräftige Niederschläge, wobei die 
+Schneefallgrenze mit der einsetzenden Milderung allmählich ansteigt. Im 
+Tagesverlauf lassen die Niederschläge unter zunehmendem Hochdruckeinfluss von 
+Westen her nach.
+
+Am Samstag schwenkt der Höhenrücken über Deutschland hinweg nach Osten. Damit 
+setzt sich vorübergehend antizyklonaler Einfluss durch und die Niederschläge 
+klingen weitgehend ab. Gleichzeitig nähert sich von Nordwesten bereits der 
+nächste Höhentrog, der mit einem umfangreichen Tiefdruckkomplex über dem 
+Nordmeer korrespondiert. Auf dessen Vorderseite wird nochmals sehr milde 
+Meeresluft herangeführt, wobei die Temperatur in 850 hPa vor allem im Westen und
+Südwesten auf Werte um 10 Grad ansteigt. Im Tagesverlauf greift das zugehörige 
+Frontensystem auf den Nordwesten über und bringt dort erste Regenfälle. Mit 
+zunehmendem Druckgradienten frischt der Südwestwind vor allem im Norden und im 
+Bergland auf.
+
+Am Sonntag schwenkt der Höhentrog über Deutschland hinweg südostwärts. Die 
+zugehörige Kaltfront überquert das Bundesgebiet mit gebietsweisen 
+Niederschlägen. Rückseitig strömt mäßig kalte Meeresluft ein, wobei die 
+Temperatur in 850 hPa verbreitet auf Werte zwischen -5 und 0 Grad zurückgeht. 
+Damit sinkt die Schneefallgrenze wieder ab. Von Westen steigt das Geopotenzial 
+allerdings rasch wieder an, sodass sich unter Zwischenhocheinfluss vorübergehend
+eine Wetterberuhigung einstellt. Im Norden bleibt der Einfluss des 
+Tiefdruckkomplexes über Nordeuropa bestehen.
+
+Am Montag zonalisiert die Höhenströmung über Mitteleuropa zunehmend. Deutschland
+liegt zwischen hohem Geopotenzial über Südwesteuropa und einem umfangreichen 
+Langwellentrog über Nordeuropa unter einer kräftigen westlichen bis 
+nordwestlichen Höhenströmung. Eingelagerte kurzwellige Troganteile und 
+Frontensysteme sorgen insbesondere in der Nordhälfte für wiederholte 
+Niederschläge, während im Süden der antizyklonale Einfluss überwiegt und es 
+vielfach trocken bleibt. Bei einem ausgeprägten Druckgradienten gestaltet sich 
+der Wetterablauf vor allem im Norden und im Bergland weiterhin windig. Die 
+Temperatur in 850 hPa liegt überwiegend zwischen -5 und +5 Grad.
+
+
+Potentielle Warnelemente:
+Dauerregen/Schnee:
+Am Freitag halten die Stauniederschläge an den Alpen zunächst noch an, wobei 
+oberhalb von etwa 800 bis 1000 m weitere markante, in höheren Staulagen auch 
+unwetterartige Neuschneemengen möglich sind. Mit einsetzender Milderung steigt 
+die Schneefallgrenze im Tagesverlauf an. Unterhalb davon besteht weiterhin 
+Potenzial für markanten Dauerregen. Ab Samstag sind zunächst keine größeren 
+Niederschlagsmengen zu erwarten. Mit erneuter Kaltluftadvektion am Sonntag sind 
+im höheren Bergland wieder Schneefälle möglich, warnrelevante Mengen zeichnen 
+sich aus heutiger Sicht aber kaum ab.
+
+Wind/Sturm:
+Ab Samstag mit Annäherung des nächsten Frontensystems erneute Windzunahme. Bis 
+Montag wiederholt steife bis stürmische Böen aus West bis Nordwest möglich, 
+insbesondere an den Küsten und im höheren Bergland. In exponierten Lagen auch 
+Sturmböen nicht ausgeschlossen. Hinsichtlich des zeitlichen Ablaufs, der 
+räumlichen Ausdehnung und der Intensität der Windentwicklung bestehen allerdings
+noch größere Unsicherheiten.
+
+Frost/Glätte:
+Vor allem im höheren Bergland zeitweise Frost und Glätte durch Schnee oder 
+überfrierende Nässe. Bei vorübergehendem Zwischenhocheinfluss auch in tieferen 
+Lagen Süddeutschlands örtlich leichter Nachtfrost möglich.
+
+
+Modellvergleich:
+Am Freitag bestehen weiterhin Unterschiede hinsichtlich der Lage und 
+Amplifizierung des nach Osteuropa abziehenden Höhentroges. Während ICON den Trog
+am weitesten westlich simuliert und damit den zyklonalen Einfluss über 
+Deutschland länger aufrechterhält, setzt sich bei GFS und UK10 der antizyklonale
+Einfluss von Westen her rascher durch. IFS nimmt eine Zwischenstellung ein. 
+Entsprechend unterschiedlich fallen die Niederschlagsprognosen insbesondere für 
+den Süden und Osten aus.
+
+Am Samstag zeigen alle Modelle vorübergehend zunehmenden Hochdruckeinfluss, 
+wobei der Höhenrücken bei ICON und IFS stärker amplifiziert ist als bei GFS und 
+UK10. Unterschiede bestehen vor allem hinsichtlich des Übergreifens des nächsten
+Frontensystems von Nordwesten.
+
+Ab Sonntag laufen die Modelle hinsichtlich der großräumigen Zirkulationsstruktur
+zunehmend auseinander. Während IFS und ICON eine vergleichsweise rasche 
+Trogpassage simulieren, zeigen GFS und UK10 einen deutlich stärker 
+amplifizierten und weiter westlich gelegenen Trog.
+
+Am Montag stellt sich nach IFS eine kräftige, weitgehend zonal ausgerichtete 
+Höhenströmung ein, während ICON eine stärker nordwestlich ausgerichtete Strömung
+simuliert. GFS zeigt dagegen weiterhin eine deutlich meridionalere Zirkulation 
+mit einem Trog über Mitteleuropa. Entsprechend groß sind die Unsicherheiten 
+hinsichtlich der Niederschlags- und Temperaturentwicklung sowie der Ausprägung 
+möglicher Wind- und Sturmlagen.
+
+Insgesamt zeichnet sich zwar ein wechselhafter Wettercharakter mit kurzen 
+antizyklonalen Phasen ab, der konkrete Wetterablauf ist jedoch insbesondere ab 
+Sonntag noch wenig belastbar.
+
+Konsistenz:
+Die Konsistenz des IFS ist hinsichtlich der großräumigen Entwicklung bis Samstag
+insgesamt recht gut. Der Wechsel zwischen zyklonal geprägten und kurzen 
+antizyklonalen Phasen wird von den aufeinanderfolgenden Läufen recht ähnlich 
+simuliert. Ab Sonntag nimmt die Konsistenz jedoch ab, insbesondere hinsichtlich 
+des Timings und der Amplifizierung der nachfolgenden Tröge sowie der zunehmenden
+Zonalisierung der Höhenströmung. Auch im Vergleich mit den anderen 
+Globalmodellen ergeben sich zunehmend größere Unterschiede. Der grundsätzlich 
+dynamische und wechselhafte Wettercharakter bleibt erhalten, der konkrete 
+Wetterablauf ist jedoch ab Sonntag noch wenig belastbar.
+
+
+Clusteranalyse:
+Rauchfahnen:
+Die Rauchfahnen ausgewählter Städte zeigen trotz zunehmender Streuung im 
+weiteren Verlauf einen vergleichsweise einheitlichen Trend bis in die erweiterte
+Mittelfrist. Nach einer vorübergehend sehr milden Phase gehen die Temperaturen 
+in 850 hPa ab dem Wochenende zurück. Gleichzeitig zeigt das Geopotenzial nach 
+zwischenzeitlichen Anstiegen insgesamt eine deutlich fallende Tendenz, was den 
+zunehmend zyklonalen und dynamischen Charakter der Wetterlage unterstreicht. 
+Wiederholte Niederschlagssignale stützen diese Entwicklung, wobei insbesondere 
+an den Alpen zu Beginn der Mittelfrist ein ausgeprägtes Niederschlagsmaximum 
+erkennbar ist. Der Kontrolllauf fügt sich insgesamt gut in die 
+Ensembleverteilung ein.
+
+Clusteranalyse:
+Im ersten Clusterzeitraum (T+72 bis +96 h) werden sechs Cluster angeboten, die 
+zunächst allesamt dem Regime Blocking zugeordnet sind. Der Kontrolllauf befindet
+sich im ersten und mit 14 Membern am stärksten besetzten Cluster.
+
+Im zweiten Zeitraum (T+120 bis +168 h) reduziert sich die Anzahl auf drei 
+Cluster mit 19, 18 und 14 Membern, wobei der Kontrolllauf Cluster 2 zugeordnet 
+ist. Zunächst dominiert das Regime NAO positiv. Unterschiede bestehen vor allem 
+hinsichtlich der Lage, Amplifizierung und Verlagerung der über Mitteleuropa 
+hinwegschwenkenden Tröge.
+
+Auch in der erweiterten Mittelfrist (T+192 bis +240 h) werden drei Cluster mit 
+26, 17 und 8 Membern angeboten. Dabei zeichnet sich eine zunehmende Tendenz zum 
+Regime Atlantic Ridge ab, verbunden mit einer Austrogung über Mittel- 
+beziehungsweise Osteuropa und einer weiteren Abkühlung.
+
+Fazit: Die Ensembleverfahren stützen den dynamischen und überwiegend zyklonal 
+geprägten Wettercharakter sowie die allmähliche Abkühlung zum Ende der 
+Mittelfrist. Trotz größerer Unsicherheiten im Detail erscheint die großräumige 
+Entwicklung recht gut abgesichert. Dies steht auch im Einklang mit der insgesamt
+guten Konsistenz der jüngsten IFS-Läufe.
+_________________________________________________________
+
+Fazit:
+Über die Weihnachtsfeiertage und darüber hinaus stellt sich eine dynamische, 
+überwiegend zyklonal geprägte und zunächst milde Wetterlage mit nur kurzen 
+antizyklonalen Phasen ein. Am Donnerstag und Freitag stehen insbesondere an den 
+Alpen markanter Dauerregen sowie in höheren Staulagen teils unwetterartige 
+Schneefälle im Fokus. Im weiteren Verlauf sind wiederholt windige bis stürmische
+Phasen möglich, vor allem an den Küsten und im Bergland. Zum Ende der 
+Mittelfrist deutet sich eine zunehmende Abkühlung an. Während die großräumige 
+Entwicklung recht gut abgesichert ist, bestehen hinsichtlich der zeitlichen und 
+räumlichen Ausprägung der warnrelevanten Wettererscheinungen noch erhebliche 
+Unsicherheiten.
+
+Basis für Mittelfristvorhersage:
+IFS, ICON, MOS-MIX, IFS-EPS, GFS, UK10
+
+
+VBZ Offenbach / Dipl.  Met. Marco Manitta 
+
+

@@ -1,0 +1,145 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-21 08:49 UTC
+
+SXEU31 DWAV 210810
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Montag, den 21.12.2026 um 08 UTC
+
+Schlagzeile:
+Leicht wechselhaft, nach SE mit Grenzschichtwetter, Nebel, Frost und lokale 
+Glätte. Ab Mittwoch auffrischender Südwest- bis Westwind. 
+
+GWL und markante Wettererscheinungen:
+Tr M, Tr W 
+
+Synoptische Entwicklung bis Montag 24 UTC
+--------------------------------------------------------------
+
+Montag, den 21.12.2026
+
+Synoptische Entwicklung:
+Am Montag liegen wir bei insgesamt niedrigem Geopotential über größeren Teilen 
+Europas unter einer schmalen Trogachse, darin eingelagert, mit Abtropftendenzen 
+nach Süden. Es sind mehrere Kerne entstanden, teils über Oberitalien und SW 
+Deutschland. Der Trog schwenkt langsam nach Osten, wobei auch die Tiefausläufer,
+die Kerne über Oberitalien mit einem Tief über der Ostsee verbinden ebenfalls 
+ostwärts abziehen. Bei geringen Druckunterschieden ist eine feuchte und milde 
+Luftmasse wetterbestimmend. Vor allem nach Osten und Südosten hin ist die 
+Grenzschicht prägnanter zu finden.
+
+
+Potentielle Warnelemente:
+Im Bereich des Troges werden mangels Dynamik nur leichte Hebungsprozesse in Gang
+gebracht, die in den westlichen Landesteilen und im Süden etwas Niederschlag 
+bringen, der in den Alpen ab 1000m als Schnee fällt.
+Ansonsten zeigen sich tagsüber vor allem nach Osten hin einige größere 
+Wolkenlücken, sonst überwiegt wolkiges oder trübes Wetter. Der Nebel aus der 
+Nacht lichtet sich teilweise sehr langsam oder kaum. 
+In der Nacht zum Dienstag tritt im Süden und Osten gebietsweise leichter Frost 
+auf, stellenweise kann es dabei glatt werden durch Reif oder gefrieren von 
+Nässe. Zudem bildet sich vor allem im Süd- und Nordosten regional teils dichter 
+Nebel. 
+
+Modellvergleich:
+Von der Wetterentwicklung her gibt es keine erwähnenswerten Unterschiede. 
+Das MOS hat bei den nächtlichen Temperaturen aktuell einen leicht negativen Bias
+mit Auswirkungen auf die Bereiche mit bewarnten und aufgetretenem Frost und 
+eventueller Glätte. 
+
+Konsistenz:
+Gut.
+
+
+Dienstag, den 22.12.2026
+
+
+Synoptische Entwicklung:
+Am Dienstag verbleiben wir unter niedrigem Geopotential, wobei die o.e. schmale 
+Trogachse abgebaut wird und westlich davon über Frankreich ein nächster Trog 
+nach Süden abtropft. Dazu gehört auch das okkludierende Frontensystem eines 
+Tiefs über dem Nordmeer, das unter Wellenbildung dann ebenfalls westlich von 
+Deutschland verbleibt. Die Luftmasse über Deutschland kann als mild bezeichnet 
+werden, im Osten und Südosten ist sie modifiziert in der etwas abgekühlten 
+Grenzschicht.
+In der Nacht zum Mittwoch dreht mit Annäherung der Frontalzone die Strömung über
+der Nordsee und Großbritannien auf West, womit Trogreste und der schwache 
+Tiefausläufer zu uns gedrückt werden.
+
+
+Potentielle Warnelemente:
+Ähnliches Spiel wie an den Vortagen: 
+Der Nebel hält sich zäh und die Temperatur klettert im Südosten eher träge in 
+den leichten positiven Bereich (Unsicherheiten bei MOS). In der Nacht zum 
+Mittwoch geht die Temperatur gebietsweise unter 0°C zurück, vielleicht auch 
+etwas weiter zur Mitte hin, Dank vorübergehender Auflockerungen dort. Im Laufe 
+der Nacht greift etwas (geringer) Regen, des abschwächenden Tiefausläufers auf 
+die Westhälfte über. Stellenweise kann es wieder glatt werden durch Reif oder 
+gefrierende Nässe. Nebel bildet oder verdichtet sich vor allem im Nordosten und 
+über dem Süden, jedenfalls dort, wo Auflockerungen am ehesten am Start sind.
+
+
+Modellvergleich:
+Die synoptische Lage wird von allen Modellen gezeigt. Nach Osten hin deuten sich
+nun mehrheitlich keine oder nur sehr geringe Niederschläge an. 
+
+Konsistenz:
+Die Modelle sind weitgehend konsistent.
+
+
+Mittwoch, den 23.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch formiert sich eine Austrogung über Nordwesteuropa, die sich nachts 
+nach Mitteleuropa ausdehnt. Damit verbunden greifen in der nunmehr westlichen 
+Strömung die Ausläufer eines abschwächenden Tiefs bei Island von Westen her auf 
+Deutschland über. Die Strömung nimmt an Fahrt auf und liefert mit Übergreifen 
+von Warmluftadvektion und einem Anteil des Jets auch nennenswerte 
+Hebungsimpulse. Zudem sorgt nicht zuletzt eine Randtiefentwicklung über Dänemark
+für deutliche Gradientzunahme. Dabei wird von Westen eine besser durchmischte, 
+weiterhin milde Luftmasse herangeführt. 
+
+Potentielle Warnelemente:
+
+Am Mittwochmorgen muss in der Südosthälfte mit Frost und Glätte gerechnet 
+werden, gebietsweise kann es Nebel geben. Tagsüber lebt der SW-W Wind auf mit 
+Böen 7 bis 8 Bft über der Nordsee und im Bergland.
+In der Nacht zum Donnerstag sollte sich Frost auf das höhere Bergland 
+beschränken. Dort ist bei Übergreifen von etwas kräftigeren Regenfällen 
+(Nordwesten und Mitte: >10/15mm in 12h, daher keine Warnungen) gefrierender 
+Regen nicht ausgeschlossen, sehr wahrscheinlich erscheint das aber bei dem stark
+auffrischenden Wind nicht. Mit Übergreifen der Niederschläge setzen in Hochlagen
+des Bayerischen Waldes (>800-1000m) und der Alpen (Anstieg auf ~1500m) 
+Schneefälle ein, die nach Lage der Dinge zunächst besonders im Bayerwald stärker
+sein können.
+Die meisten Modelle zeigen in der Nacht zum Donnerstag einen verstärkten 
+Gradienten über Deutschland, teils mit Windböen und stürmischen Böen. Im höheren
+Bergland gibt es Sturmböen, teils schwer. Auf dem Brocken und im Hochschwarzwald
+sind orkanartige Böen mit von der Partie. Der Nordosten scheint von der 
+Windentwicklung am wenigsten betroffen. 
+
+Modellvergleich:
+Die Ensembles (IFS 12z, ICON EU 00z) bringen für die Nacht zu Heiligabend ein 
+Signal für eine Windlage, aber keine Sturmlage. Stürmische Böen werden mit 
+signifikanten Wahrscheinlichkeiten an der Nordsee und im Bergland simuliert.
+Es gibt größere Unsicherheiten. UKMO und GFS simulieren deutlich antizyklonaler,
+IFS noch etwas, als ICON mit der "windigsten" und zyklonalsten Lösungen. 
+
+Konsistenz:
+Die Konsistenz der einzelnen Modelle schwächelt zum Ende etwas.
+
+___________________________
+
+Fazit:
+Trotz teils zyklonaler Tendenz, gerade in den Geopotentialfeldern, herrscht 
+antriebsarmes und grenzschichtbetontes Wetter. Vor allem im Süden und Osten gibt
+es Frost, Nebel und lokale Glätte. Dazu fällt im Süden und Westen ab und zu 
+etwas Regen, in Hochlagen der Alpen geringer Schnee. Ob vom Mittwoch zum 
+Donnerstag die Strömung tatsächlich Fahrt aufnimmt mit einer möglichen Windlage 
+und nennenswerten Niederschlägen, ist offen. Es bleibt auf jeden Fall insgesamt 
+mild. 
+
+	
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Bernd Zeuschner
