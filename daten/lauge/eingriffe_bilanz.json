@@ -2570,7 +2570,7 @@
   ],
   "tmin": {
    "n": 184,
-   "mae_mit": 1.11,
+   "mae_mit": 1.1,
    "mae_ohne": 0.84
   },
   "urteil": "geschadet",
@@ -2733,7 +2733,7 @@
   ],
   "tmin": {
    "n": 115,
-   "mae_mit": 1.28,
+   "mae_mit": 1.26,
    "mae_ohne": 0.94
   },
   "urteil": "geschadet",
@@ -3016,8 +3016,8 @@
   ],
   "tmin": {
    "n": 225,
-   "mae_mit": 1.09,
-   "mae_ohne": 0.88
+   "mae_mit": 1.07,
+   "mae_ohne": 0.87
   },
   "urteil": "geschadet",
   "lage": {}
