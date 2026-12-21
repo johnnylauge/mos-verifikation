@@ -1,42 +1,5 @@
 {
- "wetterlage_genutzt": {
-  "tmax": {
-   "tage": 13,
-   "mae_mit": 1.17,
-   "mae_ohne": 1.173,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 15,
-   "mae_mit": 1.424,
-   "mae_ohne": 1.436,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 13,
-   "mae_mit": 0.859,
-   "mae_ohne": 0.842,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 13,
-   "mae_mit": 1.42,
-   "mae_ohne": 1.403,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 13,
-   "mae_mit": 0.635,
-   "mae_ohne": 0.638,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 11,
-   "mae_mit": 0.748,
-   "mae_ohne": 0.777,
-   "genutzt": true
-  }
- },
+ "wetterlage_genutzt": {},
  "stand": "2026-12-22",
  "gewichte": {
   "tmax": {
@@ -175,44 +138,7 @@
    "tmit"
   ]
  },
- "stroemung_genutzt": {
-  "tmax": {
-   "tage": 12,
-   "mae_wind": 1.046,
-   "mae_ohne": 1.13,
-   "genutzt": false
-  },
-  "tmin": {
-   "tage": 14,
-   "mae_wind": 1.314,
-   "mae_ohne": 1.369,
-   "genutzt": false
-  },
-  "tmit": {
-   "tage": 12,
-   "mae_wind": 0.774,
-   "mae_ohne": 0.863,
-   "genutzt": true
-  },
-  "fx": {
-   "tage": 12,
-   "mae_wind": 1.416,
-   "mae_ohne": 1.375,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 12,
-   "mae_wind": 0.58,
-   "mae_ohne": 0.634,
-   "genutzt": false
-  },
-  "sd": {
-   "tage": 10,
-   "mae_wind": 0.894,
-   "mae_ohne": 0.839,
-   "genutzt": false
-  }
- },
+ "stroemung_genutzt": {},
  "stroemung_check": {
   "tmax": {
    "sw_w_kalt": {
@@ -1750,83 +1676,8 @@
    }
   }
  },
- "vorschlaege": {
-  "gelernt:2026-12-15-44|2026-12-22": {
-   "id": "gelernt:2026-12-15-44",
-   "tag": "2026-12-22",
-   "art": "stärker",
-   "wert": 0.0,
-   "modell": "ICON-EU",
-   "groessen": [
-    "tmax",
-    "tmin",
-    "tmit"
-   ],
-   "begruendung": "gelernt aus 2026-12-15-44 (Unter zunehmendem Hochdruckeinfluss nehmen die Nebel- und Hochnebelneigung (tiefe Wolken) meist zu und das bilden ICON EU, ICON D2 und UKMO generell besser ab, als andere Modelle. Daher schauen wir mal, ob das wirklich positive Effekte hat.)",
-   "gelernt_aus": "2026-12-15-44",
-   "stationen": 325,
-   "polygon": [
-    [
-     47.292,
-     6.085
-    ],
-    [
-     47.145,
-     10.003
-    ],
-    [
-     47.196,
-     14.434
-    ],
-    [
-     51.474,
-     15.198
-    ],
-    [
-     51.212,
-     5.689
-    ]
-   ]
-  }
- },
- "ist_genutzt": {
-  "tmax": {
-   "tage": 13,
-   "mae_ist": 1.045,
-   "mae_ohne": 1.173,
-   "genutzt": true
-  },
-  "tmin": {
-   "tage": 15,
-   "mae_ist": 1.336,
-   "mae_ohne": 1.436,
-   "genutzt": true
-  },
-  "tmit": {
-   "tage": 13,
-   "mae_ist": 0.761,
-   "mae_ohne": 0.842,
-   "genutzt": false
-  },
-  "fx": {
-   "tage": 13,
-   "mae_ist": 1.439,
-   "mae_ohne": 1.403,
-   "genutzt": false
-  },
-  "ff": {
-   "tage": 13,
-   "mae_ist": 0.579,
-   "mae_ohne": 0.638,
-   "genutzt": true
-  },
-  "sd": {
-   "tage": 11,
-   "mae_ist": 0.828,
-   "mae_ohne": 0.777,
-   "genutzt": false
-  }
- },
+ "vorschlaege": {},
+ "ist_genutzt": {},
  "stroemung_check_region": {
   "tmax": {
    "ost_kalt": {
