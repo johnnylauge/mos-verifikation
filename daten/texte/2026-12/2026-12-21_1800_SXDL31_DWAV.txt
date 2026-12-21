@@ -1,0 +1,200 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-21 18:55 UTC
+
+SXEU31 DWAV 211810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Montag, den 21.12.2026 um 18 UTC
+
+Schlagzeile:
+Zunächst seichte Troglage (leicht unbeständig, nach Südosten zu mit Frost und 
+lokaler Glätte), ab Mittwoch deutlich lebhaftere Westlage mit vorübergehend 
+kräftigeren Niederschlägen (eher Regen) und Wind. 
+
+GWL und markante Wettererscheinungen:
+Tr M (Trog Mitteleuropa);
+Übergang zu W z (West zyklonal) 
+
+Synoptische Entwicklung bis Donnerstag 06 UTC
+--------------------------------------------------------------
+
+Montag, den 21.12.2026
+
+Synoptische Entwicklung:
+Aktuell liegt Deutschland unter einem breiten Trog mit mehreren Achsen und 
+eingelagerten Höhentiefs, der sich aufgrund einer Blockierung über Osteuropa 
+insgesamt kaum verlagert. Eine schmale Trogachse reicht von Skandinavien über 
+den Osten Deutschlands bis zum zentralen Mittelmeer, wo sich auch ein 
+Drehzentrum über Norditalien abzeichnet. Derweil tropft ein kurzwelliger Trog 
+über Westeuropa nach Frankreich ab, während das Residuum nach Schottland und zum
+Nordmeer schwenkt. Deutschland liegt zwischen diesen Aktionszentren im Bereich 
+sehr geringer Geopotenzialgegensätze, sodass kaum Hebungsimpulse auszumachen 
+sind. Auch am Boden sind die Luftdruckunterschiede über Mitteleuropa gering. Die
+mit dem Trog verbundenen Tiefs HERDIS mit Kern über dem Seegebiet zwischen 
+Island und Schottland sowie GERTRUDE, die über die Baltische See nach Finnland 
+abzieht, haben zumindest keinen unmittelbaren Einfluss mehr auf Deutschland. Die
+eingeflossene, maritim erwärmte Subpolarluft (mPs, T850 um 0 °C) kann somit 
+altern. Die Feuchtesättigung reicht aber zumindest teilweise noch bis rund 700 
+hPa, sodass aus tiefer, teils aber eben auch mittelhoher Bewölkung stellenweise 
+etwas (Sprüh-)Regen fallen kann. Ausgangs der Nacht nähert sich zudem die Rinne 
+von Tief HERDIS nebst eingelagerter Okklusion von Westen, sodass an der Grenze 
+zu Benelux aus mehrschichtiger Bewölkung tatsächlich auch mal "richtiger", 
+wenngleich nur schwacher Regen fallen kann.
+
+
+Potentielle Warnelemente:
+Im Süden und Osten sowie in Teilen der östlichen Mitte kann sich gebietsweise 
+leichter FROST einstellen. Dann ist auch örtlich GLÄTTE durch überfrierende 
+Nässe, gefrierenden Sprühregen oder Reif möglich. In der sehr feuchten Luft mit 
+insgesamt geringen Spread kann sich zudem wieder teils dichter NEBEL bilden mit 
+Sichtweiten unter 150 m. 
+
+Modellvergleich:
+MOS hat bei den nächtlichen Temperaturen aktuell wieder ein leicht negatives 
+Bias. Ansonsten gibt es keine prognoserelevanten Unterschiede. 
+
+Konsistenz:
+Gut.
+
+
+Dienstag, den 22.12.2026
+
+
+Synoptische Entwicklung:
+Am Dienstag verbleiben wir unter dem o. e. Trogkomplex, wobei die eingelagerten 
+Aktionszentren in Form kleiner Höhentiefs weiterhin einen Bogen um Deutschland 
+machen. Das Höhentief über Westeuropa zieht über Frankreich südwärts zum 
+westlichen Mittelmeer, das Höhentief über dem zentralen Mittelmeer verlagert 
+sich nordwärts ins östliche Mitteleuropa. Wir liegen dazwischen im Bereich sehr 
+geringer Geopotenzial- und Luftdruckgegensätze, sodass weiterhin kein 
+nennenswerter Hebungsimpuls zu erwarten ist. Lediglich im Südwesten und Westen 
+macht sich eine Okklusion bemerkbar, die in eine Rinne eingelagert ist, welche 
+vom Muttertief HERDIS I über dem Nordmeer bis zum westlichen Mittelmeer reicht 
+und zudem die Teiltiefs HERDIS II über der südlichen Nordsee sowie HERDIS III 
+über dem Golf von Genua verbindet. Die schwachen frontalen Prozesse sorgen 
+entlang und westlich des Rheins aber allenfalls für leichten Regen. Im großen 
+Rest des Landes kann die maritim erwärmte Subpolarluft (mPs, T850 um 0 °C) 
+weiter altern und kühlt sich tendenziell ganz leicht ab, vor allem im Süden und 
+Osten. Somit reicht die Temperaturspanne von eher moderat milden 2 bis 3 °C in 
+Südostbayern bis zu sehr milden 9 °C am Niederrhein. In der bis etwa 900 hPa 
+reichenden feuchten Grundschicht hält sich verbreitet Stratus, sodass die Sonne 
+es wieder sehr schwer hat. Größere Lücken tun sich entlang des Nordrandes der 
+Mittelgebirge auf, die Hochlagen der süddeutschen Mittelgebirge sowie die Alpen 
+schauen weiterhin aus der Suppe heraus.
+In der Nacht zum Mittwoch kommt allmählich Bewegung in die Großwetterlage. An 
+der Südflanke des sich bereits in Abschwächung befindlichen und ins Seegebiet 
+südlich Island ziehenden Orkantiefs ISABELLE etabliert sich ein Jet-Streak, der 
+bereits bis zu den Britischen Inseln vorstoßen kann. Damit wird auch dem 
+Trogkomplex langsam Beine gemacht, sodass sich auch bei uns bereits eine seichte
+westliche Höhenströmung einstellt. Der Okklusion schwenkt dadurch ostwärts bis 
+zur Mitte. Aus der mehrschichtigen Frontalbewölkung fällt weiterhin leichter 
+Regen, die Schneefallgrenze liegt meist oberhalb 1000 m. Sprühregen kann aber 
+auch weiter östlich aus dem tiefen Stratus fallen, die mit Annäherung der Front 
+etwas gehoben wird. Dieser kann bei Frost im Süden und in der östlichen Mitte 
+lokal gefrieren. 
+
+
+Potentielle Warnelemente:
+Der NEBEL aus der Nacht heraus lichtet sich tagsüber teilweise nur zögerlich. In
+der Nacht zum Mittwoch kann er sich vornehmlich im Osten und Südosten (vor 
+Ankunft der Okklusion) teilweise nochmal ausbreiten und verdichten. 
+In der Nacht zum Mittwoch stellt sich im Süden, Osten und in der östlichen Mitte
+erneut leichter, an den Alpen auch mäßiger FROST ein. Dabei besteht zunächst 
+geringe Glättegefahr durch überfrierende Nebelnässe oder Reif. Mit einsetzendem 
+Sprühregen ist im Süden und in der östlichen Mitte örtlich GLATTEIS nicht 
+ausgeschlossen.
+Im Schwarzwald und in den Allgäuer Alpen kann oberhalb 1000 m etwas SCHNEE 
+fallen, die Neuschneemengen sind aber (sehr) gering.  
+
+Modellvergleich:
+Die synoptische Lage wird von allen Modellen ähnlich simuliert. 
+
+Konsistenz:
+Die Modelle sind weitgehend konsistent.
+
+
+Mittwoch, den 23.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch wölbt sich über dem nahen Ostatlantik und Westeuropa ein 
+umfangreicher Rücken auf, zugleich schwenkt ein kurzwelliger Trog vom Nordmeer 
+über die Nordsee nach Mitteleuropa und regeneriert den über dem östlichen 
+Mitteleuropa liegenden Trogkomplex. Damit stellt sich bei uns eine nordwestliche
+Höhenströmung ein, in der auch der Jet-Streak von der Nordsee her bis nach 
+Deutschland vorstoßen kann. Die Okklusion zieht bis zum Abend mit leichten 
+Niederschlägen beschleunigt nach Osten durch, dahinter gelangen wir schließlich 
+in den Einflussbereich des sich weiter abschwächenden Tiefs ISABELLE mit Kern 
+südlich Island. Dessen wahrscheinlich teil-okkludiertes Frontensystem erreicht 
+uns ab dem Nachmittag, wobei die Kaltfront ins Schleifen geraten bzw. schon 
+wieder in die Warmfront eines Randtiefs über dem Nordostatlantik übergehen 
+könnte. Zumindest die Südwesthälfte kommt in den Genuss des Warmsektors bzw. der
+subtropischen Warmluft (T850 auf deutlich positive Werte ansteigend), was einen 
+deutlichen Anstieg der Schneefallgrenze bedeutet. Die frontalen Prozesse werden 
+durch kräftige Warmluftadvektion und teilweise auch PVA verstärkt, sodass 
+durchaus auch kräftigere Niederschläge möglich sind. Eine Gradientverschärfung 
+zwischen ISABELLE und einem Hoch mit Schwerpunkt über Südwesteuropa sorgt zudem 
+für deutlich auffrischenden West- bis Südwestwind. 
+
+Potentielle Warnelemente:
+
+Mittwochfrüh und -vormittag besteht im Süden und Südosten sowie in der östlichen
+Mitte nach frostiger Nacht mit Übergreifen der Okklusion noch GLÄTTEgefahr durch
+lokal gefrierenden Sprühregen oder etwas Schnee oberhalb von 800 bis 1000 m.
+Ab dem Nachmittag, spätestens in der Nacht setzen von Nordwesten kräftigere 
+Niederschläge ein. In den östlichen Mittelgebirgen und in den Alpen sind 
+oberhalb von 800-1000 m anfangs noch kräftigere SCHNEEfälle denkbar, mit 
+Übergreifen eines Warmsektors dürfte die Schneefallgrenze aber rasch, 
+wahrscheinlich deutlich über 1500 m ansteigen.
+Mal von den alpinen Hochlagen (>1500/2000 m) abgesehen, wo viel Schnee fallen 
+könnte, steht also eher der flüssige Niederschlag im Fokus. Von 
+Mittwochnachmittag/-abend bis weit in den Donnerstag hinein könnte für einige 
+Staulagen der Mittelgebirge eine Dauerregenlage bevorstehen, an den Alpen mit 
+gewissem Unwetterpotenzial.   
+Auch der WIND wird zum Thema: Tagsüber sind an der Nordsee bereits steife bis 
+stürmische Böen (7-8 Bft) aus Südwest zu erwarten, ansonsten sind zunächst 
+wahrscheinlich nur die Berge von warnwürdigen Böen betroffen (je nach Höhenlage 
+und Exposition 7-9 Bft). In der Nacht zum Donnerstag zieht der Südwest- bis 
+Westwind weiter an und bringt dann auch in tiefen Lagen gebietsweise steife Böen
+(7 Bft), im Bergland und an der Nordsee häufiger Sturmböen (8-9 Bft), auf 
+Gipfeln schwere Sturmböen (10 Bft). 
+
+Modellvergleich:
+Das mit ISABELLE in Verbindung stehende Trog- und Frontensystem wird von den 
+Modellen noch recht variabel simuliert. Dadurch ergeben sich größere 
+Prognoseunterschiede, sowohl bei den Niederschlagsmengen als auch bei der 
+Schneefallgrenze. Bei ICON-12Z und IFS-00Z ist der Okklusionsprozess recht weit 
+fortgeschritten, sodass sich der Warmsektor nur im Südwesten wirklich bemerkbar 
+macht. Damit würde die Schneefallgrenze in den Alpen teilweise niedriger liegen 
+(innerhalb des warnwürdigen Höhenbereichs <1500 m) und auch in den östlichen 
+Mittelgebirgen wäre längere Zeit die Schneephase denkbar. Bei ICON fallen die 
+Niederschläge zudem intensiver aus, darüber hinaus ergibt sich durch eine 
+größere Nordkomponente der Höhenströmung eine stärke Stausituation an den Alpen 
+(mit teils Unwettermengen des flüssigen und festen Niederschlags bis in die 
+Nacht zum Freitag hinein). Bei GFS-6Z ist der Warmsektor weit geöffnet, die 
+Kaltfront schleift sogar nördlich des Vorhersagegebietes. Damit wären die 
+Niederschläge kaum der Rede wert. 
+Die probabilistischen Verfahren zeigen zumindest an den Alpen durchweg 
+substanzielle Hinweise auf das Überschreiten von Dauerregenwarnschwellen von 
+Mittwochabend bis Donnerstagabend/Nacht zum Freitag (ICON-EU-EPS auch für 
+Unwetter). In den Mittelgebirgen sind die Hinweise dagegen nur schwach. Geringe 
+Wahrscheinlichkeiten für markante Schneefälle in der Nacht zum Donnerstag hat 
+das ICON-EU-EPS für die östlichen Mittelgebirge und die Alpen im Programm. An 
+den Alpen legen die Wahrscheinlichkeiten dann zum Donnerstag nochmal deutlich 
+zu. 
+
+Konsistenz:
+Die Konsistenz der Modelle nimmt ab Mittwoch, insbesondere in der Nacht zum 
+Donnerstag rapide ab. Vor allem die Niederschlagsprognose von ICON schwankt von 
+Lauf zu Lauf erheblich.
+
+___________________________
+
+Fazit:
+Zunächst recht ruhiges Wettergeschehen mit Frost und lokaler Glätte nach Süden 
+und Südosten zu sowie gebietsweisem, dichtem Nebel. Ab Mittwoch Umstellung der 
+Großwetterlage und vorübergehend deutlich unbeständiger und windiger. Dabei 
+mitunter kräftigere Niederschläge, aber große Unsicherheiten bezüglich Menge und
+etwaiger Schneephase. 
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Adrian Leyser Sturm 
