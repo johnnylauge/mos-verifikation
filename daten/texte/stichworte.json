@@ -403,5 +403,30 @@
 "warmluft": 2,
 "west": 2
 }
+},
+"2026-12-22": {
+"0800_SXDL31_DWAV": {
+"frost": 5,
+"glätte": 4,
+"hoch": 2,
+"hochnebel": 2,
+"inversion": 1,
+"kaltfront": 3,
+"kaltluft": 2,
+"kaltlufttropfen": 2,
+"nebel": 4,
+"nordwest": 9,
+"okklusion": 6,
+"regen": 11,
+"rücken": 6,
+"schnee": 22,
+"sturm": 5,
+"südwest": 10,
+"tief": 3,
+"trog": 10,
+"warmfront": 2,
+"warmluft": 4,
+"west": 2
+}
 }
 }
