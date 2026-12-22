@@ -2579,7 +2579,13 @@
    "mae_ohne": 0.84
   },
   "urteil": "geschadet",
-  "lage": {}
+  "lage": {
+   "t850": -0.4,
+   "klar_nacht_anteil": 0.0,
+   "hochnebel_anteil": 0.78,
+   "inversion_06": -4.0,
+   "jc": "W"
+  }
  },
  {
   "id": "2026-12-21-113-3",
@@ -2747,7 +2753,13 @@
    "mae_ohne": 0.94
   },
   "urteil": "geschadet",
-  "lage": {}
+  "lage": {
+   "t850": -0.4,
+   "klar_nacht_anteil": 0.0,
+   "hochnebel_anteil": 0.78,
+   "inversion_06": -4.0,
+   "jc": "W"
+  }
  },
  {
   "id": "2026-12-21-114",
@@ -3035,6 +3047,12 @@
    "mae_ohne": 0.87
   },
   "urteil": "geschadet",
-  "lage": {}
+  "lage": {
+   "t850": -0.4,
+   "klar_nacht_anteil": 0.0,
+   "hochnebel_anteil": 0.78,
+   "inversion_06": -4.0,
+   "jc": "W"
+  }
  }
 ]

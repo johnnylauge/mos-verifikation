@@ -1,12 +1,4 @@
 {
- "2026-12-14": {
-  "AROME-Probe": 2,
-  "H\u00f6henlage": 1232,
-  "Lauge aktuell": 3168,
-  "Previous Runs": 3168,
-  "Str\u00f6mung": 224,
-  "Wolken": 1680
- },
  "2026-12-15": {
   "AROME": 528,
   "AROME-Probe": 2,
@@ -102,6 +94,15 @@
   "Nachladen st\u00fcndlich": 2112,
   "Profil morgen": 45,
   "Schichtung 850/925": 160,
+  "Str\u00f6mung": 224,
+  "Wolken": 448
+ },
+ "2026-12-22": {
+  "AROME": 528,
+  "AROME-Probe": 2,
+  "F\u00f6hnindex": 6,
+  "H\u00f6henlage": 112,
+  "Nachladen st\u00fcndlich": 1056,
   "Str\u00f6mung": 224,
   "Wolken": 448
  }
