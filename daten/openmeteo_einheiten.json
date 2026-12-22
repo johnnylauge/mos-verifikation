@@ -100,10 +100,15 @@
  "2026-12-22": {
   "ALADIN": 1056,
   "AROME": 528,
+  "AROME+ALADIN": 528,
+  "AROME+ALADIN morgen": 528,
   "AROME-Probe": 2,
   "F\u00f6hnindex": 12,
   "H\u00f6henlage": 112,
+  "Lauge Windrichtung": 528,
+  "Lauge aktuell": 1584,
   "Nachladen st\u00fcndlich": 1056,
+  "Profil morgen": 45,
   "Schichtung 850/925": 80,
   "Str\u00f6mung": 224,
   "Wolken": 448
