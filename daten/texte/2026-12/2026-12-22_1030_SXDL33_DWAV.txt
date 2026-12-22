@@ -1,0 +1,228 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-22 12:27 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Dienstag, den 22.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Wechelhaft, an den Alpen zunächst anhaltende Niederschläge, an den Küsten und im
+Bergland stürmisch.  
+
+Entwicklung der Großwetterlage:
+Entwicklung von einer zunächst eher antizyklonal geprägten Westlage (Wa) zu 
+einer zyklonalen Westlage (Wz).
+
+Synoptische Entwicklung und Warnkriterien bis Dienstag, den 29.12.2026
+---------------------------------------------------------
+3. Folgetag (Freitag, den 25.12.2026)
+
+Synoptische Entwicklung:
+Am Freitag, dem 1. Weihnachtsfeiertag, tropft zu Beginn der mittelfristigen 
+Entwicklung ein Langwellentrog über Polen ab. Das abgetropfte hochreichende Tief
+zieht bis Samstagmorgen über die Balkan-Halbinsel ins Mittelmeer. Ausgehend von 
+einem Hoch über der Iberischen Halbinsel schwenkt ein Höhenrücken von der 
+Nordsee und Skandinavien aus bis nach Deutschland und dem Baltikum. Gleichzeitig
+zieht ein hochreichendes Islandtief ins Europäische Nordmeer. Dessen Trogachse 
+erreicht am Samstagmorgen die nördliche Küste Schottlands.
+Am Boden greift zunächst die Warmfront des Islandtiefs von Westen auf 
+Deutschland über und überquert uns im Tagesverlauf. Dabei setzt 
+Warmluftadvektion ein und es fließt deutlich mildere Luft in die Nordwesthälfte 
+mit 850 hPa-Temperaturen bis 12 Grad, während es in der Südosthälfte bei 850 
+hPa-Temperaturen im niedrigen einstelligen Bereich noch etwas kälter bleibt. Die
+nachfolgende und sich wellende Kaltfront wird an einem kleinen Randtrog, der von
+den Britischen Inseln nach Süd-Norwegen zieht, zunächst noch zurückgehalten. 
+
+Potentielle Warnelemente:
+DAUERREGEN/SCHNEE:
+Aufgrund der anhaltenden feuchten Anströmung halten die Niederschläge an den 
+Alpen an. In 24 Stunden kommen dabei 20 bis 35 l/qm zusammen, lokal sind auch 
+bis 50 l/qm im Berchtesgadener Land nicht ausgeschlossen.  
+In Hochlagen der Alpen fallen diese Niederschläge zunächst ab 1200 bis 1400 m 
+als Schnee. Im Tagesverlauf steigt die Schneefallgrenze dann auf 1800 bis 2000 m
+an. Dabei können örtlich nochmals 20 bis 30 cm zusammenkommen.  
+
+Modellvergleich:
+Die großräumige Wetterlage wird von den deterministischen Wettermodellen recht 
+einheitlich gerechnet. Unterschiede liegen dabei meist im Detail, können aber 
+durchaus signifikant sein:  
+Während das UK10 das IFS in der Temperaturvorhersage weitgehend unterstützt, 
+zeigt ICON deutlich weniger WLA, sodass gerade mal 850 hPa-Temperaturen von 5 
+Grad in der Nordwesthälfte Einzug halten. GFS liegt mit 9 Grad dazwischen.
+Die hohen Niederschläge am Alpenrand werden sowohl von ICON als auch IFS 
+simuliert. GFS und UK10 lassen diese vom Allgäu her jedoch schneller abklingen. 
+
+
+
+
+Konsistenz:
+Die Konsistenz zu den Vorläufen ist im IFS recht hoch - insbesondere zum 
+gestrigen 00 UTC-Lauf. Der gestrige 12 UTC-Lauf hat den Höhenrücken über 
+Mitteleuropa ein klein wenig schneller südostwärts schwenken lassen (circa 200 
+km), weswegen die Niederschläge am Alpenrand nach diesem Lauf auch geringfügig 
+schneller abklingen sollten. 
+
+Entwicklung von Samstag, 26.12.2026 bis  Dienstag,29.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Samstag (2. Weihnachtsfeiertag) verlagert sich die Achse des Höhenrückens 
+südostwärts über Deutschland hinweg und erstreckt sich von Spanien und 
+Norditalien bis nach Belarus. Von Nordwesten schwenkt der Trog des Nordmeertiefs
+von den Britischen Inseln bis nach Norddeutschland. Die über Süd-Norwegen 
+wellende Kaltfront nimmt durch den aufziehenden Trog etwas Fahrt auf und 
+schwenkt bis Sonntagfrüh über weite Teile Deutschlands hinweg und erreicht die 
+Alpen. Rückseitig fließt eine kühlere Meeresluft aus polaren Breiten mit 850 
+hPa-Temperaturen bis -3 Grad ein. 
+Auf dem Atlantik wölbt sich dabei ein breiter Rücken bis Island auf. Von der 
+Davisstraße und Grönland macht sich jedoch bereits ein weiteres hochreichendes 
+Tief auf den Weg in Richtung Island, dessen zugehörige Warmfront unter dem 
+breiten Höhenrücken bereits Schottland erreicht. 
+
+Am Sonntag zieht der Trog ostwärts aus Deutschland ab nach Westrussland. Von 
+Westen schiebt der breite Höhenrücken nach. Der tiefe Luftdruck über Grönland 
+und Island schließt sich mit dem Tiefdruck über dem Europäischen Nordmeer zu 
+einer Tiefdruckrinne mit mehreren Tiefkernen zusammen. Einer davon zieht im 
+Tagesverlauf von Island in den Norden Norwegens. Die zugehörige Warmfront zieht 
+von Schottland über Norddeutschland bis nach Polen. Dabei steigen die 
+850-hPa-Temperaturen im Norden Deutschlands durch Warmluftadvektion auf rund 4 
+Grad, während sie im Süden um 0 Grad verharren. 
+
+Am Montag verlagert sich die Achse des breiten Höhenrückens südostwärts und 
+erstreckt sich von Italien über Polen bis ins Baltikum. Auf dem Atlantik nähert 
+sich ein breiter Trog den Britischen Inseln. Das Tief bei Norwegen zieht weiter 
+ins Weiße Meer. Die zugehörige Warmfront zieht nach Osteuropa. Die Kaltfront 
+bleibt mangels Schubkomponente aber noch über den Britischen Inseln und der 
+Nordsee und kommt nur langsam südostwärts voran. Deutschland liegt dabei in 
+einer strammen nordwestlichen bis westlichen Strömung bei 850 hPa-Temperaturen 
+um 0 Grad. 
+
+Am Dienstag wird der breite Trog auf dem Atlantik unter Annäherung an 
+Mitteleuropa etwas in die Länge gezogen. Seine Achse streckt sich nach dem 
+aktuellen IFS-Lauf am Mittwochfrüh über die Britischen Inseln bis zur Biskaya. 
+Damit kann die Kaltfront bei den Britischen Inseln südostwärts vorankommen und 
+auf Deutschland übergreifen. Rückseitig deutet sich über der Nordsee bereits 
+kalte Polarluft an, die in Richtung Deutschland fließt, wo die 850 
+hPa-Temperaturen zunächst noch bei 0 bis -3 Grad liegen. 
+
+
+Potentielle Warnelemente:
+STURM: 
+Von Samstag bis Dienstag muss insbesondere an den Küsten sowie auf Berggipfeln 
+aufgrund einer strammen nordwestlichen bis westlichen Strömung mit stürmischen 
+Böen bzw. zeitweise auch Sturmböen zwischen 65 und 80 km/h (Bft 8-9) gerechnet 
+werden. Auf dem Brocken sind vereinzelt auch schwere Sturmböen bis 100 km/h (Bft
+10) möglich. 
+
+SCHNEE:
+Mit dem Kaltfrontdurchgang in der Nacht zum Sonntag kommt es an den Alpen bei 
+einer Schneefallgrenze um 1000 m zeitweise zu Schneefällen. Dabei werden nur 
+wenige Zentimeter erwartet. Allerdings zeigt das KI-Modell des IFS (AIFS) rund 
+10 cm Neuschnee. 
+
+FROST/GLÄTTE:
+Frost und lokale Glätte durch überfrierende Nässe oder geringfügigen Schneefall 
+sind lediglich vereinzelt im höheren Bergland im Süden sowie an den Alpen ein 
+Thema. 
+
+
+Modellvergleich:
+Der Vergleich des aktuellen IFS-Laufs mit weiteren Mittelfristmodellen (GFS, 
+ICON, UK10, GEM) zeigt am Samstag zunächst noch eine recht hohe Übereinstimmung.
+Mit der Trogpassage zum Sonntag gehen die Modellergebnisse jedoch bereits ein 
+wenig auseinander. Die nachfolgende nordwestliche bis westliche Strömung rechnen
+aber alle Modelle. 
+
+Ab der Wochenmitte bis zum Jahreswechsel nehmen die Unterschiede dann zu. Der 
+nächste aufziehende Trog wird noch mit großen Unterschieden in Timing und 
+Ausprägung gerechnet. Allerdings zeigen alle Modelle, dass sich über dem 
+Nordatlantik ein ausgeprägter Rücken bei gleichzeitigem Trog über weiten Teilen 
+Europas etablieren soll. Somit besteht die Möglichkeit einer nördlichen bis 
+nordwestlichen Strömung, mit der wieder zunehmend kalte Luft nach Deutschland 
+gelangt. Vor allem im Bergland stellt sich dann wieder winterliches Wetter mit 
+Schneefällen ein, während in tiefen Lagen je nach Intensität der Abkühlung auch 
+Regen oder Schneeregen fallen.
+
+Konsistenz:
+Ähnlich sieht es auch mit der Konsistenz zwischen den einzelnen IFS-Läufen aus. 
+Am Samstag herrscht noch gute Übereinstimmung, der gestrige 12 UTC-Lauf lässt 
+den Trog bei Passage jedoch über Frankreich abtropfen. Der gestrige 00 UTC-Lauf 
+ist dem aktuellen IFS-Lauf ähnlicher. 
+Die nachfolgende nordwestliche Strömung ist im aktuellen Lauf gegenüber den 
+Vorläufen etwas milder und wechselhafter. 
+Gegen Ende des Mittelfristzeitraums deutet sich in allen Läufen ein Trog samt 
+Rückgang der Temperaturen an. Dabei werden aber die aktuell vorhandenen größeren
+Unsicherheiten in Sachen Timing und Ausprägung deutlich.
+
+
+Clusteranalyse:
+Die Clusteranalyse für den Zeitraum von Sonntag bis Dienstag (t+120 bis t+168) 
+zeigt sechs Cluster (Anzahl der Mitglieder: 14/10/9/7/6/5), die allesamt höheres
+Geopotenzial über Südwesteuropa und niedrigeres Geopotenzial über Nordeuropa 
+simulieren. Der Kontrolllauf ist dem mit 14 Membern am stärksten besetzten 
+Cluster 1 zuzuordnen. Insbesondere zum Dienstag hin nehmen die Unterschiede 
+hinsichtlich der Lage und Intensität des nordeuropäischen Troges zu. Trotz der 
+vergleichsweise hohen Anzahl an Clustern ist die großräumige Entwicklung 
+allerdings recht gut abgesichert. 
+
+Für den Zeitraum von Mittwoch bis Freitag (t+192 bis t+240) zeigt die 
+Clusteranalyse nur noch vier Cluster mit einer recht ähnlichen großräumigen 
+Zirkulation. Allen gemein ist ein ausgeprägter Rücken über dem Nordatlantik bei 
+gleichzeitigem Trog über weiten Teilen Europas. Unterschiede ergeben sich vor 
+allem hinsichtlich der Amplitude des atlantischen Rückens und der Lage und 
+Ausprägung des europäischen Troges. Der Kontrolllauf ist dem mit 12 Membern 
+besetzten Cluster 3 zuzuordnen. Am stärksten besetzt ist mit 15 Membern Cluster 
+1, der zum Ende des Zeitraums einen vergleichsweise flachen europäischen Trog 
+simuliert. 
+Die großräumige Zirkulation scheint zum Jahreswechsel vergleichsweise gut 
+abgesichert, wenngleich die konkrete Ausgestaltung der Troglage und damit 
+insbesondere die Temperaturentwicklung über Deutschland noch unsicher bleiben.
+
+
+Rauchfahnen: 
+Bei der Betrachtung der 850 hPa-Temperatur fällt die Milderung an den 
+Weihnachtsfeiertagen auf. Der Kontrolllauf scheint dabei in Deutschland im 
+oberen Bereich der Verteilung zu liegen. Das Mittel der Verteilung liegt 
+vielerorts um etwa 4 Grad niedriger. Einzig im Südosten scheint der Kontrolllauf
+trotz deutlicher Milderung gut mit dem Mittel übereinzustimmen. 
+Am Sonntag wird vorübergehend ein Tiefpunkt erreicht. Hier stimmt der 
+Kontrolllauf mit dem Mittel der Verteilung wieder gut überein. Im Anschluss 
+folgt eine vorübergehende Milderung, deren Intensität gebietsweise ebenfalls 
+noch etwas unsicher zu sein scheint - insbesondere im Osten. 
+Bis zum Jahreswechsel fällt die Temperatur dann stetig ab, wobei der 
+Kontrolllauf das Mittel der Verteilung ganz gut abbildet. Erst an Silvester 
+nimmt die Streuung der Verteilung dann etwas zu. 
+
+Die Geopotenzialwerte in 500 hPa der einzelnen Ensemble-Mitglieder liegen am 
+Freitag und Samstag recht eng beieinander. In der Nacht zum Sonntag nimmt das 
+Geopotenzial bei allen Mitgliedern mit Trogpassage rasch ab. Hier liegt der 
+Kontrolllauf am oberen Ende der Verteilung, d.h. viele Läufe zeigen einen 
+markanteren Trogdurchgang. Zum Jahreswechsel nimmt das Geopotenzial nach 
+vorübergehender Erholung dann stetig ab, wobei die Streuung der Verteilung 
+zunimmt.
+
+Bei der Betrachtung der simulierten Niederschlagssummen der einzelnen 
+Ensemblemitglieder zeigt sich eine Niederschlagsspitze zu Beginn der 
+Mittelfrist, die im Süden bis in die Nacht zum Samstag andauert. Ein weiterer 
+Peak wird in der Nacht zum Sonntag gerechnet. Die Streuung der Verteilung ist 
+dabei noch recht gering. Ab Sonntag nimmt die Streuung zunächst im Norden zu, im
+Süden dann ab Dienstag.  
+_________________________________________________________
+
+Fazit:
+Warmluftadvektion bringt zu Beginn der Mittelfrist vor allem der Nordwesthälfte 
+Deutschlands sehr milde Meeresluft, während der Südosten noch in kälterer Luft 
+verbleibt. An den Alpen halten bei feuchter Anströmung die ergiebigen 
+Niederschläge an, wobei die Schneefallgrenze deutlich ansteigt. Nach 
+vorübergehendem Rückgang der Temperaturen am Wochenende und einer kurzen 
+Milderung unter zyklonalem Einfluss gelangt zum Jahreswechsel auf der Ostflanke 
+eines ausgeprägten Atlantikrückens zunehmend kalte Luft aus Norden nach 
+Deutschland, sodass sich vor allem im Bergland wieder winterliches Wetter 
+einstellt.
+
+Basis für Mittelfristvorhersage:
+IFS, IFS-ENS, MOSMIX
+
+
+VBZ Offenbach / M-Sc.-Met. Sebastian Schappert 
+
+

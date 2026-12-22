@@ -427,6 +427,24 @@
 "warmfront": 2,
 "warmluft": 4,
 "west": 2
+},
+"1030_SXDL33_DWAV": {
+"frost": 2,
+"glätte": 3,
+"hoch": 2,
+"kaltfront": 5,
+"kaltluft": 1,
+"nordwest": 9,
+"regen": 3,
+"rücken": 11,
+"schnee": 11,
+"sturm": 3,
+"südwest": 1,
+"tief": 5,
+"trog": 18,
+"warmfront": 4,
+"warmluft": 4,
+"west": 7
 }
 }
 }
