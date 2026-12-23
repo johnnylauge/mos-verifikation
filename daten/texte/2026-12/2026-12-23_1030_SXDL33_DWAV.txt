@@ -1,0 +1,275 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-23 10:35 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Mittwoch, den 23.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Sehr wechselhaft und windig, an den Küsten und auf den Bergen zeitweise 
+stürmisch. Zunächst mild, Mitte kommender Woche kühler. 
+
+Entwicklung der Großwetterlage:
+Zunächst dominieren überwiegend zyklonale Nordwest- bis Westlagen. Ab Mitte 
+kommender Woche (und zum Jahreswechsel) kommen eventuell die Lagen Trog West- 
+bzw. Mitteleuropa mit ins Spiel.
+
+Synoptische Entwicklung und Warnkriterien bis Mittwoch, den 30.12.2026
+---------------------------------------------------------
+3. Folgetag (Samstag, den 26.12.2026)
+
+Synoptische Entwicklung:
+Am Samstag, dem zweiten Weihnachtsfeiertag, schwenkt ein Höhenkeil über 
+Deutschland hinweg südostwärts, gefolgt von einem Trog, der im Tagesverlauf die 
+Britischen Inseln überquert und in der Nacht zum Sonntag auf das 
+Vorhersagegebiet übergreift, dabei aber über Südostfrankreich austropft.
+Die dem Trog vorgeschaltete Kaltfront eines Nordmeertiefs erreicht abends den 
+Nordwesten Deutschlands und kommt rasch südostwärts voran, schwächt sich aber im
+Rahmen des Abtropfprozesses ab. Niederschläge fallen überwiegend postfrontal, so
+dass es tagsüber (nach letzten Niederschlägen am östlichen Alpenrand) noch 
+überwiegend trocken bleibt. Vor allem an den Alpen sowie im Lee, also an den 
+Nordhängen der Mittelgebirge, zeigt sich zeitweise die Sonne, sonst bleibt es 
+meist stark bewölkt bis bedeckt. Bei Zufuhr sehr milder Luftmassen aus 
+Südwesteuropa (T850 hPa teilweise über 5 Grad, im Süden sogar an die 10 Grad) 
+bleibt es mit oft zweistelligen Höchstwerten sehr mild, lediglich dort, wo sich 
+Nebel/Hochnebel länger halten, werden nur knapp über 5 Grad erreicht.
+Mit Frontpassage bzw. postfrontal fällt dann in der Nacht zum Sonntag zeit- und 
+gebietsweise schauerartiger Regen, lediglich in Teilen der Südosthälfte bleibt 
+es noch trocken. Rückseitig folgt maritim erwärmte Polarluft (0 bis -4 Grad in 
+850 hPa), so dass es im höheren Bergland, etwa ab 600 bis 800 m, etwas Schnee 
+geben kann, die Mengen sind aber kaum nennenswert.
+
+
+Potentielle Warnelemente:
+Von Warnrelevanz ist in erster Linie die Windentwicklung. Präfrontal ist das 
+aber zunächst nur im Bergland der Fall, wo es in exponierten Gipfellagen der 
+westlichen und nördlichen Mittelgebirge ab den Nachmittags- bzw. Abendstunden 
+stürmische Böen aus Südwest gibt. In der Nacht, mit Frontpassage, legt der Wind 
+dann vorübergehend zu und es gibt in den Mittelgebirgen häufiger stürmische 
+Böen, exponiert Sturm-, auf dem Brocken eventuell kurzzeitig auch schwere 
+Sturmböen, wobei der Wind von Südwest auf West bis Nordwest dreht. An den Küsten
+gibt es mit Frontpassage ebenfalls stürmische Böen, in den Niederungen West- und
+Norddeutschlands von West nach Ost zumindest steife, exponiert nach Lesart 
+einiger Modelle kurzzeitig auch stürmische Böen. Ein kurzes Gewitter kann mit 
+Frontpassage nicht ganz ausgeschlossen werden.
+Winterliche Warnelemente spielen dagegen kaum eine Rolle. Postfrontal fällt in 
+den höchsten Lagen der Mittelgebirge etwas Schnee, die Neuschneemengen betragen 
+aber auch oberhalb von 800 bis 1000 m kaum 5 cm. Präfrontal kann es im Südosten 
+zumindest in ungünstigen Lagen leichten Frost geben.
+
+
+Modellvergleich:
+Der grobe Fahrplan steht, im Detail gibt es, insbesondere, was die räumliche 
+Verteilung der Niederschläge angeht, noch Differenzen. Diese sind aber nur 
+bedingt warnrelevant.
+
+
+Konsistenz:
+Insbesondere die Progression der Kaltfront in der Nacht zum Sonntag betreffend, 
+gibt es nach wie vor noch kleinere Inkonsistenzen.
+
+Entwicklung von Sonntag, 27.12.2026 bis  Mittwoch,30.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Sonntag zieht das Cut-Off-Tief in den westlichen Mittelmeerraum, während das 
+Trogresiduum rasch über Skandinavien hinweg ostnordostwärts zieht. Rückseitig 
+stößt die Frontalzone - angefacht durch wiederholte Kaltluftvorstöße über dem 
+grönländisch-isländischen Raum - über die Nordsee Richtung Südskandinavien und 
+Polen vor. Diese schiebt einen breiten, aber flachen Höhenrücken vor sich her, 
+der das Vorhersagegebiet am Sonntag südostwärts überquert. Dahinter stellt sich 
+über uns eine recht glatte westnordwestliche Höhenströmung ein, die - an der 
+Südflanke der Frontalzone gelegen- zunächst sehr höhenmild daherkommt.
+Zunächst aber passiert am Sonntag erst einmal die Kaltfront auch den Südosten 
+Deutschlands. Dabei gibt es nach Lesart des GFS, das den Trog etwas markanter 
+auf der Agenda hat - vor allem an den Alpen im Rahmen einer Staulage länger 
+anhaltende Niederschläge, die bis in die Nacht zum Montag andauern und auch bis 
+in die meisten Täler in Schnee übergehen. Mit der Variante weist das Modell aber
+Alleinstellungsmerkmal auf.
+Nach Lesart des IFS und ICON gerät dagegen insbesondere die Südhälfte in den 
+Einflussbereich eines Bodenhochkeils und die Niederschläge klingen nach 
+Frontpassage im Tagesverlauf auch an den Alpen ab. Von Nordwesten her weitet 
+sich erwärmte Polarluft mit knapp negativen 850 hPa-Temperaturen auf das gesamte
+Vorhersagegebiet aus, so dass sich die Maxima allgemein im einstelligen Bereich 
+(5 bis 10 Grad) bewegen.
+Allen Modellen gemein ist hingegen das Übergreifen der Warmfront eines von der 
+Norwegischen See nach Mittelschweden ziehenden Tiefs von Nordwesten her auf das 
+Vorhersagegebiet in der Nacht zum Montag. Die daran gekoppelten Niederschläge 
+erfassen bis Montagfrüh den Norden und die Mitte des Landes, nach GFS dagegen 
+nur den Nordwesten.
+
+Am Montag folgt die Kaltfront, die schleifend daherkommt und somit das 
+Vorhersagegebiet nur langsam südostwärts überquert und zudem mit Annäherung an 
+einen Hochkeil über Süddeutschland deutlich an Wetterwirksamkeit einbüßt. Sie 
+wird zudem in der Nacht zum Dienstag wieder als Warmfront zurückgeführt in eine 
+Frontalwelle über den Britischen Inseln, die am Dienstag mit einem 
+Tiefdruckgebiet nördlich von Schottland interagiert.
+Diese Warmfront überquert Deutschland bis zur Nacht zum Mittwoch rasch 
+ostnordostwärts. Die Kaltfront erreicht aber erst allerfrühestens Mittwochfrüh 
+den äußersten Nordwesten Deutschlands.
+Mit Passage der Kaltfront am Montag fällt gebietsweise Regen, Schnee dagegen, 
+wenn überhaupt, maximal in den höchsten Lagen der Mittelgebirge. Aber auch dort 
+hat sich das Thema rasch wieder erledigt, wenn in der Nacht zum und am Dienstag 
+die Warmfront der Frontalwelle folgt. Diese bringt aber ebenfalls keine allzu 
+hohen Niederschlagsmengen. Im Zeitraum Montagfrüh bis Dienstagabend kommen somit
+nur gebietsweise (am ehesten im Norden sowie in den Weststaulagen einiger 
+Mittelgebirge) 5 bis 10 l/m² zusammen, meistens sind es weniger als 5 l/m², im 
+Lee einiger Mittelgebirge sowie an den Alpen bleibt es sogar oft trocken.
+Dort kann ab und zu mal die Sonne durchkommen, ansonsten bleibt es aber 
+überwiegend stark bewölkt bis bedeckt. Insgesamt wird es wieder etwas milder mit
+Maxima an beiden Tagen zwischen 6 und 12 Grad. Nachts bleibt es - mal abgesehen 
+von einigen Tälern der Alpen und der süddeutschen Mittelgebirge - meist 
+frostfrei.
+In der Nacht zum Mittwoch kann es dann mit Annäherung der Kaltfront im 
+Nordwesten eventuell etwas kräftiger regnen.
+
+Am Mittwoch überquert ein breiter Höhentrog die Britischen Inseln und die 
+Nordsee, überquert in der Nacht zum Donnerstag auch den Norden des 
+Vorhersagegebietes und wird dann über Westeuropa durch neue Kaltluftvorstöße 
+regeneriert. Er verleiht der Kaltfront des über die nördliche Nordsee und 
+Südnorwegen bis Donnerstagfrüh zur mittleren Ostsee bzw. Südfinnland ziehenden 
+Tiefs genügend Schubkomponente, so dass sie bis Mittwochabend/Nacht zum 
+Donnerstag das Vorhersagegebiet südostwärts überqueren kann. Je nach 
+Trogkonstellation kann die Frontpassage recht ruppig ausfallen mit einzelnen 
+Graupelgewittern, ansonsten hält sich die Niederschlagsaktivität aber sehr in 
+Grenzen. Der Front folgt erneut ein Schwall maritimer Polarluft, die 850 
+hPa-Temperatur sinkt auf -3 bis -5 Grad. Im höheren Bergland kann es somit etwas
+Schnee geben. Die Maxima liegen am Mittwoch meist zwischen 5 und 10 Grad, in der
+Nacht zum Donnerstag kann es dann bei aufgelockerter Bewölkung in ungünstigen 
+Lagen leichten Frost geben.
+
+Kurz ein Blick auf die erweiterte Mittelfrist über den Jahreswechsel:
+Nach Lesart des IFS greift der Trog im Zeitraum Donnerstag bis Samstag langsam 
+von West- auf Mitteleuropa über und facht über Süd- und Osteuropa eine rege 
+Tiefdrucktätigkeit an. Ins Vorhersagegebiet wird dann insbesondere ab Neujahr 
+von Nordnordwest her auf direkterem Wege Polarluft advehiert, so dass - einzelne
+kräftigere Schauer vorausgesetzt - auch in tiefen Lagen die feste Phase mit ins 
+Spiel kommen könnte. Allzu üppige Niederschläge sind aber nicht zu erwarten; 
+höchstens dann, wenn Aufgleitprozesse an der Westflanke eines Tiefs über 
+Osteuropa noch die Osthälfte des Landes erfassen.
+Insgesamt wird es nasskalt mit häufigeren Nachtfrösten.
+
+
+Potentielle Warnelemente:
+Der Wind bleibt bis zum Jahreswechsel im Fokus der Warntätigkeit. 
+Nach Frontpassage, die am Vormittag im Nordosten noch steife, an der Ostsee 
+stürmische Böen bringen kann, schwächt er sich am Sonntag vorübergehend ab, 
+frischt aber in der Nacht zum Montag mit Übergreifend er Warmfront wieder auf. 
+Sowohl am Montag als auch am Dienstag muss zumindest in den Kamm- und 
+Gipfellagen der Mittelgebirge, zeitweise auch der Alpen mit stürmischen Böen, 
+exponiert mit Sturmböen aus West bis Südwest gerechnet werden. Auf exponierten 
+Gipfeln (Brocken) kann es auch schwere Sturmböen geben.
+Stürmische Böen gibt es zeitweise auch im Nordseeumfeld, an der Ostsee eher 
+weniger, im Binnenland bzw. in den Niederungen reicht es dagegen im Allgemeinen 
+lediglich für steife Böen und das auch wohl nur im Norden, Westen sowie Teilen 
+der Mitte (insbesondere in den Lee-Lagen.
+Mit Passage der Kaltfront am Mittwoch kann es dann aber auch in den Niederungen 
+vorübergehend ruppiger zur Sache gehen mit stürmischen Böen. Für Details sind 
+die Modellungenauigkeiten aber noch zu hoch, eine großräumige Sturmlage hat aber
+keines auf der Agenda.
+
+Bei allen noch gegeben Unsicherheiten sind die simulierten Niederschlagsmengen 
+durch die Bank weg nicht warnrelevant. Die Phase dagegen schon. GFS simuliert am
+Sonntag im Rahmen einer Staulage bis in die Nacht zum Montag am Alpenrand recht 
+ergiebige Schneefälle teils bis in tiefe Lagen, die zumindest eine markante 
+Warnung nach sich ziehen würden. Alle anderen vorliegenden Modelle haben aber 
+deutlich geringere Mengen auf der Agenda.
+Somit reicht es bis zum Jahreswechsel wohl maximal in höheren Lagen für eine 
+gelbe Schneefallwarnung. Ähnlich sieht es mit Frost aus, der lediglich in 
+höheren Lagen bzw. in einigen Alpen- und Mittelgebirgstälern auftritt.
+Zu Beginn kommenden Jahres wird es aber nach Lesart aller Modelle etwas kälter, 
+dann muss relativ verbreitet mit Nachtfrösten gerechnet werden.
+
+
+Modellvergleich:
+Der grobe Fahrplan steht, an der oft zyklonalen Nordwest- bis Westlage bis 
+Jahresende besteht kaum Zweifel.
+Im Detail gibt es aber durchaus Differenzen. Da sticht am Sonntag zunächst 
+einmal die Passage des Höhentroges ins Auge, der nach Lesart des GFS und auch 
+des UK10 nicht abtropft und sich dann deutlich abschwächt, sondern das gesamte 
+Vorhersagegebiet als durchaus markantes Beispiel seiner Zunft überquert. Die 
+Folge ist die weiter oben beschriebene Staulage an den Alpen, die dort (nur nach
+Lesart des GFS) durchaus markante Schneefälle bringen kann.
+Das Umschwenken auf eine relativ glatte bis leicht zyklonale Nordwest- bis 
+Westlage dauert danach nach Lesart des GFS entsprechend länger, da zunächst 
+einmal nach Trogpassage ein recht markanter Höhenrücken durchschwenkt. Das 
+nächstfolgende Frontensystem (Warmfront + Frontalwelle) trifft somit erst später
+ein.
+Unzweifelhaft ist auch die Austrogung über Westeuropa am Mittwoch/Donnerstag 
+kommender Woche. Nach Lesart des GFS etabliert sich dann zum Jahreswechsel bzw. 
+zu Neujahr ein abgeschlossenes Höhentief über Mitteleuropa, während nach IFS und
+GEM der Höhentrog erst einmal über Westeuropa regeneriert wird, ehe er langsam 
+Zugriff auf Mitteleuropa findet. Das hat natürlich Einfluss auf die 
+Niederschlagsprognosen im Detail, insgesamt steht aber nach Lesart aller 
+vorliegenden Modelle ein leicht unbeständiger und nasskalter Jahresauftakt ins 
+Haus mit zeitweiligen, aber nicht sonderlich üppigen Schneefällen in den Bergen 
+und vielleicht auch einzelnen Schneeschauern bis in tiefe Lagen.
+
+Konsistenz:
+Den Abtropfprozess am Sonntag hatten die gestrigen Läufe des ICON und IFS 
+ebenfalls deutlich schwächer oder gar nicht auf der Agenda, ähnlich wie das 
+aktuelle GFS. Insofern ist die Konsistenz beim GFS zwar besser, es weist aber 
+inzwischen fast Alleinstellungsmerkmal auf.
+Danach wurde die Entwicklung mit den gestrigen Läufen zwar ähnlich skizziert, im
+Detail gab es aber durchaus Differenzen, insbesondere Richtung Jahreswechsel.
+
+
+Clusteranalyse:
+Die wiederholten und markanten Vorstöße hochreichend kalter Luftmassen Richtung 
+mittleren Nordatlantik führen im gesamten Mittelfristzeitraum zu einem 
+dominanten Auftreten des Großwetterlagenregimes "NAO positiv" mit kräftigen 
+Tiefdruckgebieten über dem isländischen Raum und dem Nordmeer und einem ebenso 
+kräftigen Azorenhoch, die klassische Westlage also.
+Somit sind auch alle drei Cluster im Zeitraum 72 bis 96 Stunden sowie alle vier 
+Cluster im nächstfolgenden Zeitraum (120 bis 168 Stunden) diesem Szenario 
+untergeordnet.
+Die Cluster unterscheiden sich lediglich bzgl. des Timings und der Geometrie der
+Höhentröge und -rücken, die das Vorhersagegebiet passieren. Auffällig ist 
+diesbezüglich der Cluster 2 im Zeitraum 72 bis 96 Stunden, der für den Sonntag, 
+ähnlich wie das GFS, eine durchaus markante Trogpassage über dem 
+Vorhersagegebiet zeigt und mit 15 Member auch nicht vernachlässigbar besetzt 
+ist. CL1 und CL 3 ähneln sich dagegen ziemlich.
+Das gilt dann auch für alle vier Cluster im nächstfolgenden Zeitraum, die 
+allesamt Richtung Mitte kommender Woche die Austrogung über Westeuropa andeuten.
+
+Entsprechend verlagert sich das Zentrum tiefen Luftdrucks dann in der 
+erweiterten Mittelfrist (192 bis 240 Stunden, insgesamt drei Cluster) auch 
+zunächst Richtung West- bzw. nördliches Mitteleuropa und Skandinavien. Nach 
+Lesart des CL 1 (19 Member) steht dann aber zu Beginn des neuen Jahres erneut 
+eine markante Zyklogenese über Nordwesteuropa ins Haus und die Tendenz Richtung 
+West bzw. Südwest zyklonal hierzulande, während CL 2 (18 Member) es eher bei 
+Trog Mitteleuropa belässt (Großwetterlagenregime "atlantic Ridge") und CL 3 (14 
+Member) zum Ende hin eher von Trog bzw. Tief Mitteleuropa Richtung Nordwest 
+zyklonal schwenkt.
+
+In den Rauchfahnen fällt die relative Einigkeit der ENS-Member, die 850 
+hPa-Temperatur betreffend. Deren Kurvenschar verläuft in eigentlich allen 
+betrachteten Rauchfahnen in einem relativ engen Spread (vor allem im Norden und 
+in der Mitte) und erst zu Beginn des neuen Jahres gibt es einzelne Ausreißer, in
+erster Linie nach oben.
+Zunächst dominieren ja West- bis Nordwestlagen mit vor allem im Südwesten und 
+Süden noch relativ hohen 850 hPa-Temperaturen, die dann Mitte kommender Woche 
+allmählich zurückgehen. Fast alle ENS-Member haben dann nämlich die Zufuhr 
+maritimer Polarluft direkt vom Nordmeer ins Vorhersagegebiet auf der Agenda; ob 
+das im Rahmen von Trog Mitteleuropa oder Nordwest zyklonal geschieht, ist 
+temperaturtechnisch zweitrangig, hat aber Einfluss auf die 
+Niederschlagsprognosen, die in den Rauchfahnen somit entsprechend auch variabler
+ausfallen.
+_________________________________________________________
+
+Fazit:
+Zunächst dominieren Nordwest- bis Westlagen, die milde und feuchte Atlantikluft 
+zu uns transportieren. Am Südrand der Frontalzone gelegen fällt die 
+Niederschlagstätigkeit nicht sonderlich üppig aus.
+Ab Mitte kommender Woche kommt dann die maritime Polarluft im Rahmen der 
+(vorübergehenden?) Umstellung auf Trog Mitteleuropa auf direkterem Wege über das
+Nordmeer zu uns, so dass es zumindest in den Mittelgebirgen etwas Schnee geben 
+kann. Insgesamt wird es dann auch in den Niederungen eher nasskalt mit 
+zunehmender Tendenz zu Nachtfrösten.
+
+Basis für Mittelfristvorhersage:
+IFS, IFS-ENS, MOSMIX
+
+
+VBZ Offenbach / Dipl.  Met. Jens Winninghoff 
+
+

@@ -467,5 +467,48 @@
 "warmluft": 5,
 "west": 2
 }
+},
+"2026-12-23": {
+"0800_SXDL31_DWAV": {
+"frost": 1,
+"glätte": 1,
+"hoch": 4,
+"kaltfront": 3,
+"kaltluft": 2,
+"kaltlufttropfen": 1,
+"nordwest": 10,
+"okklusion": 1,
+"regen": 8,
+"rücken": 5,
+"schnee": 28,
+"sturm": 8,
+"südwest": 10,
+"tief": 4,
+"trog": 4,
+"warmfront": 4,
+"warmluft": 6,
+"west": 2
+},
+"1030_SXDL33_DWAV": {
+"frost": 4,
+"gewitter": 2,
+"hoch": 2,
+"hochnebel": 1,
+"kaltfront": 9,
+"kaltluft": 8,
+"kaltlufttropfen": 1,
+"nebel": 1,
+"nordwest": 17,
+"regen": 4,
+"rücken": 3,
+"schnee": 12,
+"sturm": 5,
+"südwest": 6,
+"tief": 8,
+"trog": 16,
+"warmfront": 6,
+"warmluft": 1,
+"west": 6
+}
 }
 }
