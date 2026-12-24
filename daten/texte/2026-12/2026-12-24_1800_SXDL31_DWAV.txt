@@ -1,0 +1,209 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-24 18:47 UTC
+
+SXEU31 DWAV 241810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Donnerstag, den 24.12.2026 um 18 UTC
+
+Schlagzeile:
+Im Bergland anfangs noch teils stürmisch. In den Mittelgebirgen bis Freitag, im 
+Südosten bis Samstag anhaltender Dauerregen, teils ergiebig. In den Alpen 
+Schneefall. 
+
+GWL und markante Wettererscheinungen:
+NWz 
+
+Synoptische Entwicklung bis Sonntag 06 UTC
+--------------------------------------------------------------
+
+Donnerstag, den 24.12.2026
+
+Synoptische Entwicklung:
+Deutschland liegt zwischen einem Trog über Osteuropa und einem Keil über 
+Westeuropa in nördlicher Strömung. Dabei wird feuchte und recht milde Luft (im 
+Westen +6 Grad in 850 hPa) ins Land geführt, die zunehmend unter Hochdruck aus 
+Südwesten gerät. In der Nacht überquert die Warmfront eines Islandtiefs langsam 
+die Westhälfte des Landes mit teils kräftigen Regenfällen. Ihr folgt ein 
+markanter Höhenrücken, dessen Divergenzachse sich morgens über Benelux und die 
+Deutsche Bucht erstreckt. Bereits in der zweiten Nachthälfte trocknet es im 
+Westen und Nordwesten wieder ab, auch postfrontal (östlich der Elbe) ist es 
+meist niederschlagsfrei. Von Schleswig bis in die gesamte Südhälfte dauern die 
+Regenfälle dagegen an. Dabei verstärkt sich der Stau vor allem an den Alpen 
+weiter. Je nach Intensität schwankt die Schneefallgrenze zwischen 1000 und 1300 
+m. Insgesamt verläuft die Nacht mild, mit Frost ist nirgendwo zu rechnen. Im 
+Westen und im äußersten Osten kann sich bei zeitweise auflockernder Bewölkung 
+Nebel bilden.
+
+
+Potentielle Warnelemente:
+Warntechnisch im Fokus steht der Dauerregen in den Staulagen der Mittelgebirge 
+und vor allem der Alpen. In den westlichen Mittelgebirgen endet diese bereits in
+der kommenden Nacht. Freitagvormittag bzw. -mittag ist auch in den zentralen und
+nördlichen Mittelgebirgen, in den ostbayerischen Mittelgebirgen dagegen erst am 
+Freitagabend, im Bayerwald und an den Alpen in der Nacht zum Samstag ein Ende in
+Sicht. Bis dahin fallen meist 30 bis 50 l/m² in 24 bis 36 Stunden, in 
+exponierten Staulagen auch etwas mehr. Noch höhere (unwetterartige) Mengen 
+kommen an den Alpen, etwa ab dem Ammergebirge ostwärts zusammen mit 50 bis 100 
+l/m², in den Staulagen der Chiemgauer und Berchtesgadener Alpen sogar bis zu 140
+l/m² bis Samstagvormittag.
+In den Hochlagen der Alpen schneit es, wobei die Schneefallgrenze aufgrund der 
+unterschiedlichen Intensitäten im Detail schwer abschätzbar ist. Insgesamt fehlt
+es in den inneralpinen Tälern an Kaltluft, so dass sich die Schneefallgrenze 
+wohl meist um oder oberhalb von 1000 m bewegt. Zum Freitagabend bzw. in der 
+Nacht zum Samstag, wenn die Warmluftadvektion sich weiter verstärkt und die 
+Intensitäten zurückgehen, steigt die Schneefallgrenze sogar auf deutlich über 
+1500 m, teilweise auf nahe 2000 m. Darüber gibt es markante Neuschneemengen von 
+bis zu 100 cm in den höheren Lagen der Berchtesgadener Alpen.
+Warntechnisch von Relevanz ist im Bergland auch noch der Wind. In den Kamm- und 
+Gipfellagen der Mittelgebirge und der Alpen gibt es am Abend und in der ersten 
+Nachthälfte noch stürmische Böen oder vereinzelt Sturmböen, die in der zweiten 
+Nachthälfte von Norden her aber rasch nachlassen.
+Mit geringer Wahrscheinlichkeit tritt präfrontal im Nordosten Nebel mit 
+Sichtweiten unter 150 m auf.
+
+Modellvergleich:
+Der grobe Fahrplan steht, die Grundmuster sind in allen Modellen sehr ähnlich. 
+Abhängig von der Modellauflösung gibt es gewisse Differenzen, die 
+Niederschlagsmengen in den Staulagen betreffend. ICON-EU simuliert nach wie vor 
+tendenziell etwas höhere Mengen als die anderen Modelle.
+
+Konsistenz:
+Die Konsistenz ist in den letzten Läufen gut.
+
+
+Freitag, den 25.12.2026
+
+
+Synoptische Entwicklung:
+Am Freitag, dem 1. Weihnachtsfeiertag, tropft der Höhentrog über dem östlichen 
+Mitteleuropa und Osteuropa in Richtung Balkan/südliche Adria ab. Der von dem 
+Hoch über der Iberischen Halbinsel ausgehende und nach Skandinavien weisende 
+Höhenrücken schwenkt nach Südosten, seine Achse ist in der Nacht zum Samstag 
+schließlich von Südwest nach Nordost orientiert über der Mitte Deutschlands zu 
+finden. Gleichzeitig bleibt bei Island das hochreichende, mehrkernige 
+Zentraltief bestehen, es verlagert sich als System aber sehr zögerlich nach 
+Osten, der zugehörige Langwellentrog greift bis Samstagfrüh auf das Seegebiet 
+knapp westlich von Schottland und Irland über.
+Am Boden überquert die Warmfront des Islandtiefs im Tagesverlauf nun allmählich 
+auch die Osthälfte Deutschlands. Dabei verstärkt sich die niedertroposphärische 
+WLA weiter und bis zum Abend steigt die 850 hPa-Temperatur auch nach Osten zu 
+auf Werte deutlich über 0 Grad. Die nachfolgende und sich über den Britischen 
+Inseln wellende Kaltfront wird zunächst noch zurückgehalten, so dass Deutschland
+bis zum Samstagmorgen komplett im Warmsektor des Frontensystems liegt. Abgesehen
+vom Alpenrand klingen die Niederschläge bis Freitagabend deutlich ab, so dass in
+den Mittelgebirgen die Dauerregenlage endet. An den Alpen fallen die 
+Niederschläge dagegen bis in die zweite Nachthälfte zum Samstag vor allem nach 
+Osten zu noch teilweise ergiebig aus, wobei die Schneefallgrenze insgesamt 
+weiter steigt.
+Die im Warmsektor advehierte Luftmasse ist nach wie vor sehr feucht, so dass es 
+auch in den trockenen Regionen wohl kaum für Auflockerungen reicht. Der Wind 
+weht in den Gipfellagen der Alpen in Böen noch stürmisch aus West, auf 
+exponierten Alpengipfeln sind anfangs noch Sturmböen möglich. Ansonsten spielt 
+er warntechnisch keine Rolle mehr, in den Niederungen Ost- und Süddeutschlands 
+weht er so schwach, dass es mit der Durchmischung nicht mehr so gut klappt. Dort
+erreichen die Höchsttemperaturen Werte zwischen 5 und 9 Grad. Ansonsten steht 
+aber ein sehr milder Tag ins Haus mit Maxima zwischen 9 und 14 Grad. In der 
+Nacht zum Samstag lockern die Wolken vor allem im Südwesten gebietsweise auf, 
+auch an Oder und Neiße gibt es Wolkenlücken. Für Frost reicht es dort wohl aber 
+nicht und auch sonst verläuft die Nacht mild mit Minima um 10 Grad im Westen 
+bzw. Nordwesten. 
+
+Potentielle Warnelemente:
+Der Dauerregen findet allmählich ein Ende: Freitagvormittag bzw. -mittag in den 
+zentralen und nördlichen Mittelgebirgen, Freitagabend in den östlichen 
+Mittelgebirgen. Im Bayerwald und an den Alpen endet der Regen erst in der Nacht 
+zum Samstag. Bis dahin fallen akkumuliert meist 30 bis 50 l/m² in 24 bis 36 
+Stunden, in exponierten Staulagen auch etwas mehr. Noch höhere (unwetterartige) 
+Mengen kommen an den Alpen, etwa ab dem Ammergebirge ostwärts zusammen mit 50 
+bis 100 l/m², in den Staulagen der Chiemgauer und Berchtesgadener Alpen sogar 
+bis zu 140 l/m² bis Samstagvormittag.
+In den Hochlagen der Alpen schneit es auch am Freitag, wobei die 
+Schneefallgrenze aufgrund der unterschiedlichen Intensitäten im Detail schwer 
+abschätzbar ist, aber meist über 1000 m liegt. Zum Freitagabend bzw. in der 
+Nacht zum Samstag, wenn die Warmluftadvektion sich weiter verstärkt und die 
+Intensitäten zurückgehen, steigt die Schneefallgrenze deutlich über 1500 m, 
+teilweise auf nahe 2000 m. Darüber gibt es markante Neuschneemengen von bis zu 
+100 cm in den höheren Lagen der Berchtesgadener Alpen.
+Ansonsten stehen kaum Warnungen auf der Agenda. In den Hochlagen der Alpen gibt 
+es anfangs noch stürmische Böen, auf exponierten Gipfeln eventuell Sturmböen aus
+West, insgesamt nimmt der Wind aber auch dort ab.
+In der Nacht zum Samstag kann sich am ehesten im Südwesten und ganz im Osten bei
+aufgelockerter Bewölkung gebietsweise Nebel ausbreiten. Für Frost reicht es aber
+auch dort nicht.  
+
+Modellvergleich:
+Nach wie vor unterscheiden sich die Modelle lediglich im Detail, was die 
+Intensität der Niederschläge am Alpenrand angeht.
+
+Konsistenz:
+An der Modellkonsistenz gibt es nichts auszusetzen. 
+
+
+Samstag, den 26.12.2026
+
+
+Synoptische Entwicklung:
+Am Samstag, dem zweiten Weihnachtsfeiertag, schwenkt ein Höhenkeil nach wie vor 
+nur sehr langsam über Deutschland hinweg südostwärts, gefolgt von einem Trog, 
+der nachmittags und abends auf die Britischen Inseln und in der Nacht zum 
+Sonntag auf die Nordsee bzw. Frankreich übergreift, dabei aber irgendwo über 
+Benelux bzw. Nordfrankreich deutliche Abtropftendenzen aufweist.
+Die dem Trog vorgeschaltete Kaltfront des sich aus dem isländischen Raum nach 
+wie vor nur langsam Richtung Nordmeer verlagernden Zentraltiefkomplexes greift 
+abends von den Britischen Inseln auf die Nordsee über und erreicht erst in der 
+Nacht zum Sonntag bzw. (je nach Modell) Sonntagfrüh den Nordwesten Deutschlands.
+Niederschläge fallen lediglich postfrontal, so dass es tagsüber (nach letzten 
+Niederschlägen am östlichen Alpenrand) trocken bleibt. Niedertroposphärisch 
+dreht die Strömung im Warmsektor auf Südwest und verstärkt sich etwas, 
+nachmittags und abends frischt in den Kammlagen einiger Mittelgebirge der Wind 
+auf, auf dem Brocken zum Abend hin eventuell bereits mit stürmischen Böen. Somit
+lockern die Wolken im Lee der Mittelgebirge, vor allem aber auch an den Alpen 
+stärker auf und zeitweise kommt die Sonne durch. Sonst bleibt es aber wohl meist
+stark bewölkt bis bedeckt. Bei Zufuhr sehr milder Luftmassen aus Südwesteuropa 
+(T850 hPa teilweise über 5 Grad, im Südwesten sogar an die 10 Grad) wird es 
+trotz der oft dichten Wolken sehr mild mit Höchstwerten zwischen 7 Grad an den 
+ostbayerischen Mittelgebirgen und 14, vielleicht 15 Grad an den Nordhängen der 
+westlichen Mittelgebirge bzw. des Harzes.
+In der Nacht zum Sonntag kann es dann mit Frontpassage zumindest ganz im 
+Westen/Nordwesten des Landes etwas regnen, sonst bleibt es trocken und vor allem
+an den Alpen sowie im südlichen Alpenvorland teilweise aufgelockert bis gering 
+bewölkt. Dort kann es leichten Frost geben, sonst bleibt es frostfrei. 
+Präfrontal lebt der Südwestwind vor allem in den Kamm- und Gipfellagen der 
+Mittelgebirge sowie an der Nordsee auf. Dabei sind stürmische Böen, je nach 
+Modell auch Sturmböen möglich.
+
+Potentielle Warnelemente:
+
+Allzu viel gibt es auf diesem Sektor nicht zu berichten. In den Kamm- und 
+Gipfellagen sowie auf/an der Nordsee muss vor allem in der Nacht zum Sonntag mit
+steifen bis stürmischen Böen, exponiert (Brocken) auch mit Sturmböen aus Südwest
+gerechnet werden. Das GFS simuliert die Kaltfront etwas progressiver als die 
+anderen Modelle, so dass es im Nordseeumfeld Sturmböen geben kann.
+Zudem muss an den Alpen und im Alpenvorland nachts stellenweise mit Frost und 
+Glätte durch Überfrieren, vereinzelt auch mit Nebel gerechnet werden.
+
+
+Modellvergleich:
+Nach wie vor simuliert das GFS in der Nacht zum Sonntag den Abtropfprozess 
+schwächer als ICON bzw. IFS und die Kaltfront entsprechend progressiver. Sie 
+soll nach Lesart des Modells bis Sonntagfrüh bereits die gesamte Nordwesthälfte 
+mit (leichten) Regenfällen überquert haben. GEM schlägt in eine ähnliche Kerbe, 
+während die anderen Modelle eher dem ICON ähneln.
+
+
+Konsistenz:
+Insbesondere die Stärke und Progression der Kaltfront in der Nacht zum Sonntag 
+wird sehr unterschiedlich simuliert. 
+
+
+___________________________
+
+Fazit:
+An den Weihnachtstagen und danach ist kein Winter in Sicht. Dafür fällt anfangs 
+Dauerregen mit teils ergiebigen Mengen im Südosten. Am zweiten 
+Weihnachtsfeiertag setzt sich vorübergehend Hochdruck durch, die eingeflossene 
+milde und feuchte Luft lässt aber nur regional begrenzt Sonne zu. Zum Sonntag 
+kündigt sich der nächste Tiefausläufer an. 
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Jacqueline Kernn 
