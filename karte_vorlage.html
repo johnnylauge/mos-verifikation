@@ -101,6 +101,7 @@ tbody tr:hover{background:var(--card)}
 #turTab td:first-child,#turTab th:first-child,#turTabL td:first-child,#turTabL th:first-child{text-align:left}
 #turTab .tp,#turTabL .tp{font-weight:700;font-size:15px}
 #turTab .kl,#turTabL .kl{color:var(--fg2);font-size:12px}
+#vgl tr.kl td{color:var(--fg2)}
 #progTab td,#progTab th{text-align:center;vertical-align:top}
 #progTab td:first-child,#progTab th:first-child{text-align:left}
 #progTab .sym{font-size:26px;line-height:1.1}
@@ -566,13 +567,22 @@ function vergleich(g,a,u){
   const tage=a==='tag'?[selT.value]:D.tage;
   const per={}; // modell -> key -> d
   for(const m of modelleV()){ per[m]={}; for(const t of tage) for(const [i,vh,ob] of (((D.werte[m]||{})[g]||{})[t]||[])) if(blOk(i)) per[m][t+'|'+i]=vh-ob; }
+  // Johnny 24.12.: Die Gipfelprofile gibt es nur an den Gipfelstationen. In die gemeinsame Schnittmenge
+  // genommen, blieben sonst nur ~14 Paare für alle Modelle übrig; sie stehen daher eingeklammert darunter,
+  // gerechnet über ihre eigenen Paare, und zählen nicht für den Stern.
+  const NEBEN=new Set(['ECMWF-Profil','ICON-Profil']);
   const mit=modelleV().filter(m=>Object.keys(per[m]).length);
-  let keys=mit.length?Object.keys(per[mit[0]]):[];
-  for(const m of mit.slice(1)) keys=keys.filter(k=>k in per[m]);
-  const rows=mit.map(m=>{let n=0,sb=0,sa=0,sq=0; for(const k of keys){const d=per[m][k];n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
-    return {m,n,b:n?sb/n:NaN,mae:n?sa/n:NaN,r:n?Math.sqrt(sq/n):NaN}});
+  const haupt=mit.filter(m=>!NEBEN.has(m)), neben=mit.filter(m=>NEBEN.has(m));
+  let keys=haupt.length?Object.keys(per[haupt[0]]):[];
+  for(const m of haupt.slice(1)) keys=keys.filter(k=>k in per[m]);
+  const zeile=(m,ks)=>{let n=0,sb=0,sa=0,sq=0; for(const k of ks){const d=per[m][k];n++;sb+=d;sa+=Math.abs(d);sq+=d*d}
+    return {m,n,b:n?sb/n:NaN,mae:n?sa/n:NaN,r:n?Math.sqrt(sq/n):NaN}};
+  const rows=haupt.map(m=>zeile(m,keys));
+  const rowsN=neben.map(m=>({...zeile(m,Object.keys(per[m])),neben:true}));
   const best=Math.min(...rows.map(r=>r.mae));
-  document.querySelector('#vgl tbody').innerHTML=rows.map(r=>`<tr${r.m===selM.value?' style="font-weight:600"':''}><td>${anzeige(r.m)}</td><td>${r.n}</td><td>${fmt(r.b,2)}</td><td>${fmtU(r.mae,2)}${r.n&&r.mae===best&&rows.length>1?' ★':''}</td><td>${fmtU(r.r,2)}</td></tr>`).join('')
+  document.querySelector('#vgl tbody').innerHTML=rows.concat(rowsN).map(r=>r.neben
+    ?`<tr class="kl" title="nur Gipfelstationen, eigene Paare, nicht im gemeinsamen Vergleich"><td>(${anzeige(r.m)}, nur Gipfel)</td><td>(${r.n})</td><td>(${fmt(r.b,2)})</td><td>(${fmtU(r.mae,2)})</td><td>(${fmtU(r.r,2)})</td></tr>`
+    :`<tr${r.m===selM.value?' style="font-weight:600"':''}><td>${anzeige(r.m)}</td><td>${r.n}</td><td>${fmt(r.b,2)}</td><td>${fmtU(r.mae,2)}${r.n&&r.mae===best&&rows.length>1?' ★':''}</td><td>${fmtU(r.r,2)}</td></tr>`).join('')
     || '<tr><td colspan="5">Keine gemeinsamen Daten.</td></tr>';
 }
 function tip(e,r,st,a,u){
