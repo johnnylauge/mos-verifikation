@@ -1,0 +1,178 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-24 12:07 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Donnerstag, den 24.12.2026 um 10.30 UTC
+
+Schlagzeile:
+** 
+
+Entwicklung der Großwetterlage:
+Nach einer antizyklonalen Wetterlage ausgangs der Feiertage (Wa) wird das Wetter
+nach und nach zyklonaler (Wz). (Sehr) milde Luftmassen dominieren.
+
+Synoptische Entwicklung und Warnkriterien bis Donnerstag, den 31.12.2026
+---------------------------------------------------------
+3. Folgetag (Sonntag, den 27.12.2026)
+
+Synoptische Entwicklung:
+Am Sonntag liegt ein Höhenkeil über Österreich und Polen. Ein Trog tropft über 
+dem Ärmelkanals ab und ein Höhentief zieht bis Montagfrüh nach Spanien. Eine 
+sich abschwächende Okklusion mit etwas Regen (T 850 hPa um 0 Grad) eines 
+Nordmeertief schwenkt nach Deutschland und löst sich auf ihrem Weg nach Osten 
+weitgehend auf. Nachfolgend zonalisiert die Strömung und in der Nacht zum Montag
+sorgt WLA im äußersten Norden für etwas Regen. Mit der Zonalisierung rückt der 
+Wind in den Fokus. Dieser erreicht in der Nacht zum Montag an der Nordseeküste 
+in Böen Bft 8, auf Brocken und Fichtelberg Bft 9 bis 10.   
+
+Potentielle Warnelemente:
+Sturm: 
+Nordseeküste in der Nacht zum Montag Bft 8 wahrscheinlich. Brocken und 
+Fichtelberg Bft 9/10.
+
+Modellvergleich:
+Die anderen Modelle zeigen die vorlaufende Okklusion stärker ausgeprägt, 
+insbesondere bei GFS. Warnrelevanz ergibt sich dadurch aber kaum. Am ehesten 
+könnte eine gelbe Schneefallwarnung am Alpenrand notwendig werden.
+
+
+Konsistenz:
+Der Ablauf Am Sonntag mit Okklusion und WLA im Norden wird etwas verzögert 
+gegenüber den Vorläufen simuliert.
+
+Entwicklung von Montag, 28.12.2026 bis  Donnerstag,31.12.2026 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Montag befindet sich Mitteleuropa in einer Westströmung, die in der Höhe aber
+noch recht antizyklonal geprägt ist. Eine von Norden hereinschwenkende Okklusion
+ist deswegen kaum wetterwirksam. Postfrontal kommt es zu meist leichten 
+Schauern. Die advehierte Luftmasse ist maritim und mild. Präfrontal werden im 
+Süden 0 bis 5 Grad in 850 hPa erreicht, postfrontal im Norden Werte um -1 Grad. 
+Der West- bis Südwestwind weht auf den Berggipfeln und an den Küsten in Böen 
+teils stürmisch, im Norddeutschen Tiefland gibt es gebietsweise Windböen Bft 7. 
+Nachtfrost beschränkt sich auf den äußersten Süden.
+
+Am Dienstag liegt Deutschland weiterhin in einer recht glatten Westströmung, die
+nach Norden eher zyklonal, nach Süden eher antizyklonal geprägt ist. Von 
+Nordwesten stößt ein Langwellentrog zu den Britischen Inseln vor; in der Nacht 
+zum Mittwoch dreht die Strömung über Deutschland deswegen etwas auf Südwest. 
+Schwache Randtröge sorgen im Norden und in der Mitte des Landes für Schauer. Im 
+Süden fällt so gut wie kein Niederschlag. An der maritimen Luftmasse ändert sich
+nichts. Das Temperaturniveau ist ähnlich wie am Vortag. Auch der Gradient ist 
+vergleichbar und somit ebenso der resultierende Wind, der im Norden in Böen Bft 
+7 und an den Küsten sowie auf den Berggipfeln Bft 8 erreicht. Nachtfrost bleibt 
+auf den äußersten Süden beschränkt.
+
+Am Mittwoch stößt der Trog über die Biskaya zur Iberischen Halbinsel vor. 
+Deutschland gelangt auf dessen Vorderseite. Am Wetterzustand ändert das aber 
+kaum etwas. In der Mitte wirken schwache frontogenetische Prozesse, sodass es 
+dort gebietsweise leicht regnet. Im Norden gibt es besonders an den Küsten 
+Schauer und im Süden herrscht ruhiges Wetter. Die Temperaturen in 850 hPa liegen
+zwischen -3 Grad an der Nordsee und +3 Grad an den Alpen. Der Wind dreht auf 
+Südwest und weht an den Küsten sowie [z. B. auf den Berggipfeln] in Böen stark 
+bis stürmisch. In exponierten Lagen im Norden und Westen gibt es Bft 7, auf den 
+Gipfeln Bft 8. Nachtfrost tritt am ehesten am Alpenrand auf.
+
+Am Donnerstag schwenkt der Trog nach Osten, später nach Nordosten. Er verliert 
+aber vorderseitig eines neuen Kaltluftvorstoßes bei Irland an Kontur und Stärke.
+In der Nacht zum Donnerstag hat sich über dem Löwengolf ein Tief entwickelt, das
+zum Golf von Genua zieht. Über der Mitte und dem Süden Deutschlands setzen meist
+leichte stratiforme Niederschläge ein, die bei Temperaturen um oder knapp unter 
+0 Grad in 850 hPa in tiefen und mittleren Lagen als Regen fallen. Im 
+Küstenumfeld gibt es Schauer. 
+
+
+Potentielle Warnelemente:
+Sturm: Zeitweise an Küsten und auf Berggipfeln Bft 8 oder 9.
+
+Frost: Am Alpenrand leichter Nachtfrost.
+
+
+Modellvergleich:
+Die anderen Modelle simulieren den Wetterablauf sehr ähnlich. Größere 
+Unterschiede gibt es ab Mittwoch zu GFS. GFS simuliert an der Vorderseite des 
+von Westen heranschwenkenden Troges ein eigenständiges Tief, das über die 
+Niederlande zur westlichen Ostsee zieht und an dessen Süd- und Westflanke eine 
+Sturmlage simuliert wird.
+
+EPS:
+STURM: Ab Sonntagnachmittag an den Küsten durchgehend mittlere bis hohe 
+Wahrscheinlichkeiten für Bft 8, geringe Wahrscheinlichkeiten für Bft 9 und 
+zeitweise sehr geringe Wahrscheinlichkeiten für Bft 10. Abseits der Küsten keine
+oder sehr geringe Wahrscheinlichkeit für Bft 8.
+Im EFI gibt es geringe Signale für Böen am oberen Modellklima im Nordosten am 
+Montag.
+
+Konsistenz:
+Die Konsistenz zu den Vorläufen ist gut bis sehr gut. Ab Mittwoch noch mäßig, 
+dann divergieren die Lösungen bezüglich des Troges über Westeuropa und möglichen
+Tiefdruckentwicklungen über dem nordwestlichen Mittelmeer. Zyklonal sind aber 
+alle gezeigten Lösungen.
+
+
+Clusteranalyse:
+Für Sonntag und Montag gibt es sechs Cluster (Hauptlauf Cluster 2), die sich 
+aber kaum unterschieden und fast alle dem Regime "NAO positiv" zugeordnet 
+werden.
+Für Dienstag bis Donnerstag gibt es drei Cluster (Hauptlauf Cluster 1), die sich
+in der Kontur des Troges über Westeuropa unterschieden. Cluster eins und zwei 
+ähneln sich. Cluster 3 (11 Mitglieder) zeigt einen weniger zum Abtropfen 
+neigenden und dafür breiteren Trog. Das Regime ist weiterhin hauptsächlich "NAO 
+positiv".
+Für Freitag bis Sonntag ergeben sich erneut drei Cluster (Hauptlauf Cluster 2). 
+Die Unterschiede sind nun teils erheblich, auch wenn für Mitteleuropa eine 
+Trogstruktur sehr wahrscheinlich ist. An Regimen ist alles irgendwann vertreten.
+
+
+PLUMES:
+Ab Sonntag zeigen die ECMWF-Ensembles den Übergang von einer durch den 
+Höhenrücken bestimmten Wetterlage hin zu einer zyklonalen, kühleren, aber 
+zunehmend unsicheren Wetterlage zum Jahreswechsel:
+
+    Sonntag, 27.12. Nach dem Samstagshöhepunkt (bis 580 dam) drückt ein 
+kurzwelliger Trog das 500-hPa-Geopotenzial vorübergehend um 15-20 dam nach unten
+(auf ~555 dam im Norden bis ~565 dam im Süden). Damit fallen die 
+850-hPa-Temperaturen binnen 24 Stunden um rund 10 K auf meist -3 bis 0 °C. 
+Während die Bündelung im Norden und in der Mitte eng bleibt, schert in München 
+der Kontrolllauf deutlich nach oben aus (+3 bis +5 °C) - ein Hinweis auf 
+Unsicherheiten beim Vordringen der Kaltluft bis an die Alpen. Die 
+Niederschlagssignale sind überall schwach (einzelne Member max. 2-3,5 mm/6h).
+
+    Montag, 28.12. - Mittwoch, 30.12.: Nach einem kurzen Zwischenplateau am 
+Montag (560 dam im Norden, 570 dam im Süden) baut sich das Geopotenzial ab 
+Dienstag bei moderatem Spread stetig ab. Dabei etabliert sich ein klares 
+Nord-Süd-Gefälle: In Hamburg sinkt die 850-hPa-Temperatur nach einem kurzen Peak
+am Montag (+2 °C) eng gebündelt auf -1 bis -4 °C, und ab Dienstagabend nehmen 
+die Niederschlagssignale spürbar zu (Spitzen bis 7 mm/6h). Frankfurt pendelt 
+meist zwischen -1 und +3 °C bei ab Mittwoch auflebendem Niederschlag (bis 5 
+mm/6h). München bleibt Montag/Dienstag noch weitgehend trocken und im 
+Schwerpunkt am mildesten (0 bis +4 °C), zeigt ab Dienstag aber eine deutliche 
+Streuung nach oben (bis +8/+10 °C).
+
+    Donnerstag, 31.12. - Samstag, 02.01.: Das niedrige Geopotenzial greift bis 
+in den Süden durch (Mittel um Neujahr 525-535 dam), gleichzeitig öffnet sich die
+Ensemblespreizung massiv auf 45-50 dam. Während der Kontrolllauf am 02.01. tief 
+verharrt (~524 dam), deutet ein Teil der Member bereits wieder einen Anstieg auf
+540-555 dam an. In 850 hPa sinkt das Mittel auf -3 bis -6 °C ab (Extreme bis 
+-8/-10 °C), dem jedoch an allen Stationen ein breiter milder Zweig (+5 bis +8 
+°C) gegenübersteht. Bei gleichzeitig deutlich zunehmenden Niederschlägen 
+(Member-Spitzen bis 7-8 mm/6h in Hamburg und München, bis 12 mm/6h in Frankfurt)
+rückt nasskaltes Wetter in den Fokus, während milde Regenlösungen noch klar 
+vertreten bleiben. 
+_________________________________________________________
+
+Fazit:
+Die Mittelfrist zeigt sich zunächst mild bis sehr mild und von Norden her 
+zunehmend zyklonal. Wobei als Warnparameter fast nur der Wind eine Rolle spielt 
+und stürmische Böen/Sturmböen sich auf die Küsten und das höhere Bergland 
+beschränken dürften. Zum Jahreswechsel nimmt die Wahrscheinlichkeit für 
+nasskaltes Wetter mit Winteroptionen im Bergland zu. 
+
+Basis für Mittelfristvorhersage:
+IFS, EPS, MOSMIX
+
+
+VBZ Offenbach / M.Sc.  Met. Thore Hansen 
+
+

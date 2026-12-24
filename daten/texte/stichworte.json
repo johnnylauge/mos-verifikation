@@ -550,6 +550,21 @@
 "trog": 5,
 "warmfront": 4,
 "warmluft": 3
+},
+"1030_SXDL33_DWAV": {
+"frost": 5,
+"kaltluft": 2,
+"kaltlufttropfen": 1,
+"nordwest": 2,
+"okklusion": 4,
+"regen": 4,
+"rücken": 1,
+"schnee": 1,
+"sturm": 5,
+"südwest": 3,
+"tief": 4,
+"trog": 9,
+"warmluft": 1
 }
 }
 }
