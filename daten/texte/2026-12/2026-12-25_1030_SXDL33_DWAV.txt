@@ -1,0 +1,254 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-25 12:08 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Freitag, den 25.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Unbeständig mit meist nicht sonderlich ergiebigen Niederschlägen, zeitweise 
+windig, auf den Bergen und an der See auch stürmisch. Zunächst mild, zum 
+Jahreswechsel nasskalt, im Bergland ein Hauch von Winter. 
+
+Entwicklung der Großwetterlage:
+Zunehmend zyklonale Nordwest- bis Westlage, Richtung Jahreswechsel (je nach 
+Modell) tendenziell Trog West-/Mitteleuropa bzw. südliche Westlage oder Nordwest
+zyklonal.
+
+Synoptische Entwicklung und Warnkriterien bis Freitag, den 01.01.2027
+---------------------------------------------------------
+3. Folgetag (Montag, den 28.12.2026)
+
+Synoptische Entwicklung:
+Zu Beginn der Mittelfrist, am kommenden Montag, reicht die Frontalzone von 
+Neufundland kommend quer über den Nordatlantik die Britischen Inseln und die 
+Nordsee bis ins nördliche und östliche Mitteleuropa. An der Südflanke eines 
+umfangreichen, mit mehreren Drehzentren ausgestatteten Höhentrogkomplexes über 
+Island und dem Nordmeer hat sich somit eine im weiteren Verlauf mehr und mehr 
+zyklonal aufgestellte West- bis Nordwestlage eingestellt. Die Höhenströmung ist 
+über West- und Mitteleuropa recht glatt konturiert, markante Tröge lassen sich 
+nicht ausmachen, entsprechend halten sich dynamische Hebungsprozesse in Grenzen.
+Darin fast strömungsparallel eingebettet, schwenkt die teilokkludierte Kaltfront
+eines von der Norwegischen See nach Lappland ziehenden Tiefs am Montag bzw. in 
+der Nacht zum Dienstag langsam über Deutschland hinweg südostwärts.
+Neben der dynamischen Hebung mangelt es auch an thermischen Kontrasten, folgt 
+doch der Front weiterhin maritim erwärmte Subpolarluft mit 850 hPa-Temperaturen 
+um bzw. knapp unter 0 Grad. Entsprechend zeigt sich die Front nicht sonderlich 
+wetteraktiv; zwar bleibt es, mal abgesehen von Auflockerungen präfrontal ganz im
+Süden und postfrontal im Nordwesten, überwiegend stark bewölkt bis bedeckt, 
+meist fallen aber nur maximal wenige l/m² Niederschlag, lediglich in einigen 
+Weststaulagen kommen mehr als 5 l/m² zusammen. Bei guter Durchmischung liegt die
+Schneefallgrenze meist über 1000 m und es bleibt mit Maxima zwischen knapp unter
+5 Grad im östlichen Bayern (dort klappt es mangels Gradienten nicht si gut mit 
+der Durchmischung) und 11 Grad an Niederrhein und Emsland. In der Nacht zum 
+Dienstag bleibt es mit Minima zwischen 7 und 2 Grad überwiegend frostfrei, 
+lediglich in den südlichen Mittelgebirgen und an den Alpen kann es stellenweise 
+leichten Frost geben.
+
+
+Potentielle Warnelemente:
+Im Fokus steht der Wind. Zwischen den Tiefdruckgebieten über Nordeuropa und 
+einen bis zum Alpenraum reichenden Hochkeil hat sich vor allem über dem Norden 
+und Osten Deutschlands ein scharfer Gradient eingestellt und entsprechend weht 
+dort insbesondere tagsüber ein lebhafter westlicher Wind. An den Küsten gibt es 
+steife, exponiert vereinzelt auch stürmische Böen, ob es im Binnenland 
+verbreitet für steife Böen reicht, ist noch unklar, zumindest in freien und 
+exponierten Lagen sollte es jedoch reichen.
+Auf den Bergen gibt es stürmische Böen, exponiert Sturmböen, auf dem Brocken 
+anfangs eventuell auch schwere Sturmböen.
+Die Niederschläge sind nicht warnrelevant, etwas Schnee fällt allerhöchstens in 
+den Kammlagen der süddeutschen Mittelgebirge, die Mengen bleiben aber gering.
+In der Nacht zum Dienstag kann es im süddeutschen Bergland vereinzelt Frost 
+geben.
+
+Modellvergleich:
+Die Modelle simulieren einheitlich, lediglich bzgl. der Niederschlagsmengen und 
+bzgl. der Windentwicklung gibt es geringe Unterschiede.
+
+
+Konsistenz:
+Die Konsistenz ist gut bis seht gut.
+
+Entwicklung von Dienstag, 29.12.2026 bis  Freitag,01.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Dienstag setzt sich die zyklonale Westlage fort, wobei die Frontalzone mit 
+beginnender Austrogung über den nahen Ostatlantik zunehmend ins Mäandrieren 
+gerät. Über dem Vorhersagegebiet bleibt die Höhenströmung weiterhin glatt 
+konturiert, kippt aber bis Mittwochfrüh mit Annäherung des Troges an Westeuropa 
+langsam auf Westsüdwest.
+Im Bodenfeld erstreckt sich eine anfangs zonal ausgerichtete Tiefdruckrinne mit 
+mehreren Kernen vom Seegebiet westlich Islands über das Nordmeer bis nach 
+Nordskandinavien. Dabei kommt es im Zuge des Trogvorstoßes in der Nacht zum 
+Mittwoch zu einer kräftigeren Tiefdruckentwicklung nördlich von Schottland. Die 
+Kaltfront dieses Tiefs überquert die Britischen Inseln und erreicht Mittwochfrüh
+die Nordsee.
+Im Vorfeld dreht die Strömung niedertroposphärisch über dem Vorhersagegebiet 
+mehr auf Südwest, so dass die 850 hPa-Temperatur allmählich ansteigt, in der 
+Nacht zum Mittwoch dann wieder auf Werte über 0 Grad. Dabei kann sich vor allem 
+an den Nordhängen einiger Mittelgebirge sowie an den Alpen zeitweise die Sonne 
+durchsetzen, sonst bleibt es oft stark bewölkt, Regen fällt aber nur wenig, am 
+ehesten noch im Norden sowie in den Südweststaulagen der westlichen sowie 
+zentralen Mittelgebirge. Erst in der Nacht zum Mittwoch nimmt die 
+Niederschlagsaktivität mit Annäherung der Kaltfront im Norden, Westen und in der
+Mitte zu, im Osten und Süden bleibt es noch meist trocken und aufgelockert, an 
+den Alpen gering bewölkt. Tagsüber wird es mit 6 bis 12 Grad ähnlich mild wie am
+Vortag, nachts gibt es höchstens in den süddeutschen Mittelgebirgen bzw. an den 
+Alpen leichten Frost.
+
+Am Mittwoch überquert der nun breite Höhentrog über Westeuropa die Britischen 
+Inseln und erreicht in der Nacht zum Donnerstag die Nordsee, Benelux und 
+Frankreich. Die Höhenströmung dreht über dem Vorhersagegebiet somit auf Südwest.
+
+Das Bodentief zieht mit einem Kerndruck von unter 980 hPa bis Donnerstagfrüh in 
+etwa zur Südwestspitze Norwegens und dessen Kaltfront überquert im Tagesverlauf 
+rasch das Vorhersagegebiet südostwärts. Ihr folgt ein Schwall maritimer 
+Polarluft, in der Nacht zum Donnerstag sinkt die 850 hPa-Temperatur auf etwa -2 
+bis -5 Grad. Vor allem mit Frontpassage kann es vorübergehend auch mal etwas 
+kräftiger regnen, die Mengen bleiben aber weit unterhalb der warnschwellen. Die 
+Schneefallgrenze sinkt postfrontal in der Nacht auf etwa 500 bis 800 m, wobei es
+mit Trogannäherung weitere Schauer, im Westen und Norden eventuell auch mal ein 
+kurzes Graupelgewitter gibt, in den Kammlagen der Mittelgebirge kann sich 
+gebietsweise eine dünne Schneedecke ausbilden.
+Tagsüber bleibt es noch mild mit 5 bis 11 Grad, nachts kühlt es auf 6 bis 1 Grad
+ab, bei aufgelockerter Bewölkung sowie in den Mittelgebirgen kann es 
+stellenweise leichten Frost und vor allem im Bergland auch Glätte geben.
+
+Zum Jahreswechsel schwenkt der breite Höhentrogkomplex langsam über Mitteleuropa
+hinweg ostwärts und wird in der erweiterten Mittelfrist durch einen von 
+Westeuropa heranschwenkenden Randtrog regeneriert, so dass sich zu Jahresbeginn 
+nach Lesart des IFS eine südliche Westlage einstellt.
+Das zentralsteuernde Bodentief bleibt zunächst über Südskandinavien und füllt 
+sich nur langsam auf. An dessen Südflanke schwenken kurzwellige Troganteile über
+das Vorhersagegebiet hinweg ostwärts und halten die unbeständige, nasskalte 
+Witterung aufrecht. Eine kräftigere Bodentiefentwicklung deutet sich laut IFS 
+nicht an, so dass sich die Niederschlagsmengen in Grenzen halten. Die 850 
+hPa-Temperatur sinkt bei beständiger Advektion maritimer Polarluft noch etwas 
+ab, so dass die Schneefallgrenze meist zwischen 400 und 600 m schwankt, in 
+kräftigeren Schauern kann es auch mal bis nach "ganz unten" Graupel bzw. nasse 
+Flocken geben. Markante Neuschneemengen sind aber zumindest bis Neujahr auch in 
+den Mittelgebirgen bzw. an den Alpen nicht zu erwarten.
+Die Höchstwerte liegen meist zwischen 3 und 8 Grad, nachts gibt es bei 
+aufgelockerter Bewölkung häufiger Frost und stellenweise Glätte.
+
+Zu Beginn der erweiterten Mittelfrist, am kommenden Samstag, lässt der aktuelle 
+IFS-Lauf ein kräftiges Bodentief über die Mitte Deutschlands hinweg ostwärts 
+ziehen. An dessen Nordflanke könnte es dann bis in tiefe Lagen markante 
+Neuschneemengen geben, an dessen Süd- und Westflanke stürmische Böen bzw. 
+Sturmböen bis in die Niederungen. Auch danach bleibt es unbeständig und 
+nasskalt, allerdings setzt sich bei Advektion maritim erwärmter Polarluft und 
+guter Durchmischung in den Niederungen nach wie vor kein nachhaltiges 
+Winterwetter durch, es reicht höchstens für Nachtfröste.
+
+Potentielle Warnelemente:
+Nach wie vor steht der Wind im Fokus der Warntätigkeit. Am Dienstag schwächt er 
+sich vorübergehend ab, frischt aber in der Nacht zum und am Mittwoch mit 
+Frontpassage sowie postfrontal wieder auf. In den Niederungen bzw. im Binnenland
+reicht es für steife Böen, in kräftigeren (Trog)schauern (auch kurze Gewitter 
+sind möglich) am Mittwochnachmittag bzw. -abend vor allem im Westen auch für 
+einzelne stürmische Böen aus Südwest bis West. An den Küsten, insbesondere der 
+Nordsee ist die Wahrscheinlichkeit für stürmische Böen etwas höher, in den Kamm-
+und Gipfellagen der Mittelgebirge und der Alpen gibt es häufig stürmische Böen 
+bzw. Sturmböen, auf exponierten Gipfeln (Brocken) eventuell schwere Sturmböen.
+Am Donnerstag und Freitag fächert der Gradient zumindest vorübergehend ein wenig
+auf und markante Böen beschränken sich wohl auf die Höhenlagen. Allerdings 
+nehmen die Unsicherheiten ab Freitag deutlich zu; der aktuelle ICON-Lauf hat ein
+kräftiges Bodentief über den Niederlanden auf der Agenda, an dessen Südflanke es
+im Südwesten Deutschlands eventuell für stürmische Böen reicht, GFS simuliert 
+ein kräftiges, bis zur Nacht zum Samstag zur nördlichen Nordsee ziehendes Tief, 
+an deren Südflanke dann ab Freitagabend bereits im Westen und Norden 
+Deutschlands der Wind deutlich zulegt.
+
+Die zu erwartenden Schneefälle im Bergland halten sich bis Freitag sehr in 
+Grenzen, es reicht lediglich in höheren Lagen mal für eine dünne Neuschneedecke.
+
+Insgesamt nimmt die Neigung zu Nachtfrösten und örtlicher Glätte ab Wochenmitte 
+etwas zu.
+
+
+Modellvergleich:
+Bis einschließlich Mittwoch zeigen alle Modelle eine sehr ähnliche Entwicklung 
+und unterscheiden sich im Großen und Ganzen lediglich bzgl. der räumlichen 
+Verteilung der Niederschläge und der Windentwicklung im Detail.
+Danach, also zum Jahreswechsel und zu Beginn des neuen Jahres, wölbt sich nach 
+Lesart des ICON und des GFS über dem mittleren Nordatlantik ein Höhenrücken auf 
+und wandert Richtung Ostatlantik. Somit schwenkt der Höhentrog in beiden 
+Modellen bis Neujahr Richtung östliches Mitteleuropa; nach Lesart des ICON folgt
+am Freitag ein kurzwelliger Randtrog, GFS lässt den Trog dagegen im zentralen 
+Mittelmeerraum austropfen, gefolgt von einem weiteren Randtrog, der an der 
+Nordostflanke des Höhenrückens in weiterer Folge über die Nordsee nach 
+Südskandinavien zieht.
+Statt einer südlichen Westlage, wie es das IFS auf der Agenda hat, stellt sich 
+also nach beiden Modellen eher eine teils zyklonale (ICON), teils antizyklonale 
+(GFS) Nordwestlage ein. Die Kanadier (GEM) schwenken ebenfalls eher Richtung 
+West bis Nordwest zyklonal zu Beginn des kommenden Jahres.
+Allen Modellen gemein ist also bis in die erweiterte Mittelfrist die Andauer der
+unbeständigen und mäßig kalten Witterung. Bzgl. der Verteilung und Phase der 
+Niederschläge und der Windentwicklung ergeben sich aber vor allem ab Freitag 
+größere Diskrepanzen. Nachhaltiges Winterwetter bis in tiefe Lagen ist aber nach
+Lesart aller Modelle nicht in Sicht.
+
+Konsistenz:
+Ab kommenden Donnerstag nehmen die Inkonsistenzen allmählich zu. Vor allem die 
+Trogvorstöße Richtung West- und Mitteleuropa zu Beginn des kommenden Jahres 
+unterscheiden sich aktuell noch von Lauf zu Lauf teilweise recht deutlich.
+
+
+Clusteranalyse:
+Die zyklonale Westlage während der letzten Tage des Jahres stellt sich in der 
+Clusteranalyse klassischerweise als Großwetterlagenregime "NAO positiv" dar, der
+alle drei Cluster im Zeitraum 72 bis 96 Stunden zugeordnet sind. Für 
+Mitteleuropa unterscheiden sich die drei Cluster nicht wesentlich.
+
+Mit beginnendem Mäandrieren der Frontalzone und dem Austrogen über West- bzw. 
+Mitteleuropa bzw. dem Aufwölben eines breiten Höhenrückens dominieren dann mehr 
+und mehr die Großwetterlagenregime "NAO negativ" bzw. "Atlantic Ridge". Zu 
+ersterem tendiert im Zeitraum 120 bis 168 Stunden der mit 35 ENS-Membern 
+bestückte Cluster 1, wonach der Rücken zu Beginn des neuen Jahres wieder ein 
+wenig abgebaut wird, so dass Randtröge den Höhentrogkomplex über West- und 
+Mitteleuropa immer wieder regenerieren. Diesem Szenario folgt in etwa auch der 
+Hauptlauf.
+Nach Lesart des Cluster 2 (16 Member) bleibt der Rücken dagegen weiterhin 
+dominant, so dass der Trog langsam über Mitteleuropa ostwärts schwenkt und nicht
+weiter regeneriert wird. Dieses Szenario ähnelt eher den Varianten von ICON und 
+GFS mit ihren zyklonalen West- bzw. Nordwestlagen.
+
+Auch in der erweiterten Mittelfrist (192 bis 240 Stunden dominieren zyklonale 
+Wetterlagen in Mitteleuropa. Beide Cluster schwenken vorübergehend wieder 
+Richtung "NAO positiv"; während Cluster 2 (19 Member) dabei bleibt, regeneriert 
+sich nach Cluster 1 (32 Member) der Rücken über dem Atlantik erneut und es 
+stellt sich das Großwetterlagenregime "NAO negativ" ein. Somit bleibt es auch in
+der erweiterten Mittelfrist weiterhin bei einem Überwiegen der zyklonalen 
+Lösungen für Mitteleuropa.
+
+Das zeigen auch die Rauchfahnen verschiedener, über das Vorhersagegebiet 
+verteilter Gitterpunkte in Form eines recht eindrucksvollen 
+Geopotenzialverlustes bis zum Jahreswechsel, der in einem recht engen Spread 
+erfolgt. Zu Beginn des kommenden Jahres erfolgt dann wieder bei zunehmender 
+Unsicherheit ein leichter Anstieg. Der Spread der Kurvenschar der 850 
+hPa-Temperatur der ENS-Member bleibt ebenfalls zunächst recht schmal auf 
+niedrigem Niveau zwischen etwa -2 bis -6 Grad. Zum Jahreswechsel bzw. kurz 
+danach wird der Spread dann vor allem für die Gitterpunkte in der Südhälfte 
+deutlich größer, deuten doch im Rahmen einer südlichen Westlage einige Member 
+recht markante, aber vorübergehende Mildeinschübe dorthin an.
+Niederschlagssignale sind reichlich vorhanden, die Mengen sind aber nicht 
+wirklich überbordend.
+_________________________________________________________
+
+Fazit:
+Bis in die erweiterte Mittelfrist bleibt es unbeständig. Bei zurückgehenden 
+Temperaturen kann es vor allem ab Mitte kommender Woche zumindest im Bergland 
+etwas Schnee geben. Einige Einzelläufe bieten zu Beginn des neuen Jahres aber 
+durchaus Optionen für vorübergehende Schneefälle bis in tiefe Lagen an der 
+Nordflanke eventueller das Vorhersagegebiet passierender Tiefdruckgebiete. Diese
+nur lokalen "Wintereinbrüche" bis in tiefe Lagen sind aber keineswegs 
+nachhaltig, dominiert doch nach wie vor die Zufuhr maritim erwärmter Luftmassen,
+die genau das verhindern.
+
+Basis für Mittelfristvorhersage:
+IFS, IFS-ENS, MOSMIX
+
+
+VBZ Offenbach / Dipl.  Met. Jens Winninghoff 
+
+
