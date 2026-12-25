@@ -1,0 +1,178 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-25 18:42 UTC
+
+SXEU31 DWAV 251810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Freitag, den 25.12.2026 um 18 UTC
+
+Schlagzeile:
+Ende des Dauerregens, ab Sonntag windig bis stürmische 
+
+GWL und markante Wettererscheinungen:
+Übergang zu BM 
+
+Synoptische Entwicklung bis Montag 06 UTC
+--------------------------------------------------------------
+
+Freitag, den 25.12.2026
+
+Synoptische Entwicklung:
+In der Nacht zum Samstag liegt Deutschland unter einem Höhenkeil, mit der Achse 
+vom Südwesten in den Nordosten des Landes, der ein Tiefdruckgebiet am Boden 
+stützt. Aus Westen fließt sehr milde Luft (3 bis 5 Grad in 850 hPa) ins Land. 
+Die Schneefallgrenze steigt entsprechend auf etwa 2000 m an. Großflächiges 
+Absinken quetscht vor allem im Stau der Berge noch etwas Regen oder Sprühregen 
+aus der feuchten Meeresluft. Die Dauerregenlage findet mit Westdrehung der 
+Strömung auch an den Alpen ein Ende. Dort wo die Wolken auflockern können (Lee 
+der Gebirge) bildet sich Nebel.
+
+
+Potentielle Warnelemente:
+Die Dauerregenlage endet in der Nacht auch in den Alpen. Die Warnungen laufen 
+noch bis Samstagmorgen, der Großteil der Niederschlagsmengen ist aber bereits 
+gefallen. Bis Samstagfrüh können noch einmal Die Schneefallgrenze steigt auf 
+etwa 2000 m, darüber schneit es noch mit Mengen zwischen 5 und 10 cm in 12 
+Stunden.
+Wo sich die Wolken auflockern (vor allem Südwesten) bildet sich Nebel, der teils
+mit Sichtbehinderungen einher geht. In den Mittelgebirgen führen zudem 
+aufliegende Wolken zu Sichtweiten unter 150 m.  
+
+Modellvergleich:
+Nach wie vor ist die deutsche Modellkette progressiver was den Niederschlag an 
+den Alpen anbelangt. Teils sind die Mengen doppelt so hoch. Sonst gibt es kaum 
+nennenswerte Modellunterschiede.
+
+
+Konsistenz:
+An der Modellkonsistenz gibt es nichts auszusetzen. 
+
+
+Samstag, den 26.12.2026
+
+
+Synoptische Entwicklung:
+Am Samstag, dem zweiten Weihnachtsfeiertag, schwenkt der Höhenkeil mit seiner 
+Achse nur sehr langsam über Deutschland hinweg ostwärts. Damit ist das 
+Wettergeschehen weitgehend antizyklonal geprägt. Bei den Britischen Inseln kann 
+sich im Tagesverlauf ein Trog deutlich amplifizieren. Seine Achse schwenkt 
+ostwärts und erreicht ausgangs der Nacht zum Sonntag den äußersten Westen 
+Deutschlands.
+Die dem Trog vorgeschaltete Kaltfront des sich aus dem isländischen Raum nach 
+wie vor nur langsam in Richtung Nordmeer verlagernden Zentraltiefkomplexes 
+greift am Abend von den Britischen Inseln auf die Nordsee über und erreicht 
+schließlich in der zweiten Nachthälfte auch den Nordwesten und Westen 
+Deutschlands in Form eines Niederschlagsbandes.
+Tagsüber bleibt es unter dem Einfluss des Höhenrückens und des damit verbundenen
+Absinkens vielfach niederschlagsfrei. Auch am östlichen Alpenrand klingen die 
+ohnehin nur noch schwachen Niederschläge am Vormittag ab. Unterhalb einer sich 
+entwickelnden Absinkinversion kann sich die feuchte Luft allerdings vielerorts 
+weiterhin halten, sodass es auch am zweiten Weihnachtsfeiertag in vielen 
+Regionen grau bleibt. Mit der allmählich auf Nordwest drehenden Strömung sind 
+zumindest am Nordrand der Mittelgebirge wieder einige Sonnenanteile zu erwarten.
+Auch im Süden wird es zunehmend sonnig, und an den Alpen kann die Sonne die 
+winterliche Landschaft in den höheren Lagen ausgiebig bescheinen.
+Dazu wird es ausgesprochen mild. Die Höchstwerte liegen abgesehen vom höheren 
+Bergland verbreitet im zweistelligen Bereich. Am Niederrhein werden bis zu 14 
+Grad erreicht. Nachts reicht es allenfalls in den Gipfellagen Süddeutschlands 
+für leichten Frost. Sonst verbleiben die Tiefstwerte im positiven einstelligen 
+Bereich. 
+
+
+Potentielle Warnelemente:
+Allzu viel gibt es auf diesem Sektor nicht zu berichten. Zu erwähnen ist 
+eigentlich nur die Windentwicklung. Infolge der Annäherung der Kaltfront 
+verstärkt sich auf deren Vorderseite der Luftdruckgradient, sodass im stabilen 
+Warmsektor zumindest in den Hoch- und Gipfellagen im Tagesverlauf eine deutliche
+Windzunahme zu erwarten ist. In der Nacht zum Sonntag kann es an den Nordrändern
+der westlichen Mittelgebirge leebedingt vereinzelt auch in tieferen Lagen 
+Windböen geben. In den Kamm- und Gipfellagen kommt es zu stürmischen Böen und 
+einzelnen Sturmböen.
+Auch an der Nordsee frischt der Wind stark, auf der freien See zeitweise auch 
+stürmisch auf.
+Zudem muss an den Alpen sowie in höheren Lagen von Bayerwald und Schwarzwald mit
+Frost und Glätte durch Überfrieren gerechnet werden. Vereinzelt kann sich in den
+klaren Regionen Süddeutschlands nachfolgend auch teils dichter Nebel bilden.
+
+
+Modellvergleich:
+Die Modelle simulieren die beschriebene Entwicklung sehr ähnlich.
+
+
+Konsistenz:
+Die Modellkonsistenz ist gut. 
+
+
+
+Sonntag, den 27.12.2026
+
+
+Synoptische Entwicklung:
+Am Sonntag liegt der Vorhersageraum unter dem Einfluss des Höhentroges, der im 
+Tagesverlauf in den westlichen Mittelmeerraum abtropft. Das Trogresiduum 
+verlagert sich bis zum Abend in den Osten des Landes. Die dem Trog vorgelagerte 
+Kaltfront erreicht bis zum Mittag den Osten und Südosten Deutschlands. Durch den
+Abtropfprozess des Höhentroges gehen allerdings zunehmend die großräumigen 
+Hebungsantriebe verloren, sodass die daraus resultierenden Niederschläge immer 
+stärker zerfasern und nennenswerte Niederschlagsmengen am ehesten noch im Stau 
+der Alpen zusammenkommen.
+Nachfolgend ist die nordwestliche Strömung zunächst leicht antizyklonal 
+konturiert, wird aber bald von kräftiger WLA überlaufen. Die Folge sind aus 
+Nordwesten aufziehende mehrschichtige Bewölkung und Niederschläge, die sich in 
+der Nacht zum Montag bis in die mittleren Landesteile ausbreiten. Zuvor ist es 
+in höheren Lagen und im Lee der Mittelgebirge zeitweise aufgelockert und gibt 
+auch einige sonnige Abschnitte. Vor allem nach Osten und Südosten bleibt es im 
+Umfeld der Kaltfront dagegen häufig ganztags grau.
+Die Höchstwerte liegen niedriger als an den Vortagen. Im Osten sind mit 
+Sonnenunterstützung aber durchaus noch bis zu 10 Grad möglich. In der Nacht kann
+es in den aufgelockerten Regionen im Süden örtlich frostig werden, im Nordwesten
+liegen die Tiefstwerte dagegen um 6 Grad.
+
+
+Potentielle Warnelemente:
+
+Der Wind ist weiterhin das auffälligste Warnkriterium, beschränkt sich zunächst 
+aber auf die höheren Berglagen und die Küstenanrainer. Dort kann es infolge des 
+stärkeren Gradienten zu Windböen kommen. In den Gipfellagen lassen die 
+850-hPa-Winde auch stürmische Böen erwarten. An der Nordsee sind ebenfalls 
+stürmische Böen möglich.
+In der Nacht zum Montag nimmt der Gradient weiter zu, sodass auch im 
+Landesinneren vereinzelt Windböen möglich sind. Mit der Winddrehung auf West 
+treten an den Küsten häufiger stürmische Böen auf, bei auflandigem Wind sind 
+auch Sturmböen möglich. Abseits davon beschränkt sich der warnwürdige Wind auf 
+die Kamm- und Gipfellagen, mit dem Maximum auf dem Brocken (Bft 11).
+In der Südhälfte kann es vereinzelt zu Frost oder Bodenfrost kommen. Örtlich ist
+dabei auch Glätte durch Überfrieren oder Reif möglich.
+Davon abgesehen gibt es nur in den Hochlagen winterliche Warnparameter. Mit 
+Durchgang der Kaltfront sinkt die Schneefallgrenze wieder auf etwa 800 m, sodass
+es in den Kamm- und Gipfellagen der Mittelgebirge leicht anzuckern kann. Im 
+Hochschwarzwald sind um 5 cm, im Alpenstau 5 bis 15 cm Neuschnee möglich.
+Mit den Aufgleitniederschlägen in der Nacht zum Montag sind im Harz bis zu 5 cm 
+und in den Hochlagen des Thüringer Waldes wenige Zentimeter Neuschnee möglich.
+
+
+Modellvergleich:
+Grundlegend wird die Entwicklung von den Modellen recht ähnlich simuliert. 
+Allerdings zeigt sich die deutsche Modellkette beim Niederschlag wieder deutlich
+aggressiver als die externen Modelle und das nicht nur im Alpenstau. Die 
+bestehenden Unsicherheiten hängen vor allem mit dem genauen Ablauf des 
+Abtropfprozesses des stark amplifizierten Troges zusammen. Das wirkt sich auch 
+auf die durch WLA induzierten Aufgleitniederschläge aus, die je nach Modell 
+unterschiedlich schnell bis in die mittleren Landesteile vorankommen.
+
+Konsistenz:
+Die im Modellvergleich beschriebenen Unsicherheiten spiegeln sich auch bei der 
+Konsistenz der Modelle wider. 
+
+___________________________
+
+Fazit:
+Winter ist für die Lagen unterhalb von 1500 m weiter Mangelware. Der Dauerregen 
+endet auch endlich an den Alpen. Hochdruckeinfluss beschert uns einen ruhigen 
+zweiten Weihnachtstag, der im Lee der Gebirge und in den südlichen Hochlagen 
+sogar mit (etwas) Sonne einher geht. Am Sonntag bringt ein neuer Tiefausläufer 
+auffrischenden Wind, Regen und etwas gemäßigtere Temperaturen. Bevorzugt in den 
+Bergen und an den Küsten wird es teils stürmisch, im höheren Bergland ist auch 
+Schneefall denkbar.  
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl.-Met. Jacqueline Kernn 
