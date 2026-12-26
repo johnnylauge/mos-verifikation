@@ -672,6 +672,21 @@
 "tief": 7,
 "trog": 13,
 "west": 4
+},
+"1800_SXDL31_DWAV": {
+"frost": 7,
+"glätte": 4,
+"hoch": 1,
+"kaltfront": 5,
+"nordwest": 8,
+"regen": 4,
+"rücken": 1,
+"schnee": 15,
+"sturm": 10,
+"südwest": 4,
+"tief": 3,
+"trog": 7,
+"west": 2
 }
 }
 }

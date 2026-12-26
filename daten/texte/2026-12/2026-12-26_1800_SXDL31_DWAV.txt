@@ -1,0 +1,185 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-26 18:47 UTC
+
+SXEU31 DWAV 261810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Samstag, den 26.12.2026 um 18 UTC
+
+Schlagzeile:
+An den Küsten und im höheren Bergland zunehmend stürmisch. An den Alpen am 
+Sonntag etwas Neuschnee.
+
+GWL und markante Wettererscheinungen:
+NWz/Wz
+
+Synoptische Entwicklung bis Dienstag 06 UTC
+--------------------------------------------------------------
+
+Samstag, den 26.12.2026
+
+Synoptische Entwicklung:
+Heute Abend wandert ein vom Südwesten Europas bis nach Nordosteuropa reichender 
+Höhenrücken weiter ostwärts und verliert somit den Einfluss auf unser Wetter. 
+Damit gelangt Deutschland zunehmend auf die Vorderseite eines Höhentroges, der 
+aktuell von der Grönlandsee über die Britischen Inseln hinweg bis nach 
+Nordfrankreich reicht. Er schwenkt im Laufe der Nacht weiter ostwärts und seine 
+Achse erreicht ausgangs der Nacht zum Sonntag den Westen Deutschlands.
+Die dem Trog vorgelagerte Kaltfront des sich aus dem isländischen Raum in 
+Richtung Nordmeer verlagernden Zentraltiefkomplexes JULIANA greift ausgangs der 
+ersten Nachthälfte von Nordwesten in Form eines Regenbandes auf uns über. 
+Eingelagert in eine relativ stramme westliche bis nordwestliche Strömung kommt 
+sie im weiteren Verlauf der Nacht relativ zügig südostwärts voran, sodass die 
+Kaltfront in den Frühstunden etwa von der Oder über Sachsen und die Oberpfalz 
+bis zum Bodenseeraum reicht. Die Niederschlagsmengen sind gering und liegen 
+meist zwischen 0,5 und örtlich 5 mm in 6 Stunden. Postfrontal fließt ein Schwall
+etwas kälterer maritimer Luft ein und die Temperatur in 850 hPa sinkt auf Werte 
+zwischen minus 1 und minus 3 Grad ab, südlich der Donau bleiben die Werte 
+zunächst noch im positiven Bereich. In Gipfellagen des Hochschwarzwaldes kann es
+etwas schneien, sonst fällt durchweg Regen. 
+Am Rande des Tiefs und mit Passage eines Bodentroges nimmt der Druckgradient 
+deutlich zu und der mit Kaltfrontpassage von Südwest auf West drehende Wind 
+nimmt merklich zu. 
+Die Tiefstwerte liegen zwischen 7 und 1 Grad, leichter Frost ist nur in den 
+höchsten Lagen einiger Mittelgebirge sowie an den Alpen zu erwarten.  
+
+
+Potentielle Warnelemente:
+Wind: In der Nordhälfte Böen um 55 km/h (Bft 7) aus Südwest, später West. Im 
+Bergland sowie an der Nordsee Böen zwischen 60 und 70 km/h (Bft 7, 8), in 
+exponierten Lagen Sturmböen um 80 km/h (Bft 9). Auf dem Brocken auch schwere 
+Sturmböen bis 100 km/h (Bft 10).  
+Frost/Glätte: An den Alpen sowie in höheren Lagen einiger Mittelgebirge teils 
+Frost und Glätte durch Überfrieren möglich.
+Schnee: Mit Passage der Kaltfront Absinken der Schneefallgrenze auf rund 800 m. 
+In den Gipfellagen des Hochschwarzwaldes bis 3 cm Neuschnee möglich.
+
+
+Modellvergleich:
+Die Modelle simulieren die beschriebene Entwicklung sehr ähnlich.
+
+
+Konsistenz:
+Der 12 UTC Lauf des I-D2 hat die Böen mit Frontpassage im Vergleich zu den 
+Vorläufen deutlich zurückgenommen. 
+
+
+
+Sonntag, den 27.12.2026
+
+
+Synoptische Entwicklung:
+Am Sonntag liegt der Vorhersageraum unter dem Einfluss des ostwärts schwenkenden
+Höhentroges. Ein Teil des Troges tropft im Tagesverlauf Richtung Tyrrhenisches 
+Meer ab. Das Trogresiduum erreicht zum Abend die polnische Grenze. Die Kaltfront
+hat weite Teile Deutschlands überquert und erreicht schließlich auch die 
+Regionen südlich der Donau und ab dem späten Vormittag schließlich auch die 
+Alpen. Somit lässt der Regen in weiten Landesteilen rasch nach. An den Alpen 
+halten die Niederschläge staubedingt etwas länger an, bevor die frontalen 
+Niederschläge am Nachmittag südostwärts abziehen. Allerdings folgen im 
+Trogbereich einzelne Schauer, da die postfrontale nordwestliche Strömung aber 
+leicht antizyklonal konturiert ist, halten sich diese eher in Grenzen. Mit 
+Passage der Trogachse allerdings soll sich von der Mitte bis in den Süden ein 
+weiteres schmales Niederschlagsgebiet ausbilden, das dann zum Nachmittag und 
+Abend ebenfalls die Alpen erreicht. Die Schneefallgrenze liegt etwa bei 800 m, 
+sodass in den Gipfellagen der Mittelgebirge wenige Zentimeter Neuschnee fallen 
+können. An den Alpen, wo nun auch die etwas kältere Luftmasse angekommen ist, 
+ist etwas mehr Neuschnee möglich. 
+Abseits der Niederschläge bekommt die Bewölkung gebietsweise auch mal größere 
+Lücken und die Sonne kann sich längere Zeit zeigen, bevor dann im Tagesverlauf 
+vorderseitig des nächsten Frontensystems die WLA wieder deutlich zunimmt und von
+Westen wieder dichtere mehrschichtige Bewölkung aufzieht. 
+Der Gradient fächert tagsüber zunächst wieder etwas auf und der Wind aus West 
+bis Südwest lässt nach. Einzig an den Küsten sowie im höheren Bergland bleibt er
+teils stürmisch. 
+Die Höchstwerte liegen zwischen 5 und 9 Grad. 
+
+In der Nacht zum Montag greift das nächste zunehmend okkludierende Frontensystem
+eines Tiefs mit Kern über der Norwegischen See (KRISTIN) von Westen/Nordwesten 
+auf uns über und bringt neuen Regen mit sich. Er erreicht in der zweiten 
+Nachthälfte auch den Osten und Süden des Landes. Dabei fallen meist 1 bis 5, 
+punktuell auch bis 10 mm in 6 Stunden. Die Schneefallgrenze steigt wieder 
+deutlich an, evtl. reicht es aber zuvor in den Höhenlagen der östlichen und 
+südlichen Mittelgebirge sowie an den Alpen für wenige Zentimeter Neuschnee. 
+Der Gradient und somit auch der Wind nehmen wieder deutlich zu. In den Kammlagen
+der Berge und in den Alpentälern gibt es leichten Frost. Sonst bleibt es 
+frostfrei bei Tiefstwerten zwischen 6 und 1 Grad.
+
+
+Potentielle Warnelemente:
+Wind: Im Bergland sowie an den Küsten weiterhin Böen zwischen 60 und 70 km/h 
+(Bft 7, 8), in exponierten Lagen Sturmböen um 80 km/h (Bft 9). Auf dem Brocken 
+auch schwere Sturmböen bis 100 km/h (Bft 10). Sonst tagsüber zunächst 
+nachlassender Wind. Am Abend und in der Nacht wieder auffrischend, dann auch 
+teils bis in tiefe Lagen wieder Böen Bft 7, vor allem im Westen und Norden. Auf 
+dem Brocken auch orkanartige Böen Bft 11 (bis 110 km/h) nicht ausgeschlossen.
+Frost/Glätte: An den Alpen sowie in höheren Lagen einiger Mittelgebirge teils 
+Frost und Glätte durch Überfrieren möglich.
+Schnee: In Gipfellagen der Mittelgebirge wenige Zentimeter, an den Alpen 5 bis 
+10, in einigen Staulagen auch bis 15 cm Neuschnee. In der Nacht zum Montag von 
+Westen wieder ansteigende Schneefallgrenze. 
+
+
+Modellvergleich:
+Keine signifikanten Unterschiede.
+
+
+Konsistenz:
+Gute Konsistenz. 
+
+
+Montag, den 28.12.2026
+
+
+Synoptische Entwicklung:
+Am Montag liegt Deutschland in einer strammen nordwestlichen Höhenströmung. 
+Während im Bereich des kleiner werdenden Warmsektors in der vorangegangenen 
+Nacht zunächst noch wärmere Luftmassen zu uns geführt wurden, kann im 
+Tagesverlauf postfrontal wieder etwas kühlere Luft von Norden und Nordwesten 
+allmählich landeinwärts fließen. Die Luftmasse ist dann weitgehend stabil 
+geschichtet, wodurch die Niederschläge in der zweiten Tageshälfte von Nordwesten
+allmählich nachlassen. Vor allem im Bereich der Mittelgebirge sowie an den Alpen
+halten sich die Niederschläge am längsten. Dort fallen teils 10 bis 15 mm in 12 
+Stunden, sonst liegen die Mengen meist unter 5 mm. Trotz der wieder etwas 
+kälteren einfließenden Luftmasse bleibt die Schneefallgrenze relativ hoch, 
+sodass unterhalb von 1000 m, an den Alpen von 1500 m kein Schneefall zu erwarten
+ist. 
+Dazu bläst am Rande eines Tiefdruckkomplexes über Skandinavien und dem Nordmeer 
+ein lebhafter Wind um West. Chancen auf etwas Sonnenschein sind vor allem in den
+Küstenregionen und im Nordwesten Deutschlands gegeben. 
+Es ist insgesamt mild bei Höchstwerten zwischen 7 und 12 Grad. 
+
+In der Nacht zum Dienstag ändert sich an der großräumigen Wetterlage wenig. Die 
+frontalen Niederschläge ziehen ab. Dennoch kann es in der einfließenden feuchten
+Luftmasse gebietsweise zu weiteren leichten Niederschlägen kommen. Der Wind 
+lässt wieder etwas nach, an den Küsten und im höheren Bergland bleibt es aber 
+windig bis stürmisch. Die Temperatur sinkt meist auf 7 bis 2 Grad ab. 
+
+
+Potentielle Warnelemente:
+
+Wind: Häufig bis in tiefe Lagen Böen um 55 km/h (Bft 7) um West. Im Bergland 
+sowie an der See Böen zwischen 60 und 70 km/h (Bft 7, 8), in exponierten Lagen 
+Sturmböen um 80 km/h (Bft 9). Auf dem Brocken schwere Sturmböen bis 100 km/h 
+(Bft 10), anfangs auch noch orkanartige Böen Bft 11 (bis 110 km/h). In der Nacht
+zum Dienstag wieder nachlassender Wind, im Bergland sowie an den Küsten 
+weiterhin Böen zwischen 60 und 70 km/h (Bft 7, 8), in exponierten Lagen 
+Sturmböen um 80 km/h (Bft 9). Auf dem Brocken schwere Sturmböen bis 100 km/h 
+(Bft 10). 
+
+
+Modellvergleich:
+Die grundlegende Entwicklung wird von den Modellen sehr ähnlich prognostiziert. 
+
+
+Konsistenz:
+Die Konsistenz ist gut.
+
+___________________________
+
+Fazit:
+Unbeständig, mild bis sehr mild und zunehmend windig, im Bergland und an der See
+auch stürmisch. Abgesehen von etwas Schnee in den Alpen und in den Kamm- und 
+Gipfellagen der Mittelgebirge keine winterlichen Wettererscheinungen. 
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl.-Met. Johanna Anger 
