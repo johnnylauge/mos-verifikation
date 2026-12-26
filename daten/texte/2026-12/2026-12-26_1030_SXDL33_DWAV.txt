@@ -1,0 +1,206 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-26 09:03 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Samstag, den 26.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Unbeständig und zunehmend nasskalt. Ab dem Jahreswechsel Potenzial für 
+Schneefälle bis in tiefe Lagen, zum Wochenende auch für eine Sturmlage. 
+
+Entwicklung der Großwetterlage:
+Zunehmend zyklonale Nordwest- bis Westlage, Richtung Jahreswechsel (je nach 
+Modell) tendenziell Trog West-/Mitteleuropa bzw. südliche Westlage oder Nordwest
+zyklonal.
+
+Synoptische Entwicklung und Warnkriterien bis Samstag, den 02.01.2027
+---------------------------------------------------------
+3. Folgetag (Dienstag, den 29.12.2026)
+
+Synoptische Entwicklung:
+Am Zu Beginn der Mittelfrist am Dienstag setzt sich die zyklonale Westlage fort.
+Mit zunehmender Austrogung über dem nahen Ostatlantik nimmt die Frontalzone 
+einen stärker mäandrierenden Verlauf an. Deutschland gelangt dabei allmählich 
+unter eine westsüdwestliche Höhenströmung.
+
+Bodennah erstreckt sich eine langgestreckte Tiefdruckrinne von Island über das 
+Nordmeer bis nach Nordskandinavien. Im Zuge des Trogvorstoßes kommt es in der 
+Nacht zum Mittwoch zu einer kräftigeren Tiefdruckentwicklung nördlich von 
+Schottland. Die zugehörige Kaltfront überquert die Britischen Inseln und 
+erreicht am Mittwochmorgen die Nordsee.
+
+Präfrontal dreht die niedertroposphärische Strömung zunehmend auf Südwest, 
+wodurch erneut mildere Meeresluft advehiert wird. Die Temperaturen in 850 hPa 
+steigen bis Mittwochfrüh überwiegend auf positive Werte. Tagsüber bleibt es bei 
+meist starker Bewölkung weitgehend niederschlagsarm. Leichte Regenfälle 
+konzentrieren sich auf den Norden sowie die Südweststaulagen der westlichen und 
+zentralen Mittelgebirge.
+
+In der Nacht zum Mittwoch nehmen mit Annäherung des Frontensystems die 
+Niederschlagsaktivität und der Druckgradient vor allem im Norden und Westen zu. 
+Der Süden und Osten bleiben zunächst weitgehend trocken. Das Temperaturniveau 
+bleibt mit Höchstwerten zwischen 6 und 12 Grad weiterhin mild, nachts gibt es 
+höchstens in den süddeutschen Mittelgebirgen bzw. an den Alpen leichten Frost.
+
+Potentielle Warnelemente:
+WIND/STURM:
+Unterhalb 600 m: Vereinzelt Windböen um 60 km/h (Bft 7), vor allem im Nordwesten
+in der Nacht zum Mittwoch. Böen über 65 km/h eher unwahrscheinlich.
+
+Oberhalb 600 m: Steife bis stürmische Böen (Bft 7 bis 8) aus Südwest, auf 
+exponierten Gipfeln einzelne Sturmböen (Bft 9) möglich.
+
+Küsten: Zeitweise steife bis stürmische Böen (Bft 7 bis 8), insbesondere an der 
+Nordsee. ICON und GFS simulieren das Starkwindfeld etwas ausgeprägter als IFS.
+
+FROST: In der Nacht zum Mittwoch im süddeutschen Bergland sowie am Alpenrand 
+vereinzelt leichter Frost möglich.
+
+Modellvergleich:
+IFS, ICON, GFS und GEM simulieren die großräumige Entwicklung bis Mittwochfrüh 
+weitgehend übereinstimmend. Geringfügige Unterschiede bestehen hinsichtlich der 
+Position und Intensität des Tiefs nördlich von Schottland und der daraus 
+resultierenden Windentwicklung.
+
+
+Konsistenz:
+Die Konsistenz des aktuellen IFS-Laufs gegenüber der gestrigen Prognose ist gut.
+Prognoserelevante Änderungen der synoptischen Entwicklung zeichnen sich nicht 
+ab.
+
+Entwicklung von Mittwoch, 30.12.2026 bis  Samstag,02.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Mittwoch verlagert sich der umfangreiche Höhentrog über Westeuropa allmählich
+ostwärts und erreicht in der Nacht zum Donnerstag die Nordsee, Benelux und 
+Frankreich. Vorderseitig dreht die Höhenströmung über Deutschland auf Südwest. 
+Das korrespondierende Bodentief zieht unter leichter Abschwächung in Richtung 
+Südwestnorwegen. Dessen Kaltfront überquert Deutschland im Tagesverlauf 
+südostwärts und führt verbreitet zu Niederschlägen. Rückseitig strömt maritime 
+Polarluft ein, wodurch die Schneefallgrenze in der Nacht zum Donnerstag 
+allmählich absinkt.
+
+Am Donnerstag (Silvester) greift der Höhentrog zunehmend auf Mitteleuropa über. 
+Das steuernde Bodentief verbleibt im Bereich der nördlichen Nordsee 
+beziehungsweise Südskandinaviens und füllt sich nur langsam auf. Eingelagerte 
+kurzwellige Troganteile sorgen für wiederholte schauerartige Niederschläge. Mit 
+fortschreitender Kaltluftadvektion nimmt der winterliche Charakter der Witterung
+insbesondere im Bergland zu.
+
+Am Freitag (Neujahr) befindet sich Deutschland weiterhin im Bereich des 
+großräumigen Höhentrogkomplexes, der sich von Nordeuropa bis in den zentralen 
+Mittelmeerraum erstreckt. Unter anhaltender Zufuhr maritimer Polarluft setzt 
+sich die unbeständige und nasskalte Witterung fort. Die Niederschläge fallen 
+zunehmend bis in mittlere, vorübergehend auch bis in tiefere Lagen als Schnee.
+
+Am Samstag wird der Höhentrog durch einen weiteren Trogvorstoß vom Atlantik 
+regeneriert. Im Zuge dieser Entwicklung nähert sich ein kräftiges Bodentief den 
+Britischen Inseln, wo es im Gegensatz zum gestrigen IFS-Lauf bis in die Nacht 
+zum Sonntag verbleibt. Deutschland gelangt damit erneut zunehmend auf die 
+Trogvorderseite unter eine zyklonal konturierte südwestliche Höhenströmung. Mit 
+der Annäherung des Tiefdrucksystems nimmt die Wetterdynamik von Westen her 
+wieder zu. Die genaue Zugbahn des Tiefs ist für die weitere Wind- und 
+Niederschlagsentwicklung sowie für die Niederschlagsphase von entscheidender 
+Bedeutung.
+
+
+Potentielle Warnelemente:
+WIND/STURM:
+Küsten: Wiederholt stürmische Böen (Bft 8), zeitweise Sturmböen (Bft 9) aus 
+Südwest bis West.
+Unterhalb 600 m: Insbesondere am Mittwoch bei Kaltfrontpassage gebietsweise 
+steife, vereinzelt stürmische Böen.
+Oberhalb 600 m: Wiederholt stürmische Böen und Sturmböen (Bft 8 bis 9), in 
+exponierten Gipfellagen auch schwere Sturmböen (Bft 10).
+
+Zum Wochenende besteht insbesondere nach der ICON-Lösung Potenzial für eine 
+ausgeprägtere Sturmlage bis in tiefe Lagen. Die Unsicherheiten hinsichtlich der 
+Zugbahn und Intensität des Tiefs sind allerdings noch groß.
+
+SCHNEE:
+Ab Mittwochabend Absinken der Schneefallgrenze zunächst auf 500 bis 800 m, zum 
+Jahreswechsel auf etwa 400 bis 600 m, vorübergehend auch tiefer. Ab Donnerstag 
+im Bergland gebietsweise Neuschneemengen um 5 cm möglich. Zum Samstag 
+insbesondere nach GFS erhöhtes Potenzial für markante Schneefälle im Süden, 
+möglicherweise auch bis in tiefe Lagen.
+
+DAUERREGEN:
+Bis Freitag zunächst keine Hinweise auf eine ausgeprägte Dauerregenlage. Zum 
+Samstag deutet GFS im Süden deutlich ergiebigere Niederschläge an. Ob die 
+Warnschwellen überschritten werden und welcher Anteil als Schnee fällt, bleibt 
+noch offen.
+
+FROST/GLÄTTE:
+Ab der Nacht zum Donnerstag gebietsweise leichter Frost und Glätte durch Schnee 
+oder überfrierende Nässe, insbesondere im Bergland. Im weiteren Verlauf auch in 
+tieferen Lagen zunehmend Glättegefahr.
+
+
+Modellvergleich:
+Bis Donnerstag simulieren die Globalmodelle die großräumige Entwicklung 
+weitgehend übereinstimmend. Ab Freitag nehmen die Unterschiede hinsichtlich der 
+Trogentwicklung und der damit verbundenen Bodentiefs deutlich zu. Während ICON 
+zum Wochenende das Potenzial für eine Sturmlage aufweist, deutet GFS auf 
+ergiebigere Niederschläge im Süden hin, die teilweise bis in tiefe Lagen als 
+Schnee fallen könnten. GEM lässt ein Tief bereits bis in den Bereich Dänemarks 
+vorankommen, während dieses beim IFS noch über den Britischen Inseln liegt. 
+Entsprechend bestehen erhebliche Unsicherheiten bezüglich der Windentwicklung, 
+der Niederschlagsverteilung und der Schneefallgrenze.
+
+Konsistenz:
+Die Konsistenz des IFS ist hinsichtlich der großräumigen Entwicklung weiterhin 
+gut. Die zyklonale und zunehmend nasskalte Witterung wird bestätigt. Zum 
+Wochenende ergeben sich jedoch größere Unterschiede hinsichtlich der Zugbahn und
+Verlagerungsgeschwindigkeit des nächsten Bodentiefs, die erhebliche Auswirkungen
+auf die potenziellen Wettergefahren haben.
+
+
+Clusteranalyse:
+Die Rauchfahnen von Emden, Berlin und Lindau zeigen bis zum Jahreswechsel eine 
+vergleichsweise geringe Streuung. Nach einer vorübergehenden Milderung am 
+Mittwoch sinken sowohl die 850-hPa-Temperatur als auch das Geopotenzial deutlich
+ab. Zum Jahreswechsel werden T850-Werte zwischen -4 und -7 °C mehrheitlich 
+gestützt. Ab Samstag nimmt der Spread deutlich zu, wobei der Kontrolllauf 
+vorübergehend am oberen Rand der Temperaturverteilung liegt. Wiederkehrende 
+Niederschlagssignale unterstreichen den unbeständigen Witterungscharakter. 
+Schneefälle bis in tiefe Lagen sind somit durchaus plausibel, hinsichtlich 
+warnrelevanter Neuschneemengen bestehen jedoch noch erhebliche Unsicherheiten.
+
+Clusteranalyse:
+Im ersten Zeitschritt (t+72 bis t+96 h) wird nur ein Cluster angeboten, was die 
+hohe Vorhersagesicherheit bezüglich der großräumigen Entwicklung unterstreicht.
+
+Im zweiten Zeitschritt (t+120 bis t+168 h) werden drei Cluster mit 21, 18 
+beziehungsweise 12 Membern angeboten. Alle zeigen einen ausgeprägten Höhentrog 
+über Mitteleuropa, unterscheiden sich jedoch hinsichtlich dessen Ausprägung und 
+Verlagerung.
+
+Auch in der erweiterten Mittelfrist (t+192 bis t+240 h) werden drei Cluster mit 
+20, 19 beziehungsweise 12 Membern angeboten. Dabei bestehen zunehmende 
+Unterschiede hinsichtlich der Position und Regeneration des Troges sowie eines 
+möglichen zwischenzeitlichen Rückenaufbaus.
+
+Fazit: Der Übergang zu einer zyklonal geprägten, zunehmend nasskalten Witterung 
+ist gut abgesichert. Das Potenzial für Schneefälle bis in tiefe Lagen sowie für 
+eine Sturmlage insbesondere ab dem kommenden Wochenende ist vorhanden. Ob sich 
+daraus warnrelevante Entwicklungen ergeben, hängt maßgeblich von der Intensität 
+und Zugbahn möglicher Randtiefs ab.
+_________________________________________________________
+
+Fazit:
+Der Übergang von einer zyklonalen Westlage zu einer Troglage über Mitteleuropa 
+ist gut abgesichert. Mit Zufuhr maritimer Polarluft nimmt der winterliche 
+Charakter der Witterung zu. Insbesondere ab dem Jahreswechsel besteht Potenzial 
+für markante Schneefälle bis in tiefe Lagen sowie ab dem Wochenende für eine 
+Sturmlage. Ob und in welcher Ausprägung sich diese Entwicklungen einstellen, 
+hängt maßgeblich von der Intensität und Zugbahn möglicher Randtiefs ab und 
+bleibt derzeit noch unsicher.
+
+Basis für Mittelfristvorhersage:
+IFS, IFS-EPS, ICON, GFS, MOSMIX
+
+
+VBZ Offenbach / Dipl.  Met. Marco Manitta 
+
+
