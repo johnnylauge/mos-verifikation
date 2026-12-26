@@ -1,16 +1,4 @@
 {
- "2026-12-18": {
-  "AROME": 528,
-  "AROME-Probe": 2,
-  "H\u00f6henlage": 56,
-  "Lauge aktuell": 2112,
-  "Nachladen st\u00fcndlich": 2112,
-  "Previous Runs": 3168,
-  "Profil R\u00fcckblick": 945,
-  "Profil morgen": 45,
-  "Str\u00f6mung": 224,
-  "Wolken": 224
- },
  "2026-12-19": {
   "ALADIN": 528,
   "AROME": 528,
@@ -118,6 +106,14 @@
   "Lauge Windrichtung": 527,
   "Lauge aktuell": 2635,
   "Profil morgen": 45,
+  "Schichtung 850/925": 80,
+  "Str\u00f6mung": 224,
+  "Wolken": 448
+ },
+ "2026-12-26": {
+  "AROME-Probe": 2,
+  "F\u00f6hnindex": 6,
+  "H\u00f6henlage": 112,
   "Schichtung 850/925": 80,
   "Str\u00f6mung": 224,
   "Wolken": 448
