@@ -1,0 +1,167 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-27 18:47 UTC
+
+SXEU31 DWAV 271810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Sonntag, den 27.12.2026 um 18 UTC
+
+Schlagzeile:
+Wechselhafte, (sehr) milde Witterung. Böiger Südwestwind, Bergland und Küsten 
+markante Böen, Brocken teils unwetterartig. Nächte meist frostfrei. Kammlagen 
+etwas Neuschnee.
+
+GWL und markante Wettererscheinungen:
+NWz zu Wz
+
+Synoptische Entwicklung bis Mittwoch 06 UTC
+--------------------------------------------------------------
+
+Sonntag, den 27.12.2026
+
+Synoptische Entwicklung:
+Heute Nacht nach Kaltfront- und Trogpassage dominiert weiterhin ein zyklonaler 
+Einschlag mit erneuter Frontpassage aus Westen (teilokkludiert mit offenem 
+Warmsektor im Südwesten), sodass die Nacht meist bedeckt und zunehmend 
+regnerisch verläuft. Dabei liegt mit Einsetzen des Niederschlags in 
+durchmischter subpolarer Luftmasse die Schneefallgrenze zwischen 600 und 800 m 
+und steigt von Westen rasch auf über 1000 m an.
+Meist frostfrei bei Tiefstwerten zwischen 7 und 2 Grad.
+
+
+Potentielle Warnelemente:
+Wind: 
+In der Nacht zum Montag auffrischender Südwestwind, dann auch teils bis in tiefe
+Lagen Böen Bft 7, vor allem im Nordwesten und Norden und in einigen Leelagen. 
+Auf dem Brocken bei Oberwinden von teils über 50 kt in 850 hPa vorübergehend 
+auch orkanartige Böen bis 110 km/h (Bft 11) wahrscheinlich.
+Frost/Glätte: 
+An den Alpen sowie in höheren Lagen einiger Mittelgebirge teils Frost und Glätte
+durch Überfrieren möglich.
+Schnee: 
+In der Nacht zum Montag von Harz, Thüringer Wald und Rhön ostwärts vorübergehend
+auch mal bis knapp 600 m weiß, von Westen wieder ansteigende Schneefallgrenze 
+auf über 1000 m. 
+
+
+Modellvergleich:
+Keine signifikanten Unterschiede.
+
+
+Konsistenz:
+Gute Konsistenz. 
+
+
+Montag, den 28.12.2026
+
+
+Synoptische Entwicklung:
+Am Montag zieht die Okklusion rasch ostwärts ab. Bis zum Mittag dauern die 
+skaligen Niederschläge im Süden und Osten noch an und gehen im Osten zum 
+Nachmittag, im Süden zum Abend in regen Schauertätigkeit über. Sonst im Westen 
+und Norden wechselhaftes Schauerwetter, besonders im Norden zwischen den 
+Niederschlägen auch mal länger Sonnenschein.
+Die Schneefallgrenze liegt von Nord nach Süd zwischen 800 und 1400 m, wobei auch
+der böige (und die Durchmischung fördernde) Südwestwind die feste Phase durchweg
+auf Kammniveau (oder darüber) hält. Inneralpin und auf dem Kamm des Bayerischen 
+Waldes reicht es aber für etwas Neuschnee.
+Es bleibt insgesamt mild bei Höchstwerten zwischen 7 und 12 Grad. 
+In der Nacht zum Dienstag ändert sich an der großräumigen Wetterlage wenig. Die 
+frontalen Niederschläge ziehen final südostwärts ab und auch die 
+Schaueraktivität lässt tagesgangbedingt ein Stück weit nach, ohne aber komplett 
+abzuklingen. In der zweiten Nachthälfte sorgt die Annäherung eines PVA-Maximums 
+in Küstennähe eher wieder für leichte Hebungsimpulse und häufigere leichte 
+Regenfälle. Der Wind lässt wieder etwas nach, an den Küsten und im höheren 
+Bergland bleibt es aber windig bis stürmisch. Die Temperatur sinkt meist auf 7 
+bis 2 Grad ab. 
+
+
+Potentielle Warnelemente:
+Wind: 
+Bei Oberwinden in 925 hPa um 30 kt, in Küstennähe 40 kt häufig bis in tiefe 
+Lagen Böen um 55 km/h (Bft 7) aus West. In Schauernähe, im Bergland sowie an der
+See Böen zwischen 60 und 70 km/h (Bft 7, 8), in exponierten Lagen Sturmböen um 
+80 km/h (Bft 9). Auf dem Brocken schwere Sturmböen bis 100 km/h (Bft 10), 
+anfangs auch noch orkanartige Böen Bft 11 (bis 110 km/h). 
+In der Nacht zum Dienstag wieder nachlassender Wind, im Bergland sowie an den 
+Küsten weiterhin Böen zwischen 60 und 70 km/h (Bft 7, 8), in exponierten Lagen 
+Sturmböen um 80 km/h (Bft 9). Auf dem Brocken schwere Sturmböen bis 100 km/h 
+(Bft 10).
+Schnee: 
+Vor allem in der ersten Tageshälfte des Montags noch in Kammlagen von 
+Erzgebirge, Bayerwald und an den Alpen oberhalb 1000 m 1 bis 5, in exponierten 
+Staulagen bis 10 cm Neuschnee. Anschließend vorübergehend Anstieg der 
+Schneefallgrenze bis 1500 m, später wieder auf 800 bis 1000 m absinkend. Dann 
+aber kaum noch nennenswerte Niederschläge/Neuschneezuwächse. 
+
+
+Modellvergleich:
+Die grundlegende Entwicklung wird von den Modellen sehr ähnlich prognostiziert. 
+
+
+Konsistenz:
+Die Konsistenz ist gut.
+
+
+Dienstag, den 29.12.2026
+
+
+Synoptische Entwicklung:
+Am Dienstag ändert sich der Wetterablauf zur Frühübersicht nur unwesentlich, 
+sodass diese übernommen werden kann.
+Es kommt am Dienstag über dem Südteil der Irminger See zu einer markanten 
+Austrogung, wodurch die Höhenströmung einen stärker mäandrierenden Verlauf nimmt
+und über Deutschland allmählich beginnt etwas rückzudrehen auf eher westliche 
+Komponenten. Dabei wird vorübergehend ein flacher Rücken von der Nordsee zu uns 
+gesteuert, bevor sich auf dessen Rückseite ein bereits weitgehend okkludiertes 
+Frontensystem über UK anschließt, das aber bei uns zunächst noch nicht relevant 
+wird und erst in der Nacht zum Mittwoch den Nordwesten erreicht.
+Der flache Rücken wird in seinem Nordteil von WLA überlaufen, was vor allem in 
+Küstennähe zu zeitweiligen, meist aber leichten Regenfällen führt. Die untersten
+Troposphärenschichten sind dabei weiterhin teils indifferent und damit leidlich 
+labil geschichtet, so dass auch durch diabatische Einflüsse die Niederschläge 
+leicht konvektiv geprägt/durchsetzt sind. Im Rest des Landes regnet es nur 
+vereinzelt mal etwas, bevorzugt im Südwestanstau der Mittelgebirge. Die 
+Sonnenanteile bleiben aber ebenfalls arg überschaubar. Allenfalls direkt an den 
+Alpen sowie an den Nordosträndern der Mittelgebirge kann sie sich mal längere 
+Zeit durchsetzen. 
+Präfrontal dreht die bodennahe Strömung nämlich zunehmend von West auf Südwest 
+bis Süd, wodurch vor allem im noch nicht gänzlich getilgten Warmsektor in der 
+Nacht zum Mittwoch mildere Meeresluft advehiert wird mit knapp positiven 
+Temperaturen in 850 hPa. Die Frostgefahr bleibt dadurch minimiert und beschränkt
+sich auf wenige Hochlagen der südlichen und östlichen Mittelgebirge sowie der 
+Alpentäler. 
+
+Potentielle Warnelemente:
+
+Wind: 
+Besonders prominent bleibt der Wind vor allem an den Küsten und im Bergland 
+aufgestellt, wo wiederholt mit steifen bis stürmischen Böen zwischen 55 und 70 
+km/h (Bft 7-8) zu rechnen ist. Mit Tagesböigkeit und Frontenannäherung in der 
+Nacht zum Mittwoch greift dieser zeitweise auch ins Norddeutsche Binnenland und 
+in einige Leelagen in der Landesmitte aus. Auf den Nordseeinseln, an der 
+Nordspitze Rügens sowie in einigen Gipfellagen sind zeitweise auch einzelne 
+Sturmböen bis 85 km/h (Bft 9) gering wahrscheinlich, der Brocken kratzt 
+zeitweise an der Schwelle zu orkanartigen Böen um 105 km/h (Bft 11).
+
+
+Modellvergleich:
+IFS, ICON, GFS und GEM simulieren die großräumige Entwicklung bis Mittwochfrüh 
+weitgehend übereinstimmend. Geringfügige Unterschiede bestehen hinsichtlich der 
+Position und Intensität des Tiefs nördlich von Schottland und der daraus 
+resultierenden Windentwicklung.  
+
+Konsistenz:
+Die Konsistenz der aktuellen Läufe ist gut. Prognoserelevante Änderungen der 
+synoptischen Entwicklung zeichnen sich nicht ab. 
+
+___________________________
+
+Fazit:
+Wechselhafte und milde bis sehr milde Witterung mit wiederholten, allerdings 
+nicht warnrelevanten Niederschlägen. Auf Kammniveau etwas Neuschnee. Durchweg 
+windig, Bergland und Küsten mit markanten Böen, Brocken auch mal unwetterartige 
+Böen. Nächte meist frostfrei, im Bergland und ggf. im Alpenvorland in der Nacht 
+zum Mittwoch leichter Frost. 
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Helge Tuschy 
