@@ -1,0 +1,168 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-28 18:58 UTC
+
+SXEU31 DWAV 281810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Montag, den 28.12.2026 um 18 UTC
+
+Schlagzeile:
+Unbeständig und mild. Im Bergland wiederholt stürmische Böen und Sturmböen, 
+exponiert auch schwere Sturmböen. An den Küsten zeitweise steife bis stürmische 
+Böen, in den Niederungen nur vereinzelt steife Böen. Am Mittwoch geringe 
+Dauerregenwahrscheinlichkeit in den Weststaulagen der westlichen Mittelgebirge.
+
+GWL und markante Wettererscheinungen:
+Übergang von anfänglich NWz zu Wz.
+
+Synoptische Entwicklung bis Donnerstag 06 UTC
+--------------------------------------------------------------
+
+Montag, den 28.12.2026
+
+Synoptische Entwicklung:
+Am Abend und in der Nacht zum Dienstag verbleibt Deutschland zwischen tiefem 
+Geopotenzial über Nordeuropa und einem kräftigen Höhenrücken über Südwesteuropa 
+unter einer straffen nordwestlichen Höhenströmung. Nach Abzug der Kaltfront 
+verstärkt sich vorübergehend ein nach Süddeutschland gerichteter Bodenhochkeil. 
+Damit setzt sich in weiten Teilen des Landes schwaches Absinken durch. Die 
+schauerartigen Niederschläge lassen zunehmend nach. Aufgrund der weiterhin 
+feuchten Grundschicht bleibt es jedoch vielerorts stark bewölkt. In den 
+östlichen Mittelgebirgen und an den Alpen fällt oberhalb von etwa 1000 m noch 
+etwas Schnee. Ausgangs der Nacht greift ein flacher Kurzwellentrog mit einem 
+eingelagerten PVA-Maximum auf Norddeutschland über. Die damit verbundenen 
+Hebungsprozesse führen insbesondere in Schleswig-Holstein und Vorpommern erneut 
+zu leichten Regenfällen. In den übrigen Landesteilen bleibt es überwiegend 
+niederschlagsfrei.
+
+Potentielle Warnelemente:
+WIND:Nachlassender Wind, dann nur an den Küsten steifen bis stürmische Böen bis 
+70 km (Bft 7-8) und in den Kammlagen der zentralen und östlichen Mittelgebirge 
+und in den Hochlagen der Alpen Sturmböen bis 75 km/h, auf dem Brocken schwere 
+Sturmböen bis 90 km/h (Bft 10) aus West.
+SCHNEE/GLÄTTE/FROST: In den höchsten Mittelgebirgslagen und Hochlagen der Alpen 
+örtlich leichter Frost und Glätte durch überfrierende Nässe oder geringfügigen 
+Schneefall.
+
+
+Modellvergleich:
+Die grundlegende Entwicklung wird von den Modellen sehr ähnlich prognostiziert. 
+
+
+Konsistenz:
+Die Konsistenz ist gut.
+
+
+Dienstag, den 29.12.2026
+
+
+Synoptische Entwicklung:
+Am Dienstag zieht das PVA-Maximum langsam über Nord- und Nordostdeutschland 
+hinweg. Die damit verbundene Feuchteschliere sorgt insbesondere von 
+Schleswig-Holstein über Mecklenburg-Vorpommern bis nach Nordbrandenburg für 
+dichte Bewölkung und zeitweise länger anhaltende, überwiegend leichte 
+Regenfälle. Mit beginnender Austrogung westlich von Island dreht die 
+Höhenströmung über Mitteleuropa zunehmend auf West, wobei sich die 
+Warmluftadvektion verstärkt. Bodennah bleibt der Hochkeil über Süddeutschland 
+zunächst erhalten. An dessen Nordflanke wird weiterhin maritim erwärmte 
+Subpolarluft herangeführt. Unter schwachem Absinken ergeben sich vor allem im 
+Lee der Mittelgebirge und am Alpenrand größere Auflockerungen. Ansonsten bleibt 
+es vielfach stark bewölkt mit gelegentlichem Regen oder Sprühregen.
+In der Nacht zum Mittwoch nähert sich der atlantische Höhentrog Westeuropa, 
+während sich vorderseitig infolge kräftiger WLA vorübergehend ein flacher 
+Höhenrücken über Mitteleuropa aufwölbt. Das korrespondierende Bodentief vertieft
+sich auf knapp unter 980 hPa und zieht in das Seegebiet nördlich von Schottland.
+Dessen Warmfront überquert die Nordhälfte Deutschlands ostwärts mit leichten 
+Regenfällen. Ausgangs der Nacht erreicht die nachfolgende Kaltfront die Deutsche
+Bucht. Mit Annäherung der Front intensivieren sich die Niederschläge im 
+Nordseeumfeld und nehmen zunehmend schauerartigen Charakter an. Die Südhälfte 
+verbleibt dagegen noch unter schwachem Hochdruckeinfluss und bleibt überwiegend 
+trocken.
+
+Potentielle Warnelemente:
+WIND/STURM: Am Dienstag im Norden, Osten und in der Mitte exponiert einzelne 
+Windböen (Bft 7). An den Küsten und im Bergland verbreitet Bft 7 bis 8, in 
+exponierten Gipfellagen Sturmböen (Bft 9).
+In der zweiten Nachthälfte zum Mittwoch erneut auffrischender Südwestwind. Im 
+Nordseeumfeld Bft 7 bis 8, ausgangs der Nacht auch im nordwestdeutschen 
+Binnenland Bft 7. In exponierten Gipfellagen Sturmböen (Bft 9), auf dem Brocken 
+schwere Sturmböen (Bft 10).
+FROST/GLÄTTE: In der Nacht zum Mittwoch in den süddeutschen Mittelgebirgen, an 
+den Alpen und im südlichen Alpenvorland gebietsweise leichter Frost und örtlich 
+Glätte.
+
+
+Modellvergleich:
+Abgesehen von geringen Diskrepanzen bzgl. der genauen Position und Stärke des 
+Tiefs nördlich von Schottland, die aber nur wenig Einfluss auf warnrelevante 
+Parameter bei uns haben, fahren die Modelle einen einheitlichen Kurs.  
+
+Konsistenz:
+Die Konsistenz der aktuellen Läufe ist gut. Prognoserelevante Änderungen der 
+synoptischen Entwicklung zeichnen sich nicht ab. 
+
+
+Mittwoch, den 30.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch nähert sich der sich weiter amplifizierende Langwellentrog über dem 
+nahen Ostatlantik Westeuropa und erreicht in der Nacht zum Donnerstag die 
+Nordsee, Westfrankreich und die Iberische Halbinsel. Nach Abzug des flachen 
+Höhenrückens steilt die südwestliche Höhenströmung über Deutschland zunehmend 
+auf. Das korrespondierende Bodentief verlagert sich nur langsam ostwärts und 
+geht in der Nacht zum Donnerstag in einen Tiefdruckkomplex über Skandinavien und
+der Ostsee über. Die weitgehend höhenströmungsparallel ausgerichtete Kaltfront 
+kommt unter möglicher Wellenbildung nur zögernd südostwärts voran. Sie erreicht 
+am Nachmittag die deutsche Nordseeküste und überquert bis Donnerstagfrüh die 
+Nordwesthälfte Deutschlands. 
+Damit fällt zunächst im Nordwesten und Westen, in der Nacht zum Donnerstag auch 
+im Südwesten länger anhaltender, teils schauerartig verstärkter Regen. In den 
+Staulagen der westlichen Mittelgebirge und des Harzes können größere 
+Niederschlagsmengen zusammenkommen. Der Süden und Südosten Bayerns verbleiben 
+dagegen zunächst im Warmsektor und bleiben weitgehend trocken. Ausgangs der 
+Nacht zum Donnerstag gelangt rückseitig der Kaltfront zunehmend höhenkalte Luft 
+in den Nordwesten (T500 um -30 Grad bei T850 um -2 Grad). Dadurch nimmt die 
+Schaueraktivität insbesondere im Nordseeumfeld zu, vereinzelt sind auch kurze 
+Graupelgewitter möglich. Trotz beginnender Kaltluftadvektion bleibt das 
+Temperaturniveau zunächst vergleichsweise mild.
+
+Potentielle Warnelemente:
+
+WIND/STURM: Am Mittwoch präfrontal im Nordwesten, Westen und in der Mitte 
+einzelne Windböen (Bft 7), im Nordseeumfeld anfangs stürmische Böen (Bft 8). In 
+Kamm- und Gipfellagen Bft 8 bis 9, auf dem Brocken vereinzelt Bft 10. Mit 
+schleifender Kaltfront und nachlassendem Druckgradienten allmähliche 
+Windabnahme. Ausgangs der Nacht zum Donnerstag mit Trogannäherung und 
+zunehmender Schaueraktivität im Nordseeumfeld erneut Bft 7 bis 8.
+DAUERREGEN: Im Bereich der schleifenden Kaltfront länger anhaltende Regenfälle. 
+In den Staulagen der westlichen Mittelgebirge geringe Wahrscheinlichkeit für 
+mehr als 25 l/m² in 12 bzw. 30 l/m² in 24 Stunden. Mit Passage einer flachen 
+Welle vom Emsland bis nach Schleswig-Holstein nach IFS regional über 20 l/m² in 
+24 Stunden, jedoch unterhalb der Warnschwelle.
+FROST/GLÄTTE: In der Nacht zum Donnerstag mit postfrontaler Kaltluftadvektion 
+vereinzelt leichter Frost und Glätte in den höchsten Mittelgebirgslagen. In den 
+Niederungen weiterhin frostfrei.
+
+Modellvergleich:
+Bzgl. der Frontpassage gibt es noch kleinere Diskrepanzen, insbesondere GFS hat 
+diese ein wenig progressiver auf der Agenda. Das mündet in Differenzen bzgl. der
+räumlichen Verteilung und Intensität der Niederschläge, die aber nicht weiter 
+warnrelevant sind. Insgesamt fahren die Modelle aber nach wie vor einen recht 
+einheitlichen Kurs.
+
+Konsistenz:
+Gut. Auch hier nur sehr geringe Timing-/Amplitudenunterschiede.
+
+___________________________
+
+Fazit:
+Übergang von einer zyklonalen Nordwest- zu einer West- bis Südwestlage. Dabei 
+weiterhin unbeständig und sehr mild mit wiederholten Frontpassagen. 
+Warntechnisch steht der Wind im Vordergrund, insbesondere an den Küsten und im 
+Bergland mit stürmischen Böen und Sturmböen, exponiert auch schweren Sturmböen. 
+Am Mittwoch im Bereich der schleifenden Kaltfront geringe Dauerregengefahr in 
+den Staulagen der westlichen Mittelgebirge. Frost und Glätte bleiben weitgehend 
+auf das höhere Bergland und den Alpenraum beschränkt.
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Marco Manitta 

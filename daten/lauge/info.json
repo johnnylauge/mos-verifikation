@@ -3418,6 +3418,61 @@
      5.689
     ]
    ]
+  },
+  "gelernt:2026-12-16-72-1|2026-12-29": {
+   "id": "gelernt:2026-12-16-72-1",
+   "tag": "2026-12-29",
+   "art": "verschieben",
+   "wert": -0.25,
+   "modell": null,
+   "groessen": [
+    "sd"
+   ],
+   "begruendung": "gelernt aus 2026-12-16-72-1 (Hochdruckeinfluss von winterlicher Inversion, daher erhöhte Neigung zu Nebel und Hochnebel und daher weniger Sonne.)",
+   "gelernt_aus": "2026-12-16-72-1",
+   "stationen": 46,
+   "polygon": [
+    [
+     47.722,
+     14.327
+    ],
+    [
+     47.148,
+     10.628
+    ],
+    [
+     47.509,
+     9.074
+    ],
+    [
+     47.946,
+     8.931
+    ],
+    [
+     48.73,
+     10.253
+    ],
+    [
+     49.144,
+     9.717
+    ],
+    [
+     49.525,
+     9.538
+    ],
+    [
+     49.827,
+     9.824
+    ],
+    [
+     50.611,
+     11.7
+    ],
+    [
+     48.886,
+     14.256
+    ]
+   ]
   }
  },
  "ist_genutzt": {
