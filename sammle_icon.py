@@ -99,35 +99,10 @@ def grib_werte(daten):
     return werte, info
 
 
-def aktiv_grenze(text, tage):
-    """Stichtag JJJJMMTT für "Station liefert noch" (bis_datum der DWD-Stationsliste ab diesem Tag).
-    Normal: heute minus `tage`. Schreibt der DWD die Enddaten nicht fort (Feiertage 28.12.: nur noch 64 von
-    ~470 Stationen), fällt sonst fast alles heraus: Bleiben dabei weniger als 80 % der Stationen, die in den
-    letzten 60 Tagen noch geliefert haben, gilt heute minus 60 Tage."""
-    from datetime import date as _d, timedelta as _td
-    enden = [p[2] for z in text.splitlines()[2:] if len(p := z.split()) >= 9 and p[0].isdigit()]
-    eng = (_d.today() - _td(days=tage)).strftime("%Y%m%d")
-    weit = (_d.today() - _td(days=max(60, tage))).strftime("%Y%m%d")
-    n_eng, n_weit = sum(e >= eng for e in enden), sum(e >= weit for e in enden)
-    if n_weit and n_eng < 0.8 * n_weit:
-        print(f"Stationsliste: nur {n_eng} von {n_weit} Stationen mit Enddatum ab {eng}, nehme ab {weit}")
-        return weit
-    return eng
-
-
 def stationen():
-    roh = hole(KL_STATIONEN)
-    try:
-        text = roh.decode("utf-8")
-    except UnicodeDecodeError:
-        text = roh.decode("latin-1")
-    grenze = aktiv_grenze(text, 30)   # robust gegen nicht fortgeschriebene Enddaten (28.12.)
-    st = []
-    for zeile in text.splitlines()[2:]:
-        p = zeile.split()
-        if len(p) >= 9 and p[0].isdigit() and p[2] >= grenze:
-            st.append((p[0].zfill(5), float(p[4]), float(p[5]), float(p[3])))
-    return st
+    import stationsliste   # robust gegen eine unvollständige DWD-Liste (28.12.2026)
+    return [(p[0].zfill(5), float(p[4]), float(p[5]), float(p[3]))
+            for p in stationsliste.aktive(hole(KL_STATIONEN), 30, hole)]
 
 
 def naechste_zellen(clat, clon, st):
