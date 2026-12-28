@@ -736,5 +736,27 @@
 "tief": 1,
 "trog": 1
 }
+},
+"2026-12-28": {
+"0800_SXDL31_DWAV": {
+"frost": 11,
+"gewitter": 3,
+"glätte": 7,
+"hoch": 3,
+"inversion": 1,
+"kaltfront": 5,
+"kaltluft": 5,
+"nordwest": 13,
+"okklusion": 1,
+"regen": 13,
+"rücken": 3,
+"schnee": 6,
+"sturm": 13,
+"südwest": 9,
+"tief": 3,
+"trog": 3,
+"warmfront": 3,
+"warmluft": 1
+}
 }
 }

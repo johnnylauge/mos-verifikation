@@ -1,0 +1,259 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-28 08:28 UTC
+
+SXEU31 DWAV 280810
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Montag, den 28.12.2026 um 08 UTC
+
+Schlagzeile:
+Unbeständig und mild. Auf den Bergen immer wieder stürmische Böen bzw. 
+Sturmböen, exponiert schwere Sturmböen, an den Küsten zeitweise stürmische Böen.
+Häufig Niederschläge, Mengen meist nicht warnrelevant, Schnee nur in den 
+höchsten Lagen.
+
+GWL und markante Wettererscheinungen:
+Übergang von anfänglich NWz zu Wz
+
+Synoptische Entwicklung bis Montag 24 UTC
+--------------------------------------------------------------
+
+Montag, den 28.12.2026
+
+Synoptische Entwicklung:
+Zwischen tiefem Geopotenzial über dem Norden Europas und einem kräftigen 
+Höhenrücken, der vom Raum der Azoren bis nach Südwesteuropa reicht, hat sich 
+eine kräftige nordwestliche Höhenströmung inklusive einer ausgeprägten 
+Frontalzone eingestellt, die von Neufundland über den mittleren Nordatlantik und
+die Britischen Inseln bis nach Mitteleuropa reicht. Darin eingebettet, hat 
+inzwischen das Frontensystem eines von Island bis nach Südskandinavien 
+reichenden Tiefdruckkomplexes ("KRISTIN I bis II", wobei die Front an das von 
+Südnorwegen bis zum Abend zur mittleren Ostsee ziehende Tief "KRISTIN III" 
+gekoppelt ist) unter fortschreitendem Okklusionsprozess bereits den Norden und 
+die Mitte des Vorhersagegebietes überquert. Bis zum Nachmittag erreicht die 
+Kaltfront die Alpen, wobei diese thermisch kaum gestützt wird, da die 
+postfrontal einströmende maritim erwärmte Subpolarluft mit T850 hPa zwischen 0 
+und -3 Grad bei guter Durchmischung ebenfalls relativ mild daherkommt.
+Präfrontal fällt bei beständiger WLA vor allem im Südosten verbreitet leichter 
+Regen, lediglich in den Staulagen des Bayerwaldes und auch des Berchtesgadener 
+Landes regnet es bis zum Nachmittag auch etwas kräftiger mit mehr als 10 l/m². 
+Die Schneefallgrenze steigt dabei am Vormittag auf um oder knapp über 1000 m. 
+Postfrontal bleibt die Luftmasse bis etwa 700 hPa zunächst fast 
+feuchtegesättigt, so dass die Wolken kaum auflockern und es gebietsweise 
+weitere, allerdings mangels vertikaler Erstreckung meist nur wenig ergiebige 
+schauerartige (Sprüh)regenfälle gibt. Erst im weiteren Tagesverlauf trocknet die
+Luftmasse von Nordwesten her allmählich ab, so dass es zunächst im Nordwesten, 
+mittags und nachmittags dann auch im Westen bzw. im Lee der Mittelgebirge für 
+längere trockene Phasen und einige Auflockerungen reicht. Insgesamt bleiben die 
+Regenmengen somit postfrontal übersichtlich, lediglich in Staulagen reicht es 
+eventuell für wenige l/m², während einige Lee-Lagen fast leer ausgehen.
+Bei guter Durchmischung bleibt es nach wie vor mild bis sehr mild mit 
+Höchstwerten zwischen 6 Grad an den ostbayerischen Mittelgebirgen bzw. in 
+einigen Alpentälern und 11, vielleicht knapp 12 Grad am Rhein.
+In der Nacht zum Dienstag kann sich ein nach Südwest- bzw. Süddeutschland 
+gerichteter Bodenhochkeil etwas verstärken und sorgt in weiten Teilen des Landes
+für eine Art "Wetterberuhigung", während auf den Nordwesten und Norden ausgangs 
+der Nacht des Landes ein flacher kurzwelliger Troganteil, eigentlich eher ein 
+PVA-Maximum übergreift. 
+Die leichten schauerartigen Niederschläge klingen somit mehr und mehr ab, 
+innerhalb der feuchten Luftmasse gibt es aber nur wenige Auflockerungen. Bei 
+noch etwas zurückgehenden 850 hPa-Temperaturen kann es in den höchsten 
+Mittelgebirgslagen etwas Frost und Glätte geben, in den Kammlagen des 
+Erzgebirges, des Bayerwaldes und an den Alpen ab etwa 1000 m reicht es eventuell
+auch noch für etwas Neuschnee. Mit Annäherung des oben erwähnten PVA-Maximums 
+wird im Norden in der zweiten Nachthälfte die feuchte Grundschicht wieder etwas 
+angehoben und es setzen vor allem in Schleswig-Holstein und in Vorpommern 
+gebietsweise leichte Regenfälle ein. In den Niederungen sollte die Nacht 
+durchwegs frostfrei verlaufen.
+
+Potentielle Warnelemente:
+Wind: 
+Bei Oberwinden in 925 hPa um 30 kt, in Küstennähe 40 kt muss vor allem in 
+Schauernähe bis in die Niederungen mit steifen Böen aus West gerechnet werden. 
+An den Küsten sowie exponiert (z.B. im Alpenvorland) reicht es ab und zu auch 
+für stürmische Böen. Durchwegs stürmische Böen gibt es in den Kammlagen der 
+Mittelgebirge, in Gipfellagen (acu der Alpen) Sturmböen, auf exponierten Gipfeln
+(insbesondere auf dem Brocken) auch schwere Sturmböen.
+In der Nacht zum Dienstag lässt der Wind allgemein nach und dreht später etwas 
+zurück von Westnordwest auf West bis Südwest. Auf den Bergen kann es nach wie 
+vor stürmische Böen bzw. Sturmböen geben, auf dem Brocken und auf exponierten 
+Alpengipfeln auch schwere Sturmböen, an den Küsten reicht es für steife, 
+exponiert stürmische Böen.
+Schnee/Glätte/Frost: 
+Die Schneefallgrenze steigt am Vormittag/Mittag auch im Süden vorübergehend auf 
+deutlich über 1000 m, sinkt dann abends mit Zufuhr der etwas kühleren Luftmasse 
+wieder knapp darunter. In den höheren Lagen reicht es somit für etwas Neuschnee,
+vor allem in der kommenden Nacht auch für Frost und Glätte.
+
+
+Modellvergleich:
+Die grundlegende Entwicklung wird von den Modellen sehr ähnlich prognostiziert. 
+
+
+Konsistenz:
+Die Konsistenz ist gut.
+
+
+Dienstag, den 29.12.2026
+
+
+Synoptische Entwicklung:
+Am Dienstag überquert das PVA-Maximum nur langsam den Norden und Nordosten 
+Deutschlands. Daran gekoppelt ist eine ausgeprägte, allerdings nicht sonderlich 
+hochreichende Feuchteschliere (Luftmasse bis etwa 600 hPa nahezu 
+feuchtegesättigt bei allerdings dem Charakter der subpolaren Luftmasse 
+entsprechend sehr moderaten PPWs nahe 15 mm). Somit bleibt es von 
+Schleswig-Holstein bis nach Vorpommern bzw. Nordbrandenburg bedeckt mit teils 
+länger anhaltenden leichten Regenfällen. Mehr als 2 bis 10 l/m², nach Lesart des
+I-D2 in Teilen von Schleswig-Holstein auch knapp darüber, kommen aber nicht 
+zusammen.
+Ansonsten gilt es, den Blick auf den mittleren Nordatlantik zu richten. Dort 
+gerät die Frontalzone mit beginnender Austrogung westlich von Island zunehmend 
+ins Mäandrieren, vorderseitig dreht die Höhenströmung nun über West- und 
+Mitteleuropa mehr und mehr auf West, wobei verstärkt WLA einsetzt.
+Im Bodenfeld nimmt der Hochkeil über Süddeutschland eine mehr zonale Ausrichtung
+ein, an dessen Nordflanke dauert die Advektion maritim erwärmter Subpolarluft 
+ins Vorhersagegebiet (T850 hPa knapp unter 0 Grad) weiter an. Schwaches Absinken
+drückt die Inversion auf etwa 800 hPa, so dass die Chancen auf Auflockerungen 
+vor allem an den Osthängen der Mittelgebirge sowie am Alpenrand bis ins 
+Alpenvorland etwas größer sind als am Vortag. Vielerorts bleibt es aber stark 
+bewölkt, hier und da fällt etwas Regen bzw. Nieselregen, am ehesten wohl im Luv 
+der Berge. Mit sich verstärkender WLA und Annäherung einer Warmfront zieht zum 
+Abend hin ganz im Westen mehrschichtige kompakte Bewölkung auf.
+Insgesamt werden wohl nicht ganz die Maxima des Vortages erreicht, dennoch 
+bleibt es mit 5 bis 10 Grad, am Rhein vielleicht knapp 11 Grad sehr mild.
+In der Nacht zum Mittwoch greift der Höhentrog vom mittleren Nordatlantik 
+langsam auf Westeuropa über, vorderseitig wölbt sich über Mitteleuropa durch die
+kräftige WLA ein flacher Rücken auf. Das an den Trog gekoppelte Bodentief zieht 
+im Laufe der Nacht ins Seegebiet nördlich von Schottland und kann sich auf knapp
+unter 980 hPa vertiefen. Dessen Warmfront überquert Deutschland mit leichten 
+Regenfällen in der Nordhälfte im Laufe der Nacht rasch von West nach Ost, 
+während die Kaltfront erstmorgens die Deutsche Bucht erreicht. Präfrontal 
+verstärken sich die Regenfälle vor allem im Nordseeumfeld sowie in 
+Schleswig-Holstein ausgangs der Nacht und bekommen mit beginnender Advektion 
+etwas höhenkälterer Luftmassen einen mehr konvektiven Charakter, mit Gewittern 
+ist aber nicht zu rechnen.
+Die Südhälfte bleibt noch im Einflussbereich des sich abschwächenden Hochkeils; 
+vor allem an den Alpen und im Vorland reicht es für größere Auflockerungen und -
+wie auch in einigen Tälern der süddeutschen Mittelgebirge - für leichten Frost. 
+Ansonsten verläuft die Nacht, abgesehen von den höchsten Mittelgebirgslagen, 
+frostfrei.
+
+Potentielle Warnelemente:
+Wind: 
+An der Nordflanke des nach Süddeutschland gerichteten Hochkeils bleibt ein recht
+veritabler Gradient aufrecht, vor allem im Norden, Osten und in der Mitte macht 
+sich dieser in Form eines lebhaften West- bis Südwestwindes bemerkbar. Für 
+warnrelevante Böen (Bft 7) reicht es aber lediglich in einigen freien Lagen oder
+im Lee einiger Mittelgebirge. Häufiger steife, vereinzelt auch stürmische Böen 
+gibt es dagegen an den Küsten sowie im Bergland. In exponierten Gipfellagen muss
+mit Sturmböen gerechnet werden.
+Nach vorübergehender Abnahme legt der Wind mit Warmfrontpassage und Annäherung 
+der Kaltfront im Laufe der zweiten Hälfte der Nacht zum Mittwoch auf den Bergen 
+und im Nordwesten wieder zu. In exponierten Gipfellagen der nördlicheren 
+Mittelgebirge sind dann wieder Sturmböen aus Südwest möglich, auf dem Brocken 
+schwere Sturmböen. Im Nordseeumfeld gibt es steife bis stürmische Böen und auch 
+im nordwestdeutschen Binnenland muss morgens mit steifen Böen gerechnet werden.
+Frost/Glätte:
+In der Nacht zum Mittwoch gibt es lediglich in den süddeutschen Mittelgebirgen, 
+an den Alpen und im südlichen Alpenvorland gebietsweise Frost und stellenweise 
+Glätte.
+
+
+Modellvergleich:
+Abgesehen von geringen Diskrepanzen bzgl. der genauen Position und Stärke des 
+Tiefs nördlich von Schottland, die aber nur wenig Einfluss auf warnrelevante 
+Parameter bei uns haben, fahren die Modelle einen einheitlichen Kurs.  
+
+Konsistenz:
+Die Konsistenz der aktuellen Läufe ist gut. Prognoserelevante Änderungen der 
+synoptischen Entwicklung zeichnen sich nicht ab. 
+
+
+Mittwoch, den 30.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch nähert sich der zunehmend amplifizierende Langwellentrog über 
+Westeuropa bzw. dem nahen Ostatlantik langsam dem europäischen Festland an, in 
+der Nacht zum Donnerstag erreicht er schließlich die Nordsee, den Westen 
+Frankreichs und die Iberische Halbinsel. Nach Durchschwenken des flachen Rückens
+steilt die südwestliche Höhenströmung über dem Vorhersagegebiet somit mehr und 
+mehr auf. Das korrespondierende Bodentief nördlich von Schottland kommt zögernd 
+nach Osten voran, füllt sich zunächst kaum auf, "zerfällt" dann aber in der 
+Nacht zum Donnerstag in mehrere Kerne über der Norwegischen See bzw. 
+Mittelskandinavien und der mittleren Ostsee. Die höhenströmungsparallel 
+positionierte Kaltfront kommt nur langsam und eventuell auch unter Wellenbildung
+nach Südosten voran; sie erreicht erst am Nachmittag die deutsche Nordseeküste 
+und überquert bis Donnerstagfrüh die gesamte Nordwesthälfte. Tagsüber fällt 
+somit unmittelbar präfrontal bzw. im Bereich der schleifenden Front im 
+Nordwesten und Westen, in der Nacht zum Donnerstag im Westen und Südwesten 
+längere Zeit schauerartiger Regen. Die Mengen sind meist nicht warnrelevant, 
+lediglich in den Staulagen der westlichen Mittelgebirge und des Harzes deuten 
+einige Modelle mehr als 30 l/m² in 24 Stunden an. Präfrontal bleibt es im Süden 
+und Südosten Bayerns bis Donnerstagfrüh noch trocken und auch an den Nordhängen 
+des Thüringer Waldes und des Erzgebirges kommen keine nennenswerten Mengen 
+zusammen. Postfrontal gelangt ausgangs der Nacht zum Donnerstag ein erster 
+Schwall Höhenkaltluft in den Nordwesten Deutschlands mit -30 Grad in 500 hPa bei
+-2 Grad in 850 hPa. Vor allem im Nordseeumfeld lebt dann die Schauertätigkeit 
+auf, wobei auch einzelne Graupelgewitter mit von der Partie sein können.
+Vor allem in der Südhälfte kann präfrontal am Mittwoch tagsüber nochmal länger 
+die Sonne durchkommen, ansonsten bleibt es meist stark bewölkt bis bedeckt, 
+lediglich an der Nordsee lockern die Wolken nach Frontpassage am Nachmittag die 
+Wolken auf. Von Südwesten gelangt im Warmsektor mit T850 hPa zwischen 1 und 5 
+Grad sehr milde Luft in weite Teile des Vorhersagegebietes und auch postfrontal 
+kühlt es von Nordwesten her abends und nachts nur auf wenig unter 0 Grad in 850 
+hPa ab. Entsprechend steht erneut eins ehr milder Tag ins Haus mit Höchstwerten 
+zwischen 6 und 12 Grad und die Nacht dürfte weitgehend frostfrei verlaufen.
+
+Potentielle Warnelemente:
+
+Wind: 
+Der anfangs noch recht veritable Gradient präfrontal zur Kaltfront beginnt mit 
+Schleifen der Front im Tagesverlauf langsam aufzufächern. In den Niederungen 
+Nordwest- und Westdeutschlands und in der Mitte reicht es eventuell bis in die 
+Niederungen für steife Böen aus Südwest, im Nordseeumfeld sind vor allem anfangs
+auch stürmische Böen zu erwarten. In den Kamm- und Gipfellagen der Mittelgebirge
+gibt es allgemein stürmische Böen bzw. Sturmböen, exponiert (Brocken) eventuell 
+auch schwere Sturmböen.
+In der Nacht zum Donnerstag nimmt der Wind tendenziell ab, auf den Bergen bleibt
+es aber stürmisch. Mit Annäherung der Höhenkaltluft und eines Bodentroges ist 
+dann ausgangs der Nacht zum Donnerstag auch über der Nordsee wieder vermehrt mit
+steifen bis stürmischen Böen zu rechnen, insbesondere in Schauer- und 
+Gewitternähe.
+Dauerregen:
+Zwar gibt es im Bereich der schleifenden Front teils länger anhaltende 
+Regenfälle, schwache Signale für mehr als 25 l/m² in 12 bzw. 30 l/m² in 24 
+Stunden sind aber lediglich in Staulagen einiger westlicher Mittelgebirge 
+auszumachen. IFS simuliert wohl im Zuge der Passage einer flachen Welle am 
+Mittwoch tagsüber und eingangs der Nacht vom Emsland bis nach Schleswig-Holstein
+teilweise Mengen über 20 l/m², bleibt aber unterhalb der Warnschwellen.
+Glätte, Frost:
+Rückseitig der Front sickert etwas kühlere, aber noch immer maritim erwärmte 
+Polarluft in den Norden und in die Mitte des Landes. T850 hPa geht nur auf etwa 
+0 bis -3 Grad zurück, so dass die feste Phase wohl keine Rolle spielt. Lediglich
+in einigen Hochlagen könnte es eventuell für leichten Frost und etwas Glätte 
+reichen.
+
+Modellvergleich:
+Bzgl. der Frontpassage gibt es noch kleinere Diskrepanzen, insbesondere GFS hat 
+diese ein wenig progressiver auf der Agenda. Das mündet in Differenzen bzgl. der
+räumlichen Verteilung und Intensität der Niederschläge, die aber nicht weiter 
+warnrelevant sind. Insgesamt fahren die Modelle aber nach wie vor einen recht 
+einheitlichen Kurs.
+
+Konsistenz:
+Gut. Auch hier nur sehr geringe Timing-/Amplitudenunterschiede.
+
+___________________________
+
+Fazit:
+Andauer der unbeständigen und zunächst noch milden bis sehr milden Witterung. 
+Vor allem am Mittwoch im Westen und Nordwesten teils länger anhaltende, aber 
+wohl kaum warnrelevanten Regenfälle. Zeitweise windig, auf den Bergen stürmische
+Böen bzw. Sturm-, exponiert schwere Sturmböen. Teilweise auch im Nordseeumfeld 
+stürmische Böen.
+
+	
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Jens Winninghoff
