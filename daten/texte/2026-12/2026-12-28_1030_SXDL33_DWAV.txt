@@ -1,0 +1,143 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-28 12:36 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Montag, den 28.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Unbeständige Troglage. Von Neujahr auf Samstag Sturm möglich.  
+
+Entwicklung der Großwetterlage:
+Von W z zu Tr M
+
+Synoptische Entwicklung und Warnkriterien bis Montag, den 04.01.2027
+---------------------------------------------------------
+3. Folgetag (Donnerstag, den 31.12.2026)
+
+Synoptische Entwicklung:
+Zu Beginn der Mittelfrist an Silvester liegen wir auf der Vorderseite eines 
+Langwellentroges, der ostwärts vorankommt und in der Nacht auf Neujahr mit 
+seiner Achse Mitteleuropa erfasst. An der Südseite von Tiefdruckgebieten über 
+Skandinavien und der Nordsee gelangt mit einer lebhaften westlichen Strömung 
+erwärmte Meereskalt nach Deutschland, in der schauerartige Niederschläge 
+auftreten. Mit ausgreifen des Troges ins Mittelmeer bildet sich über Norditalien
+ein Tief, das im Alpenraum vorübergehend intensive Regen- und Schneefälle 
+bringt. 
+
+Potentielle Warnelemente:
+Der leidlich ausgeprägte Druckgradient am Rand der Tiefs bringt in tieferen 
+Lagen und im Flachland einzelne steife Böen aus Südwest- bis West, im Bergland 
+und an der Nordsee stürmische Böen oder Sturmböen. An der Nordsee sind unter 
+höhenkälterer Luft kurze Gewitter möglich. An den Alpen sind kräftige 
+Schneefälle möglich, bei sinkender Schneefallgrenze vor allem abends und in der 
+Nacht zu Neujahr bis in die Täler. Oberhalb 800 bis 1000 m durchaus 20 bis 30 
+cm.
+In den Mittelgebirgen akkumuliert sich dagegen kaum Schnee. Die Schneefallgrenze
+sinkt zwar bis in tiefe Lagen; wenn die Kaltluft da ist, fällt aber nicht mehr 
+viel Niederschlag. 
+
+Modellvergleich:
+Der Modellvergleich lässt keine großen Auffälligkeiten erkennen. Hinsichtlich 
+der Niederschläge, vor allem der Schneeanteile, im Alpenraum und am deutschen 
+Alpenrand sind Unsicherheiten vorhanden. 
+
+
+Konsistenz:
+Die Konsistenz ist ok. Besonders bei den Niederschlägen im Süden, letztlich also
+auch bei der Zyklogenese südlich der Alpen schwächelt die Konsistenz. 
+
+Entwicklung von Freitag, 01.01.2027 bis  Montag,04.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Freitag, Neujahr, liegen wir zunächst unter der Trogachse, die sich leicht 
+progressiv ostwärts voranschiebt. Der Trog wird aber durch einen markanten 
+Randtrog, der über Irland nach Südosten abläuft, regneriert. Zugleich kommt es 
+durch Interaktion mit einem kräftigen Jet in der Höhe zu einer Sturmzyklogenese 
+über Westeuropa. Unter Abschwächung, weil er in den Haupttrog hineinläuft und 
+sich von der Frontalzone entfernt, zieht der Sturm über den Westen und die 
+nördliche Mitte nach Nordostdeutschland, wo er in der Nacht auf Samstag 
+aufschlagen könnte.
+Nachfolgend stellt sich am kommenden Wochenende vorübergehend wieder eine 
+Troglage ein, durch kräftige Kaltluftadvektion auf der Rückseite des Tiefs, das 
+zum Sonntag über Finnland ankommen soll. In höhenkalter polarer Meeresluft mit 
+<-5°C in 850 hPa und < -35°C in 500 hPa kommt es zu schauerartigen 
+Niederschlägen, die teilweise bis ganz runter als Schnee oder Graupel fallen und
+im Bergland winterliche Wetterverhältnisse bringen. Auch kurze Gewitter sind 
+nicht ausgeschlossen. In Staulagen sind auch (etwas) kräftigere Schneefälle 
+möglich.
+Die Lage ist aber nicht sehr stabil, deutet sich doch nach Wochenwechsel eine 
+Zonalisierung über dem Nordatlantik an, die am Montag kurzen 
+Zwischenhocheinfluss mit einer Wetterberuhigung bringen soll, dann aber wieder 
+Tiefausläufer nach Mitteleuropa schickt. Zusammen mit insgesamt milderer 
+Meeresluft bleibt es wechselhaft und teilweise auch windig. 
+
+
+Potentielle Warnelemente:
+An Neujahr und zum Samstag kann es mit der beschriebenen Sturmentwicklung 
+spannend werden. An der Südflanke des Tiefs wären im Südwesten und Süden 
+Sturmböen wahrscheinlich. Zugleich kommen teils kräftige Dauerniederschläge auf,
+die nördlich des Tiefs bis ganz runter als Schnee fallen können. Ob sich im 
+Tiefland groß was akkumuliert, ist fraglich, im Bergland über der Mitte wären 
+aber kräftige, auch markante Schneefälle möglich. Südlich davon fließt 
+kurzzeitig sehr milde Meeresluft ein, was die Schneefallgrenze bis in die 
+Kammlagen der Mittelgebirge treibt. Was die flüssige Phase angeht, wären 
+zumindest in einigen Staulagen Mengen bis an die Dauerregenschwellen denkbar.
+In der Folge nimmt der Wind ab, die Schneefälle in einigen Berglagen können am 
+ersten Wochenende des Jahres 2027 durchaus etwas kräftiger ausfallen.
+
+
+Modellvergleich:
+Die potentielle Sturmentwicklung an Neujahr ist unsicher. ICON und das IFS 
+fahren zwar einen ähnlichen Kurs, aber auch erst in den letzten Läufen. GFs und 
+UKMO zeigen auch eine Sturmentwicklung, aber mit anderem Timing und einer 
+Zugbahn viel weiter nördlich. Dabei zeigt UKMO ebenfalls Windböen und stürmische
+Böen, aber auch über Norddeutschland. Das GFS hat größerflächig über Deutschland
+Sturmböen auf der Karte. Die Troglage danach zeigen alle Modelle. Bei ICON und 
+UKMO könnte es mit einer Tiefentwicklung südlich der Alpen nochmal spannend 
+werden, hinsichtlich möglicher kräftiger Schneefälle im Alpenbereich.
+
+Konsistenz:
+Konsistenz ist hinsichtlich der Großwetterlage zwar vorhanden, aber nicht im 
+Blick auf die Sturmentwicklung am Freitag. Bei ICON taucht sie seit dem 18z Lauf
+von gestern auf, im IFS erst in der aktuellen Lösung. 
+Auch von diesem Standpunkt aus bedarf es noch einiger Läufe für eine gewisse 
+Sicherheit der Prognose.
+
+
+Clusteranalyse:
+Die Cluster favorisieren bis zum Ende der Mittelfrist bei NAO+ Muster eine 
+Troglage über Mitteleuropa. Die Sturmentwicklung zeigen etliche, aber bei weitem
+nicht alle Member. Im Zeitschritt von Samstag bis Montag ist sie in Cluster 1 
+mit 30 Membern zu erkennen.
+In der erweiterten Mittelfrist tendieren Cluster 2 und 3, zusammen mit 22 
+Membern, vermehrt zum Blocking, während Cluster 1, mit allein schon 21 Membern, 
+die zonalste Variante fährt.
+
+Die Rauchfahren der ENS des IFS verlaufen insgesamt mit überschaubarem Spread 
+bis zum Ende der Mittelfrist, auch wenn Einzelläufe immer wieder mal ausscheren.
+Die Dellen in den Kurven, die durch die Passage des Tiefs von Freitag auf 
+Samstag verursacht werden, im Geopotential und 850 hPa durch den 
+Warmlufteinschub, zeigen sich auch in vielen Lösungen der Ensembles. 
+
+Auch aus dieser Sicht wäre die Entwicklung dann nicht von der Hand zu weisen. 
+Vor allem im Südwesten und Süden steigen dann auch die Wahrscheinlichkeiten für 
+Böen Bft 8 bis 9. Die Hinweise auf stärkere Schneefälle fallen in den ENS noch 
+verhalten aus, im EFI sind Andeutungen in den südwestlichen Landesteilen 
+vorhanden.
+_________________________________________________________
+
+Fazit:
+Mittelfristig steht ein Übergang zu nasskaltem, im Bergland winterlichem Wetter 
+an. Davor steht von Neujahr auf Samstag eine mögliche Sturmlage, wobei deren 
+Ablauf und Stärke unsicher ist. Eine Zugbahn über die nördliche Mitte in den 
+Nordosten ist möglich, mit Sturmböen südlich davon und Dauerniederschlägen, bis 
+tiefe Lagen teils Schnee, auf der Spur des Tiefs und nördlich davon. 
+
+Basis für Mittelfristvorhersage:
+IFS, EPS, Mos Mix
+
+
+VBZ Offenbach / Dipl.  Met. Bernd Zeuschner  
+
+
