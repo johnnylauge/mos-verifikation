@@ -3686,7 +3686,7 @@
 "rf700": 65.0
 },
 "t850": 4.1,
-"t850_aenderung": 2.7,
+"t850_aenderung": null,
 "t850_spanne": 3.2,
 "wolken_nacht": 99.0,
 "wolken_tag": 94.0,
@@ -3709,7 +3709,7 @@
 "richtung": "W",
 "herkunft_grad": 251,
 "F": 13.4,
-"Z": -27.8,
+"Z": -27.9,
 "name": "Hochdrucklage (antizyklonal)"
 },
 "dwd": {
@@ -3733,10 +3733,45 @@
 "boe_max_modell": 20.6,
 "druck_spanne_de": 11.8,
 "druck_mittel_de": 1025.9,
-"rr_modell": 1.1,
+"rr_modell": 1.0,
 "sat_klarheit": 0.28,
 "sat_klarheit_nord": 0.09,
 "sat_klarheit_sued": 0.52
 },
-"_stand": "2026-12-27T00:25+00:00"
+"2026-12-27": {
+"jc": {
+"typ": "AW",
+"richtung": "W",
+"herkunft_grad": 281,
+"F": 15.5,
+"Z": -17.2,
+"name": "Westlage, antizyklonal"
+},
+"dwd": {
+"kuerzel": "NWAZF",
+"anstroemung": "NW",
+"wind700": 14.1,
+"zykl925": -2.13,
+"zykl500": 15.74,
+"rf700": 68.0
+},
+"t850": -1.8,
+"t850_aenderung": -9.6,
+"t850_spanne": 7.4,
+"wolken_nacht": 88.0,
+"wolken_tag": 84.0,
+"wolken_tief_tag": 64.0,
+"klar_nacht_anteil": 0.0,
+"hochnebel_anteil": 0.33,
+"inversion_06": -7.5,
+"cape_max": 130.0,
+"boe_max_modell": 21.3,
+"druck_spanne_de": 14.2,
+"druck_mittel_de": 1017.9,
+"rr_modell": 4.2,
+"sat_klarheit": 0.35,
+"sat_klarheit_nord": 0.33,
+"sat_klarheit_sued": 0.22
+},
+"_stand": "2026-12-28T00:25+00:00"
 }
