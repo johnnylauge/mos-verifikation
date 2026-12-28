@@ -85,13 +85,31 @@ def lade_mosmix_stationen():
         return {r["station"]: r for r in csv.DictReader(f, delimiter=";")}
 
 
+def aktiv_grenze(text, tage):
+    """Stichtag JJJJMMTT für "Station liefert noch" (bis_datum der DWD-Stationsliste ab diesem Tag).
+    Normal: heute minus `tage`. Schreibt der DWD die Enddaten nicht fort (Feiertage 28.12.: nur noch 64 von
+    ~470 Stationen), fällt sonst fast alles heraus: Bleiben dabei weniger als 80 % der Stationen, die in den
+    letzten 60 Tagen noch geliefert haben, gilt heute minus 60 Tage."""
+    from datetime import date as _d, timedelta as _td
+    enden = [p[2] for z in text.splitlines()[2:] if len(p := z.split()) >= 9 and p[0].isdigit()]
+    eng = (_d.today() - _td(days=tage)).strftime("%Y%m%d")
+    weit = (_d.today() - _td(days=max(60, tage))).strftime("%Y%m%d")
+    n_eng, n_weit = sum(e >= eng for e in enden), sum(e >= weit for e in enden)
+    if n_weit and n_eng < 0.8 * n_weit:
+        print(f"Stationsliste: nur {n_eng} von {n_weit} Stationen mit Enddatum ab {eng}, nehme ab {weit}")
+        return weit
+    return eng
+
+
 def lade_cdc_stationen():
     roh = hole(KL_URL + "KL_Tageswerte_Beschreibung_Stationen.txt")
     try:
         text = roh.decode("utf-8")
     except UnicodeDecodeError:
         text = roh.decode("latin-1")
-    grenze = (date.today() - timedelta(days=10)).strftime("%Y%m%d")
+    # 28.12.: Über die Feiertage schrieb der DWD die Enddaten (bis_datum) nicht fort, mit "heute minus
+    # 10 Tage" fielen fast alle Stationen heraus (siehe aktiv_grenze).
+    grenze = aktiv_grenze(text, 10)
     st = {}
     for zeile in text.splitlines()[2:]:
         p = zeile.split()
