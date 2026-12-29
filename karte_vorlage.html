@@ -815,7 +815,7 @@ const WSYM=(function(){
   const f=v=>(+v).toFixed(1);
   const wolkePfad=(x,y,s)=>{const p=(a,b)=>`${f(x+a*s)} ${f(y+b*s)}`, r=v=>f(v*s);
     return `M${p(5,0)} A${r(5.5)} ${r(5.5)} 0 0 1 ${p(2.5,-9.5)} A${r(6)} ${r(6)} 0 0 1 ${p(10,-15)} A${r(8)} ${r(8)} 0 0 1 ${p(24,-18)} A${r(6.5)} ${r(6.5)} 0 0 1 ${p(33,-11)} A${r(6)} ${r(6)} 0 0 1 ${p(38,0)} Z`;};
-  function sonne(cx,cy,r,nur){ let o=''; const schritt=nur?30:45;
+  function sonne(cx,cy,r,nur){ let o=''; const schritt=45;  // Johnny 29.12.: Strahlen immer wie bei sonnig
     for(let k=0;k<360/schritt;k++){ let w=k*schritt-90; if(w>180) w-=360; if(nur&&!(w>=nur[0]&&w<=nur[1])) continue; const a=w*Math.PI/180, r1=r+4.5, r2=r+10.5;
       const l=`x1="${f(cx+r1*Math.cos(a))}" y1="${f(cy+r1*Math.sin(a))}" x2="${f(cx+r2*Math.cos(a))}" y2="${f(cy+r2*Math.sin(a))}"`;
       o+=`<line ${l} ${K} stroke-width="${st.sw+2.4}" stroke-linecap="round"/><line ${l} stroke="${st.ray}" stroke-width="${st.sw}" stroke-linecap="round"/>`; }
@@ -838,7 +838,7 @@ const WSYM=(function(){
     sonnig:()=>sonne(32,32,10.5),
     heiter:()=>sonne(40,23,9,[-180,60])+wolke(6,47,0.95),
     wolkig:()=>sonne(37,25,9,[-180,0])+wolke(5,50,1.25),
-    stark_bewoelkt:()=>sonne(42,22,6,[-180,-30])+wolke(17,37,1.05,true)+wolke(4,49,1.2),
+    stark_bewoelkt:()=>sonne(45,22,6,[-180,0])+wolke(14,41,1.0,true)+wolke(4,52,1.2),
     bedeckt:()=>wolke(17,37,1.05,true)+wolke(4,49,1.2),
     // Johnny 29.12.: Niederschlag immer zentriert unter der vorderen Wolke
     // Johnny 29.12.: Schauer in vier Stufen wie Regen (1, 2, 3, 5 Striche)
