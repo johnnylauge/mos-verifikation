@@ -815,8 +815,8 @@ const WSYM=(function(){
   const f=v=>(+v).toFixed(1);
   const wolkePfad=(x,y,s)=>{const p=(a,b)=>`${f(x+a*s)} ${f(y+b*s)}`, r=v=>f(v*s);
     return `M${p(5,0)} A${r(5.5)} ${r(5.5)} 0 0 1 ${p(2.5,-9.5)} A${r(6)} ${r(6)} 0 0 1 ${p(10,-15)} A${r(8)} ${r(8)} 0 0 1 ${p(24,-18)} A${r(6.5)} ${r(6.5)} 0 0 1 ${p(33,-11)} A${r(6)} ${r(6)} 0 0 1 ${p(38,0)} Z`;};
-  function sonne(cx,cy,r,nur){ let o=''; const schritt=nur?30:45;
-    for(let k=0;k<360/schritt;k++){ let w=k*schritt-90; if(w>180) w-=360; if(nur&&!(w>=nur[0]&&w<=nur[1])) continue; const a=w*Math.PI/180, r1=r+4.5, r2=r+10.5;
+  function sonne(cx,cy,r,nur){ let o=''; const schritt=45;  // Johnny 29.12.: Strahlen immer wie bei sonnig
+    for(let k=0;k<360/schritt;k++){ let w=k*schritt-90; if(w>=180) w-=360; /* Johnny 29.12.: immer alle Strahlen, die Wolke verdeckt sie */ const a=w*Math.PI/180, r1=r+4.5, r2=r+10.5;
       const l=`x1="${f(cx+r1*Math.cos(a))}" y1="${f(cy+r1*Math.sin(a))}" x2="${f(cx+r2*Math.cos(a))}" y2="${f(cy+r2*Math.sin(a))}"`;
       o+=`<line ${l} ${K} stroke-width="${st.sw+2.4}" stroke-linecap="round"/><line ${l} stroke="${st.ray}" stroke-width="${st.sw}" stroke-linecap="round"/>`; }
     o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${st.sun}" ${K} stroke-width="${st.sw}"/>`;
@@ -836,23 +836,48 @@ const WSYM=(function(){
   const zwei=()=>wolke(17,28,1.0,true)+wolke(4,39,1.2);
   const S={
     sonnig:()=>sonne(32,32,10.5),
-    heiter:()=>sonne(40,23,9,[-180,60])+wolke(6,47,0.95),
-    wolkig:()=>sonne(37,25,9,[-180,0])+wolke(5,50,1.25),
+    heiter:()=>sonne(40,22,10.5,[-180,60])+wolke(6,47,0.95),
+    wolkig:()=>sonne(39,23,10.5,[-180,0])+wolke(5,50,1.25),
+    stark_bewoelkt:()=>sonne(37,28,10.5,[-180,0])+wolke(14,41,1.0,true)+wolke(4,52,1.2),
     bedeckt:()=>wolke(17,37,1.05,true)+wolke(4,49,1.2),
-    schauer:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+striche([16,27,38],47,8,st.rain),
-    regen:()=>zwei()+striche([11,20,29,38,47],45,9,st.rain),
-    starkregen:()=>zwei()+striche([9,16,23,30,37,44,51],44,13,st.rainH),
-    schneeregen:()=>zwei()+striche([11,37],45,9,st.rain)+stern(24,50,4.4)+stern(50,50,4.4),
-    schneeschauer:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+stern(17,51,4.4)+stern(30,55,4.4)+stern(43,51,4.4),
-    schnee:()=>zwei()+stern(13,49,4.4)+stern(25,55,4.4)+stern(37,49,4.4)+stern(49,55,4.4),
-    schneeregen_leicht:()=>zwei()+striche([18],45,9,st.rain)+stern(36,50,4.4),
-    schneeregen_stark:()=>zwei()+striche([6,26,46],44,13,st.rainH)+stern(16,48,4.2)+stern(36,48,4.2)+stern(56,51,4.2)+stern(16,58,4.2)+stern(36,58,4.2),
-    schnee_leicht:()=>zwei()+stern(22,50,4.4)+stern(40,50,4.4),
-    schnee_stark:()=>zwei()+stern(10,47,4.2)+stern(24,47,4.2)+stern(38,47,4.2)+stern(52,47,4.2)+stern(17,57,4.2)+stern(31,57,4.2)+stern(45,57,4.2),
+    // Johnny 29.12.: Niederschlag immer zentriert unter der vorderen Wolke
+    // Johnny 29.12.: Schauer in vier Stufen wie Regen (1, 2, 3, 5 Striche)
+    schauer_leicht:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([30.25],47,8,st.rain),
+    schauer:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([23.25,37.25],47,8,st.rain),
+    schauer_kraeftig:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([19.25,30.25,41.25],47,8,st.rain),
+    schauer_stark:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([12.25,21.25,30.25,39.25,48.25],46,11,st.rainH),
+    // Johnny 29.12.: Regen in vier Stufen, 1, 2, 3 und 5 Striche
+    regen_leicht:()=>zwei()+striche([28.75],45,9,st.rain),
+    regen:()=>zwei()+striche([21.75,35.75],45,9,st.rain),
+    regen_kraeftig:()=>zwei()+striche([17.75,28.75,39.75],45,10,st.rain),
+    starkregen:()=>zwei()+striche([10.75,19.75,28.75,37.75,46.75],44,13,st.rainH),
+    schneeregen:()=>zwei()+striche([10.75,34.75],45,9,st.rain)+stern(24,50,4.4)+stern(48,50,4.4),
+    schneeschauer:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+stern(18.5,51,4.4)+stern(31.5,55,4.4)+stern(44.5,51,4.4),
+    // Johnny 29.12.: Schnee in vier Stufen, 1, 2, 3 und 5 Flocken
+    schnee:()=>zwei()+stern(22,50,4.4)+stern(38,50,4.4),
+    schneeregen_leicht:()=>zwei()+striche([20.75],45,9,st.rain)+stern(38,50,4.4),
+    schneeregen_stark:()=>zwei()+striche([8.25,28.75,49.25],44,12,st.rainH)+stern(19.5,50,4.4)+stern(40,50,4.4),
+    schnee_leicht:()=>zwei()+stern(30,50,4.4),
+    schnee_kraeftig:()=>zwei()+stern(16,48,4.4)+stern(30,54,4.4)+stern(44,48,4.4),
+    schnee_stark:()=>zwei()+stern(16,47,4.2)+stern(30,47,4.2)+stern(44,47,4.2)+stern(23,57,4.2)+stern(37,57,4.2),
     nebel:()=>nebel(22,4),
-    nebel_sonne:()=>sonne(32,21,9)+nebel(42,3),
-    nebel_wolke_sonne:()=>sonne(40,21,7.5,[-180,30])+wolke(6,39,1.05)+nebel(46,3),
-    gewitter:()=>zwei()+striche([10,44],45,9,st.rain)+blitz(23,40),
+    // Johnny 29.12.: Hochnebel = bedeckt mit Nebel darunter
+    hochnebel:()=>wolke(17,31,0.95,true)+wolke(5,41,1.1)+nebel(48,2),
+    nebel_sonne:()=>sonne(32,22,10.5,[-180,0])+nebel(42,3),
+    nebel_wolke_sonne:()=>sonne(41,22,10.5,[-180,30])+wolke(6,39,1.05)+nebel(46,3),
+    // Johnny 29.12.: Gewitter mit 1, 2, 3 Strichen, Blitz immer rechts daneben
+    gewitter_leicht:()=>zwei()+striche([21.75],45,9,st.rain)+blitz(31,40),
+    gewitter:()=>zwei()+striche([15.75,25.75],45,9,st.rain)+blitz(34,40),
+    gewitter_sonne_leicht:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([21.75],47,8,st.rain)+blitz(31,43),
+    gewitter_sonne:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([15.75,25.75],47,8,st.rain)+blitz(34,43),
+    gewitter_sonne_stark:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([10.75,20.75,30.75],47,8,st.rain)+blitz(39,43),
+    gewitter_schnee_leicht:()=>zwei()+stern(21,50,4.4)+blitz(31,40),
+    gewitter_schnee:()=>zwei()+stern(15,50,4.4)+stern(26.5,50,4.4)+blitz(36,40),
+    gewitter_schnee_stark:()=>zwei()+stern(11,46,4.2)+stern(24,46,4.2)+stern(17.5,57.5,4.2)+blitz(35,40),
+    gewitter_schneeregen_leicht:()=>zwei()+striche([13.75],45,9,st.rain)+stern(25,50,4.4)+blitz(35,40),
+    gewitter_schneeregen:()=>zwei()+striche([7.75,29.75],45,9,st.rain)+stern(20,50,4.4)+blitz(38,40),
+    gewitter_schneeregen_stark:()=>zwei()+striche([4.75,22.75],45,9,st.rain)+stern(15,50,4)+stern(33,50,4)+blitz(40,40),
+    gewitter_stark:()=>zwei()+striche([10.75,20.75,30.75],45,9,st.rain)+blitz(39,40),
   };
   return (name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';
 })();

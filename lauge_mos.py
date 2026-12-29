@@ -1951,16 +1951,19 @@ def tageslaenge(lat, tag):
     return 24 / math.pi * math.acos(max(-1.0, min(1.0, x)))
 
 
-def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
+def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None, nebel_lang=0):
     """Symbolname (für die SVG-Symbole der Seite) und Text aus Sonnenanteil, Niederschlag,
     Temperatur und, falls vorhanden, CAPE (Gewitter)."""
     anteil = (sd or 0) / max(tageslaenge(lat, tag), 1)
-    if anteil >= 0.6:
+    # Johnny 29.12.: sonnig ab 80 %, heiter 60–80, wolkig 30–60, stark bewölkt (kleine Sonne) 10–30
+    if anteil >= 0.8:
         himmel = ("sonnig", "sonnig")
-    elif anteil >= 0.35:
+    elif anteil >= 0.6:
         himmel = ("heiter", "heiter")
-    elif anteil >= 0.12:
+    elif anteil >= 0.3:
         himmel = ("wolkig", "wolkig")
+    elif anteil >= 0.1:
+        himmel = ("stark_bewoelkt", "stark bewölkt")
     else:
         himmel = ("bedeckt", "bedeckt")
     rr = rr or 0
@@ -1969,34 +1972,65 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
     if pop < 0.3 or rr < 0.2:
         # Nebel: Sichtweite am Morgen (03–10 UTC) unter 1 km und trocken
         if sicht is not None and sicht < 1000:
+            # Johnny 29.12.: Nebel pur, wenn er sich bis in den Tag hält (≥ 3 h unter 1 km, 11–16 UTC)
+            if nebel_lang >= 3:
+                return ("nebel", "Nebel")
             if himmel[0] in ("sonnig", "heiter"):
                 return ("nebel_sonne", "Nebel, dann sonnig")
-            if himmel[0] == "wolkig":
+            if himmel[0] in ("wolkig", "stark_bewoelkt"):
                 return ("nebel_wolke_sonne", "Nebel, dann wolkig")
-            return ("nebel", "Nebel oder Hochnebel")
+            return ("hochnebel", "Hochnebel")  # Johnny 29.12.: bedeckt + Nebel
         return himmel
-    if cape is not None and cape >= 400 and pop >= 0.4 and (tmax or 0) >= 8:
-        return ("gewitter", "Gewitter")
+    # Johnny 29.12.: Gewitter gibt es auch im Winter -> keine Tmax-Grenze, CAPE-Schwelle nach Jahreszeit
+    # (Winter reicht flache Konvektion mit wenig CAPE unter kalter Höhenluft)
+    cape_grenze = 100 if tag.month in (11, 12, 1, 2, 3) else 250 if tag.month in (4, 10) else 400
+    if cape is not None and cape >= cape_grenze and pop >= 0.4:
+        # Johnny 29.12.: Schnee- und Schneeregengewitter mit 1, 2, 3 Stufen (< 1, 1–5, ab 5 mm)
+        stufe = "_leicht" if rr < 1 else "_stark" if rr >= 5 else ""
+        if tmax is not None and tmax <= 1.5:
+            return ("gewitter_schnee" + stufe, "Schneegewitter")
+        if tmax is not None and tmax <= 3.5 and (tmin or 0) <= 0.5:
+            return ("gewitter_schneeregen" + stufe, "Gewitter mit Schneeregen")
+        # Johnny 29.12.: 1 Strich bis 5 mm, 2 Striche 5–10 mm, 3 Striche ab 10 mm;
+        # mit Sonne wie bei Schauern (Wahrscheinlichkeit < 60 %, Sonne ≥ 10 %)
+        sonne = "_sonne" if pop < 0.6 and anteil >= 0.1 else ""
+        if rr >= 10:
+            return ("gewitter" + sonne + "_stark", "kräftige Gewitter")
+        if rr >= 5:
+            return ("gewitter" + sonne, "Gewitter mit Starkregen")
+        return ("gewitter" + sonne + "_leicht", "Gewitter")
     schnee = tmax is not None and tmax <= 1.5
     misch = not schnee and tmax is not None and tmax <= 3.5 and (tmin or 0) <= 0.5
     if schnee:
         if pop < 0.6:
             return ("schneeschauer", "Schneeschauer")
+        # Johnny 29.12.: 1, 2, 3, 5 Flocken; stark bleibt ab 5 mm
         if rr >= 5:
             return ("schnee_stark", "starker Schneefall")
+        if rr >= 3:
+            return ("schnee_kraeftig", "kräftiger Schneefall")
         return ("schnee_leicht", "leichter Schneefall") if rr < 1 else ("schnee", "Schneefall")
     if misch:
         if rr >= 5:
             return ("schneeregen_stark", "starker Schneeregen")
         return ("schneeregen_leicht", "leichter Schneeregen") if rr < 1 else ("schneeregen", "Schneeregen")
-    if pop < 0.6 and anteil >= 0.12:
-        return ("schauer", "Schauer")
-    return ("starkregen", "kräftiger Regen") if rr >= 10 else ("regen", "Regen")
+    # Johnny 29.12.: Regen und Schauer in vier Stufen (1, 2, 3, 5 Striche)
+    if pop < 0.6 and anteil >= 0.1:
+        if rr >= 10:
+            return ("schauer_stark", "starke Schauer")
+        if rr >= 5:
+            return ("schauer_kraeftig", "kräftige Schauer")
+        return ("schauer_leicht", "leichte Schauer") if rr < 1 else ("schauer", "Schauer")
+    if rr >= 10:
+        return ("starkregen", "starker Regen")
+    if rr >= 5:
+        return ("regen_kraeftig", "kräftiger Regen")
+    return ("regen_leicht", "leichter Regen") if rr < 1 else ("regen", "Regen")
 
 
 def hole_cape(cdc, ids, heute):
     """Höchste CAPE (06–18 UTC) und geringste Sichtweite am Morgen (03–10 UTC) je Tag für die wenigen
-    Tabellenorte, Open-Meteo best match (~5 Einheiten). Liefert ({(sid, tag): cape}, {(sid, tag): sicht})."""
+    Tabellenorte, Open-Meteo best match (~5 Einheiten). Liefert ({(sid, tag): cape}, {(sid, tag): sicht}, {(sid, tag): Stunden 11–16 UTC unter 1 km})."""
     try:
         import sammle_openmeteo as om
         url = ("https://api.open-meteo.com/v1/forecast"
@@ -2008,8 +2042,8 @@ def hole_cape(cdc, ids, heute):
         antwort = antwort if isinstance(antwort, list) else [antwort]
     except Exception as e:  # noqa
         print(f"{NAME}: CAPE/Sicht nicht verfügbar:", e)
-        return {}, {}
-    cape, sicht = {}, {}
+        return {}, {}, {}
+    cape, sicht, lang = {}, {}, {}
     for sid, x in zip(ids, antwort):
         h = x.get("hourly", {})
         for t, c, v in zip(h.get("time", []), h.get("cape", []), h.get("visibility", [])):
@@ -2018,7 +2052,9 @@ def hole_cape(cdc, ids, heute):
                 cape[k] = max(cape.get(k, 0), c)
             if v is not None and 3 <= std <= 10:
                 sicht[k] = min(sicht.get(k, 1e9), v)
-    return cape, sicht
+            if v is not None and 11 <= std <= 16 and v < 1000:
+                lang[k] = lang.get(k, 0) + 1
+    return cape, sicht, lang
 
 
 def prognose_tabelle(cdc, jetzt=None):
@@ -2027,7 +2063,7 @@ def prognose_tabelle(cdc, jetzt=None):
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ablagen = {L: lade_prognose(L, heute) for L in (1, 2, 3)}
-    cape, sicht = hole_cape(cdc, [sid for sid, _ in TABELLE if sid in cdc], heute)
+    cape, sicht, nebel_lang = hole_cape(cdc, [sid for sid, _ in TABELLE if sid in cdc], heute)
     orte = []
     for sid, name in TABELLE:
         if sid not in cdc:
@@ -2045,7 +2081,8 @@ def prognose_tabelle(cdc, jetzt=None):
                 return float(r[k]) if r.get(k) else None
 
             sym, text = wetter_symbol(z("tmax"), z("tmin"), z("rr"), z("pop"), z("sd"), cdc[sid]["lat"], tag,
-                                      cape.get((sid, tag.isoformat())), sicht.get((sid, tag.isoformat())))
+                                      cape.get((sid, tag.isoformat())), sicht.get((sid, tag.isoformat())),
+                                      nebel_lang.get((sid, tag.isoformat()), 0))
             tage.append({"datum": tag.isoformat(), "heute": k == 0, "tmax": z("tmax"), "tmin": z("tmin"), "rr": z("rr"),
                          "pop": z("pop"), "sd": z("sd"), "fx": z("fx"), "symbol": sym, "text": text,
                          "erstellt": r.get("erstellt")})
