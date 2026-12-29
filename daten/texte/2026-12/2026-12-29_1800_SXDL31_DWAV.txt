@@ -1,0 +1,170 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-29 18:48 UTC
+
+SXEU31 DWAV 291810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Dienstag, den 29.12.2026 um 18 UTC
+
+Schlagzeile:
+Unbeständig, im Bergland Sturmböen, in einigen westlichen Mittelgebirgen am 
+Mittwoch Dauerregen, ab Donnerstag kühler, im höheren Bergland und in den Alpen 
+etwas Schnee.  
+
+GWL und markante Wettererscheinungen:
+Wz, Donnerstag Übergang zu TrW bzw. TrM
+
+
+Synoptische Entwicklung bis Freitag 06 UTC
+--------------------------------------------------------------
+
+Dienstag, den 29.12.2026
+
+Synoptische Entwicklung:
+Aktuell herrscht im Nordmeer bis nach Skandinavien tiefes Geopotenzial, während 
+ein flacher Höhenrücken Südwesteuropa beeinflusst. Somit ergibt sich eine 
+Westwetterlage mit einem derzeit dominierenden Zentraltief südlich von Island. 
+Die Frontalzone erstreckt sich dabei von den Britischen Inseln bis nach 
+Mitteleuropa. Deutschland befindet sich dabei unter schwach zyklonalem Einfluss 
+in einer kräftigen westlichen bis südwestlichen Bodenströmung. Dabei fließt 
+maritim erwärmte subpolare Luft ein (850-hPa-Temperatur von etwa -1 °C). Bei 
+starker Bewölkung ziehen immer wieder Staffeln schauerartigen Regens über das 
+Land. Diese Niederschläge entstehen unterhalb einer Absinkinversion auf 800 hPa.
+Aufgelockert ist es nur in den Alpen.
+In der Nacht zum Mittwoch schwenkt der flache Rücken langsam ostwärts über das 
+Vorhersagegebiet hinweg. Das zentrale Bodentief vertieft sich auf knapp unter 
+980 hPa und zieht in das Seegebiet nördlich von Schottland. Dessen Warmfront 
+überquert mit Regenfällen meist leichter, im Nordwesten auch mäßiger Intensität 
+die Nordhälfte Deutschlands ostwärts und erfasst dabei auch den Westen und Teile
+der Mitte. Ausgangs der Nacht erreicht die nachfolgende Kaltfront die Deutsche 
+Bucht. Der Süden verbleibt unter schwachen antizyklonalen Einfluss, wobei es nur
+am Alpenrand aufgelockert bleibt.
+
+Potentielle Warnelemente:
+WIND/STURM: 
+Nach vorübergehender Abnahme legt der Wind präfrontal in der Nacht zum Mittwoch 
+vor allem in der Nordwesthälfte wieder zu, auf dem Brocken kann es in der Früh 
+schwere Sturm- oder vorübergehend gar orkanartige Böen geben. Auf 850 hPa 
+erreicht der Wind im Nordwesten dabei bis zu 40 kt. Allerdings stabilisiert die 
+Schichtung durch bodennahe WLA weiter, sodass es in tiefen Lagen nur einzelne 
+7er Böen gibt, sodass eine gelbe Windwarnung grenzwertig ist.
+FROST/GLÄTTE: In der Nacht zum Mittwoch gibt es lediglich in den Alpen bzw. 
+unmittelbar im angrenzenden Vorland Frost mit örtlich überfrierender Nässe.
+
+Modellvergleich:
+Die Modelle sind sich weitestgehend einig. 
+
+Konsistenz:
+Die Konsistenz der aktuellen Läufe ist gut, der Ensemble-Spread ist nur gering.
+
+
+Mittwoch, den 30.12.2026
+
+
+Synoptische Entwicklung:
+Ab Mittwoch stellt sich die Großwetterlage um. Ein Keil über dem Atlantik stößt 
+nordwärts in Richtung Grönland vor. Dadurch entwickelt sich stromabwärts ein 
+Langwellentrog, der auf die Britischen Inseln übergreift. Über Deutschland 
+steilt die Strömung in Folge dessen etwas auf und dreht auf Südwest. Die 
+Kaltfront, die in den Morgenstunden den Nordwesten erfasst, bekommt eine 
+zunehmend strömungsparallele Komponente und gelangt dadurch ins Schleifen. Damit
+verbunden ist ein Band, das in einem breiten Streifen vom Saarland bis zum 
+Münsterland nordostwärts über Mecklenburg-Vorpommern bis Rügen länger 
+anhaltenden Regen bringt.
+Nördlich der Alpen wird es föhnig, wodurch sich größere Auflockerungen nordwärts
+bis Oberfranken ausbreiten.  
+In der Nacht zum Donnerstag kommt der sich amplifizierende Langwellentrog weiter
+ostwärts voran. Dadurch erhält die Kaltfront einen Schub nach Osten und erreicht
+somit den Südosten Deutschlands. Rückseitig fließt erneut maritime Subpolarluft 
+ein, sodass die 850-Temperatur auf etwa -3 °C fällt. In den höchsten Gipfellagen
+der Mittelgebirge kann etwas Schnee fallen.  
+
+Potentielle Warnelemente:
+WIND/STURM: Vor allem präfrontal gibt es vormittags und mittags im Nordwesten, 
+Westen und in der Mitte einzelne steife Böen (Bft 7), in den Frühstunden kann es
+unmittelbar vor Frontpassage im Bereich der Ostfriesischen Inseln auch 
+stürmische Böen aus Südwest geben. In Kamm- und Gipfellagen muss nach wie vor 
+mit stürmischen Böen bzw. Sturmböen, auf exponierten Gipfeln mit schweren 
+Sturmböen gerechnet werden.
+Mit schleifender Kaltfront und nachlassendem Druckgradienten nimmt der Wind 
+langsam ab, lediglich auf einigen Bergen gibt es abends und nachts noch 
+stürmische Böen, exponiert Sturmböen. Ausgangs der Nacht zum Donnerstag frischt 
+der Wind mit Annäherung eines Bodentroges im Westen wieder etwas auf, in einigen
+Leelagen und über der Nordsee sind dann steife Böen möglich, in den Hochlagen 
+des Schwarzwaldes neben Sturmböen vielleicht auch schwere Sturmböen.
+DAUERREGEN: Im Bereich der schleifenden Kaltfront gibt es länger anhaltende 
+Regenfälle. In den Staulagen vom bergischen Land, Vogelsberg, sowie im Harz 
+fallen mehr als 25 mm in 12 bis zu 40 mm in 24 Stunden. 
+FROST/GLÄTTE: In der Nacht zum Donnerstag gibt es mit postfrontaler 
+Kaltluftadvektion vereinzelt etwas Schnee und Glätte in den höchsten 
+Mittelgebirgslagen. 
+
+Modellvergleich:
+Die räumliche Verteilung der Niederschläge ist bei allen Modellen fast 
+deckungsgleich, bzgl. der Mengen Rechnet ICON-D2 bis knapp über 40 mm in der 
+Spitze, während SuperHD mit über 30 mm etwas verhaltener ist.
+
+Konsistenz:
+Bezüglich des Dauerregens in den westlichen Mittelgebirgen wurden die 
+Regenmengen im letzten ICON-D2-15z-Lauf etwas zurückgenommen.
+
+
+Donnerstag, den 31.12.2026
+
+
+Synoptische Entwicklung:
+Am Silvestertag greift der Trog nach wie vor auf Mitteleuropa über. Das 
+steuernde Zentraltief liegt über der Norwegischen See. Die Kaltfront überquert 
+am Vormittag mit deutlichen Auflösungstendenzen noch den Südosten Deutschlands 
+und die Alpen. Rückseitig gelangt tagsüber und in der Nacht in mehreren Staffeln
+maritim erwärmte Polarluft ins Vorhersagegebiet. In der Neujahrsnacht sinkt die 
+Temperatur in 850 hPa auf etwa -5 °C. Mit zunehmender Advektion höhenkalter 
+Luftmassen (T500 hPa -32 bis -36 °C) setzt somit eine deutliche Labilisierung 
+der Luftmasse ein. Vor allem in Verbindung mit Bodentrögen gibt es neben Regen- 
+und Graupelschauern auch kurze Gewitter, am ehesten in der Westhälfte. Die 
+Schneefallgrenze sinkt auf etwa 800 bis 500 m. In kräftigeren Schauern kann es 
+vorwiegend in der Nacht auch in tieferen Lagen Nassschnee geben. 
+In der Neujahrsnacht kann es bei aufgelockerter Bewölkung im Bergland auch in 
+tieferen Lagen leichten Frost geben. Im Großteil des Landes verläuft die Nacht 
+aber frostfrei, wenngleich die Temperaturen nur wenig über 0 Grad liegen.
+
+Potentielle Warnelemente:
+
+WIND:
+Vor allem in der Westhälfte bis zur Mitte sowie im Südwesten (bis ins höhere 
+Alpenvorland), in der Neujahrsnacht dann im Nordwesten verschärft sich der 
+Gradient im Bereich der durchschwenkenden Bodentröge so weit, dass es auch 
+abseits der Schauer oder kurzen Gewitter für steife Böen aus Südwest bis West 
+bis in die Niederungen reicht. In Schauernähe und über der Nordsee ist auch mal 
+eine stürmische Böe nicht ausgeschlossen. In den Kamm- und Gipfellagen der 
+Mittelgebirge und der Alpen gibt es stürmische Böen bzw. Sturmböen, auf 
+exponierten Gipfeln eventuell auch schwere Sturmböen. Insgesamt nimmt der Wind 
+in der Nacht zum Freitag zumindest in den Niederungen ein wenig ab.
+SCHNEE, GLÄTTE, FROST:
+Im Bergland fällt zwar zunehmend Schnee, allerdings bleiben die Mengen 
+übersichtlich. Eventuell reicht es im Bereich der am Alpenrand nochmals ins 
+Schleifen geratenden Kaltfront tagsüber zumindest oberhalb von 1000 m für mehr 
+als 10 cm Neuschnee, sonst sind es meist nur wenige Zentimeter in den höheren 
+Lagen, so dass man überwiegend mit Glättewarnungen über die Runden kommt. Glätte
+durch Schneematsch kann es auch bei kräftigeren Schauerstraßen in der Nacht in 
+Norddeutschland geben. Frost beschränkt sich wohl auf die Mittelgebirge.
+GEWITTER:
+Neben Schauern sind auch kurze Graupelgewitter möglich mit Böen Bft 7 bis 8, am 
+ehesten im Westen.
+
+Modellvergleich:
+Es gibt keine relevanten Modellunterschiede.
+
+Konsistenz:
+Die Konsistenz ist gut. 
+
+___________________________
+
+Fazit:
+Zyklonale Westlage mit Übergang zu Trog West- bzw. Mitteleuropa zum Donnerstag: 
+Unbeständig, im Bergland Sturmböen, in einigen westlichen Mittelgebirgen am 
+Mittwoch Dauerregen, ab Donnerstag kühler, im höheren Bergland und in den Alpen 
+etwas Schnee.  
+
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Christian Herold 
