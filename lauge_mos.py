@@ -1976,7 +1976,7 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
                 return ("nebel_sonne", "Nebel, dann sonnig")
             if himmel[0] in ("wolkig", "stark_bewoelkt"):
                 return ("nebel_wolke_sonne", "Nebel, dann wolkig")
-            return ("nebel", "Nebel oder Hochnebel")
+            return ("hochnebel", "Nebel oder Hochnebel")  # Johnny 29.12.: bedeckt + Nebel
         return himmel
     if cape is not None and cape >= 400 and pop >= 0.4 and (tmax or 0) >= 8:
         return ("gewitter", "Gewitter")
