@@ -1,0 +1,244 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-29 08:28 UTC
+
+SXEU31 DWAV 290810
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Dienstag, den 29.12.2026 um 08 UTC
+
+Schlagzeile:
+Unbeständig mit häufigen Niederschlägen (im westlichen Bergland Dauerregen 
+möglich) und zunächst sehr mild, ab Donnerstag ein wenig kühler (mit etwas 
+Schnee im höheren Bergland). Zeitweise windig, auf den Bergen stürmische Böen 
+bzw. Sturmböen, exponiert schwere Sturmböen.
+
+GWL und markante Wettererscheinungen:
+Wz, Donnerstag Übergang zu TrW bzw. TrM
+
+Synoptische Entwicklung bis Dienstag 24 UTC
+--------------------------------------------------------------
+
+Dienstag, den 29.12.2026
+
+Synoptische Entwicklung:
+Am Dienstag reicht die Frontalzone nach wie vor von der Labradorsee über den 
+mittleren Nordatlantik und die Britischen Inseln bis zu uns nach Mitteleuropa. 
+Mit beginnender Austrogung westlich von Island beginnt sie nun aber zu 
+Mäandrieren und die Höhenströmung über Mitteleuropa dreht zunehmend auf West, 
+wobei sich die Warmluftadvektion vorderseitig des Troges verstärkt. Das verleiht
+der Höhenströmung über dem Vorhersagegebiet vorübergehend eine leicht 
+antizyklonale Kontur. Im Bodenfeld reicht der Keil eines Azorenhochs über 
+Frankreich bis nach Südwest- und Süddeutschland, während sich eine Rinne mit 
+mehreren Tiefdruckkernen vom Seegebiet westlich Islands über das Nordmeer bis 
+nach Skandinavien erstreckt. Daraus resultiert auch niedertroposphärisch eine 
+vom mittleren Nordatlantik bis zu uns reichende westliche Anströmung, mit der 
+maritim erwärmte Subpolarluft (T850 hPa 0 bis -3 Grad) ins Vorhersagegebiet 
+advehiert wird. Diese kommt unterhalb einer Absinkinversion, die sich über der 
+Mitte und dem Süden um oder knapp über 800 hPa befindet, recht feucht daher, so 
+dass es in weiten Teilen des Landes meist stark bewölkt bis bedeckt bleibt. Hier
+und da fällt etwas Nieselregen, am ehesten im Luv einiger Mittelgebirge. Chancen
+auf kurze sonnige Abschnitte bestehen am ehesten im Lee der Mittelgebirge, im 
+Tagesverlauf auch im Westen/Südwesten, vor allem aber an den Alpen und im 
+südlichen Alpenvorland.
+Über den Norden und Nordosten wird die feuchte Grundschicht dagegen ein wenig 
+angehoben. Verantwortlich dafür ist ein flacher kurzwelliger Randtrog bzw. eher 
+ein PVA-Maximum, das sich heute tagsüber als nahezu quasistationär erweist, also
+eine Art stehende Welle darstellt. Die Luftmasse ist dort teilweise bis 600 hPa 
+nahezu feuchtegesättigt und weist immerhin PPW-Werte um 15 mm auf. Die damit 
+verbundene Feuchteschliere sorgt insbesondere von Schleswig-Holstein bis nach 
+Vorpommern für dichte Bewölkung und teils länger anhaltende, überwiegend leichte
+Regenfälle, die erst in der ersten Hälfte der kommenden Nacht allmählich 
+nordostwärts abziehen. Bis dahin kommen in der Region 5 bis gebietsweise über 10
+l/m² zusammen, am meisten wohl rund um Rügen und nahe der Grenze zu Dänemark.
+Bei teils spürbarem Südwestwind und guter Durchmischung steht erneut ein milder 
+Tag ins Haus mit Maxima zwischen 5 Grad an den ostbayerischen Mittelgebirgen und
+11 bis 12 Grad im südlichen Oberrheingraben bzw. im Alpenvorland.
+In der Nacht zum Mittwoch schwenkt der flache Rücken langsam über das 
+Vorhersagegebiet hinweg ostwärts, während der relativ breite und flache 
+Höhentrog vom nahen Ostatlantik auf die Britischen Inseln übergreift. Das 
+korrespondierende Bodentief vertieft sich auf knapp unter 980 hPa und zieht in 
+das Seegebiet nördlich von Schottland. Dessen Warmfront überquert die Nordhälfte
+Deutschlands mit Regenfällen meist leichter, im Nordwesten auch mäßiger 
+Intensität, die auch noch den Westen und Teile der Mitte erfassen, ostwärts. 
+Ausgangs der Nacht erreicht die nachfolgende Kaltfront die Deutsche Bucht. Mit 
+Annäherung der Front intensivieren sich die Niederschläge im Nordseeumfeld und 
+nehmen zunehmend schauerartigen Charakter an. Die Südhälfte verbleibt dagegen 
+noch unter schwachem Hochdruckeinfluss, dort bleibt es überwiegend trocken und 
+vor allem an den Alpen sowie im Vorland lockern die Wolken auch stärker auf. 
+Niedertroposphärisch wird im Warmsektor erneut ein Schwall milder Meeresluft ins
+Vorhersagegebiet advehiert, so dass die Nacht bei oft bedecktem Himmel vor allem
+im Norden und in der Mitte mit Minima zwischen 9 und 5 Grad sehr mild verläuft. 
+Nach Süden und Südosten zu kühlt es auf 6 bis 2 Grad ab, an den Alpen und in den
+ostbayerischen Mittelgebirgen kann leichter Frost nicht ganz ausgeschlossen 
+werden.
+
+Potentielle Warnelemente:
+WIND/STURM: 
+Der Gradient reicht tagsüber bei halbwegs stabiler Schichtung im Binnenland bzw.
+in den Niederungen lediglich in exponierten Lagen für einzelne steife Böen aus 
+Südwest, am ehesten im Norden und in Teilen der östlichen Mitte. An den Küsten 
+gibt es häufiger steife Böen, exponiert ganz vereinzelt auch stürmische Böen. Im
+Bergland muss dagegen häufiger mit stürmischen Böen gerechnet werden, auf 
+exponierten Gipfeln mit Sturm- auf dem Brocken ab und zu mit schweren Sturmböen.
+Nach vorübergehender Abnahme legt der Wind präfrontal in der Nacht zum Mittwoch 
+vor allem in der Nordwesthälfte wieder zu, auf dem Brocken kann es in der Früh 
+schwere Sturm- oder vorübergehend gar orkanartige Böen geben. Im 
+nordwestdeutschen Binnenland reicht es eventuell für steife Böen auch abseits 
+der Küste.
+FROST/GLÄTTE: In der Nacht zum Mittwoch gibt es lediglich in den süddeutschen 
+Mittelgebirgen, an den Alpen und im südlichen Alpenvorland gebietsweise leichten
+Frost und örtlich Glätte.
+
+Modellvergleich:
+Abgesehen von geringen Diskrepanzen bzgl. der genauen Position und Stärke des 
+Tiefs nördlich von Schottland, die aber nur wenig Einfluss auf warnrelevante 
+Parameter bei uns haben, fahren die Modelle einen einheitlichen Kurs.  
+
+Konsistenz:
+Die Konsistenz der aktuellen Läufe ist gut. Prognoserelevante Änderungen der 
+synoptischen Entwicklung zeichnen sich nicht ab.
+
+
+Mittwoch, den 30.12.2026
+
+
+Synoptische Entwicklung:
+Am Mittwoch überquert der sich weiter amplifizierende Langwellentrog langsam die
+Britischen Inseln und die Biskaya, in der Nacht zum Donnerstag erreicht er die 
+Nordsee und Westfrankreich. Vorderseitig steilt die südwestliche Höhenströmung 
+über Deutschland nach Abzug des flachen Rückens zunehmend auf. Das 
+korrespondierende Bodentief verlagert sich nur langsam ostwärts und zerfällt in 
+der Nacht zum Donnerstag in mehrere Kerne über der südlichen Norwegischen See 
+bzw. der nördlichen Nordsee, wobei sich am Okklusionspunkt des Frontensystems 
+morgens ein weiteres Teiltief über der mittleren Ostsee etabliert. 
+Die weitgehend höhenströmungsparallel ausgerichtete Kaltfront kommt unter 
+möglicher Wellenbildung nur zögernd südostwärts voran. Sie erreicht am späten 
+Vormittag/mittags die deutsche Nordseeküste und überquert bis Donnerstagfrüh die
+Nordwesthälfte Deutschlands, schleift dann noch längere Zeit über dem Westen, 
+der Mitte und dem Nordosten des Landes, ehe sie in der zweiten Nachthälfte bzw. 
+Donnerstagfrüh dann auch auf den Südosten übergreift, dabei aber im thermischen 
+Feld kaum mehr auszumachen ist.
+Vor allem vom Westen bis in die nördliche Mitte regnet es tagsüber bis in die 
+Nacht zum Donnerstag hinein teilweise länger anhaltend, nachts erfassen die 
+Niederschläge dann langsam auch den Südosten und Osten, verlieren aber deutlich 
+an Intensität. In den Staulagen der westlichen und einiger zentraler 
+Mittelgebirge, auch des Harzes, dürften zumindest nach Lesart des ICON-EU die 
+Warnschwellen für Dauerregen (mehr als 30 l/m² in 24 Stunden) überschritten 
+werden, in der Spitze geht es bis nahe 50 l/m². Auch sonst fallen im Westen, in 
+der Mitte und in Teilen der Norddeutschen Tiefebene vielerorts 10 bis 20 l/m² 
+bis in die Nacht, nach Süden und Südosten zu, aber auch im Nordwesten und Norden
+(postfrontal) sind es teils deutlich weniger. 
+Ausgangs der Nacht zum Donnerstag gelangt rückseitig der Kaltfront zunehmend 
+höhenkalte Luft in den Nordwesten (T500 um -30 Grad bei T850 um -2 Grad). 
+Dadurch nimmt die Schaueraktivität insbesondere im Nordseeumfeld zu, vereinzelt 
+sind auch kurze Graupelgewitter möglich. 
+Mit Passage der Kaltfront sinkt die 850 hPa auf knapp unter 0 Grad, bei guter 
+Durchmischung reicht es somit in den Frühstunden höchstens in den Kammlagen des 
+Erzgebirges, des Bayerwaldes und des Schwarzwaldes, oberhalb von 1000 m, für ein
+paar Schneeflocken. Eine nennenswerte Schneedecke bildet sich aber nicht aus. 
+Tagsüber kann sich im Südosten präfrontal im Alpenlee nochmal gebietsweise die 
+Sonne durchsetzen, sonst bleibt es meist bedeckt, lediglich postfrontal im 
+Nordwesten lockern die Wolken nachmittags auf. Bei guter Durchmischung steigen 
+die Temperaturen im Warmsektor verbreitet auf sehr milde 7 bis 12 Grad. In der 
+Nacht zum Donnerstag bleibt es in den Niederungen allgemein frostfrei.
+
+Potentielle Warnelemente:
+WIND/STURM: Vor allem präfrontal gibt es vormittags und mittags im Nordwesten, 
+Westen und in der Mitte einzelne steife Böen (Bft 7), in den Frühstunden kann es
+unmittelbar vor Frontpassage im Bereich der Ostfriesischen Inseln auch 
+stürmische Böen aus Südwest geben. In Kamm- und Gipfellagen muss nach wie vor 
+mit stürmischen Böen bzw. Sturmböen, auf exponierten Gipfeln mit schweren 
+Sturmböen gerechnet werden.
+Mit schleifender Kaltfront und nachlassendem Druckgradienten nimmt der Wind 
+langsam ab, lediglich auf einigen Bergen gibt es abends und nachts noch 
+stürmische Böen, exponiert Sturmböen. Ausgangs der Nacht zum Donnerstag frischt 
+der Wind mit Annäherung eines Bodentroges im Westen wieder etwas auf, in einigen
+Leelagen und über der Nordsee sind dann steife Böen möglich, in den Hochlagen 
+des Schwarzwaldes neben Sturmböen vielleicht auch schwere Sturmböen.
+DAUERREGEN: Im Bereich der schleifenden Kaltfront gibt es länger anhaltende 
+Regenfälle. In den Staulagen einiger westlicher und zentraler Mittelgebirge 
+fallen mehr als 25 l/m² in 12 bzw. 30 l/m² in 24 Stunden. Im Fokus stehen das 
+Bergische Land, das Westsauerland und der Harz.
+FROST/GLÄTTE: In der Nacht zum Donnerstag gibt es mit postfrontaler 
+Kaltluftadvektion vereinzelt etwas Schnee und Glätte in den höchsten 
+Mittelgebirgslagen. 
+
+Modellvergleich:
+Inzwischen haben sich die Modelle bzgl. der Frontpassage fast bis ins Detail 
+angeglichen. Die räumliche Verteilung der Niederschläge ist bei allen Modellen 
+fast deckungsgleich, bzgl. der Mengen haben ICON-EU bzw. I-D2 die Nase vorn. 
+Aber auch IFS und GFS deuten warnrelevante Mengen in den Staulagen der 
+westlichen Mittelgebirge an.
+
+Konsistenz:
+Gut. Auch hier nur sehr geringe Timing-/Amplitudenunterschiede.
+
+
+Donnerstag, den 31.12.2026
+
+
+Synoptische Entwicklung:
+Am Silvestertag und in der Neujahrsnacht greift der breite und sich im weiteren 
+Verlauf über Westeuropa wieder regenerierende Höhentrog langsam auf Mitteleuropa
+über. Im Bodenfeld erweist sich der Tiefdruckkomplex über der Norwegischen See, 
+nördlichen Nordsee und Süd- bzw. Mittelskandinavien als quasistationär und 
+zentralsteuernd. Im Bodenfeld überquert die Kaltfront mit deutlichen 
+Auflösungstendenzen am Vormittag noch den Südosten Deutschlands und die Alpen. 
+Rückseitig gelangt tagsüber und in der Nacht in mehreren Staffeln maritim 
+erwärmte Polarluft ins Vorhersagegebiet, in der Neujahrsnacht sinkt die 
+Temperatur in 850 hPa auf etwa -5 Grad. Mit zunehmender Advektion höhenkalter 
+Luftmassen (T500 hPa -32 bis -36 Grad) setzt somit eine deutliche Labilisierung 
+der Luftmasse ein und vor allem gekoppelt an Bodentröge gibt es neben Regen- und
+Graupelschauern auch kurze Gewitter, am ehesten wohl in der Westhälfte. Die 
+Schneefallgrenze sinkt auf etwa 800 bis 500 m, wobei es in kräftigeren Schauern 
+auch in tieferen Lagen vor allem in der Nacht Nassschnee geben kann. 
+Aufgrund der guten Durchmischung bleibt es nach wie vor relativ mild, wenngleich
+mit Maxima zwischen 4 und 9 Grad nicht mehr die Werte der Vortage erreicht 
+werden. In den Kammlagen der höheren Mittelgebirge stellt sich leichter 
+Dauerfrost ein. In der Neujahrsnacht kann es bei aufgelockerter Bewölkung im 
+Bergland auch in tieferen Lagen leichten Frost geben, im Großteil des Landes 
+verläuft die Nacht aber frostfrei, wenngleich aber nur mit Minima wenig über 0 
+Grad.
+
+Potentielle Warnelemente:
+
+WIND:
+Vor allem in der Westhälfte bis zur Mitte sowie im Südwesten (bis ins höhere 
+Alpenvorland), in der Neujahrsnacht dann im Nordwesten verschärft sich der 
+Gradient im Bereich der durchschwenkenden Bodentröge so weit, dass es auch 
+abseits der Schauer oder kurzen Gewitter für steife Böen aus Südwest bis West 
+bis in die Niederungen reicht. In Schauernähe und über der Nordsee ist auch mal 
+eine stürmische Böe nicht ausgeschlossen. In den Kamm- und Gipfellagen der 
+Mittelgebirge und der Alpen gibt es stürmische Böen bzw. Sturmböen, auf 
+exponierten Gipfeln eventuell auch schwere Sturmböen. Insgesamt nimmt der Wind 
+in der Nacht zum Freitag zumindest in den Niederungen ein wenig ab.
+SCHNEE, GLÄTTE, FROST:
+Im Bergland fällt zwar zunehmend Schnee, allerdings bleiben die Mengen 
+übersichtlich. Eventuell reicht es im Bereich der am Alpenrand nochmals ins 
+Schleifen geratenden Kaltfront tagsüber zumindest oberhalb von 1000 m für mehr 
+als 10 cm Neuschnee, sonst sind es meist nur wenige Zentimeter in den höheren 
+Lagen, so dass man überwiegend mit Glättewarnungen über die Runden kommt. Glätte
+durch Schneematsch kann es auch bei kräftigeren Schauerstraßen in der Nacht in 
+Norddeutschland geben. Frost beschränkt sich wohl auf die Mittelgebirge.
+GEWITTER:
+Neben Schauern sind auch kurze Graupelgewitter möglich mit Böen Bft 7 bis 8, am 
+ehesten im Westen.
+
+Modellvergleich:
+Die Bodentrogpassagen und somit die räumliche Verteilung der Niederschläge 
+werden noch mit kleineren Differenzen simuliert, was vor allem Einfluss auf die 
+Windentwicklung haben könnte. Der grobe Fahrplan aber steht.
+
+Konsistenz:
+Die Konsistenz ist ok. 
+
+___________________________
+
+Fazit:
+Wechselhaft mit häufigen Niederschlägen (im westlichen Bergland und im Harz 
+Dauerregen möglich) und zunächst sehr mild, zum Jahreswechsel etwas kühler. Im 
+Bergland dann etwas Schnee möglich. Zeitweise windig, auf den Bergen stürmisch.
+
+	
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Jens Winninghoff
