@@ -3721,9 +3721,9 @@
 "rf700": 28.0
 },
 "t850": 7.8,
-"t850_aenderung": 3.7,
+"t850_aenderung": null,
 "t850_spanne": 4.2,
-"wolken_nacht": 94.0,
+"wolken_nacht": 95.0,
 "wolken_tag": 81.0,
 "wolken_tief_tag": 74.0,
 "klar_nacht_anteil": 0.0,
@@ -3744,7 +3744,7 @@
 "richtung": "W",
 "herkunft_grad": 281,
 "F": 15.5,
-"Z": -17.2,
+"Z": -17.3,
 "name": "Westlage, antizyklonal"
 },
 "dwd": {
@@ -3756,7 +3756,7 @@
 "rf700": 68.0
 },
 "t850": -1.8,
-"t850_aenderung": -9.6,
+"t850_aenderung": -9.7,
 "t850_spanne": 7.4,
 "wolken_nacht": 88.0,
 "wolken_tag": 84.0,
@@ -3768,10 +3768,45 @@
 "boe_max_modell": 21.3,
 "druck_spanne_de": 14.2,
 "druck_mittel_de": 1017.9,
-"rr_modell": 4.2,
+"rr_modell": 4.0,
 "sat_klarheit": 0.35,
 "sat_klarheit_nord": 0.33,
 "sat_klarheit_sued": 0.22
 },
-"_stand": "2026-12-28T00:25+00:00"
+"2026-12-28": {
+"jc": {
+"typ": "NW",
+"richtung": "NW",
+"herkunft_grad": 299,
+"F": 21.0,
+"Z": -15.0,
+"name": "Nordwestlage"
+},
+"dwd": {
+"kuerzel": "NWAAT",
+"anstroemung": "NW",
+"wind700": 22.2,
+"zykl925": -2.27,
+"zykl500": -11.43,
+"rf700": 52.0
+},
+"t850": -0.6,
+"t850_aenderung": 1.2,
+"t850_spanne": 2.7,
+"wolken_nacht": 97.0,
+"wolken_tag": 84.0,
+"wolken_tief_tag": 75.0,
+"klar_nacht_anteil": 0.0,
+"hochnebel_anteil": 0.56,
+"inversion_06": -6.1,
+"cape_max": 90.0,
+"boe_max_modell": 18.8,
+"druck_spanne_de": 18.5,
+"druck_mittel_de": 1014.3,
+"rr_modell": 1.4,
+"sat_klarheit": 0.25,
+"sat_klarheit_nord": 0.34,
+"sat_klarheit_sued": 0.2
+},
+"_stand": "2026-12-29T00:25+00:00"
 }
