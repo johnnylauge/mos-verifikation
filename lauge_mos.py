@@ -1991,7 +1991,12 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
         return ("schneeregen_leicht", "leichter Schneeregen") if rr < 1 else ("schneeregen", "Schneeregen")
     if pop < 0.6 and anteil >= 0.12:
         return ("schauer", "Schauer")
-    return ("starkregen", "kräftiger Regen") if rr >= 10 else ("regen", "Regen")
+    # Johnny 29.12.: vier Stufen wie beim Schnee (1, 2, 4, 6 Striche)
+    if rr >= 10:
+        return ("starkregen", "starker Regen")
+    if rr >= 5:
+        return ("regen_kraeftig", "kräftiger Regen")
+    return ("regen_leicht", "leichter Regen") if rr < 1 else ("regen", "Regen")
 
 
 def hole_cape(cdc, ids, heute):
