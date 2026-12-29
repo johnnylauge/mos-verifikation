@@ -871,7 +871,12 @@ const WSYM=(function(){
     gewitter_sonne_leicht:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([21.75],47,8,st.rain)+blitz(31,43),
     gewitter_sonne:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([15.75,25.75],47,8,st.rain)+blitz(34,43),
     gewitter_sonne_stark:()=>sonne(40,22,10.5,[-180,0])+wolke(5,41,1.22)+striche([10.75,20.75,30.75],47,8,st.rain)+blitz(39,43),
-    gewitter_schnee:()=>zwei()+stern(19,50,4.4)+blitz(31,40),
+    gewitter_schnee_leicht:()=>zwei()+stern(21,50,4.4)+blitz(31,40),
+    gewitter_schnee:()=>zwei()+stern(15,50,4.4)+stern(26.5,50,4.4)+blitz(36,40),
+    gewitter_schnee_stark:()=>zwei()+stern(11,46,4.2)+stern(24,46,4.2)+stern(17.5,57.5,4.2)+blitz(35,40),
+    gewitter_schneeregen_leicht:()=>zwei()+striche([13.75],45,9,st.rain)+stern(25,50,4.4)+blitz(35,40),
+    gewitter_schneeregen:()=>zwei()+striche([7.75,29.75],45,9,st.rain)+stern(20,50,4.4)+blitz(38,40),
+    gewitter_schneeregen_stark:()=>zwei()+striche([4.75,22.75],45,9,st.rain)+stern(15,50,4)+stern(33,50,4)+blitz(40,40),
     gewitter_stark:()=>zwei()+striche([10.75,20.75,30.75],45,9,st.rain)+blitz(39,40),
   };
   return (name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';

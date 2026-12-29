@@ -1985,8 +1985,12 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None, nebe
     # (Winter reicht flache Konvektion mit wenig CAPE unter kalter Höhenluft)
     cape_grenze = 100 if tag.month in (11, 12, 1, 2, 3) else 250 if tag.month in (4, 10) else 400
     if cape is not None and cape >= cape_grenze and pop >= 0.4:
+        # Johnny 29.12.: Schnee- und Schneeregengewitter mit 1, 2, 3 Stufen (< 1, 1–5, ab 5 mm)
+        stufe = "_leicht" if rr < 1 else "_stark" if rr >= 5 else ""
         if tmax is not None and tmax <= 1.5:
-            return ("gewitter_schnee", "Schneegewitter")
+            return ("gewitter_schnee" + stufe, "Schneegewitter")
+        if tmax is not None and tmax <= 3.5 and (tmin or 0) <= 0.5:
+            return ("gewitter_schneeregen" + stufe, "Gewitter mit Schneeregen")
         # Johnny 29.12.: 1 Strich bis 5 mm, 2 Striche 5–10 mm, 3 Striche ab 10 mm;
         # mit Sonne wie bei Schauern (Wahrscheinlichkeit < 60 %, Sonne ≥ 10 %)
         sonne = "_sonne" if pop < 0.6 and anteil >= 0.1 else ""
