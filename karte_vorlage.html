@@ -816,7 +816,7 @@ const WSYM=(function(){
   const wolkePfad=(x,y,s)=>{const p=(a,b)=>`${f(x+a*s)} ${f(y+b*s)}`, r=v=>f(v*s);
     return `M${p(5,0)} A${r(5.5)} ${r(5.5)} 0 0 1 ${p(2.5,-9.5)} A${r(6)} ${r(6)} 0 0 1 ${p(10,-15)} A${r(8)} ${r(8)} 0 0 1 ${p(24,-18)} A${r(6.5)} ${r(6.5)} 0 0 1 ${p(33,-11)} A${r(6)} ${r(6)} 0 0 1 ${p(38,0)} Z`;};
   function sonne(cx,cy,r,nur){ let o=''; const schritt=45;  // Johnny 29.12.: Strahlen immer wie bei sonnig
-    for(let k=0;k<360/schritt;k++){ let w=k*schritt-90; if(w>180) w-=360; if(nur&&!(w>=nur[0]&&w<=nur[1])) continue; const a=w*Math.PI/180, r1=r+4.5, r2=r+10.5;
+    for(let k=0;k<360/schritt;k++){ let w=k*schritt-90; if(w>=180) w-=360; if(nur&&!(w>=nur[0]&&w<=nur[1])) continue; const a=w*Math.PI/180, r1=r+4.5, r2=r+10.5;
       const l=`x1="${f(cx+r1*Math.cos(a))}" y1="${f(cy+r1*Math.sin(a))}" x2="${f(cx+r2*Math.cos(a))}" y2="${f(cy+r2*Math.sin(a))}"`;
       o+=`<line ${l} ${K} stroke-width="${st.sw+2.4}" stroke-linecap="round"/><line ${l} stroke="${st.ray}" stroke-width="${st.sw}" stroke-linecap="round"/>`; }
     o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${st.sun}" ${K} stroke-width="${st.sw}"/>`;
