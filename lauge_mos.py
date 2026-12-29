@@ -1982,7 +1982,10 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None, nebe
             return ("hochnebel", "Hochnebel")  # Johnny 29.12.: bedeckt + Nebel
         return himmel
     if cape is not None and cape >= 400 and pop >= 0.4 and (tmax or 0) >= 8:
-        return ("gewitter", "Gewitter")
+        # Johnny 29.12.: drei Stufen (1, 2, 3 Striche) wie beim Regen
+        if rr >= 5:
+            return ("gewitter_stark", "kräftige Gewitter")
+        return ("gewitter_leicht", "vereinzelt Gewitter") if rr < 1 else ("gewitter", "Gewitter")
     schnee = tmax is not None and tmax <= 1.5
     misch = not schnee and tmax is not None and tmax <= 3.5 and (tmin or 0) <= 0.5
     if schnee:
