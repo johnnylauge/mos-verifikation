@@ -838,6 +838,7 @@ const WSYM=(function(){
     sonnig:()=>sonne(32,32,10.5),
     heiter:()=>sonne(40,23,9,[-180,60])+wolke(6,47,0.95),
     wolkig:()=>sonne(37,25,9,[-180,0])+wolke(5,50,1.25),
+    stark_bewoelkt:()=>sonne(42,22,6,[-180,-30])+wolke(17,37,1.05,true)+wolke(4,49,1.2),
     bedeckt:()=>wolke(17,37,1.05,true)+wolke(4,49,1.2),
     // Johnny 29.12.: Niederschlag immer zentriert unter der vorderen Wolke
     // Johnny 29.12.: Schauer in vier Stufen wie Regen (1, 2, 3, 5 Striche)

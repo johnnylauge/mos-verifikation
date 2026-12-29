@@ -1955,12 +1955,15 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
     """Symbolname (für die SVG-Symbole der Seite) und Text aus Sonnenanteil, Niederschlag,
     Temperatur und, falls vorhanden, CAPE (Gewitter)."""
     anteil = (sd or 0) / max(tageslaenge(lat, tag), 1)
-    if anteil >= 0.6:
+    # Johnny 29.12.: sonnig ab 80 %, heiter 60–80, wolkig 30–60, stark bewölkt (kleine Sonne) 10–30
+    if anteil >= 0.8:
         himmel = ("sonnig", "sonnig")
-    elif anteil >= 0.35:
+    elif anteil >= 0.6:
         himmel = ("heiter", "heiter")
-    elif anteil >= 0.12:
+    elif anteil >= 0.3:
         himmel = ("wolkig", "wolkig")
+    elif anteil >= 0.1:
+        himmel = ("stark_bewoelkt", "stark bewölkt")
     else:
         himmel = ("bedeckt", "bedeckt")
     rr = rr or 0
@@ -1971,7 +1974,7 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
         if sicht is not None and sicht < 1000:
             if himmel[0] in ("sonnig", "heiter"):
                 return ("nebel_sonne", "Nebel, dann sonnig")
-            if himmel[0] == "wolkig":
+            if himmel[0] in ("wolkig", "stark_bewoelkt"):
                 return ("nebel_wolke_sonne", "Nebel, dann wolkig")
             return ("nebel", "Nebel oder Hochnebel")
         return himmel
@@ -1993,7 +1996,7 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
             return ("schneeregen_stark", "starker Schneeregen")
         return ("schneeregen_leicht", "leichter Schneeregen") if rr < 1 else ("schneeregen", "Schneeregen")
     # Johnny 29.12.: Regen und Schauer in vier Stufen (1, 2, 3, 5 Striche)
-    if pop < 0.6 and anteil >= 0.12:
+    if pop < 0.6 and anteil >= 0.1:
         if rr >= 10:
             return ("schauer_stark", "starke Schauer")
         if rr >= 5:
