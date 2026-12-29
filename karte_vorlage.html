@@ -868,6 +868,7 @@ const WSYM=(function(){
     // Johnny 29.12.: Gewitter mit 1, 2, 3 Strichen, Blitz immer rechts daneben
     gewitter_leicht:()=>zwei()+striche([21.75],45,9,st.rain)+blitz(31,40),
     gewitter:()=>zwei()+striche([15.75,25.75],45,9,st.rain)+blitz(34,40),
+    gewitter_schnee:()=>zwei()+stern(19,50,4.4)+blitz(31,40),
     gewitter_stark:()=>zwei()+striche([10.75,20.75,30.75],45,9,st.rain)+blitz(39,40),
   };
   return (name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';

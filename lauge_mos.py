@@ -1981,7 +1981,12 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None, nebe
                 return ("nebel_wolke_sonne", "Nebel, dann wolkig")
             return ("hochnebel", "Hochnebel")  # Johnny 29.12.: bedeckt + Nebel
         return himmel
-    if cape is not None and cape >= 400 and pop >= 0.4 and (tmax or 0) >= 8:
+    # Johnny 29.12.: Gewitter gibt es auch im Winter -> keine Tmax-Grenze, CAPE-Schwelle nach Jahreszeit
+    # (Winter reicht flache Konvektion mit wenig CAPE unter kalter Höhenluft)
+    cape_grenze = 100 if tag.month in (11, 12, 1, 2, 3) else 250 if tag.month in (4, 10) else 400
+    if cape is not None and cape >= cape_grenze and pop >= 0.4:
+        if tmax is not None and tmax <= 1.5:
+            return ("gewitter_schnee", "Schneegewitter")
         # Johnny 29.12.: drei Stufen (1, 2, 3 Striche) wie beim Regen
         if rr >= 5:
             return ("gewitter_stark", "kräftige Gewitter")
