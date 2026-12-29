@@ -1989,7 +1989,7 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
         if rr >= 5:
             return ("schneeregen_stark", "starker Schneeregen")
         return ("schneeregen_leicht", "leichter Schneeregen") if rr < 1 else ("schneeregen", "Schneeregen")
-    # Johnny 29.12.: Regen und Schauer in vier Stufen (1, 2, 3, 5 Striche)
+    # Johnny 29.12.: Regen und Schauer in vier Stufen (1, 2, 3, 6 Striche)
     if pop < 0.6 and anteil >= 0.12:
         if rr >= 10:
             return ("schauer_stark", "starke Schauer")

@@ -839,16 +839,16 @@ const WSYM=(function(){
     heiter:()=>sonne(40,23,9,[-180,60])+wolke(6,47,0.95),
     wolkig:()=>sonne(37,25,9,[-180,0])+wolke(5,50,1.25),
     bedeckt:()=>wolke(17,37,1.05,true)+wolke(4,49,1.2),
-    // Johnny 29.12.: Schauer in vier Stufen wie Regen (1, 2, 3, 5 Striche)
+    // Johnny 29.12.: Schauer in vier Stufen wie Regen (1, 2, 3, 6 Striche)
     schauer_leicht:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+striche([27],47,8,st.rain),
     schauer:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+striche([20,34],47,8,st.rain),
     schauer_kraeftig:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+striche([16,27,38],47,8,st.rain),
-    schauer_stark:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+striche([8,15,22,29,36],46,11,st.rainH),
-    // Johnny 29.12.: Regen in vier Stufen, 1, 2, 3 und 5 Striche
+    schauer_stark:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+striche([7,13,19,25,31,37],46,11,st.rainH),
+    // Johnny 29.12.: Regen in vier Stufen, 1, 2, 3 und 6 Striche
     regen_leicht:()=>zwei()+striche([28],45,9,st.rain),
     regen:()=>zwei()+striche([20,36],45,9,st.rain),
     regen_kraeftig:()=>zwei()+striche([16,28,40],45,10,st.rain),
-    starkregen:()=>zwei()+striche([7,15,23,31,39],44,13,st.rainH),
+    starkregen:()=>zwei()+striche([5,12,19,26,33,40],44,13,st.rainH),
     schneeregen:()=>zwei()+striche([11,37],45,9,st.rain)+stern(24,50,4.4)+stern(50,50,4.4),
     schneeschauer:()=>sonne(39,21,8,[-180,0])+wolke(5,41,1.22)+stern(17,51,4.4)+stern(30,55,4.4)+stern(43,51,4.4),
     schnee:()=>zwei()+stern(13,49,4.4)+stern(25,55,4.4)+stern(37,49,4.4)+stern(49,55,4.4),
