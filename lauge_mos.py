@@ -1951,7 +1951,7 @@ def tageslaenge(lat, tag):
     return 24 / math.pi * math.acos(max(-1.0, min(1.0, x)))
 
 
-def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
+def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None, nebel_lang=0):
     """Symbolname (für die SVG-Symbole der Seite) und Text aus Sonnenanteil, Niederschlag,
     Temperatur und, falls vorhanden, CAPE (Gewitter)."""
     anteil = (sd or 0) / max(tageslaenge(lat, tag), 1)
@@ -1972,11 +1972,14 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
     if pop < 0.3 or rr < 0.2:
         # Nebel: Sichtweite am Morgen (03–10 UTC) unter 1 km und trocken
         if sicht is not None and sicht < 1000:
+            # Johnny 29.12.: Nebel pur, wenn er sich bis in den Tag hält (≥ 3 h unter 1 km, 11–16 UTC)
+            if nebel_lang >= 3:
+                return ("nebel", "Nebel")
             if himmel[0] in ("sonnig", "heiter"):
                 return ("nebel_sonne", "Nebel, dann sonnig")
             if himmel[0] in ("wolkig", "stark_bewoelkt"):
                 return ("nebel_wolke_sonne", "Nebel, dann wolkig")
-            return ("hochnebel", "Nebel oder Hochnebel")  # Johnny 29.12.: bedeckt + Nebel
+            return ("hochnebel", "Hochnebel")  # Johnny 29.12.: bedeckt + Nebel
         return himmel
     if cape is not None and cape >= 400 and pop >= 0.4 and (tmax or 0) >= 8:
         return ("gewitter", "Gewitter")
@@ -2011,7 +2014,7 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
 
 def hole_cape(cdc, ids, heute):
     """Höchste CAPE (06–18 UTC) und geringste Sichtweite am Morgen (03–10 UTC) je Tag für die wenigen
-    Tabellenorte, Open-Meteo best match (~5 Einheiten). Liefert ({(sid, tag): cape}, {(sid, tag): sicht})."""
+    Tabellenorte, Open-Meteo best match (~5 Einheiten). Liefert ({(sid, tag): cape}, {(sid, tag): sicht}, {(sid, tag): Stunden 11–16 UTC unter 1 km})."""
     try:
         import sammle_openmeteo as om
         url = ("https://api.open-meteo.com/v1/forecast"
@@ -2023,8 +2026,8 @@ def hole_cape(cdc, ids, heute):
         antwort = antwort if isinstance(antwort, list) else [antwort]
     except Exception as e:  # noqa
         print(f"{NAME}: CAPE/Sicht nicht verfügbar:", e)
-        return {}, {}
-    cape, sicht = {}, {}
+        return {}, {}, {}
+    cape, sicht, lang = {}, {}, {}
     for sid, x in zip(ids, antwort):
         h = x.get("hourly", {})
         for t, c, v in zip(h.get("time", []), h.get("cape", []), h.get("visibility", [])):
@@ -2033,7 +2036,9 @@ def hole_cape(cdc, ids, heute):
                 cape[k] = max(cape.get(k, 0), c)
             if v is not None and 3 <= std <= 10:
                 sicht[k] = min(sicht.get(k, 1e9), v)
-    return cape, sicht
+            if v is not None and 11 <= std <= 16 and v < 1000:
+                lang[k] = lang.get(k, 0) + 1
+    return cape, sicht, lang
 
 
 def prognose_tabelle(cdc, jetzt=None):
@@ -2042,7 +2047,7 @@ def prognose_tabelle(cdc, jetzt=None):
     jetzt = jetzt or datetime.now(timezone.utc)
     heute = jetzt.date()
     ablagen = {L: lade_prognose(L, heute) for L in (1, 2, 3)}
-    cape, sicht = hole_cape(cdc, [sid for sid, _ in TABELLE if sid in cdc], heute)
+    cape, sicht, nebel_lang = hole_cape(cdc, [sid for sid, _ in TABELLE if sid in cdc], heute)
     orte = []
     for sid, name in TABELLE:
         if sid not in cdc:
@@ -2060,7 +2065,8 @@ def prognose_tabelle(cdc, jetzt=None):
                 return float(r[k]) if r.get(k) else None
 
             sym, text = wetter_symbol(z("tmax"), z("tmin"), z("rr"), z("pop"), z("sd"), cdc[sid]["lat"], tag,
-                                      cape.get((sid, tag.isoformat())), sicht.get((sid, tag.isoformat())))
+                                      cape.get((sid, tag.isoformat())), sicht.get((sid, tag.isoformat())),
+                                      nebel_lang.get((sid, tag.isoformat()), 0))
             tage.append({"datum": tag.isoformat(), "heute": k == 0, "tmax": z("tmax"), "tmin": z("tmin"), "rr": z("rr"),
                          "pop": z("pop"), "sd": z("sd"), "fx": z("fx"), "symbol": sym, "text": text,
                          "erstellt": r.get("erstellt")})
