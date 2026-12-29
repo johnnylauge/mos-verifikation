@@ -1,0 +1,236 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-29 12:29 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Dienstag, den 29.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Wechselhaft und zunehmend mäßig-kalt. Anfangs im Süden stürmisch, Bergland 
+voller Sturm und teils markanter Neuschnee. In der Folge leicht wechselhaft mit 
+zunehmendem Nachtfrost. 
+
+Entwicklung der Großwetterlage:
+Wz zu TrM und ggf. zu BMa
+
+Synoptische Entwicklung und Warnkriterien bis Dienstag, den 05.01.2027
+---------------------------------------------------------
+3. Folgetag (Freitag, den 01.01.2027)
+
+Synoptische Entwicklung:
+Am Freitag verbleiben wir in einer zyklonal geprägten Grundströmung mit 
+negativen Geopotenzialanomalien über Nord- und Mitteleuropa. Eine in die stramme
+Höhenströmung eingelagerte Störung überquert am Freitag den Ärmelkanal ostwärts 
+und intensiviert sich dabei zu einem kräftigen Randtief, das in der Nacht zum 
+Samstag Deutschland unter Auffüllung ostwärts verlässt. Dabei passiert uns ein 
+zunehmend okkludiertes Frontensystem mit reichlich Nass. Die Maxima liegen 
+zwischen 1 und 7 Grad, im Bergland um 0 Grad und die Minima zwischen +3 und -2 
+Grad. 
+
+Potentielle Warnelemente:
+WIND:
+An der Südflanke des Tiefs sorgt ein strammer Druckgradient für einen böigen bis
+stürmischen Südwestwind (Bft 7 bis 8), zeitweise sind im Südwesten auch bis in 
+tiefe Lagen Sturmböen nicht ausgeschlossen (Bft 9, mit erhöhten 
+Wahrscheinlichkeiten im IFS-ENS). Im Bergland droht Sturm und je nach Höhenlage 
+sind schwere Sturmböen bis Orkanböen zu erwarten (Bft 10 bis 12). Der EFI hebt 
+Süddeutschland mit mäßigen Anomalien hervor, die im Südwesten (Schwarzwald) am 
+stärksten ausfallen. Auch im Küstenumfeld sind markante Böen (Bft 8 bis 9) aus 
+Süd zu erwarten.
+
+REGEN/SCHNEE:
+Markante Niederschlagmengen sind besonders in Staulagen der Mittelgebirge und im
+Südwesten zu erwarten. Dieses Tief ist (nach diesem Modelllauf) ein eher 
+kälterer Geselle, mit Mischluft gefüllt, sodass die Schneefallgrenze nur im 
+Südwesten auf rund 800 m ansteigt und sonst tiefer verbleibt. Somit liegt der 
+Fokus beim Neuschnee, der verbreitet über der Mitte und dem Süden bis in tiefe 
+Lagen fallen kann. Besonders im Südwesten kann dieser vorübergehend bis rund 800
+m in Regen übergehen, was bei einem noch offenen Warmsektor der Fall wäre. 
+Markante Neuschneemengen sind im Bergland zu erwarten und können regional über 
+der Mitte auch in tieferen Lagen nicht ausgeschlossen werden 
+(Deformationsbereich, wenngleich diese Option dank Auffüllung des Bodentiefs 
+eher unwahrscheinlich erscheint). Meist handelt es sich im Tiefland aber nur um 
+eine vorübergehende nasse Schneedeckenausbildung.
+Der EFI Schneefall hebt aktuell besonders den optionalen Deformationsbereich 
+über der Mitte mit mäßigen Anomalien hervor, die sich im Südwesten mehr auf das 
+Bergland beschränken. Hinweis: Die Niederschlagsphase variiert noch signifikant 
+bei Betrachtung weiterer Modelle.
+
+FROST/GLÄTTE:
+Im Bergland muss allgemein in der Nacht zum Samstag mit leichtem Frost und 
+Glätte gerechnet werden.
+
+
+
+Modellvergleich:
+Nimmt man ICON/EZ/AIFS und UK10, dann ergibt sich ein recht homogener Verlauf 
+der Vorhersage, wenngleich es bei der Platzierung des Bodentiefs geringe 
+zeitliche und räumliche Diskrepanzen gibt. GFS hingegen fällt mit einer deutlich
+anderen Lösung auf, in der eine scharfe und nördlich ansetzende Trogpassage 
+favorisiert wird (ebenfalls konträr zum AI-GFS).
+Im IFS-ENS wird das Bodentief durch eine nennenswerte Streuung der Memberschar 
+hervorgehoben, in der die det. Lösung dem Ensemble etwas wegläuft, mit einer 
+Bifurkation der Intensitäten. Je nördlicher/westlicher, desto intensiver. Bei 
+der normalisierten Standardabweichung (500 hPa Geopotenzial) wird der 
+Energieeintrag in die Welle aus Westen als Unsicherheitsfaktor angesehen, mit 
+Unsicherheiten bei der Amplitude und der zeitlichen Verlagerung. Diese fallen 
+beim MSLP zentriert aus und heben wiederum als Kettenreaktion den variablen 
+Massenabfluss mit der Höhe und somit die Intensivierungsrate hervor. Innerhalb 
+der Ensemblesensibilitätsanalyse lässt sich der Eintrag der Unsicherheiten bis 
+zum kanadisch-arktischen Archipel verfolgen, wo ein polwärts gerichteter 
+Keilvorstoß Unsicherheiten induziert, die dem Wellenfluss folgend zonal 
+verfrachtet und amplifiziert werden. Dies sorgt u.a. für maximale Diskrepanzen 
+im 500 hPa Geopotenzialfeld zwischen IFS/GFS, die sich auch auf die 
+Bodentiefentwicklung auswirken. Die initiale Bodentiefentwicklung vor 
+Südgrönland haben alle Modelle auf dem Schirm, dessen Interaktion mit der mit 
+Unsicherheiten behafteten Höhenströmung sorgen aber in der Folge noch für die 
+Modellstreuung. 
+Bezugnehmend auf die jüngste Modellverifikation und die isolierte Handhabe von 
+GFS wird letztere Option aktuell als Außenseiterlösung angesehen (zumal bei GFS 
+in Vorläufen Lauf-zu-Lauf Sprünge beim MSLP von bis zu 30 hPa auftraten).
+
+
+
+
+Konsistenz:
+Die Konsistenz von IFS kann in den jüngsten 4 Modellläufen als gut bezeichnet 
+werden, allerdings mit einer anhaltenden geringen Korrektur der Zugbahn des 
+Bodentiefs nach Norden. Der zeitliche Ablauf ist innerhalb dieser Modellläufe 
+ebenfalls als gut zu bezeichnen.
+
+Entwicklung von Samstag, 02.01.2027 bis  Dienstag,05.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Samstag zieht das Bodentief unter Auffüllung rasch nach Polen weiter. 
+Nachfolgend bestimmt ein umfangreicher und mit Höhenkaltluft gefüllter 
+Langwellentrog unser Wetter, der mit erneutem Energieeintrag in seinen 
+Westquadranten in Richtung westliches Mittelmeer amplifiziert. Somit klingen 
+letzte Schnee- und Regenfälle im Osten und an den Alpen allmählich ab, bevor 
+sich nachfolgend eine schaueranfällige Witterung etabliert, allerdings gespickt 
+mit teils längeren trockenen Phasen (besonders in Leelagen). Optional 
+auftretende neue Schneefälle am direkten Alpenrand (im Zuge einer 
+Mittelmeertiefentwicklung) sind noch unsicher. Die von GFS gezeigte Verwellung 
+über dem Südwesten mit markanten Mengen entlang einer schleifenden Front wird 
+weiterhin als Außenseiterlösung gesehen, hingegen sollte die ICON-Lösung mit 
+Schnee- und Regenfällen für den Südwesten im Zuge eines "sliders = rasche, 
+periphere Wellenpassage" weiter im Auge behalten werden.
+
+Am Sonntag und in der Nacht zum Montag vergrößert der Langwellentrog seine 
+Amplitude bis nach Nordafrika und induziert dabei eine umfangreiche 
+Bodentiefentwicklung, die Teilen Südost-/Osteuropas viel Nass mit variabler 
+Niederschlagsphase beschert. In Deutschland führt seichter Bodenhocheinfluss für
+eine Wetterberuhigung, wenngleich die Schauerneigung dank der vorhandenen 
+Höhenkaltluft nicht gänzlich zum Erliegen kommt (besonders das Umfeld der Küsten
+betreffend, wo es strichweise auch länger anhaltend regnen kann). Die 
+Niederschläge fallen teils als Schnee, teils als Regen (was auch für die Küsten 
+gilt). Bei kräftigen Schauern muss kurzzeitig bis ins Tiefland mit Flockenwirbel
+gerechnet werden.
+
+Am Montag und in der Nacht zum Dienstag verbleibt der Langwellentrog mit seiner 
+Achse über Mitteleuropa, tropft allerdings zügig ab. Die über Südosteuropa 
+induzierte Bodentiefentwicklung zieht dort und über Osteuropa weiterhin teils 
+kräftige Regen- und Schneefälle nach sich, während bei uns in Deutschland 
+tagsüber seichter Hochdruckeinfluss für eine gedämpfte Schauertätigkeit sorgt 
+(zumal die Luftmasse in der Höhe milder wird). Regional kann es ein insgesamt 
+freundlicher und überwiegend trockener Tag werden. Inwieweit im Verlauf der 
+Nacht zum Dienstag präfrontal einer Bodenzyklone mit Warmfrontannäherung skalige
+Niederschläge von Frankreich auf den Westen übergreifen ist noch sehr unsicher. 
+
+
+Am Dienstag und in der Nacht zum Mittwoch würde ein nach Deutschland driftendes 
+und sich auffüllendes Bodentief für anhaltende Schnee-, besonders den Oberrhein 
+entlang auch für Regenfälle sorgen, mit teils markanten Neuschneemengen im 
+Bergland. Derweilen dauert im Nordosten eine leicht wechselhafte Witterung an. 
+Dieser Zeitabschnitt ist aber noch erheblichen Unsicherheiten unterworfen.
+
+Die Maxima liegen bei mäßig kalten 1 bis 4 Grad, bei anhaltenden Niederschlägen 
+sowie bei kräftigen Schauern teils um den Gefrierpunkt. In den Nächten muss mit 
+einer allgemeinen Frostverschärfung gerechnet werden.
+
+
+
+Potentielle Warnelemente:
+WIND:
+Am Samstag muss im Süden mit einem böigen Südwestwind gerechnet werden, im 
+Bergland mit markanten Böen (Bft 8 bis 9, exponiert Bft 10). Der EFI Böen hebt 
+dabei Süddeutschland mit mäßigen Anomalien hervor.
+In der Folge Windabschwächung und erst zum Dienstag erneut auflebender 
+Südwestwind mit Böen im Bergland (Bft 7 bis 8). Auf Helgoland muss durchweg mit 
+erhöhten Wahrscheinlichkeiten für stürmische Böen aus Nordwest, zum Ende der 
+Mittelfrist aus Südost gerechnet werden.
+
+SCHNEE:
+Am Samstag fällt im Osten noch etwas Nassschnee. Der EFI hebt die östliche Mitte
+und den Schwarzwald mit leicht erhöhten Werten hervor.
+Zum Dienstag sind neue Schneefälle aus Westen noch sehr unsicher, können nach 
+dem jüngsten Lauf aber im Bergland für markante Mengen gut sein. Diese Option 
+wird im EFI bisher noch nicht berücksichtigt. Weitere regionale 
+Schneefalloptionen sind innerhalb der Numerik vorhanden, weisen jedoch bis jetzt
+noch keine ausreichende Konsistenz auf.
+
+FROST/GLÄTTE:
+In den Nächten zunehmend frostig mit Minima von 0 bis -4 Grad, über Schnee auch 
+darunter (im Westen hingegen im Tiefland frostfrei). Zumindest regional muss mit
+Glätte durch überfrierende Nässe oder Schneematsch gerechnet werden.
+ 
+
+
+Modellvergleich:
+Die allgemeine Entwicklung innerhalb der Numerik kann anfangs als gut bezeichnet
+werden, allerdings ergeben sich mit der Zeit doch nennenswerte Unschärfen, die 
+besonders die Geometrie des Troges betreffen und sich in Form variabler 
+Kurzwellen- und Bodentiefpassagen äußern. Somit muss insgesamt eine abnehmende 
+Güte der numerischen Vorhersagequalität bescheinigt werden.
+
+Konsistenz:
+Die Konsistenz ist gut.
+
+
+Clusteranalyse:
+Die Clusteranalyse beginnt mit drei Clustern und einem NAO+ Überhang bei der 
+Klimatologie (Kontrolllauf im ersten Cluster). Die beiden ersten Cluster zeigen 
+Deutschland zentral unter einem Langwellentrog, während im letzten Cluster die 
+Amplitude des Troges geringer ausfällt und Deutschland mehr an dessen Rand 
+verbleibt. Wechselhaft bleibt es bei allen Lösungen, im dritten Cluster 
+allerdings mit anhaltender Advektion milder mariner Luftmassen.
+
+In der Folge bleibt es bei drei Clustern, einem Überhang beim klimat. Regime 
+"Atlantikrücken" und einem über Mitteleuropa platzierten Langwellentrog, der 
+allmählich nach Südosteuropa abtropft. Bei den beiden ersten Clustern 
+(Kontrolllauf im zweiten Cluster) verbleibt Deutschland durchweg im 
+Trogeinfluss, während sich im letzten Cluster nachfolgend zum Abtropfprozess 
+eine Brücke zwischen einem Azorenkeil und einer Blockierung über dem Ural 
+aufbaut und uns eine Wetterberuhigung bringen würde. 
+
+Zum Ende der Mittelfrist zeigen insgesamt recht gleichmäßig besetzte zwei 
+Cluster (Überhang im ersten) ein Regime der positiven NAO (Cluster 1) bzw. der 
+Blockierung (Cluster 2). Insgesamt zeigen beide Cluster eine nordwestliche 
+Anströmung, wobei es im Alpenstau zu kräftigen Niederschlägen kommen kann 
+(abhängig von der genauen Lage des Troges).
+In der Folge nehmen die Unsicherheiten weiter zu.
+
+Die Meteogramme stützen die mäßig-kalte und insgesamt wechselhafte Witterung. 
+Die Rauchfahnen (850 hPa Temperatur und 500 hPa Geopotenzial) sind zumeist eng 
+gebündelt, mit einem recht mittig gelegenen Kontrolllauf (erweiterte Mittelfrist
+teils in die untere Memberschar absinkend).
+  
+
+_________________________________________________________
+
+Fazit:
+Eine wechselhafte und insgesamt mäßig-kalte Witterung. Zum Beginn der 
+Mittelfrist weht mit einer Bodentiefpassage im Süden ein markanter Südwestwind, 
+im exponierten Bergland vorübergehend auch in Orkanstärke. Neuschneemengen 
+können dabei im Bergland markant ausfallen, im Tiefland bleibt optional 
+fallender Nassschnee meist nur vorübergehend liegen, kann regional über der 
+Mitte aber auch nennenswert ausfallen. Weitere Schneefälle zum Dienstag sind 
+noch mit großen Unsicherheiten behaftet. In den Nächten nimmt die Frostgefahr 
+nahezu deutschlandweit zu.
+
+Basis für Mittelfristvorhersage:
+IFS, IFS-ENS, GEFS, MOSMIX
+
+
+VBZ Offenbach / Dipl.  Met. Helge Tuschy 
+
+

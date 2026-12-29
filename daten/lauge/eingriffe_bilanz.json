@@ -2569,18 +2569,18 @@
    "19856"
   ],
   "tmax": {
-   "n": 185,
-   "mae_mit": 0.95,
+   "n": 186,
+   "mae_mit": 0.96,
    "mae_ohne": 0.74
   },
   "tmin": {
-   "n": 185,
+   "n": 186,
    "mae_mit": 1.1,
-   "mae_ohne": 0.84
+   "mae_ohne": 0.83
   },
   "tmit": {
-   "n": 185,
-   "mae_mit": 1.2,
+   "n": 186,
+   "mae_mit": 1.19,
    "mae_ohne": 0.66
   },
   "urteil": "geschadet",
@@ -3047,17 +3047,17 @@
    "19856"
   ],
   "tmax": {
-   "n": 226,
+   "n": 227,
    "mae_mit": 0.93,
-   "mae_ohne": 0.77
+   "mae_ohne": 0.78
   },
   "tmin": {
-   "n": 226,
+   "n": 227,
    "mae_mit": 1.07,
    "mae_ohne": 0.87
   },
   "tmit": {
-   "n": 226,
+   "n": 227,
    "mae_mit": 1.1,
    "mae_ohne": 0.64
   },
