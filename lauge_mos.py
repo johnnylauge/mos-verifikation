@@ -1982,8 +1982,11 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None):
     if schnee:
         if pop < 0.6:
             return ("schneeschauer", "Schneeschauer")
+        # Johnny 29.12.: 1, 2, 3, 5 Flocken; stark bleibt ab 5 mm
         if rr >= 5:
             return ("schnee_stark", "starker Schneefall")
+        if rr >= 3:
+            return ("schnee_kraeftig", "kräftiger Schneefall")
         return ("schnee_leicht", "leichter Schneefall") if rr < 1 else ("schnee", "Schneefall")
     if misch:
         if rr >= 5:
