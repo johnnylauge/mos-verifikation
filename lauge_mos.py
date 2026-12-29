@@ -1987,10 +1987,14 @@ def wetter_symbol(tmax, tmin, rr, pop, sd, lat, tag, cape=None, sicht=None, nebe
     if cape is not None and cape >= cape_grenze and pop >= 0.4:
         if tmax is not None and tmax <= 1.5:
             return ("gewitter_schnee", "Schneegewitter")
-        # Johnny 29.12.: 1 Strich bis 5 mm, 2 Striche 5–10 mm, 3 Striche ab 10 mm
+        # Johnny 29.12.: 1 Strich bis 5 mm, 2 Striche 5–10 mm, 3 Striche ab 10 mm;
+        # mit Sonne wie bei Schauern (Wahrscheinlichkeit < 60 %, Sonne ≥ 10 %)
+        sonne = "_sonne" if pop < 0.6 and anteil >= 0.1 else ""
         if rr >= 10:
-            return ("gewitter_stark", "kräftige Gewitter")
-        return ("gewitter_leicht", "Gewitter") if rr < 5 else ("gewitter", "Gewitter mit Starkregen")
+            return ("gewitter" + sonne + "_stark", "kräftige Gewitter")
+        if rr >= 5:
+            return ("gewitter" + sonne, "Gewitter mit Starkregen")
+        return ("gewitter" + sonne + "_leicht", "Gewitter")
     schnee = tmax is not None and tmax <= 1.5
     misch = not schnee and tmax is not None and tmax <= 3.5 and (tmin or 0) <= 0.5
     if schnee:
