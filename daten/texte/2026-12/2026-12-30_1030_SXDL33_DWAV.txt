@@ -1,0 +1,183 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-30 12:30 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Mittwoch, den 30.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Der Winter kommt. Ab Samstag zunehmend kälter mit Nachtfrost und immer mal 
+wieder Schnee.  
+
+Entwicklung der Großwetterlage:
+Ab Samstag Wechsel der Wetterlage von Wz auf TrM.
+
+Synoptische Entwicklung und Warnkriterien bis Mittwoch, den 06.01.2027
+---------------------------------------------------------
+3. Folgetag (Samstag, den 02.01.2027)
+
+Synoptische Entwicklung:
+Zu Beginn der Mittelfrist, am Samstag 00 UTC befindet sich über der Mitte von 
+Deutschland ein kräftiges Bodentief mit einer Kernisobare von 980 hPa. Dieses 
+befindet sich am rechten Ausgang eines umfangreichen und mit Kaltluft gefüllten 
+Langewellentrogs, das vom europäischen Nordmeer über der Nordsee und den 
+Britischen Inseln allmählich auf Nordwesteuropa später auch auf Mitteleuropa 
+übergreift. An der Südflanke des Tiefs gibt es einen starken Druckgradienten, 
+dabei kommt es verbreitet zu stürmischen Böen, gebietsweise auch zu schweren 
+Sturmböen bis in tiefe Lagen. Auf den entsprechenden Mittelgebirgen können auch 
+Orkanböen auftreten. 
+An der Nordflanke das Tiefs schieben sich wärmere und feuchte Luftmassen über 
+die von Norden eingeflossene Kaltluft, dabei kommt es zu teils mäßigen 
+Niederschlägen, die gerade Samstag früh zu mäßigen Schneefällen über 
+Nordostdeutschland führen könnten. Die Phase ist aber aktuell sehr unsicher.
+Eine dem Tief zugehörige Frontalzone schmiegt sich im Tagesverlauf ebenfalls an 
+die Alpen und sorgt dort für kräftige Niederschläge, die aber bei 
+Schneefallgrenzen zwischen 200 und 600 m als Schnee fallen. 
+Das Tief zieht unter Auffüllung im Laufe des Vormittags bereits nach Polen ab. 
+Damit lässt zum einen auch der Druckgradient nach und zum anderen verlagert sich
+auch das Starkwindfeld rasch nach Nordosten. Am Nachmittag lässt der Wind 
+allgemeinen spürbar nach. 
+
+Innerhalb der eingeflossenen und teils labil geschichteten Kaltluft kommt es 
+immer wieder zu leichten Schnee/Regenschauern. Je nach Intensität der Schauer 
+kann es auch tagsüber bis in tiefe Lagen schneien. 
+In der Nacht zu Sonntag gibt es abgesehen vom Nordwesten gebietsweise leichten 
+Nachtfrost.    
+
+Potentielle Warnelemente:
+WIND:
+Anfangs in der Südhälfte verbreitet Sturm oder schwerer Sturm, auf den 
+Mittelgebirgen auch Orkanböen. Im Laufe des Vormittags abschwächend und 
+insgesamt nach Nordosten verlagernd.
+
+Schnee:
+Anfangs im Nordosten kräftige Schneefälle nicht ausgeschlossen, weiterhin 
+entlang der Frontalzone bei Schneefallgrenzen zwischen 200 und 600 m teils 
+kräftige Schneefälle am Alpenrand. 
+Am Tage in der Kaltluft bei kräftigen Schauern auch Tagsüber strichweise 
+Schneefall im Flachland.
+
+Gewitter:
+Einzelne Gewitter an der Nordseeküste nicht ausgeschlossen.   
+
+Modellvergleich:
+Tiefentwicklung wird sehr ähnlich simuliert, Menge der Niederschläge und Phase 
+aber teils sehr unterschiedlich.  
+
+
+Konsistenz:
+Im Gro ist die Konsistenz gut, jedoch wird das Sturmtief, dass am Freitag auf 
+den Südwesten übergreifen soll, aktuell etwas intensiver simuliert, als im 
+gestiegen 00UTC Lauf. Position und Timing sind aber bis Samstag quasi identisch.
+
+
+
+Entwicklung von Sonntag, 03.01.2027 bis  Mittwoch,06.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Sonntag befindet sich ganz Deutschland im Einflussbereich des umfangreichen 
+und mit Kaltluft gefüllten Langwellentrog, der sich im Laufe des Tages bis zum 
+Löwengolf erstreckt. Die Luftmasse über Deutschland ist labil geschichtet, so 
+dass es immer mal wieder zu schwachen Schnee/Regenschauern kommt. Die 850 hPa 
+Temperaturen liegen um die -6 Grad. Über der Nordsee kann es vermehrt zu 
+Schauern evtl. auch zu kurzen Gewittern kommen. Der Jet liegt westlich von 
+Deutschland und tangiert uns vorerst nicht mehr. Jedoch setzt über dem Löwengolf
+Zyklogenese bzw. setzt dort eine Cut-Off Entwicklung des Langwellentroges ein.  
+
+
+Über dem Atlantik entwickelt sich gleichzeitig an der Nordflanke einer 
+umfangreichen Antizyklone ein neues Sturmtief. Ausgangs der Nacht zu Montag soll
+es einen Kerndruck von unter 960 hPa besitzen und knapp südlich von Island 
+befinden. Die zugehörigen Frontalzone greift langsam auf Frankreich über.
+
+Am Montag ist der Cut-off Prozess über dem Mittelmeer abgeschlossen. Das 
+atlantische Sturmtief aber kann gleichzeitig kaum Raum nach Osten gutmachen, es 
+wird von einem schmalen Höhenkeil, dass sich von Spanien bis zur Ostsee und 
+Skandinavien aufwölbt blockiert. Deutschland sitzt dabei zwar in der relativ 
+kalten Luftmasse, aber bei einem eher schwachen Druckgradienten und eher 
+zwischen den Stühlen. Es gibt ein paar Schnee/Regenschauer, nachts verbreitet 
+leichten Frost und auf den Bergen leichter Dauerfrost. Sonst stellt sich sehr 
+ruhiges Wetter ein.
+
+Am Dienstag baut sich der Höhenkeil ab und das Sturmtief kann, unter auffüllen 
+begriffen, auf die Nordsee übergreifen. Dabei verstärkt sich auch das Windfeld. 
+Vor allem im Küstenumfeld und auf den Mittelgebirgen sind Sturmböen 
+wahrscheinlich. Gleichzeitig kann auch das teilokkludierte Frontensystem auf 
+Deutschland übergreifen, dabei kann es zu leichten bis mäßigen Niederschlägen 
+kommen. Je nach Timing können alle Phasen des Niederschlags auftreten. Die 
+Vorhersage ist aber auch noch sehr unsicher. 
+Entlang der über dem Atlantik liegenden Luftmassengrenze, an der Nordflanke der 
+Antizyklone, kann sich eine Welle entwickeln. Die verlagert sich bei der 
+straffen Westströmung rasch in Richtung Europa.
+
+Am Mittwoch könnte die atlantische Wellenentwicklung auf Europa übergreifen und 
+neben einer Zunahme des Druckgradienten auch für kräftige Niederschläge sorgen. 
+Diese ganze Entwicklung ist aktuell noch sehr unsicher. 
+Jedoch soll sich der Langwellentrog ausgehend vom europäischen Nordmeer 
+regenerieren und einen neuen Schwall Kaltluft nach Süden führen.  
+
+
+Potentielle Warnelemente:
+Wind:
+Am Dienstag an den Küsten und auf den Mittelgebirgen Sturmböen. 
+
+Schnee/Glatteis
+Ab Sonntag kann es immer mal wieder schneien. Generell ist ab Montag/Dienstag 
+die Phase der Niederschläge mit dem Übergreifen der teilokkludierten 
+Frontensystems auf Deutschland recht unsicher. Je nach Timing wäre zumindest 
+zeitweise auch die gefrierende Phase nicht ganz auszuschließen. Dies ist aber 
+aktuell sehr unsicher, da bei zeitweiligen stärkeren Druckgradient auch die 
+Durchmischung wieder stärkeren Einfluss erhält.  
+
+
+Modellvergleich:
+Die kommende Troglage simulieren quasi alle Globalmodelle, jedoch gibt es teils 
+große Unterschiede bei der genauen Trogkonfiguration. Weiterhin gibt es bei der 
+Entwicklung des neuen atlantischen Sturmtiefs große Differenzen. Die Welle am 
+Mittwoch hat auch nur IFS drin. GFS lässt hingegen das abgeschwächte Sturmtief 
+über Deutschland wetterwirksam sein.   
+
+Konsistenz:
+Nach Abzug des Sturmtiefs in der Nacht zu Sonntag wird der mit hochreichend 
+Kaltluft gefüllter Trog im neuen Lauf etwas breiter simuliert. Im alten Lauf 
+sorgte eine stärkere Entwicklung über dem Löwengolf dazu, dass der Trog nicht 
+ganz so rasch nach Südosten Deutschlands übergreifen kann. 
+
+Größere Unterschiede gibt es erst Anfang kommender Woche, die Entwicklung und 
+der Verlauf eines neuen atlantischen Sturmtiefs wird sehr unterschiedlich 
+simuliert. Das eher wechselhafte und teils windige Trogwetter hält aber bis zum 
+Ende der Mittelfrist an. Nachts muss gebietsweise mit leichtem Frost gerechnet 
+werden. Niederschläge sind meist leichter bis mäßiger Natur, am Alpenrand auch 
+mal etwas mehr. Nachts sinkt die Schneefallgrenze gebietsweise bis in tiefe 
+Lagen ab.
+
+
+Clusteranalyse:
+Bis Montag ist der Spread relativ eng, nachfolgend öffnet er sich für das 500 
+hPa GeoPot und 850 hPa Temperatur deutlich.
+
+Der Langwellentrog der über Mitteleuropa/Mittelmeer wetterwirksam ist, kann man 
+auch in den verschiedenen Clustern wiedererkennen. Was über dem Atlantik 
+geschieht ist hingegen unsicherer. Die Cluster variieren anfangs zwischen NAO+ 
+und Antlantic Ridge, später ist es eher ein Wechsel zwischen NAO+ und Blocking. 
+Welches Regime sich auch in der erweiterten Mittelfrist durchsetzen kann ist 
+aktuell unsicher.  
+_________________________________________________________
+
+Fazit:
+Der Winter kommt. Jedoch nicht leise, sondern mit Getöse. Mit dem abziehenden 
+Sturmtief am Samstag wird kontinuierlich Kaltluft nach Deutschland geführt. In 
+den Mittelgebirgen kann es immer wieder schneien, und gerade an den Alpen kann 
+mit einem ordentlichen Zuwachs der Schneedecke gerechnet werden. Auch die Phasen
+der Niederschläge könnten interessant werden, bei evtl. zeitweiligen 
+Warmlufteinschüben könnten die Niederschläge im Flachland bei nächtlichem Frost 
+auch zu Glatteis führen.  
+Es bleibt abzuwarten, wie nachhaltig die winterliche Phase sein wird.  
+
+Basis für Mittelfristvorhersage:
+IFS, MOSMIX, EPS
+
+
+VBZ Offenbach / Dipl.  Met. Christina Speicher 
+
+
