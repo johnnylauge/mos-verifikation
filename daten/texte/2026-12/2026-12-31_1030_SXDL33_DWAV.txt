@@ -1,0 +1,204 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2026-12-31 12:38 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Donnerstag, den 31.12.2026 um 10.30 UTC
+
+Schlagzeile:
+Anfangs ruhiges und mäßig kaltes Wetter. Zur Wochenmitte Milderung mit 
+(gefrierendem) Regen und wieder mehr Wind. 
+
+Entwicklung der Großwetterlage:
+Von Trog Mitteleuropa (TrM) zu West oder Nordwest zyklonal (Wz, NWz).
+
+Synoptische Entwicklung und Warnkriterien bis Donnerstag, den 07.01.2027
+---------------------------------------------------------
+3. Folgetag (Sonntag, den 03.01.2027)
+
+Synoptische Entwicklung:
+Am Sonntag, zum Beginn des Mittelfristzeitraumes, liegt nach IFS Deutschland im 
+Bereich eines Langwellentroges, der sich vom Nordmeer bis nach Algerien und 
+Tunesien erstreckt und dessen Achse allmählich zu uns hereinschwenkt. Er ist mit
+Höhenkaltluft gefüllt, über weiten Teilen Deutschland werden in 500 hPa zwischen
+-34 und -37°C erwartet, etwas weniger kalt ist es nur im Südosten. 
+Niedertroposphärisch ist eine maritime Polarluft mit meist -5 bis -8°C 
+wetterwirksam, so dass die Schichtung labil ist. Bodennah befindet sich ein 
+Tiefdruckkomplex über Skandinavien und ein kräftiges Tief über Italien und der 
+Adria. Dazwischen verbindet eine schwache Hochdruckbrücke über Süddeutschland 
+das kräftige Azorenhoch mit einem ebenso kräftigen Hoch östlich des Urals. Bei 
+uns weht somit bodennah mäßiger Wind um West. In der maritimen Luftmasse 
+überwiegen die Wolken, von Nordwesten können sich auch Aufheiterungen 
+durchsetzen. Regional kommt es zu Schneeschauern, vor allem im Bergland. In 
+Lagen unterhalb 300 m fällt überwiegend Regen, oberhalb etwa 500 m kann etwas 
+Neuschnee akkumulieren. An den Alpen kann es auch Aufgleitschneefälle geben. 
+
+Potentielle Warnelemente:
+Frost und Glätte:
+Am Sonntagmorgen sowie in der Nacht zum Montag muss verbreitet mit leichtem 
+Frost gerechnet werden, nur Teile der Norddeutschen Tiefebene sind ausgenommen. 
+Im Bergland kann es mäßigen Nachtfrost geben. Es besteht Glättegefahr durch 
+überfrierende Nässe und Schnee.
+
+Schneefall:
+Im Bergland oberhalb etwa 400 bis 500 können bis 5 cm Neuschnee fallen, in 
+einigen Staulagen der Mittelgebirge auch bis zu 10 cm. An den Alpen setzen 
+wahrscheinlich markante Schneefälle ein.
+
+Modellvergleich:
+Nach allen vorliegenden Modellen muss mit Frost und Glätte sowie Schneefall im 
+Bergland gerechnet werden.
+
+Die Wahrscheinlichkeit für markanten Neuschnee (mehr als 10 cm innert 12 
+Stunden) ist marginal. UK10 bringt entsprechende Niederschlagssummen im 
+Schwarzwald. Nach ICON-EU-EPS gibt es sehr schwache Signale für mehr als 10 cm 
+Neuschnee vereinzelt in den südlichen Mittelgebirgen und an den Alpen, bis ins 
+östliche Vorland ausgreifend. Bei IFS-EPS sind die Wahrscheinlichkeiten noch 
+geringer.
+
+
+Konsistenz:
+Die Konsistenz ist hoch.
+
+Entwicklung von Montag, 04.01.2027 bis  Donnerstag,07.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Montag verbleiben wir im Bereich des Langwellentroges und unter 
+Höhenkaltluft. Dabei setzt sich bodennah in Deutschland Zwischenhocheinfluss 
+durch. Im Osten weht am Rande des Hochs aber recht böiger Nordwestwind und Stau 
+sorgt an den östlichen Mittelgebirgen und vor allem an den Alpen für anhaltende 
+Schneefälle. Im übrigen Land sollte es weitgehend trocken sein und nach Westen 
+zu sind auch Wolkenauflockerungen möglich.
+Am Dienstag tropft über der südlichen Adria ein Höhentief ab und bei uns steigt 
+das Geopotential von Westen durch einen Keil. Nordwestlich dieses Keils nähert 
+sich aber vom Atlantik her ein Randtrog, der ein Tief zu den Britischen Inseln 
+ziehen lässt. Bezüglich der genauen Lage des Tiefs bestehen noch deutliche 
+Modellunterschiede, allerdings zeigen alle Modelle, dass wir noch auf der 
+Vorderseite verbleiben. Im Bereich der Nordsee lebt dann der südliche bis 
+südöstliche Wind auf und in den westlichen Landesteilen kommen Niederschläge 
+auf, die voraussichtlich in Lagen ab 200 bis 300 m als Schnee fallen dürften. 
+Nach Osten hin gibt es ruhigeres Wetter und einige Wolkenauflockerungen.
+
+Zwei weitere Randtröge steuern am Mittwoch und Donnerstag weitere Tiefs bzw. 
+Wellen zu uns, wobei der Wind allgemein auf West dreht und wir wieder auf die 
+warme Seite der Frontalzone gelangen, mit 850 hPa-Temperaturen die schubweise 
+wieder auf +6 bis +8°C steigen dürften, zumindest im Westen des Landes. Dabei 
+steigt auch das Geopotential wieder deutlich. Die genauen Zugbahnen und Stärke 
+der Tiefs sind noch vollkommen unsicher, sehr wahrscheinlich kommt es aber zu 
+recht verbreiteten Regenfällen, die zu Beginn auch gefrierend sein können. An 
+den Alpen kommt es zu anhaltendem Niederschlag bei deutlich ansteigender 
+Schneefallgrenze. Auch eine neue Sturmlage ist nicht ausgeschlossen. Einzig und 
+allein GEM zeigt die Frontalzone deutlich weiter südwestlich, sodass wir von 
+einem kurzen Warmlufteinschub abgesehen auf der kalten Seite bleiben würden, mit
+dementsprechendem Berglandwinter. 
+
+Im weiteren Verlauf bliebe es bei GEM nasskalt, auch bei GFS kann sich in der 
+erweiterten Mittelfrist wieder Polarluft bis zu den Alpen durchsetzen. Nach IFS 
+könnte sich dagegen eine Luftmassengrenze über Deutschland aufbauen.
+
+
+Potentielle Warnelemente:
+Sturm:
+Mit Annäherung des Tiefs am Dienstag steigt im Bereich der Nordsee die 
+Wahrscheinlichkeit für stürmische Böen aus südlichen Richtungen, womit sich die 
+Böen auf exponierte Küstenlagen und Helgoland beschränken sollten. Hierfür 
+zeigen IFS-EPS und ICON-EU-EPS mittlere Wahrscheinlichkeiten. Am Mittwoch und 
+Donnerstag gerät Deutschland in eine kräftigere Westströmung, deren Stärke aber 
+noch sehr unsicher ist. Stürmische Böen bis in Flachland und schwere Sturmböen 
+auf den Bergen sind damit vorstellbar, aber nicht sehr wahrscheinlich. Abgesehen
+von der Nordsee und dem höheren Bergland liegen die Wahrscheinlichkeiten für 
+stürmische Böen oder Sturmböen im Bereich unter 10 %.
+
+Gefrierender Regen:
+Mit Übergreifen der deutlich milderen Luftmasse sind am Mittwoch, in der Nacht 
+zum Donnerstag und am Donnerstag von West nach Ost gefrierende Regenfälle 
+möglich. Die Entwicklung ist noch sehr unsicher und die Gefahr sicherlich in der
+Nacht deutlich höher als tagsüber.
+
+Schneefall:
+Am Montag besteht eine erhöhte Wahrscheinlichkeit für mehr als 10 cm Neuschnee 
+in 12 Stunden oder mehr als 15 cm Neuschnee in 24 Stunden an den Alpen. Ab der 
+Nacht zum Mittwoch steigt die Gefahr markanter Neuschneefälle an den Alpen 
+erneut an und besteht bis Donnerstag. Dabei erscheinen mehr als 15 cm Neuschnee 
+innert 24 Stunden wahrscheinlich, allerdings bei voraussichtlich auf über 1500 m
+ansteigender Schneefallgrenze.
+
+Dauerregen/Tauwetter:
+Mit der stark ansteigenden Schneefallgrenze, wahrscheinlich ab der Nacht zum 
+Donnerstag, kann es in den Alpen auch markante Regenfälle bis in mittlere Lagen 
+geben, es wird von IFS-EPS eine geringe Wahrscheinlichkeit für mehr als 30 l/qm 
+innert 24 Stunden simuliert.
+
+
+Modellvergleich:
+Die ab Mittwoch zu erwartenden Gradienten über unserem Land und damit die 
+resultierenden Windgeschwindigkeiten werden von Modell zu Modell sehr 
+unterschiedlich simuliert, aufgrund noch vollkommen unsicherer Zugbahnen der 
+Tiefs. Die oben beschriebenen Wahrscheinlichkeiten für stürmische Böen lassen 
+sich deshalb auch gar nicht genau einem bestimmten System zuordnen, sondern sind
+als "synoptisches Rauschen" zu verstehen.
+
+Das Auftreten etwaigen gefrierenden Regens hängt von der Vorgeschichte und 
+Tageszeit ab und lohnt sich heute auch noch nicht zu diskutieren.
+
+Das Schneefallereignis an den Alpen am Sonntag/Montag ist recht gut zu fassen, 
+die Mengen sind aber je nach Modell recht unterschiedlich, so dass noch unsicher
+ist, ob es einer markanten Warnung bedarf.
+
+Recht gut ist auch das Niederschlagsereignis ab Mittwoch an den Alpen zu fassen,
+da es bei unterschiedlichen Szenarien auftritt. Die Unsicherheit besteht darin, 
+wie schnell die Schneefallgrenze steigt und wie hoch die Niederschlagssummen 
+tatsächlich werden, wovon die Ausgabe von markanten Wetterwarnungen abhängt.
+
+Konsistenz:
+Die Konsistenz ist am Montag bereits recht gut, ab Dienstag ist sie generell 
+noch gering, was Auswirkungen auf alle potentiellen Warnparameter hat.
+
+
+Clusteranalyse:
+Das Ensemble des IFS verteilt sich im Zeitraum von Dienstag bis Donnerstag auf 
+zwei Cluster. C1 (27 Mitglieder mit Kontrolllauf) zeigt die oben beschriebene 
+Variante mit relativ flachen Trögen, relativ weit nördlich ziehenden Tiefs und 
+hohem Geopotential bei uns, was die starke Milderung zur Folge hätte. C2, 
+immerhin auch mit 24 Mitgliedern ausgestattet, zeigt die GEM-Variante mit etwas 
+weiter nach Süden ausgreifendem Trog und folglich kälteren Luftmassen, mit 
+südlicherer Tiefzugbahn und zurückgedrängtem hohem Geopotential. Auch bei dieser
+Variante müsste man sicherlich mit einer leichten Milderung rechnen, allerdings 
+bliebe uns im höheren Bergland der Winter erhalten. Beide Varianten bergen 
+Potential für Sturmlagen.
+
+Die Rauchfahnen für verschiedene Städte Deutschlands zeigen ab Samstag 
+allmählich ansteigendes Geopotential bis zur Wochenmitte. Dann vergrößert sich 
+die Streuung deutlich und es gibt es wieder Varianten mit etwas zurückgehendem 
+Potential. Bei der Temperatur hält sich in 850 hPa ein niedriges Niveau um -6°C 
+bis Dienstag. Ab Mittwoch nimmt ebenso die Streuung rasch zu und trotz teilweise
+recht stark schwankender Verläufe bilden sich zwei Schwerpunkte der 
+Temperaturkurven aus. Einer liegt weiterhin bei etwa -6°C und damit bei der 
+Variante "Berglandwinter", der zweite bei etwa +3 bis +6°C und damit der 
+Variante "Tauwetter", wobei der Hauptlauf weitgehend der zweiten Variante folgt.
+Die Niederschlags-Rauchfahnen zeigen noch etwas Niederschlag für Sonntag, dann 
+eine Pause und ab Wochenmitte wieder recht starke Niederschlagssignale.
+
+Die Rauchfahnen des GFS zeigen insbesondere im Norden Deutschlands den "kalten 
+Ast" bei Temperatur und Geopotential etwas stärker besetzt. Insgesamt tendiert 
+also in der Mittelfrist IFS eher zu sehr mildem Wetter (Variante "Tauwetter") 
+als GFS und GEM, die eher zu Variante "Berglandwinter" tendieren.
+_________________________________________________________
+
+Fazit:
+Am Sonntag und zum Wochenbeginn herrscht erstmal ruhiges und mäßig kaltes 
+Wetter, wobei es an den Alpen ordentlich schneit. Zur Wochenmitte setzt sich 
+dann wieder eine kräftige westliche bis nordwestliche Strömung durch, wobei noch
+nicht ganz klar ist, auf welcher Seite der Frontalzone wir landen werden. 
+Aktuell geht die Tendenz zumindest vorübergehend ganz stark in Richtung Variante
+"Tauwetter", doch auch Variante "Berglandwinter" könnte sich vielleicht recht 
+rasch wieder durchsetzen. Auf jeden Fall dürfte es recht windig werden und auch 
+beim Niederschlag wird nicht gespart.
+
+Basis für Mittelfristvorhersage:
+MOS-MIX, IFS-EPS
+
+
+VBZ Offenbach / Dipl.-Met. Peter Hartmann 
+
+

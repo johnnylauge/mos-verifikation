@@ -1,0 +1,221 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2026-12-31 12:38 UTC
+
+SXEU31 DWAV 310810
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Donnerstag, den 31.12.2026 um 08 UTC
+
+Schlagzeile:
+Von Freitag zu Samstag Passage eines Sturmtiefs. Über der Südhälfte Sturmlage, 
+über der Landesmitte teils starke Schneefälle. 
+
+GWL und markante Wettererscheinungen:
+W z 
+
+Synoptische Entwicklung bis Donnerstag 24 UTC
+--------------------------------------------------------------
+
+Donnerstag, den 31.12.2026
+
+Synoptische Entwicklung:
+Heute, Silvester greift ein Langwellentrog auf Deutschland über. Die Kaltfront 
+des sich zur Südspitze Norwegens verlagernden Tiefs zieht ostsüdostwärts ab. Vor
+der Trogspitze bildet sich allerdings eine Welle, die von Oberitalien nach 
+Ungarn zieht. Somit sind an den Alpen neben Staueffekten zeitweise 
+Aufgleitprozesse (bzw. WLA) wirksam. Die Niederschläge halten sich dort daher 
+tagsüber noch, lassen aber nach. Da die maritime Subpolarluft (T850 -2 bis -5 
+°C) die Alpen erreicht, sinkt die Schneefallgrenze bis in tiefere Lagen. 
+Höhenkalte Luft (T500 sinkt bis auf rund -35 °C) sorgt außerdem für eine 
+Labilisierung, sodass ansonsten Schauer teils staffelweise durchziehen. 
+Vereinzelt können auch Graupelgewitter auftreten. MU-CAPE-Werte bis zu 300 J/kg 
+lassen dies im Westen zu. Die Schneefallgrenze liegt in den Mittelgebirgen von 
+Nord nach Süd bei 400-600 m. Das troggebundene Starkwindfeld mit 30 bis 40, 
+örtlich bis knapp 50 Knoten auf 850 hPa erfasst vor allem den Westen, den Süden 
+und die Mitte des Landes. Aufgrund zunehmender Labilisierung nimmt die Böigkeit 
+im Tiefland zu. In Hochlagen weht stürmischer Südwestwind.
+In der Nacht zum Freitag schwenkt der Trog ostwärts über Deutschland. An seiner 
+Westflanke zieht ein markanter Kurzwellentrog zu den Britischen Inseln. Auf der 
+Vorderseite kann sich ein Randtief, durch starke PVA und Höhendivergenz am 
+linken Ausgang des Höhenjets zu einem kleinen Sturmtief intensivieren. Es zieht 
+als Schnellläufer zur Keltischen See. Dabei sinkt der Kerndruck binnen 24 
+Stunden von rund 1010 hPa auf 980 hPa. Davor sorgt der Höhentrog bei uns in 
+Verbindung mit der labilen subpolaren Meeresluft (T850 um -5 °C) für Schauer. 
+Die Schneefallgrenze sinkt auf 300 bis 400 m ab. In kräftigen Schauern im Norden
+sowie in Süddeutschland kann es bis in tiefe Lagen schneien. Das troggebundene 
+Starkwindfeld liegt wenig abgeschwächt über Deutschland. Aufgrund der 
+Stabilisierung der Grenzschicht werden sich warnwürdige Böen aber wahrscheinlich
+auf die höheren Lagen und die Küsten beschränken. Einzelne Böen 7 Bft sind vor 
+allem bei Konvektion auch im Tiefland möglich.
+
+
+Potentielle Warnelemente:
+Im Bergland weht starker Südwestwind mit stürmischen Böen Bft 8 (um 70 km/h), in
+Kamm- und Gipfellagen mit (schweren) Sturmböen Bft 9-10 (85 bis 100 km/h). 
+Tagsüber frischt der Südwestwind in tiefen Lagen auf, mit Ausnahme des Südostens
+und Ostens sind gebietsweise steife Böen Bft 7 (um 55 km/h) wahrscheinlich, an 
+der Nordsee mit Passage eines Bodentroges vorübergehend stürmische Böen Bft 8 
+(um 70 km/h).
+In der labilen Meeresluft gibt es vor allem nach Nordwesten hin kurze 
+Graupelgewitter. Bei moderater Scherung und "Oberwinden" von rund 40 kt örtlich 
+Sturmböen Bft 8-9 möglich.
+An den Alpen sinkt die Schneefallgrenze bis in tiefe Lagen mit 5 bis 10 cm 
+Neuschnee. In mittleren und höheren Lagen (>1000 m) Neuschneemengen von 
+insgesamt 10 bis 20 cm, in Staulagen vereinzelt darüber. In den Mittelgebirgen 
+gibt tagsüber oberhalb von 400 bis 600 m Schnee, Neuschneeakkumulation aufgrund 
+guter Durchmischung aber eher ab 600/700 m (meist 1-3 cm, in Staulagen von 
+Schwarzwald und Bayerwald um 5 cm), darunter nur vorübergehend Glätte.
+In der Nacht zum Freitag auf rund 300/400 m sinkende Schneefallgrenze. Darüber 
+(oberhalb von 400 bis 600 m) 1-5 cm Neuschnee, im Schwarzwald bis 10 cm. In 
+Süddeutschland sowie bei kräftigeren Schauern im Norden teils bis in tiefe Lagen
+nasser Schnee und vorübergehend Glätte. Vornehmlich in den Mittelgebirgen bei 
+leichtem Frost bis -3 Grad streckenweise Glätte durch überfrierende Nässe.
+
+
+Modellvergleich:
+Leichte Abweichungen bei der Konvektion und den damit verbundenen Böen, das kann
+erst im Nowcast gelöst werden. 
+
+
+Konsistenz:
+Insgesamt ok. 
+
+
+Freitag, den 01.01.2027
+
+
+Synoptische Entwicklung:
+Auch am Freitag (Neujahr) liegen wir unter dem umfangreichen Langwellentrog, der
+sich von Grönland und dem Nordpolarmeer bis zum zentralen Mittelmeer erstreckt. 
+Ihm folgt eine ostwärts durchschwenkende Trogachse, die im Tagesverlauf den 
+Westen und Südwesten erfasst. Dabei holt er das zugehörige Randtief ein, wodurch
+dessen Entwicklungshöhepunkt erreicht wird. Es zieht mit seinem Kern über 
+Südwestengland und den Ärmelkanal nach Belgien bzw. Holland, bis deutschen 
+Grenze wobei es sich auf rund 972 hPa (ICON) vertieft. 
+Durch Höhendivergenz und starke Warmluftadvektion vor dem Tief erfasst kräftige 
+Hebung und Niederschläge von Westen her Deutschland. Zuvor gibt es Schauer, im 
+Küstenumfeld einzelne Gewitter. Zudem greift das Sturmfeld an der Südflanke des 
+Tiefs auf Südwestdeutschland über. 
+In der Nacht zum Samstag verlagert sich der Sturm unter langsamer Abschwächung 
+über die (nördliche) Mitte ostwärts, etwa NRW/Eifel über das südliche 
+Niedersachsen/Harz in Richtung Uckermark. Mit dem damit verbundenen 
+Frontensystem breiten die kräftigen Niederschläge weiter in den Norden und Osten
+aus. 
+Der Okklusionsprozess ist wahrscheinlich weit fortgeschritten. Ein Warmsektor 
+macht sich anfangs im Südwesten bemerkbar (T850 auf 0 bis 4 °C ansteigend, sonst
+meist -1 bis -5 °C). Das Sturmfeld des Tiefs erfasst dann auch die Mitte und den
+gesamten Süden des Landes. Im 850-hPa-Niveau werden Windgeschwindigkeiten von 60
+bis 70 kt erreicht. Mit dem Trogvorstoß setzt zudem im Südwesten, Süden und in 
+der Mitte vorübergehend Labilisierung ein, wodurch einzelne, aber durchaus 
+starke Gewitter möglich sind. 
+
+Potentielle Warnelemente:
+Bis zum Mittag an Neujahr treten an den Küsten steife, exponiert stürmische Böen
+(Bft 7-8), auf den Bergen Sturmböen (Bft 9 auf). Mit Übergreifen des Sturmfeldes
+des Randtiefs ab dem Mittag von Südwesten frischt der Südwest- bis Westwind 
+stark bis stürmisch auf. In Kamm- und Gipfellagen des süddeutschen Berglandes 
+treten dann zeitweise schwere Sturmböen bis orkanartige Böen (10 bis 11 Bft) 
+auf. Auch Orkanböen Bft 12 (teils 150 km/h, UNWETTER!) sind auf exponierten 
+Gipfeln möglich. Sonst gibt es in der Mitte und im Süden verbreitet Sturmböen 
+(Bft 8-9), im Süden auch einzelne schwere Sturmböen (Bft 10), vor allem nach 
+Passage der Kaltfront/Okklusion mit einsetzender Labilisierung. In den EPS von I
+D2 sind auch Bft 11 über Oberschwaben mit sehr geringen Wahrscheinlichkeiten 
+vertreten.
+Zunächst sind morgen im Küstenumfeld einzelne Graupelgewitter mit steifen Böeb 
+(Bft 7) möglich. Ab dem Nachmittag und Abend gibt es mit dem Trogvorstoß auch im
+Südwesten, Süden und in der Mitte vorübergehend eine Labilisierung und einzelne 
+Gewitter. Bei starker, hochreichender Scherung können sich etwaige Zellen zu 
+Liniensegmenten und/oder flachen Superzellen organisieren. Dabei sind schwere 
+Sturmböen (Bft 10) möglich. Bei stark erhöhter sturmrelativer Helizität ist 
+zudem die Tornadogefahr leicht erhöht. 
+In den Mittelgebirgen kommt es oberhalb von rund 500 m zunächst nur zu einzelnen
+Schneeschauern und wenigen Zentimetern Neuschnee. Mit Übergreifen des Randtiefs 
+ab dem Mittag von Südwesten setzt kräftiger Niederschlag ein. Im Südwesten und 
+Süden bringt der Warmsektor einen kurzen Anstieg der Schneefallgrenze auf über 
+1000 m, sonst fällt oberhalb von 400 bis 600 m meist Schnee. Zu Beginn der 
+Niederschläge sowie an der Nordflanke des Tiefs kann es bei isothermer 
+Schichtung zumindest vorübergehend bis in tiefe Lagen schneien. Dort bildet sich
+wahrscheinlich nur eine dünne Nassschneedecke. Oberhalb von 400 bis 600 m, im 
+Südwesten und Süden oberhalb von 800 m gibt es teils markante Neuschneemengen 
+von 10 bis 20 cm in 12 Stunden, lokal (Rhön, Thüringer Wald) mehr (UNWETTER). In
+Gipfellagen sind Verwehungen möglich. 
+In tiefergelegenen Weststaulagen der Mittelgebirge tritt örtlich Dauerregen und 
+Mengen um 30 l/qm in 12 Stunden auf.
+In der Nacht zum Samstag vornehmlich im Bergland, teils in tieferen Lagen 
+leichter Frost und Glätte.
+
+
+Modellvergleich:
+Die Zugbahn des Tiefs, die Intensität und damit auch die Stärke des Sturmfeldes 
+variieren noch ein bisschen. Insgesamt fahren die Modelle inzwischen aber sehr 
+einen ähnlichen Kurs. Der Wind dürfte im Süden markant, aber ausgereizt bis 10 
+Bft werden, auf den Bergen dann aber doch mit Orkan.
+Ein bisschen kniffliger sind die Niederschläge, vor allem was von den teils 
+etwas größerflächig unwetterartig simulierten Schneeanteilen dann auch wirklich 
+liegen bleibt. Hier stehen in einigen Regionen Schneeanteilen von 20 bis 25 mm, 
+Schneehöhenänderungen von ca. 15 cm gegenüber.
+
+
+Konsistenz:
+Mittlerweile ganz gut.
+
+
+
+Samstag, den 02.01.2027
+
+
+Synoptische Entwicklung:
+Am Samstag zieht das Sturmtief unter leichter Abschwächung über Nordwestpolen 
+zur Ostsee ab. Auf der Rückseite wird der große Höhentrog durch starke 
+Kaltluftadvektion regeneriert und weitet sich westlich von uns deutlich nach 
+Süden aus. Gleich zeitig kommt er aber auch wieder nach Osten voran. Das 
+Sturmfeld und die Niederschläge des Tiefs, die auch durch WLA um das Tief herum 
+induziert werden, ziehen tagsüber nach Osten ab.
+Die kalte Luft stößt auf der Rückseite des Tiefs wieder bis zu den Alpen vor und
+sorgt mit Stau für kräftige Niederschläge, die bei Schneefallgrenzen zwischen 
+200 und 600 m als Schnee fallen. Zudem kommt es südlich der Alpen zu einer 
+Zyklogenese, die am Alpenrand die Schneefälle länger anhalten lassen kann.
+Innerhalb der eingeflossenen und teils labil geschichteten Kaltluft kommt es 
+immer wieder zu Schnee/Regenschauern. Je nach Intensität der Schauer kann es bis
+in tiefe Lagen schneien. 
+In der Nacht zu Sonntag gibt es abgesehen vom Nordwesten gebietsweise leichten 
+Nachtfrost und weitere Schauer mit Glättegefahr durch etwas Schnee und gefr. 
+Nässe. 
+
+Potentielle Warnelemente:
+
+Anfangs im Südosten teils noch stürmisch, auf den Mittelgebirgen im Südosten 
+schwere Sturmböen. Im Laufe des Vormittags abschwächend und nach Nordosten 
+abziehend.
+Anfangs im Nordosten auch kräftige Schneefälle nicht ausgeschlossen, weiterhin 
+entlang der Frontalzone bei Schneefallgrenzen zwischen 200 und 600 m teils 
+kräftige Schneefälle am Alpenrand. 
+Am Tage in der Kaltluft bei kräftigen Schauern auch Tagsüber strichweise 
+Schneefall im Flachland.
+Einzelne Gewitter an der Nordseeküste nicht ausgeschlossen.
+In der Nacht nimmt dann im Tiefland bei weiteren Schauern und Temperaturen um 
+0°C die Glättegefahr zu.  
+
+Modellvergleich:
+Die Tiefentwicklung wird ähnlich simuliert, Menge der Niederschläge und Phase 
+aber noch unterschiedlich. 
+
+Konsistenz:
+Die Konsistenz der letzten Läufe ist recht gut.
+
+
+___________________________
+
+Fazit:
+In erwärmter Meereskaltluft herrscht zunächst unbeständiges Schauerwetter mit 
+Schnee im mittleren und höheren Bergland. Am Freitag erreicht uns von Westen ein
+Sturmtief, das in der Nacht zum Samstag Deutschland nach Osten überquert. Über 
+der Südhälfte gibt es Sturm, im höheren Bergland teilweise orkanartige Böen oder
+Orkanböen. Besonders über den mittleren Landesteilen treten kräftige 
+Dauerniederschläge auf, die nach Norden hin und im Bergland meist als Schnee 
+fallen. Vor allem in den Mittelgebirgen sind starke Schneefälle möglich. Nach 
+Abzug des Sturms stellt sich wieder nasskaltes Schauerwetter ein. 
+
+	
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Bernd Zeuschner 

@@ -172,9 +172,9 @@
    "15813"
   ],
   "tmin": {
-   "n": 123,
+   "n": 124,
    "mae_mit": 0.98,
-   "mae_ohne": 1.92
+   "mae_ohne": 1.91
   },
   "urteil": "geholfen",
   "lage": {
@@ -965,17 +965,17 @@
    "19172"
   ],
   "tmax": {
-   "n": 331,
+   "n": 332,
    "mae_mit": 0.38,
    "mae_ohne": 0.4
   },
   "tmin": {
-   "n": 331,
+   "n": 332,
    "mae_mit": 0.78,
    "mae_ohne": 1.08
   },
   "tmit": {
-   "n": 350,
+   "n": 351,
    "mae_mit": 0.49,
    "mae_ohne": 0.59
   },
@@ -1768,17 +1768,17 @@
    "19172"
   ],
   "tmax": {
-   "n": 350,
-   "mae_mit": 0.88,
+   "n": 351,
+   "mae_mit": 0.87,
    "mae_ohne": 0.81
   },
   "tmin": {
-   "n": 350,
+   "n": 351,
    "mae_mit": 0.85,
-   "mae_ohne": 0.92
+   "mae_ohne": 0.91
   },
   "tmit": {
-   "n": 350,
+   "n": 351,
    "mae_mit": 0.41,
    "mae_ohne": 0.49
   },
