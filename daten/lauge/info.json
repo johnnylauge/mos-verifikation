@@ -31,9 +31,9 @@
    "genutzt": false
   },
   "sd": {
-   "tage": 28,
-   "mae_mit": 0.756,
-   "mae_ohne": 0.744,
+   "tage": 29,
+   "mae_mit": 0.742,
+   "mae_ohne": 0.734,
    "genutzt": false
   }
  },
@@ -103,13 +103,13 @@
    "ALADIN": 0.126
   },
   "sd": {
-   "MOSMIX": 0.1,
+   "MOSMIX": 0.105,
    "ECMWF-IFS": 0.02,
-   "ECMWF-AIFS": 0.022,
+   "ECMWF-AIFS": 0.023,
    "GFS": 0.014,
-   "UKMO": 0.028,
-   "AROME": 0.019,
-   "ALADIN": 0.797
+   "UKMO": 0.029,
+   "AROME": 0.02,
+   "ALADIN": 0.791
   }
  },
  "bias": {
@@ -177,11 +177,11 @@
    "ALADIN": 0.16
   },
   "sd": {
-   "MOSMIX": 0.14,
-   "ECMWF-IFS": -1.81,
-   "ECMWF-AIFS": -1.22,
-   "GFS": -3.29,
-   "UKMO": -1.0,
+   "MOSMIX": 0.11,
+   "ECMWF-IFS": -1.82,
+   "ECMWF-AIFS": -1.17,
+   "GFS": -3.24,
+   "UKMO": -0.96,
    "AROME": -1.66,
    "ALADIN": -0.87
   }
@@ -262,9 +262,9 @@
    "genutzt": false
   },
   "sd": {
-   "tage": 28,
-   "mae_wind": 0.776,
-   "mae_ohne": 0.744,
+   "tage": 29,
+   "mae_wind": 0.764,
+   "mae_ohne": 0.734,
    "genutzt": false
   }
  },
@@ -3454,9 +3454,9 @@
    "genutzt": false
   },
   "sd": {
-   "tage": 28,
-   "mae_ist": 0.775,
-   "mae_ohne": 0.744,
+   "tage": 29,
+   "mae_ist": 0.763,
+   "mae_ohne": 0.734,
    "genutzt": false
   }
  },
@@ -4220,13 +4220,13 @@
     "ALADIN": 0.126
    },
    "sd": {
-    "MOSMIX": 0.124,
-    "ECMWF-IFS": 0.02,
+    "MOSMIX": 0.131,
+    "ECMWF-IFS": 0.021,
     "ECMWF-AIFS": 0.025,
     "GFS": 0.015,
-    "UKMO": 0.029,
-    "AROME": 0.022,
-    "ALADIN": 0.764
+    "UKMO": 0.03,
+    "AROME": 0.023,
+    "ALADIN": 0.756
    }
   },
   "Ost": {
@@ -4294,13 +4294,13 @@
     "ALADIN": 0.123
    },
    "sd": {
-    "MOSMIX": 0.079,
-    "ECMWF-IFS": 0.02,
-    "ECMWF-AIFS": 0.022,
-    "GFS": 0.013,
-    "UKMO": 0.029,
+    "MOSMIX": 0.082,
+    "ECMWF-IFS": 0.021,
+    "ECMWF-AIFS": 0.023,
+    "GFS": 0.014,
+    "UKMO": 0.03,
     "AROME": 0.019,
-    "ALADIN": 0.818
+    "ALADIN": 0.812
    }
   },
   "Süd": {
@@ -4368,13 +4368,13 @@
     "ALADIN": 0.122
    },
    "sd": {
-    "MOSMIX": 0.086,
+    "MOSMIX": 0.088,
     "ECMWF-IFS": 0.018,
-    "ECMWF-AIFS": 0.019,
+    "ECMWF-AIFS": 0.02,
     "GFS": 0.013,
-    "UKMO": 0.026,
+    "UKMO": 0.027,
     "AROME": 0.017,
-    "ALADIN": 0.821
+    "ALADIN": 0.817
    }
   },
   "West": {
@@ -4442,13 +4442,13 @@
     "ALADIN": 0.12
    },
    "sd": {
-    "MOSMIX": 0.108,
+    "MOSMIX": 0.112,
     "ECMWF-IFS": 0.021,
-    "ECMWF-AIFS": 0.023,
+    "ECMWF-AIFS": 0.024,
     "GFS": 0.014,
     "UKMO": 0.029,
     "AROME": 0.021,
-    "ALADIN": 0.785
+    "ALADIN": 0.779
    }
   },
   "Niederung": {
@@ -4516,13 +4516,13 @@
     "ALADIN": 0.124
    },
    "sd": {
-    "MOSMIX": 0.108,
-    "ECMWF-IFS": 0.02,
-    "ECMWF-AIFS": 0.024,
+    "MOSMIX": 0.113,
+    "ECMWF-IFS": 0.021,
+    "ECMWF-AIFS": 0.025,
     "GFS": 0.015,
-    "UKMO": 0.029,
+    "UKMO": 0.03,
     "AROME": 0.022,
-    "ALADIN": 0.782
+    "ALADIN": 0.775
    }
   },
   "Bergland": {
@@ -4590,13 +4590,13 @@
     "ALADIN": 0.119
    },
    "sd": {
-    "MOSMIX": 0.089,
-    "ECMWF-IFS": 0.018,
+    "MOSMIX": 0.091,
+    "ECMWF-IFS": 0.019,
     "ECMWF-AIFS": 0.02,
     "GFS": 0.013,
     "UKMO": 0.027,
     "AROME": 0.018,
-    "ALADIN": 0.816
+    "ALADIN": 0.812
    }
   }
  },
