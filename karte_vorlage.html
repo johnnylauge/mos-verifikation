@@ -886,14 +886,14 @@ const WSYM=(function(){
   function windsack(kmh){
     if(kmh==null||kmh<60) return '';
     const art=kmh<75?'haengend':kmh<100?'straff':'orkan', c=FARBE[art];
-    // Sack waagerecht gezeichnet, Aufhängung am Mast bei (6,16); hängend um 55° nach unten gedreht
+    // Sack waagerecht gezeichnet, Aufhängung am Mast bei (6,16); hängend um die obere Aufhängung leicht nach rechts unten gedreht
     const seg=[[0,7.5,6.3],[8,6.3,5.1],[16,5.1,3.9]];  // x-Start, halbe Höhe links/rechts
     let sack='';
     seg.forEach(([x,h1,h2],i)=>{ sack+=`<path d="M${x} ${-h1} L${x+8} ${-h2} L${x+8} ${h2} L${x} ${h1} Z" fill="${i%2?'#F2F6FA':c}" ${K} stroke-width="1.8" stroke-linejoin="round"/>`; });
-    const dreh=art==='haengend'?50:0;
+    const dreh=art==='haengend'?28:0;  // Johnny 1.1.: zeigt immer nach rechts
     const mast=`<line x1="6" y1="12" x2="6" y2="58" ${K} stroke-width="4.6" stroke-linecap="round"/><line x1="6" y1="12" x2="6" y2="58" stroke="#B7C4D3" stroke-width="2.4" stroke-linecap="round"/>`;
     const ausruf=art==='orkan'?`<text x="25" y="52" text-anchor="middle" font-size="24" font-weight="800" fill="${c}" ${K} stroke-width="1.2" paint-order="stroke">!</text>`:'';
-    return `<svg class="wsack" viewBox="0 0 40 64" width="33" height="52" aria-hidden="true"><title>Böen bis ${Math.round(kmh)} km/h</title>${mast}<g transform="translate(6.5 16) rotate(${dreh})">${sack}</g>${ausruf}</svg>`;
+    return `<svg class="wsack" viewBox="0 0 40 64" width="33" height="52" aria-hidden="true"><title>Böen bis ${Math.round(kmh)} km/h</title>${mast}<g transform="translate(6.5 8.5) rotate(${dreh}) translate(0 7.5)">${sack}</g>${ausruf}</svg>`;
   }
   const sym=(name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';
   sym.windsack=windsack;
