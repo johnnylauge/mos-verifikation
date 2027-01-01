@@ -1,0 +1,213 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL31_DWAV, abgerufen 2027-01-01 18:48 UTC
+
+SXEU31 DWAV 011810
+
+S Y N O P T I S C H E   Ü B E R S I C H T    K U R Z F R I S T
+ausgegeben am Freitag, den 01.01.2027 um 18 UTC
+
+Schlagzeile:
+Volle Lotte LOTTA - nächtliche Sturmtiefpassage mit Sturm und Orkan im Süden 
+sowie kräftigen Niederschlägen, teils bis ganz unten als Schnee. In den 
+Mittelgebirgen z.T. hochwinterlich mit allen Schikanen.  
+
+GWL und markante Wettererscheinungen:
+Übergang zu TrM (Trog Mitteleuropa)
+
+Synoptische Entwicklung bis Montag 06 UTC
+--------------------------------------------------------------
+
+Freitag, den 01.01.2027
+
+Synoptische Entwicklung:
+Aktuell steht Sturmtief LOTTA (int. Eric) kurz davor, von Benelux her deutschen 
+Boden zu betreten. Es ist wahrlich eine schillernde Persönlichkeit, die uns da 
+besucht, und zudem noch eine "Altlast" aus dem gerade zu Ende gegangenen Jahr 
+2026. Altlast? - Nun, die nächsten Tiefdruckgebiete, die unser Wetter hier in 
+Deutschland beeinflussen werden, werden männliche Namen tragen. Mit dem heutigen
+Tag wechselt nämlich turnusmäßig die Namensgebung (Hochs werden weiblich, Tiefs 
+männlich). Da LOTTA aber noch im alten Jahr getauft wurde, behält sie ihren 
+Namen so lange, bis sie von den Wetterkarten verschwindet, was sehr 
+wahrscheinlich noch einige Tage dauern wird. 
+
+Nun aber zur Meteorologie und die sagt, dass LOTTA in den nächsten Stunden 
+planmäßig von der Niederrheinregion über den Harz in Richtung Uckermark ziehen 
+und sich dabei zusehends auffüllen wird. Bereits heute Abend hat das Tief seinen
+Höhepunkt von etwa 970 hPa Kerndruck heute Mittag über der Straße von Dover 
+überschritten, weil es sich mehr und mehr von der zu den Alpen gerichteten 
+Frontalzone entfernt und damit die "Komfortzone" mit maximaler Höhendivergenz 
+verlässt. Hinzu kommt natürlich der Reibungseffekt über Land. Kurz und gut, beim
+Passieren der deutsch-polnischen Grenze am frühen Samstagmorgen dürften nur noch
+etwas unter 980 hPa im Tank sein. Bis dahin ist das okkludierende Frontensystem 
+des Tiefs komplett durchgezogen, wodurch das ganze Land mit maritimer Polarluft 
+(mP; T850 um -5°C) geflutet wird. Außerdem haucht der das Bodentief begleitende 
+Kurzwellentrog dem Haupttrog neues Leben ein, sprich, er regeneriert ihn, so 
+dass dieser bereit ist, uns und quasi ganz Mitteleuropa durch das bevorstehende 
+Wochenende zu begleiten.        
+
+Mit Verlagerung von LOTTA breiten sich die stratiformen Niederschläge am Abend 
+und in der kommenden Nacht immer weiter in den Norden und Osten aus, wobei es 
+bis in tiefe Lagen nass schneien kann. Ansonsten nehmen die Niederschläge 
+zunehmend schauerartigen Charakter an, wobei im Süden im Zuge zunehmender 
+Labilität auch einzelne kräftige Graupel-/Schneegewitter auftreten können. 
+Darüber hinaus breitet sich das Sturmfeld auf der gradientstarken Südflanke des 
+Tiefkerns über die Südhälfte ostwärts aus, bevor in der zweiten Nachthälfte von 
+Westen her eine Abnahme erfolgt.  
+
+
+Potentielle Warnelemente:
+WIND/STURM/ORKAN: 
+Am Abend und in der ersten Nachthälfte in der Südhälfte merklich auffrischender 
+Südwest- bis Westwind. In Kamm- und Gipfellagen des süddeutschen Berglandes 
+schwere Sturmböen bis Orkanböen (10 bis 12 Bft), teils bis 150 km/h. Sonst im 
+Süden verbreitet stürmische Böen oder Sturmböen (8-9 Bft). Bedingt durch 
+zunehmende Labilisierung bei bzw. nach Passage der Kaltfront/Okklusion 
+(Stichwort Impulsaustausch; Wind auf 850 hPa bis 70 Kt, auf 800 hPa bis 80 Kt) 
+bzw. durch Leitplankeneffekt auch schwere Sturmböen oder orkanartige Böen (10-11
+Bft) wahrscheinlich. In der zweiten Nachthälfte von Westen her abnehmende 
+Windgeschwindigkeiten. 
+
+GEWITTER:
+Ab heute Abend mit Vorstoß des KW-Troges im Südwesten und Süden zunehmende 
+Labilisierung und damit erhöhte Wahrscheinlichkeiten für einzelne Schnee- oder 
+Graupelgewitter. Bei starker und hochreichender Scherung können sich etwaige 
+Zellen zu Liniensegmenten und/oder flachen Superzellen organisieren. Dabei 
+schwere Sturmböen bis orkanartige (10-11 Bft) möglich.
+
+
+SCHNEEFALL: 
+In der Nacht zum Samstag in Teilen Nord- und Nordostdeutschlands durch starke 
+Hebungs- respektive Niederschlagsabkühlung Nassschneefall mit 1 bis 3, lokal 5 
+cm Neuschnee oder aber zumindest Schneematsch. Ansonsten in den Mittelgebirgen 
+weitere, teils kräftige Schneefälle. Schneefallgrenze 400 bis 200 m, im Süden 
+nach vorübergehendem Anstieg auf rund 1000 m (kleiner Warmsektor) bei 600 bis 
+400 m. Oberhalb von 400 bis 600 m, im Südwesten und Süden oberhalb von 800 m in 
+Summe mit den bereits gefallenen Mengen markante Neuschneemengen von 10 bis 20 
+cm innert 12 Stunden, in Rhön und Thüringer Wald teils 20 bis 30 cm (UNWETTER). 
+In einigen hochgelegenen Kammlagen (Favorit Schwarzwald) starke Verwehungen 
+möglich. Ansonsten Schneebruchgefahr. 
+
+
+FROST/GLÄTTE: 
+In der Nacht zum Samstag vornehmlich im Bergland leichter Frost und Glätte. In 
+tiefen Lagen aufgrund von Wolken und Wind überwiegend frostfrei.
+
+
+Modellvergleich:
+Keine Besonderheiten. Einzig im Süden wurden die Wahrscheinlichkeiten für Böen 
+10-11 Bft bei ID2-EPS etwas zurückgerechnet. Die Warnungen bleiben aber so 
+bestehen. 
+
+
+Konsistenz:
+Gut bis sehr gut.
+
+
+
+Samstag, den 02.01.2027
+
+
+Synoptische Entwicklung:
+Am Samstag zieht unser Sturmtief über Nordwestpolen zur südöstlichen Ostsee ab, 
+wobei es sich weiter auffüllt. Auf der Rückseite wird der mitteleuropäische 
+Potenzialtrog durch permanente Kaltluftadvektion reichlich gefüttert, wodurch er
+sich knapp westlich von uns deutlich nach Süden ausweitet. Das ist insoweit von 
+Bedeutung, als dass damit die bereits in der Nacht begonnene Zyklogenese über 
+dem Ligurischen Meer forciert wird. Das resultierende Bodentief steuert bis zum 
+Datumswechsel über Oberitalien in Richtung nördliche Adria hinweg, ohne dabei 
+einen nennenswerten Impact auf unser Wetter auszuüben. Hier fächert der Gradient
+auf und der Druck steigt zwischen den beiden Tiefs an, ohne dass dabei 
+wirklicher Zwischenhocheinfluss zustande kommt. Immerhin deutet sich südlich der
+Donau eine kleine Zone mit kompensatorischem Absinken, zeitweiligem Sonnenschein
+und wenig bis überhaupt keinen Schauern an.  
+
+Ansonsten sind am zweiten Tag des Jahres inkl. der Folgenacht der Höhentrog und 
+die eingeflossene hochreichende, labil geschichtete maritime Polarluft Trumpf. 
+Heißt im Klartext nach Abzug des Niederschlagsgebiets aus dem Nordosten 
+wechselnde, meist starke Bewölkung mit einzelnen, meist unergiebigen Schauern 
+(die Luftmasse ist trotz ihrer marinen Herkunft vergleichsweise trocken mit 
+einstelligen PPWs), die bis in tiefe Lagen als Schnee fallen können. Eine 
+wirkliche Schneeakkumulation resultiert daraus nicht, zumindest tagsüber nicht, 
+dafür ist es zu mild. Selbst in den Mittelgebirgen oberhalb 400 bis 600 m, wo es
+bei Lagen wie dieser naturgemäß kälter ist, wird nur wenig zu den großen Mengen 
+von heute bzw. der kommenden Nacht hinzukommen.        
+
+Potentielle Warnelemente:
+WIND/STURM 
+Im Schlepptau von LOTTA etwa bis Mittag im Südosten sowie der östlichen Mitte 
+noch frischer bis starker Südwest- bis Westwind mit Böen 7-8 Bft, in exponierten
+Hochlagen bis zu schweren Sturmböen 10 Bft. Danach ebbt der Wind von Westen her 
+soweit ab, dass keine Warnungen mehr nötig sind. Der auf Nordwest bis Nord 
+drehende Wind erreicht an der vorpommerschen Küste hin und wieder Stärke 7 Bft, 
+so dass dort eine kleine Warnung geschaltet werden kann.  
+SCHNEE:
+Anfangs im Nordosten gebietsweise Nassschneefall. Ansonsten Schneeschauer teils 
+bis in tiefe Lagen, aber kaum Neuschneeakkumulation. Glätte trotzdem möglich, 
+besonders aber nicht ausschließlich in der Nacht zum Sonntag. 
+
+GEWITTER:
+An der Nordsee einzelne Graupelgewitter nicht ausgeschlossen.
+
+FROST/GLÄTTE:
+In der Nacht zum Sonntag im Süden und im zentralen Mittelgebirgsraum häufiger, 
+im Norden bei längerem Aufklaren leichter Frost. Glättegefahr durch Schnee oder 
+Schneematsch bzw. gefrierende Nässe.   
+
+Modellvergleich:
+Die Wetterberuhigung wird sehr ähnlich simuliert. 
+
+Konsistenz:
+Die Konsistenz der letzten Läufe ist gut.
+
+
+
+Sonntag, den 03.01.2027
+
+
+Synoptische Entwicklung:
+Am Sonntag dauert die Troglage mit höhenkalter und labil geschichteter 
+Meeresluft (T500 um -35°C über T850 um -6°C) an. Während der Norden in der 
+erweiterten Peripherie der Südfinnland erreichenden LOTTA liegt (mäßige 
+westliche Winde), weitet sich im Süden ein schwacher Hochkeil von Frankreich her
+aus. Die wetterbestimmenden Antriebe kommen aber ganz klar aus dem Tagesgang, 
+der die labile Luftmasse aktiviert, indem er Schnee- oder Schneeregenschauer, im
+Norden häufiger auch Regenschauer generiert. An den Alpen stellt sich eine 
+leichte Stausituation ein, so dass sich dort bis Montagfrüh durchaus 5 bis 10, 
+lokal bis zu 15 cm Neuschnee akkumulieren können. Ein paar Sonnenstrahlen sind 
+am ehesten im Westen und Nordwesten zu erhaschen.     
+
+
+Potentielle Warnelemente:
+
+WIND:
+Kaum der Rede wert. Am ehesten zeitweise an der Nordsee einige Böen 7 Bft um 
+West. 
+
+SCHNEE:
+Im Bergland vor allem in West-Nordweststaulagen oberhalb etwa 400 bis 500 bis zu
+5 cm Neuschnee fallen. In Staulagen an den Alpen 5 bis 15 cm.
+
+FROST/GLÄTTE:
+In der Nacht zum Montag verbreitet leichter bis mäßiger Frost mit Glättegefahr 
+durch gefrierende Nässe.
+
+
+
+Modellvergleich:
+Im Großen und Ganzen kongruent. Unsicher derzeit noch, ob bereits in der Nacht 
+zum Montag ein schwacher Tiefausläufer auf den Westen und Nordwesten mit Schnee 
+und Regen übergreift. IFS von 00 UTC sagt ja, die anderen Modelle sind 
+defensiver. 
+
+
+Konsistenz:
+Die Konsistenz ist okay.
+
+___________________________
+
+Fazit:
+In der Nacht zum Samstag in der Südhälfte Sturm- und Orkanböen. Verbreitet 
+Niederschlag, teils bis ganz runter als Schnee, in einigen Mittelgebirgen 
+ergiebig. Tagsüber Wetterberuhigung. 
+
+Vorhersage- und Beratungszentrale Offenbach
+Dipl. Met. Jens Hoffmann 
