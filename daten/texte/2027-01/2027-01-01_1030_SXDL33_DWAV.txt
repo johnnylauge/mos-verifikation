@@ -1,0 +1,173 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2027-01-01 12:09 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Freitag, den 01.01.2027 um 10.30 UTC
+
+Schlagzeile:
+Bis Mittwoch zeit- und gebietsweise Glatteisgefahr, danach sehr unsichere 
+Prognose mit Potential für Sturm und markante Niederschläge.  
+
+Entwicklung der Großwetterlage:
+Zunächst Mix aus TrM und BMa, ab Wochenmitte zunehmend Umstellung auf (N)Wz.
+
+Synoptische Entwicklung und Warnkriterien bis Freitag, den 08.01.2027
+---------------------------------------------------------
+3. Folgetag (Montag, den 04.01.2027)
+
+Synoptische Entwicklung:
+Zum Beginn des mittelfristigen Zeitraums am Montag liegen wir direkt unter einem
+Langwellentrog, der bis weit in den zentralen Mittelmeerraum hineinreicht und 
+dort abtropft. Während das Residuum unter Verkürzung seiner Amplitude zur Ostsee
+schwenkt, greift dahinter ein von den Azoren ausgehender Rücken auf Deutschland 
+über. Dieser stützt einen Keil des Azorenhochs dessen Zentrum über 
+Süddeutschland zu finden ist. In der Folge reicht es trotz hochreichend kalter 
+Luft (knapp unter -35 Grad in 500 hPa, um -6 Grad in 850 hPa) meist wohl nur 
+vereinzelt für Schnee- oder Schneeregenschauer. Einzig am Alpenrand kann es in 
+der dort noch angestauten feuchten Luft länger flöckeln, markante Mengen wären 
+allerdings - wenn überhaupt - nur lokal in Staulagen zu erwarten. Auch im Westen
+und Nordwesten könnte es vormittags im Zusammenhang mit einem Nordseetief, das 
+eine schwache Front oder vielleicht besser ein Feuchteband von Westen auf 
+Deutschland übergreifen lässt, gebietsweise etwas Niederschlag geben. Dieser 
+fällt entweder als Schnee oder (durch die Abtrocknung von oben) unterkühlter 
+(Sprüh-)Regen, sodass nach einer verbreitet frostigen Nacht örtlich die Gefahr 
+von Glatteis besteht.
+
+Potentielle Warnelemente:
+Glatteis:
+Montagfrüh und am Vormittag ist im Westen und Nordwesten örtlich gefrierender 
+(Sprüh-)Regen nicht ausgeschlossen.
+
+Modellvergleich:
+Nennenswerte Unterschiede bei den an dieser Stelle betrachteten Modellen (IFS, 
+ICON, GFS, UK10) beziehen sich für den Montag zum einen auf die Schneefälle an 
+den Alpen. Diese werden von IFS, GFS und UK10 deutlich schwächer simuliert als 
+von ICON. Zum anderen werden die Niederschläge im Zusammenhang mit dem 
+Nordseetief noch recht unterschiedlich prognostiziert. IFS und GFS sind dabei in
+Sachen Intensität (die generell nur schwach ist) am forschesten, ICON hat so gut
+wie gar nichts drin und UK10 lässt die Niederschläge erst gar nicht auf 
+Deutschland übergreifen. 
+
+
+Konsistenz:
+Während die Schneefälle am Alpenrand von den beiden IFS-Vorläufen noch etwas 
+intensiver gerechnet wurden als im aktuellen IFS-00-UTC-Lauf, verfolgten sie 
+hinsichtlich der Niederschläge in den westlichen Landesteilen die aktuelle 
+UK10-Lösung, sprich, sie greifen nicht auf Deutschland über. Die ICON-Läufe sind
+dagegen ziemlich konsistent.
+
+Entwicklung von Dienstag, 05.01.2027 bis  Freitag,08.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Dienstag zieht das Trogresiduum rasch nordostwärts ab, das Cut-Off-Tief zieht
+ins östliche Mittelmeer. Die positiv geneigte Rückenachse verlagert sich langsam
+südostwärts über uns hinweg, sodass wir mehr und mehr unter eine starke 
+westliche Höhenströmung und die darin eingebettete Frontalzone gelangen. Am 
+Boden greift zunächst die kaum wetteraktive Okklusion eines Tiefs bei Island auf
+uns über, ehe in der Nacht zum Mittwoch die Warmfront eines Randtiefs über 
+Südengland folgt. Während die damit verbundenen Niederschläge anfangs mitunter 
+noch als Schnee fallen, gehen sie bei einem T850er Anstieg auf +4 Grad rasch in 
+Regen über, der im Bergland gefrierend sein kann.
+Am Mittwoch zieht das Randtief über die Ostsee ab und das Islandtief macht sich 
+auf den Weg zu uns. Gekoppelt an einen in der weiterhin sehr straffen 
+westlichen/nordwestlichen Höhenströmung eingebetteten Kurzwellentrog hält es 
+problemlos bis zu uns durch, sodass dem äußersten Norden eine stürmische Nacht 
+zum Donnerstag prognostiziert wird. 
+Rückseitig strömt dabei wieder deutlich kühlere Luft ein, sodass T850 am 
+Donnerstag wieder verbreitet um -4 Grad liegt. Der Süden bekommt es derweil mit 
+der weit südlich verlaufenden Frontalzone zu tun, die am Donnerstag und Freitag 
+dort für teils länger anhaltende und kräftige Niederschläge sorgt (in tiefen 
+Lagen eher Regen, im (höheren) Bergland überwiegend Schnee). Ansonsten legt sich
+am Freitag der nächste Trog über uns. T500 sinkt im Norden auf Werte bis -40 
+Grad (!), was dort für einzelne markante Gewitter (stürmische Böen) 
+verantwortlich sein könnte. In 850 hPa sinkt die Temperatur auf Werte um -7 
+Grad.
+
+
+Potentielle Warnelemente:
+Glatteis:
+Am Dienstagabend und in der Nacht zum Mittwoch ist zunächst in der Westhälfte, 
+am Mittwoch dann im Süden und Osten im Bergland, anfangs teils auch noch in 
+tiefen Lagen streckenweise gefrierender Regen/Sprühregen gering wahrscheinlich.
+
+Sturm:
+In der Nacht zum Mittwoch sind an der Nordsee und in manchen Hochlagen teils 
+stürmische Böen (Bft 8) gering wahrscheinlich.
+Ab der Nacht zum Mittwoch muss an den Küsten (vor allem Nordsee) sowie auf den 
+Bergen Sturmböen wiederholt mit Sturmböen (Bft 8-9) gerechnet werden. Ob am 
+Donnerstag auch Teile des Tieflands betroffen sind und wenn ja wieviel, ist noch
+sehr unsicher. Sollte die ICON-Lösung zutreffen, wären weite Teile des Landes 
+davon betroffen und im Bergland und an den Küsten gäbe es schwere Sturmböen, in 
+Gipfel-/exponierten Lagen eventuell sogar orkanartige Böen. 
+
+Dauerregen/Schneefall:
+Am Donnerstag gibt es vor allem für das süddeutsche Bergland Hinweise auf 
+Dauerregen beziehungsweise in Hochlagen für markante Schneefälle. Die 
+Unsicherheiten dafür sind jedoch noch sehr groß.
+
+
+Modellvergleich:
+ICON und GFS haben die frontalen Niederschläge am Dienstag (vor allem an der 
+Okklusion) zwar etwas stärker und zeitiger im Programm, letztlich ändert sich am
+Potential an einer bis Mittwochvormittag andauernden Glatteislage aber nicht 
+viel. Die Frage ist derzeit, inwieweit die Niederschläge auch den Osten und 
+Norden erfassen, die bei IFS am stärksten, bei ICON am wenigsten (bzw. so gut 
+wie gar nicht) berücksichtigt wird. 
+Danach wird es bei den angebotenen Entwicklungen vogelwild. Während ICON und IFS
+auf Sturm und teils markante Niederschlagsmengen (sei es Regen oder Schnee) 
+setzen (beide jedoch zeitlich und räumlich komplett unterschiedlich), simuliert 
+GFS die Frontalzone weit nördlich von uns, sodass wir zwar windiges, aber zum 
+Ende der Woche hin zunehmend hochdruckgeprägtes Wetter zu erwarten hätten.
+
+Konsistenz:
+Hinsichtlich der großräumigen Strömungsmuster ist die Konsistenz des aktuellen 
+IFS-00-UTC-Laufs am Dienstag noch recht gut, nimmt ab Mittwoch dann aber rapide 
+ab. So verläuft die Frontalzone nun deutlich weiter südlich, zeitweise sogar 
+südlich von Deutschland. Damit ist nun das Temperaturniveau ein gutes Stück 
+niedriger, wodurch zumindest das höhere Bergland immer wieder Schneefälle 
+abbekommt. Durch die straffe/dynamische Höhenströmung muss zudem mit der 
+Entwicklung kleinräumiger (Sturm-)Tiefs gerechnet werden, wie es beispielsweise 
+der aktuelle 00-UTC-Lauf am Donnerstag über der Ostsee prognostiziert. Hier sind
+die Unsicherheiten jedoch noch sehr groß.
+
+
+Clusteranalyse:
+Die Rauchfahnen für verschiedene deutsche Städte bestätigen die vor allem für 
+die zweite Wochenhälfte schlechte Konsistenz des IFS-Laufs sowie die 
+Unsicherheiten beim deterministischen Modellvergleich. Demnach geht es mit dem 
+Temperaturniveau und dem Geopotential bei nur geringen Niederschlagssignalen bis
+mindestens Mittwoch bergauf, ehe es dann (oder auch erst im Laufe des 
+Donnerstags) in umgekehrter Form weitergeht: Temperatur und Geopotential im 
+Sinkflug, Niederschlag mit deutlich stärkeren Ausschlägen. Die Intensität der 
+Abkühlung/des Trogvorstoßes und die Niederschlagsmengen sind dabei sehr 
+variabel. 
+
+Beim Clustering sind sich die ersten drei der insgesamt vier Gruppierungen (19 
+inkl. Haupt-/Kontrolllauf, 12, 11 und 9 Member; quasi allesamt NAO+) recht 
+einig, wobei Cluster 2 und 3 den Trog am Donnerstag/Freitag über uns noch ein 
+gutes Stück ausgeprägter simulieren. Außenseitercluster 4 lässt uns dagegen in 
+den Einflussbereich eines kräftigen Rückens über den Azoren-/Südwesteuropa 
+kommen. 
+In der erweiterten Mittelfrist bieten uns die drei Cluster die Möglichkeit einer
+indifferenten, straffen Nordwestströmung (C1, 23 Member), eines Vorstoßes des 
+Rückens (C2, 15 Member) und einer Troglage (C3, 13 Member). Die Unsicherheiten 
+aus der "normalen" Mittelfrist setzen sich also Stand heute auch in der 
+erweiterten Variante fort.
+_________________________________________________________
+
+Fazit:
+Nachdem bis Mittwoch wohl "nur" noch Detailfragen hinsichtlich der 
+Niederschlagsphasen bzw. der räumlichen und zeitlichen Ausprägung der 
+potentiellen Glatteisgefahr sowie der genauen Windentwicklung zu klären sind, 
+wird es anschließend vogelwild bei den angebotenen Szenarien. Dabei besteht 
+durchaus das Risiko für Sturm und markante Niederschlagsmengen (sowohl Regen als
+auch Schnee). Es bleibt spannend!
+
+Basis für Mittelfristvorhersage:
+IFS(-EPS), ICON(-EPS), GFS, UK10, MOSMIX
+
+
+VBZ Offenbach / Dipl.  Met. Tobias Reinartz 
+
+
