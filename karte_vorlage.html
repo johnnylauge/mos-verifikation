@@ -106,6 +106,7 @@ tbody tr:hover{background:var(--card)}
 #progTab td:first-child,#progTab th:first-child{text-align:left}
 #progTab .sym{font-size:26px;line-height:1.1}
 #progTab .sym svg{width:52px;height:52px;display:inline-block}
+#progTab .sym svg.wsack{width:33px;height:52px;margin-left:2px}
 #progTab .tx{color:var(--d5);font-weight:600}
 #progTab .tn{color:var(--d1);font-weight:600}
 #progTab .kl{color:var(--fg2);font-size:12px}
@@ -879,7 +880,24 @@ const WSYM=(function(){
     gewitter_schneeregen_stark:()=>zwei()+striche([4.75,22.75],45,9,st.rain)+stern(15,50,4)+stern(33,50,4)+blitz(40,40),
     gewitter_stark:()=>zwei()+striche([10.75,20.75,30.75],45,9,st.rain)+blitz(39,40),
   };
-  return (name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';
+  // Johnny 1.1.: Windsack rechts neben dem Symbol nach Spitzenböe (km/h): unter 60 keiner,
+  // 60–75 hängend (gelb-orange), 75–100 straff (rot), ab 100 straff (violett) mit Ausrufezeichen
+  const FARBE={haengend:'#F5A000',straff:'#E5383B',orkan:'#9B3FD1'};
+  function windsack(kmh){
+    if(kmh==null||kmh<60) return '';
+    const art=kmh<75?'haengend':kmh<100?'straff':'orkan', c=FARBE[art];
+    // Sack waagerecht gezeichnet, Aufhängung am Mast bei (6,16); hängend um 55° nach unten gedreht
+    const seg=[[0,7.5,6.3],[8,6.3,5.1],[16,5.1,3.9]];  // x-Start, halbe Höhe links/rechts
+    let sack='';
+    seg.forEach(([x,h1,h2],i)=>{ sack+=`<path d="M${x} ${-h1} L${x+8} ${-h2} L${x+8} ${h2} L${x} ${h1} Z" fill="${i%2?'#F2F6FA':c}" ${K} stroke-width="1.8" stroke-linejoin="round"/>`; });
+    const dreh=art==='haengend'?50:0;
+    const mast=`<line x1="6" y1="12" x2="6" y2="58" ${K} stroke-width="4.6" stroke-linecap="round"/><line x1="6" y1="12" x2="6" y2="58" stroke="#B7C4D3" stroke-width="2.4" stroke-linecap="round"/>`;
+    const ausruf=art==='orkan'?`<text x="25" y="52" text-anchor="middle" font-size="24" font-weight="800" fill="${c}" ${K} stroke-width="1.2" paint-order="stroke">!</text>`:'';
+    return `<svg class="wsack" viewBox="0 0 40 64" width="33" height="52" aria-hidden="true"><title>Böen bis ${Math.round(kmh)} km/h</title>${mast}<g transform="translate(6.5 16) rotate(${dreh})">${sack}</g>${ausruf}</svg>`;
+  }
+  const sym=(name,px=44)=>S[name]?`<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${S[name]()}</svg>`:'';
+  sym.windsack=windsack;
+  return sym;
 })();
 
 // ---------------------------------------------------------------- Vorhersagetabelle
@@ -897,7 +915,7 @@ function zeigePrognose(P){
     return `<div class="kl" style="font-weight:normal">MOS-Stand ${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',timeZone:'Europe/Berlin'})}, ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})} Uhr</div>`; };
   tab.innerHTML='<thead><tr><th>Ort</th>'+tage.map(t=>`<th>${t===heuteTag?'Heute, ':''}${new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}${standTag(t)}</th>`).join('')+'</tr></thead><tbody>'+
     P.orte.map(o=>`<tr><td><b>${o.name}</b></td>`+o.tage.map(t=>t.tmax==null?'<td class="kl">noch keine Daten</td>':
-      `<td><div class="sym" title="${t.text}">${WSYM(t.symbol)||t.symbol}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
+      `<td><div class="sym" title="${t.text}">${WSYM(t.symbol)||t.symbol}${WSYM.windsack(t.fx==null?null:t.fx*3.6)}</div><div class="kl">${t.text}</div><div><span class="tx">${f1(t.tmax)}°</span> / <span class="tn">${f1(t.tmin)}°</span></div><div class="kl">${rrf(t.rr)} mm · ${t.pop==null?'–':Math.round(t.pop*10)*10+' %'}</div></td>`).join('')+'</tr>').join('')+'</tbody>';
 }
 
 
