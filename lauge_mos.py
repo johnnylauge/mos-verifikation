@@ -2850,6 +2850,22 @@ def prognose_stunden(stationen, schritte, zuordnung):
                 aus["th"] = th
         except Exception as e:  # noqa
             print("Lauge stündlich: aktuell.json nicht lesbar:", e)
+    # Unsicherheitsband (Johnny 2.1.): halbe Breite des mittleren 80-%-Bereichs aus den Fehlern der Stundenkurve
+    # der letzten 3 Wochen je Vorlauf und UTC-Stunde (lauge_stunden, info.json). Bei normalverteilten Fehlern
+    # ist das 1,28·σ = 1,28·1,25·MAE ≈ 1,6·MAE.
+    band = {}
+    pfad_i = ZIEL / "stunden" / "info.json"
+    if pfad_i.exists():
+        try:
+            pr = json.loads(pfad_i.read_text(encoding="utf-8")).get("pruefung", {})
+            for L_, x in pr.items():
+                mh = (x.get("Lauge-MOS") or {}).get("mae_h")
+                if mh and all(v is not None for v in mh):
+                    band[L_] = [round(1.6 * v, 2) for v in mh]
+        except Exception as e:  # noqa
+            print("Lauge stündlich: info.json nicht lesbar:", e)
+    if band:
+        aus["band"] = band
     return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": pfad.name[:-7],
             "dd6_start": bloecke[0].strftime("%Y-%m-%dT%H") if bloecke else None,
             "dd_quellen": ["MOSMIX"] + (["ICON-D2"] if mix["dd"] else [])
