@@ -36,7 +36,7 @@
 .vkq{font-size:11px;color:var(--fg2);margin-bottom:4px}
 .vksvg{width:330px;height:150px}
 .vksvg .ax{font-size:9.5px;fill:var(--fg2);font-variant-numeric:tabular-nums}
-.vksvg .txn{font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.vksvg .txn{font-weight:700}
 .vkleg{display:flex;gap:14px;font-size:11px;color:var(--fg2)}
 .vkleg i{display:inline-block;width:14px;height:2px;margin-right:4px;vertical-align:middle}
 *{box-sizing:border-box}
@@ -1163,7 +1163,7 @@ async function vorhersageStart(){
     const mitBand=bnd&&bnd.some(b=>b!=null);
     const alle=[...ys,...(ym||[]),...(ytd||[]),...txn.map(x=>x.w),...(mitBand?ys.flatMap((v,j)=>v==null||bnd[j]==null?[]:[v-bnd[j],v+bnd[j]]):[])].filter(v=>v!=null);
     let lo=Math.min(...alle), hi=Math.max(...alle);
-    if(txn.length){ const p_=Math.max(0.6,(hi-lo)*0.1); hi+=p_; lo-=p_; } if(art==='balken'){ lo=0; hi=Math.max(hi,k==='sd'?60:1); } if(art!=='balken'&&hi-lo<2){ const m_=(hi+lo)/2; lo=m_-1; hi=m_+1; }
+    if(txn.length){ const p_=Math.max(1,(hi-lo)*0.16); hi+=p_; lo-=p_; } if(art==='balken'){ lo=0; hi=Math.max(hi,k==='sd'?60:1); } if(art!=='balken'&&hi-lo<2){ const m_=(hi+lo)/2; lo=m_-1; hi=m_+1; }
     const X=j=>L+(j+0.5)*(W-L-R)/n, Y=v=>T+(hi-v)*(Hh-T-B)/(hi-lo);
     const s=S[si], a0=(Date.parse(s.start.replace('Z',':00Z'))-t0)/36e5, a1=a0+12;
     let schnee=false, misch=false, regen=false, gefr=false;
@@ -1195,12 +1195,15 @@ async function vorhersageStart(){
       if(ytd&&ytd.some(v=>v!=null)) o+=`<path d="${pfad(ytd)}" fill="none" stroke="${css('--c3')}" stroke-width="1.5" stroke-dasharray="1 3" stroke-linecap="round"/>`;
       txn.forEach(x=>{ const f=css(x.tag?'--d5':'--c1'), x1=X(Math.max(x.a,0)-0.5), x2=X(Math.min(x.a+12,n)-0.5), y=Y(x.w);
         // Wert dort an die Linie, wo Kurve, MOSMIX und Taupunkt am weitesten weg sind
-        const yl=x.tag?y-6:y+6;
+        const yl=x.tag?y-8:y+8;
         const kand=[3,4.5,6,7.5,9].map(d=>x.a+d).filter(j=>j>=1&&j<=n-2);
         let jb=kand[Math.floor(kand.length/2)]??(x.a+6), best=-1;
         kand.forEach(j=>{ let m=1e9; [ys,ym,ytd].forEach(r_=>{ if(!r_) return; for(const jj of [Math.floor(j)-1,Math.floor(j),Math.floor(j)+1]) if(r_[jj]!=null) m=Math.min(m,Math.abs(Y(r_[jj])-yl)); }); if(m>best){best=m;jb=j;} });
         o+=`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="${f}" stroke-width="1" stroke-dasharray="4 2.5" opacity=".95"/>`+
-           `<text x="${X(jb-0.5)}" y="${x.tag?y-3:y+9}" text-anchor="middle" class="ax txn" style="fill:${f}">${zahl(x.w,1)}</text>`; }); }
+           (()=>{ const t_=zahl(x.w,1), bw=t_.length*5.6+8, bx=X(jb-0.5)-bw/2, by=x.tag?y-14:y+2;
+             return `<rect x="${bx}" y="${by}" width="${bw}" height="12" rx="3" fill="var(--card)"/>`+
+               `<rect x="${bx}" y="${by}" width="${bw}" height="12" rx="3" fill="${f}" fill-opacity=".18" stroke="${f}" stroke-width=".7"/>`+
+               `<text x="${X(jb-0.5)}" y="${by+9}" text-anchor="middle" class="ax txn" style="fill:${f}">${t_}</text>`; })(); }); }
     // Windrichtung je 6 h (Vektormittel aus MOSMIX und Globalmodellen), Johnny 17.12.
     if(mitDD){ const b0=Date.parse(H.dd6_start+':00Z'), SEK=['N','NO','O','SO','S','SW','W','NW'];
       H.dd6[i].forEach((d,j)=>{ if(!d) return; const m=(b0+j*6*36e5-t0)/36e5+2.5; if(m<0||m>n) return;
