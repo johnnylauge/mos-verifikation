@@ -1286,6 +1286,58 @@ FOEHN_M0, FOEHN_S0, FOEHN_LAMBDA, FOEHN_KAPPE = 6.0, 55.0, 20.0, 8.0
 FOEHN_XMAX = 5.0
 FOEHN_DATEI = DATEN / "foehn" / "tage.csv"
 
+# Mischung Tageswert und Stundenkurve (Johnny 2.1.2027): Tmax/Tmin = a · Lauge-Tageswert + (1 − a) · Extrem der
+# Lauge-Stundenkurve (lauge_stunden, Tmax 06–18 UTC, Tmin 18–06 UTC, je 13 Stundenwerte, mindestens 10 vorhanden).
+# Der erste Rücktest (81 Tage, a = 0,5 am besten) war durch die Tmin-Ablage vor dem 15.12. (anderes Fenster) verzerrt.
+# Nachgerechnet mit den abgelegten Kurven, 16.–31.12., 7.100 Stationstage: a = 1 Tx 0,730 / Tn 0,752 K, a = 0,8
+# 0,719 / 0,742, a = 0,5 0,743 / 0,766 K. Die Karte zeigt die Mischung, die Kurve wird auf sie verankert.
+# Nur Kurven, die vor dem Lauf schon abgelegt waren (daten/lauge/stunden/L*/, keine Vorschau auf spätere Läufe).
+# Föhnkorrektur, Hinweise und Eingriffe wirken weiter voll: gemischt wird das reine Lauge-MOS ohne Föhnkorrektur,
+# danach kommen Föhn und der Unterschied mit/ohne Hinweis wieder dazu. Vorher: Spalten roh_tmax/roh_tmin
+# (Lernstufe der Stundenkurve und Föhn lernen weiter an den ungemischten Werten). LAUGE_MISCHUNG=0 schaltet ab.
+MISCHUNG = os.environ.get("LAUGE_MISCHUNG", "1") == "1"
+MISCH_ANTEIL = {"tmax": 0.8, "tmin": 0.8}   # Anteil des Tageswerts
+_KURVEN = {}
+
+
+def _kurve(tag, ab_L):
+    """Lauge-Stundenkurve {sid: [24]} für den Tag, aus dem kleinsten abgelegten Vorlauf ab ab_L."""
+    for L_ in range(max(1, ab_L), 4):
+        pfad = ZIEL / "stunden" / f"L{L_}" / f"{tag.isoformat()}.csv.gz"
+        if pfad in _KURVEN:
+            if _KURVEN[pfad]:
+                return _KURVEN[pfad]
+            continue
+        k = {}
+        if pfad.exists():
+            try:
+                with gzip.open(pfad, "rt", encoding="utf-8") as f:
+                    for r in csv.DictReader(f, delimiter=";"):
+                        k[r["station"]] = [float(r[f"h{h:02d}"]) if r.get(f"h{h:02d}") else np.nan for h in range(24)]
+            except Exception as e:  # noqa
+                print(f"{NAME}: Stundenkurve {pfad.name} nicht lesbar:", e)
+        _KURVEN[pfad] = k
+        if k:
+            return k
+    return {}
+
+
+def kurven_extreme(ids, tag, L):
+    """(Tx, Tn) der Lauge-Stundenkurve je Station (NaN, wo sie fehlt)."""
+    heute_k, vor_k = _kurve(tag, L), _kurve(tag - timedelta(days=1), L - 1)
+    tx, tn = np.full(len(ids), np.nan), np.full(len(ids), np.nan)
+    for n, c in enumerate(ids):
+        h, v = heute_k.get(c), vor_k.get(c)
+        if h is not None:
+            t_ = np.array(h[6:19])
+            if np.isfinite(t_).sum() >= 10:
+                tx[n] = np.nanmax(t_)
+        if h is not None and v is not None:
+            n_ = np.array(v[18:] + h[:7])
+            if np.isfinite(n_).sum() >= 10:
+                tn[n] = np.nanmin(n_)
+    return tx, tn
+
 
 def foehn_station(st):
     """Station am bayerisch-schwäbischen Alpenrand (ohne Gipfel über 1500 m)."""
@@ -1317,7 +1369,7 @@ def foehn_x(tab, ds, bis=None):
 # ---------------------------------------------------------------- Ablage
 FELDER = (["station", "datum", "art", "erstellt", "eingefroren"] + GROESSEN + ["pop"] + [f"ohne_hinweis_{g}" for g in GROESSEN]
           + [f"{var}_wl_{g}" for var in VARIANTEN for g in GROESSEN] + ["streu_tmax", "streu_tmin"]
-          + [f"w_{k}" for k in WOLKEN_EINGRIFF] + ["foehn"])
+          + [f"w_{k}" for k in WOLKEN_EINGRIFF] + ["foehn", "roh_tmax", "roh_tmin"])
 
 
 def lade_ablage(ziel=ZIEL):
@@ -1865,8 +1917,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 dk = tage[k].isoformat()
                 for n in np.where(foehn_maske)[0]:
                     rk = ablage.get((ids[n], dk))
-                    if (ids[n], dk) not in foehn_roh and rk and rk.get("tmax"):
-                        foehn_roh[(ids[n], dk)] = float(rk["tmax"]) - float(rk.get("foehn") or 0)
+                    if (ids[n], dk) not in foehn_roh and rk and (rk.get("roh_tmax") or rk.get("tmax")):
+                        foehn_roh[(ids[n], dk)] = float(rk.get("roh_tmax") or rk["tmax"]) - float(rk.get("foehn") or 0)
             xd = foehn_x(foehn_tab, ds, ausgabe.isoformat())
             if xd > 0:
                 sxr, sxx = np.zeros(N), np.zeros(N)
@@ -1892,6 +1944,26 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 endg[gi] = np.where(np.isfinite(endg[gi]), endg[gi] + foehn_korr, endg[gi])
                 if mit_hinweis:
                     ohne_h[gi] = np.where(np.isfinite(ohne_h[gi]), ohne_h[gi] + foehn_korr, ohne_h[gi])
+        # Mischung mit der Stundenkurve (siehe MISCHUNG)
+        roh_misch = {}
+        if MISCHUNG and not nur_stufe1:
+            ex = dict(zip(("tmax", "tmin"), kurven_extreme(ids, tag, L)))
+            for g, a in MISCH_ANTEIL.items():
+                gi = GROESSEN.index(g)
+                f_ = foehn_korr if g == "tmax" else 0.0
+                ok = np.isfinite(ex[g]) & np.isfinite(endg[gi]) & (np.isfinite(ohne_h[gi]) if mit_hinweis else True)
+                if not ok.any():
+                    continue
+                roh_misch[g] = np.where(ok, endg[gi], np.nan)
+                basis = ohne_h[gi] if mit_hinweis else endg[gi]
+                gem = a * (basis - f_) + (1 - a) * ex[g] + f_
+                if mit_hinweis:
+                    endg[gi] = np.where(ok, gem + endg[gi] - ohne_h[gi], endg[gi])
+                    ohne_h[gi] = np.where(ok, gem, ohne_h[gi])
+                else:
+                    endg[gi] = np.where(ok, gem, endg[gi])
+            if roh_misch and art == "live":
+                info.setdefault("mischung", {"seit": ds, "anteil_tageswert": MISCH_ANTEIL})
         erstellt = jetzt.strftime("%Y-%m-%dT%H:%MZ")
         frieren = not aktuell and art == "live" and fester_eingang_da(ausgabe, jetzt)
         for c in ids:
@@ -1905,6 +1977,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                 r["pop"] = f"{pop[n]:.3f}"
             if foehn_korr[n] > 0.005:
                 r["foehn"] = f"{foehn_korr[n]:.2f}"
+            for g, x in roh_misch.items():
+                if np.isfinite(x[n]):
+                    r[f"roh_{g}"] = f"{x[n]:.2f}"
             for g in ("tmax", "tmin"):
                 x = STREU_all[t_i][GROESSEN.index(g), n]
                 if np.isfinite(x):
@@ -2660,14 +2735,47 @@ def stunden_mit_kurven(stationen, schritte, zuordnung, ids, cdc):
         return out
     t0 = datetime.strptime(out["start"], "%Y-%m-%dT%H")
     for i, dz in zusatz.items():
-        reihe = out["t"][i] if i < len(out["t"]) else None
-        if not reihe:
-            continue
-        for j in range(len(reihe)):
-            d = dz.get(t0 + timedelta(hours=j))
-            if d and reihe[j] is not None:
-                reihe[j] = round(reihe[j] + d, 1)
+        for k in ("t", "th", "td"):
+            reihe = out[k][i] if k in out and i < len(out[k]) else None
+            if not reihe:
+                continue
+            for j in range(len(reihe)):
+                d = dz.get(t0 + timedelta(hours=j))
+                if d and reihe[j] is not None:
+                    reihe[j] = round(reihe[j] + d, 1)
     return out
+
+
+def _verankert(T, schritte, si, stunden):
+    """Stundenreihe so verschoben, dass ihr Höchst- (Tag-Schritt) und Tiefstwert (Nacht-Schritt) den Lauge-Werten
+    der Schritte entsprechen; dazwischen wird die Verschiebung linear übergeblendet."""
+    anker = []
+    for s in schritte:
+        a = datetime.strptime(s["start"][:13], "%Y-%m-%dT%H")
+        w = (s["werte"].get("tmax" if s["art"] == "tag" else "tmin") or [])
+        w = w[si] if si < len(w) else None
+        ii = [i for i, h in enumerate(stunden) if a - timedelta(hours=1) < h <= a + timedelta(hours=12) and T[i] is not None]
+        if w is None or not ii:
+            continue
+        i0 = (max if s["art"] == "tag" else min)(ii, key=lambda i: T[i])
+        anker.append((i0, w - T[i0]))
+    anker.sort()
+    T2 = []
+    for i, v in enumerate(T):
+        if v is None or not anker:
+            T2.append(v)
+            continue
+        if i <= anker[0][0]:
+            d = anker[0][1]
+        elif i >= anker[-1][0]:
+            d = anker[-1][1]
+        else:
+            for (i1, d1), (i2, d2) in zip(anker, anker[1:]):
+                if i1 <= i <= i2:
+                    d = d1 + (d2 - d1) * (i - i1) / max(i2 - i1, 1)
+                    break
+        T2.append(v + d)
+    return T2
 
 
 def prognose_stunden(stationen, schritte, zuordnung):
@@ -2746,31 +2854,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
             return [idx[h] for h in stunden if a < h <= b]
 
         # Temperatur: Anker an Extremstunden
-        anker = []
-        for s in schritte:
-            a = datetime.strptime(s["start"][:13], "%Y-%m-%dT%H")
-            w = s["werte"].get("tmax" if s["art"] == "tag" else "tmin", [None] * len(stationen))[si]
-            ii = [i for i in fenster(a - timedelta(hours=1), a + timedelta(hours=12)) if T[i] is not None]
-            if w is None or not ii:
-                continue
-            i0 = (max if s["art"] == "tag" else min)(ii, key=lambda i: T[i])
-            anker.append((i0, w - T[i0]))
-        anker.sort()
-        T2 = []
-        for i, v in enumerate(T):
-            if v is None or not anker:
-                T2.append(v)
-                continue
-            if i <= anker[0][0]:
-                d = anker[0][1]
-            elif i >= anker[-1][0]:
-                d = anker[-1][1]
-            else:
-                for (i1, d1), (i2, d2) in zip(anker, anker[1:]):
-                    if i1 <= i <= i2:
-                        d = d1 + (d2 - d1) * (i - i1) / max(i2 - i1, 1)
-                        break
-            T2.append(v + d)
+        T2 = _verankert(T, schritte, si, stunden)
         # Taupunkt (2.1.2027): Lauge-Temperatur minus Taupunktdifferenz der Modelle; ohne Differenz höchstens T
         TD = [(t2 - sp if sp is not None else min(td, t2)) if t2 is not None and (sp is not None or td is not None)
               else td for t2, td, sp in zip(T2, TD, SP)]
@@ -2870,6 +2954,11 @@ def prognose_stunden(stationen, schritte, zuordnung):
                 reihe = [(st_.get(h.strftime("%Y-%m-%d"), {}).get(st[0]) or [None] * 24)[h.hour] for h in stunden]
                 th.append(reihe if any(x is not None for x in reihe) else None)
             if any(x is not None for x in th):
+                # Kurve auf die Kartenwerte verankern (Mischung, lauge_mos.MISCHUNG): Extrem je 12-h-Schritt = Kartenwert,
+                # dazwischen linear, wie bei der MOSMIX-Kurve
+                for si_, reihe in enumerate(th):
+                    if reihe:
+                        th[si_] = [None if x is None else round(x, 1) for x in _verankert(reihe, schritte, si_, stunden)]
                 aus["th"] = th
                 # Taupunkt an der angezeigten Kurve (Lauge stündlich) bilden, damit er nie darüber liegt
                 for si_, reihe in enumerate(th):
