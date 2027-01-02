@@ -2205,7 +2205,9 @@ def stundenmix(zuordnung):
     schluessel = (id(zuordnung), len(zuordnung))
     if _RR_MIX.get("schluessel") == schluessel:
         return _RR_MIX["mix"]
-    GR = ("rr", "fx", "ff", "sd", "td")
+    # sp: Taupunktdifferenz T − Td je Modell (2.1.2027): der Taupunkt der Kurve wird daraus an der Lauge-Temperatur
+    # gebildet, damit Höhen- und Temperaturfehler der Modelle wegfallen und Td nie über T liegt
+    GR = ("rr", "fx", "ff", "sd", "td", "sp")
     quellen = {}   # name -> {größe: {sid: {stunde: wert}}}
     art_mos = {}
     pfad = mosmix_fuer_karte()
@@ -2214,8 +2216,8 @@ def stundenmix(zuordnung):
         for sid, mid in zuordnung.items():
             rueck.setdefault(mid, []).append(sid)
         spalten = {"rr": ("RR1c", 1, 0), "fx": ("FX1", 1, 0), "ff": ("FF", 1, 0), "sd": ("SunD1", 1 / 60, 0),
-                   "td": ("Td", 1, -273.15)}
-        mos = {g: {} for g in GR}
+                   "td": ("Td", 1, -273.15), "tt": ("TTT", 1, -273.15)}
+        mos = {g: {} for g in GR + ("tt",)}
 
         def zahl(x):
             try:
@@ -2236,6 +2238,9 @@ def stundenmix(zuordnung):
                 if a:
                     for sid in rueck[r["station"]]:
                         art_mos.setdefault(sid, {})[t] = a
+        tt = mos.pop("tt")
+        mos["sp"] = {sid: {t: max(0.0, tt[sid][t] - v) for t, v in r.items() if t in tt.get(sid, {})}
+                     for sid, r in mos["td"].items()}
         quellen["MOSMIX"] = mos
     jetzt = datetime.now(timezone.utc).replace(tzinfo=None)
     lokal = DATEN / "stunden" / "lokal_rr" / "prognose.json.gz"
@@ -2263,6 +2268,10 @@ def stundenmix(zuordnung):
                 zt = d["zeiten"]
                 quellen["ICON-D2"] = {g: {sid: {t: v for t, v in zip(zt, r) if v is not None}
                                           for sid, r in d[g].items()} for g in GR if g in d}
+                if "t" in d and "td" in d:   # T_2M erst seit 2.1.2027 in der Datei
+                    quellen["ICON-D2"]["sp"] = {
+                        sid: {t: max(0.0, a - b) for t, a, b in zip(zt, r, d["td"].get(sid) or []) if a is not None and b is not None}
+                        for sid, r in d["t"].items()}
                 dd_icon = {sid: {t: v for t, v in zip(zt, r) if v is not None} for sid, r in (d.get("dd") or {}).items()}
                 # Art auch für trockene Stunden merken (None), damit ICON-D2 dort Vorrang vor MOSMIX hat
                 art_icon = {sid: {t: art_aus_ww(v) for t, v in zip(zt, r)} for sid, r in (d.get("ww") or {}).items()}
@@ -2302,6 +2311,10 @@ def lade_schichtung():
     except Exception as e:  # noqa
         print("Schichtung nicht lesbar:", e)
         return None
+
+
+SCHICHT_850_BIS = 1100   # m Stationshöhe, bis zu der 850 hPa als Schicht über dem Boden zählt
+SCHICHT_925_BIS = 400
 
 
 def niederschlagsart(t, td, t850, t925, modell):
@@ -2686,7 +2699,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
         except ValueError:
             return None
 
-    aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd", "dd", "dd6", "td", "art")}
+    aus = {k: [] for k in ("t", "tm", "rr", "ff", "fx", "sd", "dd", "dd6", "td", "art", "_sp")}
     mix = stundenmix(zuordnung)
     schicht = lade_schichtung()
     richtung = None
@@ -2718,8 +2731,9 @@ def prognose_stunden(stationen, schritte, zuordnung):
         def gemischt(g, roh):
             m = mix[g].get(st[0]) or {}
             return [m.get(k, v) for k, v in zip(hk, roh)]
-        RR, FF, FX, SD, TD = (gemischt("rr", RR), gemischt("ff", FF), gemischt("fx", FX), gemischt("sd", SD),
-                              gemischt("td", TD))
+        SP = [None if t_ is None or d_ is None else max(0.0, t_ - d_) for t_, d_ in zip(T, TD)]
+        RR, FF, FX, SD, TD, SP = (gemischt("rr", RR), gemischt("ff", FF), gemischt("fx", FX), gemischt("sd", SD),
+                                  gemischt("td", TD), gemischt("sp", SP))
         DDi = [(mix["dd"].get(st[0]) or {}).get(k) for k in hk]
         ART_M = [(mix["art"].get(st[0]) or {}).get(k) for k in hk]
         if all(v is None for v in T):
@@ -2757,6 +2771,9 @@ def prognose_stunden(stationen, schritte, zuordnung):
                         d = d1 + (d2 - d1) * (i - i1) / max(i2 - i1, 1)
                         break
             T2.append(v + d)
+        # Taupunkt (2.1.2027): Lauge-Temperatur minus Taupunktdifferenz der Modelle; ohne Differenz höchstens T
+        TD = [(t2 - sp if sp is not None else min(td, t2)) if t2 is not None and (sp is not None or td is not None)
+              else td for t2, td, sp in zip(T2, TD, SP)]
         # Niederschlag je 12-h-Schritt
         RR2 = list(RR)
         for s in schritte:
@@ -2806,6 +2823,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
         aus["fx"].append(rund(FX2))
         aus["sd"].append([None if v is None else round(v) for v in SD2])
         aus["td"].append(rund(TD))
+        aus["_sp"].append(SP)
         # Niederschlagsart je Stunde mit Niederschlag: Lauge-Temperatur, Taupunkt, 850/925 hPa, Modellart als Hinweis
         gp = None
         if schicht:
@@ -2816,7 +2834,12 @@ def prognose_stunden(stationen, schritte, zuordnung):
             j = schicht["index"].get(k) if schicht else None
             reihe = schicht[feld][gp] if schicht and gp is not None else None
             return reihe[j] if reihe and j is not None and j < len(reihe) else None
-        ART = [niederschlagsart(T2[j], TD[j], hoehe("t850", hk[j]), hoehe("t925", hk[j]), ART_M[j])
+        # Warme Schicht nur aus Druckflächen deutlich über der Station (2.1.2027): 925 hPa (~750 m) nur unter 400 m,
+        # 850 hPa (~1.450 m) nur unter 1.100 m Stationshöhe; sonst lagen die Flächen unter oder auf Höhe der Station
+        h_st = st[5] if len(st) > 5 and st[5] is not None else 0
+        m850, m925 = h_st < SCHICHT_850_BIS, h_st < SCHICHT_925_BIS
+        ART = [niederschlagsart(T2[j], TD[j], hoehe("t850", hk[j]) if m850 else None,
+                                hoehe("t925", hk[j]) if m925 else None, ART_M[j])
                if (RR2[j] or 0) > 0 else None for j in range(n)]
         aus["art"].append("".join(a or "-" for a in ART) if any(ART) else None)
         # Windrichtung (Johnny 17.12.): Vektormittel aus MOSMIX und den Globalmodellen, noch ohne Lernen
@@ -2848,6 +2871,13 @@ def prognose_stunden(stationen, schritte, zuordnung):
                 th.append(reihe if any(x is not None for x in reihe) else None)
             if any(x is not None for x in th):
                 aus["th"] = th
+                # Taupunkt an der angezeigten Kurve (Lauge stündlich) bilden, damit er nie darüber liegt
+                for si_, reihe in enumerate(th):
+                    if not reihe or not aus["td"][si_] or not aus["_sp"][si_]:
+                        continue
+                    sp_ = aus["_sp"][si_]
+                    aus["td"][si_] = [td_ if h_ is None else round(h_ - sp_[j], 1) if sp_[j] is not None
+                                      else (None if td_ is None else min(td_, h_)) for j, (td_, h_) in enumerate(zip(aus["td"][si_], reihe))]
         except Exception as e:  # noqa
             print("Lauge stündlich: aktuell.json nicht lesbar:", e)
     # Unsicherheitsband (Johnny 2.1.): halbe Breite des mittleren 80-%-Bereichs aus den Fehlern der Stundenkurve
@@ -2866,6 +2896,7 @@ def prognose_stunden(stationen, schritte, zuordnung):
             print("Lauge stündlich: info.json nicht lesbar:", e)
     if band:
         aus["band"] = band
+    aus.pop("_sp", None)
     return {"start": stunden[0].strftime("%Y-%m-%dT%H"), "n": n, "lauf": pfad.name[:-7],
             "dd6_start": bloecke[0].strftime("%Y-%m-%dT%H") if bloecke else None,
             "dd_quellen": ["MOSMIX"] + (["ICON-D2"] if mix["dd"] else [])

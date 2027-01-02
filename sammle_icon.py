@@ -197,9 +197,10 @@ def sammle(modell, lauf, st):
 # Johnny 19.12.: Wetterablauf stündlich aus den Lokalmodellen. Neuester ICON-D2-Lauf (00/06/12/18 UTC),
 # +1 bis +48 h an den Klimastationen -> daten/stunden/icon_rr/prognose.json.gz:
 #   rr  Niederschlag der Stunde (mm, aus TOT_PREC), fx Böe der Stunde (VMAX_10M, m/s),
-#   ff/dd Wind 10 m (aus U_10M/V_10M, m/s und Grad woher), td Taupunkt (°C), ww Wetterschlüssel (Niederschlagsart)
+#   ff/dd Wind 10 m (aus U_10M/V_10M, m/s und Grad woher), td Taupunkt und t Temperatur (°C, seit 2.1.2027 für die
+#   Taupunktdifferenz), ww Wetterschlüssel (Niederschlagsart)
 PROGNOSE_RR = DATEN / "stunden" / "icon_rr" / "prognose.json.gz"
-PROGNOSE_PARAM = ["TOT_PREC", "VMAX_10M", "U_10M", "V_10M", "TD_2M", "WW"]
+PROGNOSE_PARAM = ["TOT_PREC", "VMAX_10M", "U_10M", "V_10M", "TD_2M", "T_2M", "WW"]
 
 
 def prognose_rr(st, modell="icon-d2", bis=48):
@@ -211,7 +212,7 @@ def prognose_rr(st, modell="icon-d2", bis=48):
     if PROGNOSE_RR.exists():
         with gzip.open(PROGNOSE_RR, "rt", encoding="utf-8") as f:
             d = json.load(f)
-            alt = d.get("lauf") if "td" in d else None   # ältere Datei nur mit Niederschlag: neu holen
+            alt = d.get("lauf") if "t" in d else None   # ältere Datei ohne T_2M (vor 2.1.2027): neu holen
     for lauf in reversed(laeufe[-2:]):
         name = lauf.replace("%3A00", "")
         if alt and name <= alt:
@@ -237,7 +238,7 @@ def prognose_rr(st, modell="icon-d2", bis=48):
         if any(w.get(("TOT_PREC", s)) is None for s in range(1, bis + 1)):
             print(f"ICON-D2 stündlich: Lauf {name} lückenhaft")
             continue
-        aus = {k: {} for k in ("rr", "fx", "ff", "dd", "td", "ww")}
+        aus = {k: {} for k in ("rr", "fx", "ff", "dd", "td", "t", "ww")}
 
         def wert(p, s, i, nach=None):
             a = w.get((p, s))
@@ -261,6 +262,7 @@ def prognose_rr(st, modell="icon-d2", bis=48):
                     reihen["ff"].append(round(math.hypot(u, vv), 1))
                     reihen["dd"].append(round(math.degrees(math.atan2(-u, -vv)) % 360))
                 reihen["td"].append(wert("TD_2M", s, i, lambda x: round(x - 273.15, 1)))
+                reihen["t"].append(wert("T_2M", s, i, lambda x: round(x - 273.15, 1)))
                 reihen["ww"].append(wert("WW", s, i, lambda x: int(round(x))))
             for k in aus:
                 aus[k][sid] = reihen[k]
