@@ -1,0 +1,168 @@
+Quelle: Deutscher Wetterdienst (opendata.dwd.de), SXDL33_DWAV, abgerufen 2027-01-02 11:12 UTC
+
+
+S Y N O P T I S C H E   Ü B E R S I C H T   M I T T E L F R I S T
+ausgegeben am Samstag, den 02.01.2027 um 10.30 UTC
+
+Schlagzeile:
+Vielfach unbeständig, teils mit ergiebigen Niederschlägen in unterschiedlichen 
+Phasen, zeitweise wieder stürmisch. 
+
+Entwicklung der Großwetterlage:
+Von BMa und TrM geht der Wechsel zu Wz/Ww.
+
+Synoptische Entwicklung und Warnkriterien bis Samstag, den 09.01.2027
+---------------------------------------------------------
+3. Folgetag (Dienstag, den 05.01.2027)
+
+Synoptische Entwicklung:
+Am Dienstag tropft der vorher vorherrschende Langwellentrog, der sich von dem 
+europäischen Nordmeer bis nach Tunesien erstreckte, über dem Mittelmeer ab. 
+Gleichzeitig erstreckt sich ausgehend von einer umfangreichen Antizyklone über 
+dem Atlantik und vorderseitig einer kräftigen Tiefentwicklung, eine 
+Hochdruckbrücke von Südwesteuropa über Deutschland bis nach Südwestskandinavien.
+Über Deutschland liegt aber noch die zuvor eingeflossene Kaltluft um die -4 bis 
+-8 Grad in 850 hPa. 
+Im Laufe des Tages zieht das Residuum des Langwellentrogs über der Ostsee nach 
+Osten ab, gleichzeitig nähert sich von Westen die mehrschichtige Bewölkung des 
+teilokkludierten Frontensystems des neuen atlantischen Systems. Jedoch erst in 
+der Nacht zu Mittwoch greifen die Niederschläge auf den Westen über. Je nachdem 
+wie schnell die Erwärmung einsetzten kann gibt es Unterschiede bei der Phase des
+Niederschlags. Es könnte zu kräftigeren Schneefällen in den Mittelgebirgen 
+kommen, aber auch die gefrierende Phase könnte Thema bis in die Niederungen 
+werden. Das Timing ist bei dieser Betrachtung entscheidend, aktuell aber noch 
+sehr unsicher.
+Der Druckgradient nimmt mit Annäherung des Tiefs deutlich zu, so dass auf den 
+Bergen und an der Küste mit stürmischem Wind gerechnet werden muss. Die 
+Durchmischung nimmt zu, was wiederum gegen die gefrierende Phase sprechen würde.
+Im Bergland jedoch könnte es nach leichten bis mäßigen Dauerfrost jedoch 
+durchaus interessant werden. 
+
+Potentielle Warnelemente:
+Schnee/Glatteis
+In der Nacht zu Mittwoch einsetzende, evtl. kräftiger Niederschläge, Phase noch 
+unsicher. Vor allem nach Südosten zu gebietsweise gefrierender Regen nicht 
+ausgeschlossen.
+
+Wind
+Auffrischender Wind in der Nacht zu Mittwoch, auf den Mittelgebirgen und an der 
+Küste Böen aus Süd der Stärke 8 bis 9 Bft.
+
+
+Modellvergleich:
+Das Übergreifen des teilokkludierten Tiefdrucksystem in der Nacht zu Mittwoch 
+wird vom Timing und der Ausprägung sehr unterschiedliche simuliert. Auch die 
+Niederschlagsmengen sind teils sehr unterschiedlich. Das IFS simuliert den 
+schnellsten Vorgang und auch die höchsten Niederschlagssummen. 
+
+
+Konsistenz:
+Die Konsistenz der großsynoptischen Strukturen (Trog bzw. über dem Atlantik auch
+die Antizyklone) ist relativ gut. Auch die Wechsel der Regime werden mit 
+gewissen Unterschieden von den Vorläufen recht ähnlich simuliert. Jedoch gibt es
+bereits zu Beginn der Mittelfrist größere Abweichungen bei den effektiven 
+Auswirkungen. So sorgen kleine Differenzen bei den Randtrogen teils zu 
+erheblichen Varianzen bei dem fronthaften Geschehen und bei der Tiefentwicklung.
+
+So kann es ab Mitte nächster Woche immer mal wieder signifikant Regen oder 
+Schneien, evtl. sogar bis in den Unwetterbereich, ob dies so kommt, oder ob die 
+Schwerpunkte deutlich anders gelagert sind, ist völlig unsicher. Gleiches gilt 
+die Windentwicklung. Das Potenzial ist vorhanden, dass in der zweiten 
+Wochenhälfte erneut eine Sturmlage ansteht. 
+*
+
+Entwicklung von Mittwoch, 06.01.2027 bis  Samstag,09.01.2027 
+________________________________________________________
+
+Synoptische Entwicklung:
+Am Mittwoch kann die Höhenbrücke rasch abgebaut werden und die Okklusion bei 
+einer straffen Westanströmung nach Osten abziehen. Der nachfolgende Trog 
+verlagert sich zwar ebenfalls ostwärts, kann aber kaum Raum nach Süden gut 
+machen, da er von der umfangreichen Antizyklone, die nun auf Südwesteuropa 
+übergegriffen hat, blockiert wird. Die Frontalzone, kommt demnach ebenfalls kaum
+nach Süden voran und bleibt etwa über der Mitte/Süden Deutschland liegen. Dabei 
+kommt es teils zu anhaltenden Schnee/Regenfällen. Gleichzeitig gelangten aber 
+auch deutliche mildere Luftmassen mit 850 hPa Temperaturen um 2 Grad nach 
+Deutschland, so dass Die Schneefallgrenze deutlich steigen dürfte. Evtl. könnte 
+in den Hochlagen des Schwarzwaldes eine Tauwetterlage anstehen. Der Wind bleibt 
+frisch, auf den Bergen und an der Küste weiterhin stürmisch aus Südwest bis 
+West. 
+
+Am Donnerstag bleibt die großsynoptische Struktur erhalten, der Trog und die 
+zugehörige Luftmassengrenze werden weiterhin von dem umfangreichen Hoch über dem
+Atlantik und Südwesteuropa blockiert. Entlang der Frontalzone simuliert der 
+aktuelle IFS Lauf eine Wellenentwicklung, die am Tage auf Deutschland übergreift
+und für eine Verstärkung der Niederschläge sorgt. Dabei könnte es vor allem in 
+den West-Staulagen des Schwarzwaldes und der Alpen zu teils ergiebigen 
+Dauerregen, evtl. auch Tauwetter kommen. Auf den höchsten Gipfeln kann es auch 
+heftig schneien. An der Südflanke des Tiefs nimmt der Druckgradient deutlich zu,
+so das gebietsweise mit Sturmböen gerechnet werden muss. 
+
+Nördlich der Frontalzone bleibt es indes eher kalt und vergleichsweise trocken. 
+
+
+Am Freitag und Samstag kann der Langwellentrog an der Ostflanke des Hochs nun 
+doch Raum nach Süden gut machen, die Welle zieht rasch nach Osten ab, wobei nun 
+zunehmend kalte, trockene und potenziell instabile Luftmassen aus dem 
+europäischen Nordmeer einfließen. Es stellt sich eine sehr wechselhafte und von 
+Kaltluftschauern bzw. Gewittern geprägte Witterung ein. Nachts gibt es wieder 
+verbreitet leichten Frost. 
+
+
+Potentielle Warnelemente:
+Dauerregen/Tauwetter:
+Von Mittwoch bis Freitag teils ergiebiger Dauerregen oder Tauwetter gering 
+wahrscheinlich. 
+
+Schnee:
+In den höchsten Lagen der Alpen kann es von Mittwoch bis Freitag zu heftigen 
+Schneefällen können.
+
+Wind:
+Ab Donnerstag und Freitag teils verbreitet steife bis stürmische Böen im Süden. 
+
+
+
+
+Modellvergleich:
+Den Trog und das Hoch simulieren auch die anderen Globalmodelle, jedoch sind die
+Ausprägungen teils deutlich anders. Nur IFS und UK10 simulieren die 
+Wellenentwicklung ab Mittwoch/Donnerstag so prägnant.
+
+Konsistenz:
+Ab Mitte nächster Woche kann es immer mal wieder signifikant Regen oder 
+Schneien, evtl. sogar bis in den Unwetterbereich, ob dies so kommt, oder ob die 
+Schwerpunkte deutlich anders gelagert sind, ist völlig unsicher. Gleiches gilt 
+die Windentwicklung. Das Potenzial ist vorhanden, dass in der zweiten 
+Wochenhälfte erneut eine Sturmlage ansteht. 
+Konsistenz ist en Detail sehr schlecht.
+
+
+
+Clusteranalyse:
+Bis Dienstag ist der Spread bei der 850 hPa Temperatur oder des 500 Geopotenzial
+eher gering. Nachfolgend öffnet er sich stark. Die meisten Member weisen aber 
+den Trend auf, dass es nach dem etwas milderen Einschub zur Wochenmitte, zum 
+Ende kommender Woche wieder kühler wird und auch das Geopotenzial sich wieder 
+verringert. 
+
+Gibt es vorallem Cluster die NAO+ präferieren und nur wenige die auf AR gehen. 
+Erst in der erweiterten Mittelfrist wechselt das Regime zu AR mit Einschüben von
+NAO-. 
+_________________________________________________________
+
+Fazit:
+Die großen Skalen sind relativ sicher, jedoch ob die Wellenentwicklung nächste 
+Woche so kommt ist absolut fraglich. Die Trog- / Trograndlage mit kurzen 
+antizyklonalen Anteilen sorgen im Gro aber für eine eher winterliche, teils 
+regnerische Angelegenheit. 
+Wie sich das Wetter en Detail ausbildet, ist ab Mittwoch jedoch sehr unsicher.  
+
+
+Basis für Mittelfristvorhersage:
+IFS, MOSMIX, EPS
+
+
+VBZ Offenbach / Dipl.  Met. Christina Speicher 
+
+

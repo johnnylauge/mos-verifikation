@@ -1022,6 +1022,22 @@
 "südwest": 1,
 "tief": 3,
 "trog": 7
+},
+"1030_SXDL33_DWAV": {
+"blockierung": 2,
+"frost": 2,
+"gewitter": 1,
+"glätte": 1,
+"hoch": 4,
+"kaltluft": 2,
+"okklusion": 1,
+"regen": 7,
+"schnee": 6,
+"sturm": 3,
+"südwest": 5,
+"tief": 3,
+"trog": 6,
+"warmluft": 1
 }
 }
 }
