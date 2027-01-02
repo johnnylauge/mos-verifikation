@@ -3861,9 +3861,9 @@
 "rf700": 62.0
 },
 "t850": 1.3,
-"t850_aenderung": 3.2,
+"t850_aenderung": null,
 "t850_spanne": 2.5,
-"wolken_nacht": 97.0,
+"wolken_nacht": 96.0,
 "wolken_tag": 95.0,
 "wolken_tief_tag": 58.0,
 "klar_nacht_anteil": 0.0,
@@ -3896,7 +3896,7 @@
 "rf700": 60.0
 },
 "t850": -1.9,
-"t850_aenderung": -3.2,
+"t850_aenderung": -3.1,
 "t850_spanne": 4.4,
 "wolken_nacht": 96.0,
 "wolken_tag": 91.0,
@@ -3913,5 +3913,40 @@
 "sat_klarheit_nord": 0.31,
 "sat_klarheit_sued": 0.17
 },
-"_stand": "2027-01-01T00:25+00:00"
+"2027-01-01": {
+"jc": {
+"typ": "CSW",
+"richtung": "SW",
+"herkunft_grad": 245,
+"F": 22.5,
+"Z": 25.1,
+"name": "Südwestlage, zyklonal"
+},
+"dwd": {
+"kuerzel": "SWAAF",
+"anstroemung": "SW",
+"wind700": 16.9,
+"zykl925": -7.46,
+"zykl500": -2.16,
+"rf700": 70.0
+},
+"t850": -2.9,
+"t850_aenderung": -1.0,
+"t850_spanne": 2.4,
+"wolken_nacht": 87.0,
+"wolken_tag": 84.0,
+"wolken_tief_tag": 56.0,
+"klar_nacht_anteil": 0.0,
+"hochnebel_anteil": 0.22,
+"inversion_06": -7.0,
+"cape_max": 520.0,
+"boe_max_modell": 29.5,
+"druck_spanne_de": 14.4,
+"druck_mittel_de": 992.7,
+"rr_modell": 7.4,
+"sat_klarheit": 0.3,
+"sat_klarheit_nord": 0.15,
+"sat_klarheit_sued": 0.47
+},
+"_stand": "2027-01-02T00:27+00:00"
 }
