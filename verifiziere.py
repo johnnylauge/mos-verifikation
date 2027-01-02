@@ -361,7 +361,7 @@ def lade_duett(paar):
 # ---------------------------------------------------------------- Hauptteil
 LAUGE_PLUS = "Lauge-MOS⁺"   # mit Johnnys Hinweisen und Eingriffen
 MODELLE_BASIS = ["Lauge-MOS", LAUGE_PLUS, "MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN",
-                 "ECMWF-Profil", "ICON-Profil"]   # Profile: nur Gipfelstationen, Temperatur (sammle_profil.py)
+                 "HARMONIE", "ECMWF-Profil", "ICON-Profil"]   # Profile: nur Gipfelstationen, Temperatur (sammle_profil.py)
 VORLAEUFE = [1, 2, 3]  # Tage zwischen Lauf und Zieltag
 
 
@@ -374,6 +374,7 @@ MODELLE = [mname(m, L) for L in VORLAEUFE for m in MODELLE_BASIS]
 OPENMETEO = {"ecmwf_ifs": "ECMWF-IFS", "ecmwf_aifs025_single": "ECMWF-AIFS", "gfs_global": "GFS", "ukmo_global_deterministic_10km": "UKMO",
              "meteofrance_arome_france": "AROME",   # AROME nur Vorlauf 1 (sammle_arome.py)
              "chmi_aladin_central_europe_2km": "ALADIN",   # ALADIN (CHMI) nur Vorlauf 1 (sammle_aladin.py)
+             "dmi_harmonie_arome_europe": "HARMONIE",   # HARMONIE (DMI) nur Vorlauf 1, seit 2.1.2027 (sammle_arome.py)
              "profil_ecmwf_ifs": "ECMWF-Profil", "profil_icon_eu": "ICON-Profil"}   # nur Gipfel (sammle_profil.py)
 
 
@@ -807,7 +808,7 @@ def baue_karte(zeilen, cdc, zuordnung, lauge_info=None):
     try:
         import analyse
         # Lauge-MOS (noch) nicht in den Analysetext, dessen Regeln kennen es nicht
-        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS") and m not in ("AROME", "ALADIN", "ECMWF-Profil", "ICON-Profil")}, stationen, tage)
+        daten["analyse"] = analyse.analysiere({m: w for m, w in werte.items() if m in MODELLE_BASIS and not m.startswith("Lauge-MOS") and m not in ("AROME", "ALADIN", "HARMONIE", "ECMWF-Profil", "ICON-Profil")}, stationen, tage)
     except Exception as e:  # noqa
         print("Analyse fehlgeschlagen:", e)
         daten["analyse"] = {}

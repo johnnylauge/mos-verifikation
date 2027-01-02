@@ -64,7 +64,7 @@ GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
 # Johnny: ICON trifft die tiefen Wolken bei winterlichen Inversionen oft gut, mittelhohe/hohe Wolken
 # (Warmfront mit nur Schleierwolken) werden gern überschätzt. Die Lernstufe sieht deshalb jede Schicht getrennt.
 WOLKEN = ["n_nacht", "n_tag", "nl_nacht", "nl_tag", "nmh_nacht", "nmh_tag"]
-EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN"]
+EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN", "HARMONIE"]
 # Temperatur der freien Atmosphäre in Stationshöhe für die Gipfel (sammle_profil.py, Johnny 17.12.):
 # erst nach dem Rücktest eingeschaltet
 PROFIL = {"profil_ecmwf_ifs": "ECMWF-Profil", "profil_icon_eu": "ICON-Profil"}
@@ -144,7 +144,8 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                       {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
 
     # AROME und ALADIN nur mit Vorlauf 1 (sammle_arome.py / sammle_aladin.py, ein Lauf am Tag)
-    nur1 = {"meteofrance_arome_france": "AROME", "chmi_aladin_central_europe_2km": "ALADIN"}
+    nur1 = {"meteofrance_arome_france": "AROME", "chmi_aladin_central_europe_2km": "ALADIN",
+            "dmi_harmonie_arome_europe": "HARMONIE"}   # HARMONIE seit 2.1.2027
     for kurz, name in {**OPENMETEO, **(nur1 if vorlauf == 1 else {}), **(PROFIL if MIT_PROFIL else {})}.items():
         om_ordner = DATEN / ("openmeteo" if vorlauf == 1 else f"openmeteo_t{vorlauf}")
         for pfad in sorted((om_ordner / kurz).glob("*.csv.gz")):
