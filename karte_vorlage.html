@@ -1165,6 +1165,31 @@ async function vorhersageStart(){
     let lo=Math.min(...alle), hi=Math.max(...alle);
     if(txn.length){ const p_=Math.max(1,(hi-lo)*0.16); hi+=p_; lo-=p_; } if(art==='balken'){ lo=0; hi=Math.max(hi,k==='sd'?60:1); } if(art!=='balken'&&hi-lo<2){ const m_=(hi+lo)/2; lo=m_-1; hi=m_+1; }
     const X=j=>L+(j+0.5)*(W-L-R)/n, Y=v=>T+(hi-v)*(Hh-T-B)/(hi-lo);
+    // Temperaturkurven werden nur in der Anzeige leicht geglättet (siehe unten)
+    const glatt=arr=>arr.map((v,j)=>{ const a=arr[j-1], c=arr[j+1]; return v==null||a==null||c==null?v:(a+2*v+c)/4; });
+    // Tx/Tn-Kästen (Johnny 2.1.): waagerecht immer mittig über (Tx) bzw. unter (Tn) der Linie ihres Abschnitts,
+    // weichen der Kurve nur senkrecht aus (Tx nach oben, Tn nach unten). Reicht der Platz nicht, wird die
+    // Temperaturachse erweitert. Frei bleiben Lauge-Kurve, MOSMIX und Taupunkt.
+    const bh=12, kasten=[];
+    if(txn.length){
+      const dxh=(W-L-R)/n, reihen=[glatt(ys),ym?glatt(ym):null,ytd&&ytd.some(v=>v!=null)?glatt(ytd):null].filter(Boolean);
+      const wert=(r_,xs)=>{ const j=(xs-L)/dxh-0.5, j0=Math.floor(j), f_=j-j0, u=r_[j0], w_=r_[j0+1];
+        return u==null||w_==null?(u??w_??null):u+(w_-u)*f_; };
+      for(let runde=0;runde<10;runde++){
+        kasten.length=0; let oben=0, unten=0;
+        txn.forEach(x=>{ const t_=zahl(x.w,1), bw=t_.length*6.2+10, x1=X(Math.max(x.a,0)-0.5), x2=X(Math.min(x.a+12,n)-0.5), y=Y(x.w);
+          const bx=Math.min(Math.max((x1+x2)/2-bw/2,L+1),W-R-bw-1);
+          // senkrechter Abstand, den die Kurven im Bereich des Kastens brauchen
+          let by=x.tag?y-2-bh:y+2;
+          for(const r_ of reihen) for(let xs=bx-2;xs<=bx+bw+2;xs+=1){ const v_=wert(r_,xs); if(v_==null) continue; const yy=Y(v_);
+            if(x.tag){ if(yy<=by+bh+2) by=Math.min(by,yy-3-bh); } else { if(yy>=by-2) by=Math.max(by,yy+3); } }
+          oben=Math.max(oben,T+1-by); unten=Math.max(unten,by+bh-(Hh-B)+1);
+          kasten.push({x,t_,bw,bx,by,x1,x2,y}); });
+        if(oben<=0&&unten<=0) break;
+        const k_=(hi-lo)/(Hh-T-B);
+        if(oben>0) hi+=oben*k_*1.15; if(unten>0) lo-=unten*k_*1.15;
+      }
+    }
     const s=S[si], a0=(Date.parse(s.start.replace('Z',':00Z'))-t0)/36e5, a1=a0+12;
     let schnee=false, misch=false, regen=false, gefr=false;
     let o=`<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" class="vksvg">`;
@@ -1190,7 +1215,6 @@ async function vorhersageStart(){
     else { const pfad0=arr=>{let p='',an=false; arr.forEach((v,j)=>{ if(v==null){an=false;return;} p+=(an?'L':'M')+X(j).toFixed(1)+' '+Y(v).toFixed(1); an=true;}); return p;};
       // Johnny 2.1.: Temperaturkurven nur in der Anzeige leicht glätten (1-2-1 über drei Stunden) und als
       // monotone Kurve zeichnen (kein Überschwingen über die Stundenwerte); gespeicherte Werte bleiben unverändert
-      const glatt=arr=>arr.map((v,j)=>{ const a=arr[j-1], c=arr[j+1]; return v==null||a==null||c==null?v:(a+2*v+c)/4; });
       const pfadG=arr=>{ let p=''; const seg=[]; const flush=()=>{ if(!seg.length) return; const P=seg.map(([j,v])=>[X(j),Y(v)]), m=P.length;
           if(m<3){ p+=P.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''); seg.length=0; return; }
           const d=P.slice(1).map((q,i)=>(q[1]-P[i][1])/(q[0]-P[i][0])), t=P.map((q,i)=>i===0?d[0]:i===m-1?d[m-2]:(d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i])));
@@ -1205,36 +1229,11 @@ async function vorhersageStart(){
       if(ym) o+=`<path d="${pfad(ym)}" fill="none" stroke="var(--fg2)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
       o+=`<path d="${pfad(ys)}" fill="none" stroke="${k==='t'?'var(--fg)':css('--s4')}" stroke-width="2"/>`;
       if(ytd&&ytd.some(v=>v!=null)) o+=`<path d="${pfad(ytd)}" fill="none" stroke="${css('--c3')}" stroke-width="1.5" stroke-dasharray="1 3" stroke-linecap="round"/>`;
-      const gys=glatt(ys), gym=ym?glatt(ym):null, gyt=ytd&&ytd.some(v=>v!=null)?glatt(ytd):null;
-      txn.forEach(x=>{ const f=css(x.tag?'--d5':'--c1'), x1=X(Math.max(x.a,0)-0.5), x2=X(Math.min(x.a+12,n)-0.5), y=Y(x.w);
-        // Kasten mit dem Wert (Johnny 2.1.): darf die Kurven nie verdecken. Gesucht wird entlang der Linie und mit
-        // wachsendem Abstand, erst über (Tx) bzw. unter (Tn) der Linie, dann auf der anderen Seite; zuerst frei von
-        // Lauge-Kurve, MOSMIX und Taupunkt, notfalls nur frei von der Lauge-Kurve.
-        const t_=zahl(x.w,1), bw=t_.length*5.6+8, bh=12, dx=(W-L-R)/n;
-        const wert=(r_,xs)=>{ const j=(xs-L)/dx-0.5, j0=Math.floor(j), f_=j-j0, u=r_[j0], w_=r_[j0+1];
-          return u==null||w_==null?(u??w_??null):u+(w_-u)*f_; };
-        const trifft=(bx,by,reihen)=>reihen.some(r_=>{ for(let xs=bx-2;xs<=bx+bw+2;xs+=1){ const v_=wert(r_,xs); if(v_==null) continue;
-          const yy=Y(v_); if(yy>=by-2&&yy<=by+bh+2) return true; } return false; });
-        const alleR=[gys,gym,gyt].filter(Boolean);
-        let platz=null;
-        for(const reihen of [alleR,[gys]]){
-          for(let dy=0;dy<=60&&!platz;dy+=3){
-            for(const ob of [x.tag,!x.tag]){
-              const by=ob?y-2-bh-dy:y+2+dy; if(by<T||by+bh>Hh-B) continue;
-              const mitte=(x1+x2)/2, xs=[];
-              for(let xx=mitte;xx>=x1-bw/2;xx-=dx/2) xs.push(xx);
-              for(let xx=mitte+dx/2;xx<=x2+bw/2;xx+=dx/2) xs.push(xx);
-              xs.sort((p,q)=>Math.abs(p-mitte)-Math.abs(q-mitte));
-              for(const cx of xs){ const bx=cx-bw/2; if(bx<L||bx+bw>W-R) continue;
-                if(!trifft(bx,by,reihen)){ platz={bx,by}; break; } }
-              if(platz) break; } }
-          if(platz) break; }
-        if(!platz) platz={bx:Math.min(Math.max((x1+x2)/2-bw/2,L),W-R-bw), by:x.tag?T:Hh-B-bh};
+      kasten.forEach(({x,t_,bw,bx,by,x1,x2,y})=>{ const f=css(x.tag?'--d5':'--c1');
         o+=`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="${f}" stroke-width="1" stroke-dasharray="4 2.5" opacity=".95"/>`+
-           (()=>{ const {bx,by}=platz;
-             return `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="var(--card)"/>`+
-               `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${f}" fill-opacity=".18" stroke="${f}" stroke-width=".7"/>`+
-               `<text x="${bx+bw/2}" y="${by+9}" text-anchor="middle" class="ax txn" style="fill:${f}">${t_}</text>`; })(); }); }
+          `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="var(--card)"/>`+
+          `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${f}" fill-opacity=".18" stroke="${f}" stroke-width=".7"/>`+
+          `<text x="${bx+bw/2}" y="${by+9}" text-anchor="middle" class="ax txn" style="fill:${f}">${t_}</text>`; }); }
     // Windrichtung je 6 h (Vektormittel aus MOSMIX und Globalmodellen), Johnny 17.12.
     if(mitDD){ const b0=Date.parse(H.dd6_start+':00Z'), SEK=['N','NO','O','SO','S','SW','W','NW'];
       H.dd6[i].forEach((d,j)=>{ if(!d) return; const m=(b0+j*6*36e5-t0)/36e5+2.5; if(m<0||m>n) return;
