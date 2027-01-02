@@ -4541,5 +4541,12 @@
    }
   }
  },
- "mosmix_genutzt": {}
+ "mosmix_genutzt": {},
+ "mischung": {
+  "seit": "2027-01-03",
+  "anteil_tageswert": {
+   "tmax": 0.8,
+   "tmin": 0.8
+  }
+ }
 }

@@ -2158,5 +2158,12 @@
     "GFS": 0.12
    }
   }
+ },
+ "mischung": {
+  "seit": "2027-01-05",
+  "anteil_tageswert": {
+   "tmax": 0.8,
+   "tmin": 0.8
+  }
  }
 }
