@@ -476,8 +476,10 @@ def lauge_tageswerte(ids, L):
     ab = lauge_mos.lade_ablage(lauge_mos.ordner(L))
     out = {}
     for (sid, ds), r in ab.items():
-        if r.get("tmax") and r.get("tmin"):
-            out[(sid, ds)] = (float(r["tmax"]), float(r["tmin"]))
+        # ungemischte Tageswerte (lauge_mos.MISCHUNG), damit die Lernstufe ihre eigene Kurve nicht als Merkmal sieht
+        tx, tn = r.get("roh_tmax") or r.get("tmax"), r.get("roh_tmin") or r.get("tmin")
+        if tx and tn:
+            out[(sid, ds)] = (float(tx), float(tn))
     return out
 
 
