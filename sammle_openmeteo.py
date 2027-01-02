@@ -413,7 +413,8 @@ def sichern(neu):
             print(f"{MODELLE[m]} (Vorlauf {L} Tag{'e' if L > 1 else ''}): {len(werte)} Station-Tage gespeichert")
 
 
-LOKAL = {"meteofrance_arome_france": "arome", "chmi_aladin_central_europe_2km": "aladin"}   # nur Vorlauf 1
+LOKAL = {"meteofrance_arome_france": "arome", "chmi_aladin_central_europe_2km": "aladin",
+         "dmi_harmonie_arome_europe": "harmonie"}   # nur Vorlauf 1
 
 
 def luecken_aus_eingang(heute):

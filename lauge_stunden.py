@@ -46,7 +46,7 @@ EIN = ["MOSMIX"] + OM_MODELLE
 # Lokalmodelle (Johnny 17.12.): AROME und ALADIN, nur Vorlauf 1. Stundenwerte fallen beim AROME/ALADIN-Abruf
 # ohnehin an (sammle_arome.py) und liegen in daten/stunden/lokal/L1/. Rücktest 20.12. (42 Tage, Vorlauf 1) bestanden,
 # daher an; LAUGE_STUNDEN_LOKAL=0 schaltet sie ab.
-LOKAL_MODELLE = ["AROME", "ALADIN"]
+LOKAL_MODELLE = ["AROME", "ALADIN", "HARMONIE"]   # HARMONIE seit 2.1.2027
 LOKAL_ZIEL = ZIEL / "lokal" / "L1"
 MIT_LOKAL = os.environ.get("LAUGE_STUNDEN_LOKAL", "1") == "1"   # Rücktest 20.12.: MAE 0,884 -> 0,858
 LOKAL_RUECKWAERTS = 42   # Tage Stundenwerte nachladen (je 14 Tage ~530 Einheiten)

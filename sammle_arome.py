@@ -12,6 +12,7 @@ Kosten: ~530 Einheiten am Tag (5 Größen, 528 Stationen), Etappen je ~530.
 Seit 17.12. (Kontingent sparen, Johnnys Wahl): AROME und ALADIN kommen in EINER Anfrage (2 Modelle x 5 Größen
 = 10 Größen = eine Einheit je Station), für gestern und für morgen. Das spart ~1050 Einheiten am Tag.
 Nur das Nachladen alter Tage (Etappen) läuft noch je Modell, bis beide 90 Tage haben.
+Seit 2.1.2027 kommt HARMONIE (DMI) in derselben Anfrage dazu (siehe ZUSAMMEN).
 Aufruf: python sammle_arome.py (sammle_aladin.py tut nichts mehr).
 """
 import json
@@ -34,7 +35,11 @@ BLOCK = 50
 
 
 # Beide Modelle: Kurzname -> (Name, Eingangsendung)
-ZUSAMMEN = {"meteofrance_arome_france": ("AROME", "arome"), "chmi_aladin_central_europe_2km": ("ALADIN", "aladin")}
+# Seit 2.1.2027 (Johnny) dazu HARMONIE (DMI HARMONIE AROME Europe, 2 km, ganz Deutschland mit Alpen): 3 Modelle x 5 Größen
+# = 15 Größen = zwei Einheiten je Station, +528 je Abruf, +1.056 am Tag (gestern und morgen). Alte Tage lädt es in Etappen
+# nach (Previous Runs ab 2.10.2026), wie AROME und ALADIN am Anfang.
+ZUSAMMEN = {"meteofrance_arome_france": ("AROME", "arome"), "chmi_aladin_central_europe_2km": ("ALADIN", "aladin"),
+            "dmi_harmonie_arome_europe": ("HARMONIE", "harmonie")}
 
 
 def abruf(api, cdc, ids, hourly, start, ende, zweck, modelle=None):
@@ -113,7 +118,7 @@ def vergangen_zusammen(cdc, ids, von, bis, heute):
     stunden = {}
     tage = [von + timedelta(days=k) for k in range((bis - von).days + 1)]
     for sid, h in abruf(om.API, cdc, ids, hourly, von - timedelta(days=1), min(heute, bis + timedelta(days=1)),
-                        "AROME+ALADIN", modelle):
+                        "Lokalmodelle", modelle):
         for m in modelle:
             for x in om.VARS:
                 ls.sammle_lokal(stunden, h.get("time", []), sid, _reihe(h, f"{x}_previous_day1", m, modelle),
@@ -143,7 +148,7 @@ def morgen_zusammen(cdc, ids, heute):
     stunden = {}
     prognose = {ZUSAMMEN[m][0]: {} for m in modelle}   # Stundenwerte heute bis übermorgen (Anzeige)
     for sid, h in abruf("https://api.open-meteo.com/v1/forecast", cdc, ids, om.VARS, heute, tag + timedelta(days=1),
-                        "AROME+ALADIN morgen", modelle):
+                        "Lokalmodelle morgen", modelle):
         for m in modelle:
             for var, k in PROGNOSE_VARS.items():
                 reihe = _reihe(h, var, m, modelle) or []
@@ -207,7 +212,7 @@ def main_zusammen():
     try:
         morgen_zusammen(cdc, ids, heute)
     except RuntimeError:
-        print("AROME/ALADIN morgen: Open-Meteo-Kontingent reicht gerade nicht, später.")
+        print("AROME/ALADIN/HARMONIE morgen: Open-Meteo-Kontingent reicht gerade nicht, später.")
     try:
         offen = [m for m, (_, st) in staende.items() if st.get("tag") != heute.isoformat()]
         if offen and datetime.now(timezone.utc).hour >= 8:

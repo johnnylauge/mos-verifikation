@@ -462,7 +462,7 @@ function laufInfo(m,g,t){
   let x=/^(\d{4})(\d\d)(\d\d)(\d\d)$/.exec(lauf);
   if(x){const lz=Date.UTC(+x[1],x[2]-1,+x[3],+x[4]); return mit(`${b==='MOSMIX'?'MOSMIX_L':b}-Lauf ${dm(lz)} ${hh(lz)} UTC`,lz);}
   if(lauf==='Open-Meteo'){
-    if(t>=EINGANG_AB&&!/^(AROME|ALADIN)$/.test(b)){const lz=z-L*24*H; return mit(`${b}-Lauf ${dm(lz)} 00 UTC`,lz);}
+    if(t>=EINGANG_AB&&!/^(AROME|ALADIN|HARMONIE)$/.test(b)){const lz=z-L*24*H; return mit(`${b}-Lauf ${dm(lz)} 00 UTC`,lz);}
     return mit(`${b}: je Termin der Lauf von etwa ${24*L} h vorher (Open-Meteo Previous Runs)`,null);
   }
   x=/^Lauge (\d{4}-\d\d-\d\dT\d\d:\d\dZ)$/.exec(lauf);
@@ -483,7 +483,7 @@ fuelleG();
 const W=()=>D.werte[selM.value]||{};
 [...D.tage].reverse().forEach(t=>selT.add(new Option(new Date(t+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),t)));
 const untertitel=()=>document.getElementById('untertitel').textContent =
-  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen mit 1, 2 oder 3 Tagen Vorlauf (Lauge-MOS: eigenes MOS aus allen Modellen, DWD-MOSMIX (MOSMIX_L 09 UTC), ICON 06 UTC, ICON-D2 nur 1 Tag, ECMWF/AIFS/GFS/UKMO über Open-Meteo (bis 17.12. Previous Runs, ab 18.12. eigener Abruf der 00-UTC-Läufe am Vortag), AROME und ALADIN (tschechischer Wetterdienst) nur 1 Tag) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
+  (offen>0?`Lade weitere Modelle (${offen}) … `:'')+`Vorhersagen mit 1, 2 oder 3 Tagen Vorlauf (Lauge-MOS: eigenes MOS aus allen Modellen, DWD-MOSMIX (MOSMIX_L 09 UTC), ICON 06 UTC, ICON-D2 nur 1 Tag, ECMWF/AIFS/GFS/UKMO über Open-Meteo (bis 17.12. Previous Runs, ab 18.12. eigener Abruf der 00-UTC-Läufe am Vortag), AROME, ALADIN (tschechischer Wetterdienst) und HARMONIE (dänischer Wetterdienst, ab 2.1.2027) nur 1 Tag) gegen DWD-Tageswerte (KL) und DUETT-Sonnenschein. ${ST.length} Stationen, ${D.tage.length} Tage. Erstellt ${D.erstellt}.`;
 untertitel();
 let nlTimer=null;
 nachLaden=()=>{untertitel(); clearTimeout(nlTimer); nlTimer=setTimeout(()=>{fuelleG(); zeichne();},150);};
@@ -1273,7 +1273,7 @@ function eingriffStart(V,S,ST,px,BLK,G,zahl,css){
   const wolkenArt=()=>selArt.value==='wolken';
   // Bei „Wolken setzen“ richten sich die Tage nach Nacht (Tmin-Schritte) oder Tag (Tmax-Schritte)
   const aktG=()=>wolkenArt()?(selZeit.value==='nacht'?'tmin':'tmax'):selG.value;
-  const MODELLE=['MOSMIX','ICON-D2','ICON-EU','ECMWF-IFS','ECMWF-AIFS','GFS','UKMO','AROME','ALADIN'];
+  const MODELLE=['MOSMIX','ICON-D2','ICON-EU','ECMWF-IFS','ECMWF-AIFS','GFS','UKMO','AROME','ALADIN','HARMONIE'];
   // Johnny (14.12.): mehrere Modelle zugleich stärker/schwächer/nur/ohne
   const modWahl=new Set(['ICON-D2']);
   function fuelleMod(){ selMod.innerHTML=''; MODELLE.forEach(m=>{ const b=document.createElement('button'); b.type='button'; b.textContent=m; b.className=modWahl.has(m)?'an':'';

@@ -64,7 +64,11 @@ GROESSEN = ["tmax", "tmin", "tmit", "rr", "fx", "ff", "sd"]
 # Johnny: ICON trifft die tiefen Wolken bei winterlichen Inversionen oft gut, mittelhohe/hohe Wolken
 # (Warmfront mit nur Schleierwolken) werden gern überschätzt. Die Lernstufe sieht deshalb jede Schicht getrennt.
 WOLKEN = ["n_nacht", "n_tag", "nl_nacht", "nl_tag", "nmh_nacht", "nmh_tag"]
-EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN"]
+# Größen, die ein Modell nicht ins Lauge-MOS gibt. HARMONIE (Rücktest 2.1.2027, 3.12.–1.1., 13.400 Station-Tage):
+# Tmax 0,750 -> 0,746, Tmin 0,774 -> 0,772, Böe 1,140 -> 1,130, Sonne 0,706 -> 0,696, aber Niederschlag 1,365 -> 1,383
+# und Wind 0,406 -> 0,413 schlechter; Wolken von HARMONIE brachten nichts (Sonne 0,709, Tmin in trüben Nächten gleich).
+OHNE_GROESSE = {"HARMONIE": ("rr", "ff")}
+EIN = ["MOSMIX", "ICON-D2", "ICON-EU", "ECMWF-IFS", "ECMWF-AIFS", "GFS", "UKMO", "AROME", "ALADIN", "HARMONIE"]
 # Temperatur der freien Atmosphäre in Stationshöhe für die Gipfel (sammle_profil.py, Johnny 17.12.):
 # erst nach dem Rücktest eingeschaltet
 PROFIL = {"profil_ecmwf_ifs": "ECMWF-Profil", "profil_icon_eu": "ICON-Profil"}
@@ -113,6 +117,8 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
 
     def setze(cid, tag, modell, werte):
         if werte and modell in EIN:
+            if modell in OHNE_GROESSE:
+                werte = {g: x for g, x in werte.items() if g not in OHNE_GROESSE[modell]}
             fc.setdefault((cid, tag), {})[modell] = werte
 
     for pfad in sorted((DATEN / "mosmix").glob("MOSMIX_L_*.csv.gz")):
@@ -144,7 +150,8 @@ def lade_vorhersagen(v, zuordnung, vorlauf=1, aktuell=None):
                       {g: float(r[g]) for g in GROESSEN + WOLKEN if r.get(g) not in (None, "")})
 
     # AROME und ALADIN nur mit Vorlauf 1 (sammle_arome.py / sammle_aladin.py, ein Lauf am Tag)
-    nur1 = {"meteofrance_arome_france": "AROME", "chmi_aladin_central_europe_2km": "ALADIN"}
+    nur1 = {"meteofrance_arome_france": "AROME", "chmi_aladin_central_europe_2km": "ALADIN",
+            "dmi_harmonie_arome_europe": "HARMONIE"}   # HARMONIE seit 2.1.2027
     for kurz, name in {**OPENMETEO, **(nur1 if vorlauf == 1 else {}), **(PROFIL if MIT_PROFIL else {})}.items():
         om_ordner = DATEN / ("openmeteo" if vorlauf == 1 else f"openmeteo_t{vorlauf}")
         for pfad in sorted((om_ordner / kurz).glob("*.csv.gz")):
