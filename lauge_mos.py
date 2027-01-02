@@ -1270,10 +1270,54 @@ def begrenzen(gi, x):
     return x
 
 
+# ---------------------------------------------------------------- Föhn (Johnny 18.12./2.1.)
+# Föhn am bayerischen Alpenrand: alle Modelle 3–6 K zu kalt (18.12., 24.12., 1.1.), Gewichtung und Lernstufe
+# (Bremse, min_samples_leaf) fangen das nicht. Deshalb eine eigene Tmax-Korrektur für Stationen am Alpenrand:
+#   Korrektur = k_s * x_D,  x_D = max(0, Druckunterschied − 6 hPa) * min(1, 700-hPa-Südanteil / 55 km/h)
+# (daten/foehn/tage.csv aus sammle_foehn.py, 06–18 UTC). k_s je Station aus früheren Tagen (Messung minus
+# Lauge-MOS ohne Föhnkorrektur, nur Tage bis D−2), zum Wert der ganzen Gruppe geschrumpft, nicht negativ, höchstens 8 K.
+# Rücktest 2.1. (19 Stationen, Okt.–Dez., Schwellen aus 27 Varianten gewählt, alle halfen): Tmax-MAE an Föhntagen
+# 1,56 -> 1,34 K (17.11. 2,05 -> 1,13, 18.12. 2,93 -> 2,12, 30.12. 1,25 -> 1,01), alle Tage der Gruppe 1,130 -> 1,109 K.
+# LAUGE_FOEHN=0 schaltet sie ab.
+FOEHN = os.environ.get("LAUGE_FOEHN", "1") == "1"
+FOEHN_M0, FOEHN_S0, FOEHN_LAMBDA, FOEHN_KAPPE = 6.0, 55.0, 20.0, 8.0
+# x höchstens 5: am 1.1. (x 9,1, Föhn erst ab 15 UTC richtig stark) hätte die volle Stärke Garmisch um 5,6 K
+# angehoben statt der nötigen 3,2 K; mit x ≤ 5 passen Garmisch, Piding und Kiefersfelden (±0,5 K). Im Rücktest bis 31.12. war x nie über 3,8.
+FOEHN_XMAX = 5.0
+FOEHN_DATEI = DATEN / "foehn" / "tage.csv"
+
+
+def foehn_station(st):
+    """Station am bayerisch-schwäbischen Alpenrand (ohne Gipfel über 1500 m)."""
+    return st["lat"] < 48.0 and 9.6 < st["lon"] < 13.2 and st.get("hoehe", 0) < 1500
+
+
+def lies_foehn():
+    """{datum: [(lauf, m_max, s700_max)]} aus daten/foehn/tage.csv."""
+    tab = {}
+    if not FOEHN_DATEI.exists():
+        return tab
+    with FOEHN_DATEI.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            if r.get("m_max"):
+                tab.setdefault(r["datum"], []).append((r["lauf"], float(r["m_max"]), float(r.get("s700_max") or 0)))
+    return tab
+
+
+def foehn_x(tab, ds, bis=None):
+    """Föhnstärke für Zieltag ds: neuester Abruf mit lauf <= bis (Prognose), sonst die Rückschau."""
+    zeilen = tab.get(ds, [])
+    prog = [z for z in zeilen if z[0] != "rueck" and (bis is None or z[0] <= bis)]
+    z = max(prog) if prog else next((z for z in zeilen if z[0] == "rueck"), None)
+    if z is None:
+        return 0.0
+    return min(FOEHN_XMAX, max(0.0, z[1] - FOEHN_M0) * min(1.0, max(0.0, z[2] / FOEHN_S0)))
+
+
 # ---------------------------------------------------------------- Ablage
 FELDER = (["station", "datum", "art", "erstellt", "eingefroren"] + GROESSEN + ["pop"] + [f"ohne_hinweis_{g}" for g in GROESSEN]
           + [f"{var}_wl_{g}" for var in VARIANTEN for g in GROESSEN] + ["streu_tmax", "streu_tmin"]
-          + [f"w_{k}" for k in WOLKEN_EINGRIFF])
+          + [f"w_{k}" for k in WOLKEN_EINGRIFF] + ["foehn"])
 
 
 def lade_ablage(ziel=ZIEL):
@@ -1444,6 +1488,9 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
     inv_check_reg = {}  # Inversions-Check je Region: {Region: {Modell: [Summe |Fehler|, n]}}
     inv_check = {}  # Tmax bei Inversionsneigung: {Modell: [Summe |Fehler|, n]}
     neu = 0
+    foehn_tab = lies_foehn() if FOEHN else {}
+    foehn_maske = np.array([bool(cdc.get(c)) and foehn_station(cdc[c]) for c in ids]) if FOEHN else np.zeros(N, bool)
+    foehn_roh = {}
     for t_i, tag in enumerate(tage):
         ged.altern()
         ged_k.altern()
@@ -1810,6 +1857,41 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                                   if np.isfinite(PV[var][t_i, gi, n])})
                     ergebnis[(c, ds)] = {g: float(r[g]) for g in GROESSEN if r.get(g)}
             continue
+        # Föhnkorrektur Tmax (siehe FOEHN); Lernen aus Lauge-MOS ohne Korrektur (Spalte "foehn" abgezogen)
+        foehn_korr = np.zeros(N)
+        if FOEHN and foehn_maske.any() and not nur_stufe1:
+            gi = GROESSEN.index("tmax")
+            for k in range(t_i):        # Lauge-MOS ohne Föhnkorrektur der Vortage aus der Ablage
+                dk = tage[k].isoformat()
+                for n in np.where(foehn_maske)[0]:
+                    rk = ablage.get((ids[n], dk))
+                    if (ids[n], dk) not in foehn_roh and rk and rk.get("tmax"):
+                        foehn_roh[(ids[n], dk)] = float(rk["tmax"]) - float(rk.get("foehn") or 0)
+            xd = foehn_x(foehn_tab, ds, ausgabe.isoformat())
+            if xd > 0:
+                sxr, sxx = np.zeros(N), np.zeros(N)
+                for k in lern:
+                    xk = foehn_x(foehn_tab, tage[k].isoformat())
+                    if xk <= 0:
+                        continue
+                    for n in np.where(foehn_maske)[0]:
+                        roh = foehn_roh.get((ids[n], tage[k].isoformat()))
+                        if roh is not None and np.isfinite(O[k, gi, n]):
+                            sxr[n] += xk * (O[k, gi, n] - roh)
+                            sxx[n] += xk * xk
+                kg = sxr.sum() / sxx.sum() if sxx.sum() > 0 else 0.0
+                ks = np.maximum(0.0, (sxr + FOEHN_LAMBDA * kg) / (sxx + FOEHN_LAMBDA))
+                foehn_korr = np.where(foehn_maske, np.minimum(FOEHN_KAPPE, ks * xd), 0.0)
+                info.setdefault("foehn", {})[ds] = {"x": round(xd, 2), "k_gruppe": round(kg, 3),
+                                                    "stationen": int((foehn_korr > 0.05).sum()),
+                                                    "max": round(float(foehn_korr.max()), 2)}
+            for n in np.where(foehn_maske)[0]:
+                if np.isfinite(endg[gi, n]):
+                    foehn_roh[(ids[n], ds)] = float(endg[gi, n])
+            if (foehn_korr > 0).any():
+                endg[gi] = np.where(np.isfinite(endg[gi]), endg[gi] + foehn_korr, endg[gi])
+                if mit_hinweis:
+                    ohne_h[gi] = np.where(np.isfinite(ohne_h[gi]), ohne_h[gi] + foehn_korr, ohne_h[gi])
         erstellt = jetzt.strftime("%Y-%m-%dT%H:%MZ")
         frieren = not aktuell and art == "live" and fester_eingang_da(ausgabe, jetzt)
         for c in ids:
@@ -1821,6 +1903,8 @@ def erzeuge(v, beob, zuordnung, cdc, jetzt=None, neu_rechnen=False, nur_stufe1=F
                  **{g: f"{x:.2f}" for g, x in werte.items()}}
             if np.isfinite(pop[n]):
                 r["pop"] = f"{pop[n]:.3f}"
+            if foehn_korr[n] > 0.005:
+                r["foehn"] = f"{foehn_korr[n]:.2f}"
             for g in ("tmax", "tmin"):
                 x = STREU_all[t_i][GROESSEN.index(g), n]
                 if np.isfinite(x):
